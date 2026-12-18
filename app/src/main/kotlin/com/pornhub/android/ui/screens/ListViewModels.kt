@@ -1,0 +1,265 @@
+package com.pornhub.android.ui.screens
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import com.pornhub.android.container
+import com.pornhub.android.data.sitePager
+import com.pornhub.android.extractor.model.BrowseFilters
+import com.pornhub.android.extractor.model.BrowseSort
+import com.pornhub.android.extractor.model.Category
+import com.pornhub.android.extractor.model.Channel
+import com.pornhub.android.extractor.model.ChannelSort
+import com.pornhub.android.extractor.model.Performer
+import com.pornhub.android.extractor.model.SearchFilters
+import com.pornhub.android.extractor.model.Suggestions
+import com.pornhub.android.extractor.model.VideoSummary
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Base: pagers report errors to the container so session expiry anywhere triggers re-login. */
+abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
+    protected val c = app.container
+    protected fun videos(fetch: suspend (Int) -> com.pornhub.android.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> =
+        sitePager(c::report, fetch).cachedIn(viewModelScope)
+
+    /**
+     * A list that is kept on the device once loaded (first pages): shown again when the site can't be reached.
+     * [key] names the list; the current site part (Straight / Gay / …) is part of it. [perAccount]: the list
+     * depends on who is signed in (recommended, subscriptions), so each account keeps its own copy.
+     */
+    protected fun savedVideos(key: String, perAccount: Boolean = false, fetch: suspend (Int) -> com.pornhub.android.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> {
+        val ser = com.pornhub.android.extractor.model.Page.serializer(VideoSummary.serializer())
+        val owner = if (perAccount) "_u" + (c.accounts.active.value ?: "").hashCode().toUInt().toString(16) else ""
+        val full = "list_${c.api.segment.name.lowercase()}${owner}_$key"
+        return videos { page ->
+            try {
+                fetch(page).also { if (page <= 5) withContext(Dispatchers.IO) { c.savedPages.put("${full}_$page", ser, it) } }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (e is com.pornhub.android.extractor.ExtractorException.NotLoggedIn || e is com.pornhub.android.extractor.ExtractorException.SessionExpired) throw e
+                withContext(Dispatchers.IO) { c.savedPages.peek("${full}_$page", ser) } ?: throw e
+            }
+        }
+    }
+}
+
+class HomeViewModel(app: Application) : SiteViewModel(app) {
+    private val feeds = HashMap<BrowseSort?, Flow<PagingData<VideoSummary>>>()
+    /** null = personal recommendations (`/recommended`). */
+    fun feed(sort: BrowseSort?): Flow<PagingData<VideoSummary>> = feeds.getOrPut(sort) {
+        when (sort) {
+            null -> savedVideos("recommended", perAccount = true) { c.api.recommended(it) }
+            BrowseSort.FEATURED -> savedVideos("home") { c.api.home(it) }
+            else -> savedVideos("browse_$sort") { c.api.browse(BrowseFilters(sort = sort), it) }
+        }
+    }
+}
+
+/** Category / performer / user-list screens: one flow per route. */
+class VideoListViewModel(app: Application) : SiteViewModel(app) {
+    private var flow: Flow<PagingData<VideoSummary>>? = null
+    fun categoryVideos(path: String) = flow ?: savedVideos("cat_$path") { c.api.categoryVideos(path, it) }.also { flow = it }
+    fun performerVideos(path: String) = flow ?: savedVideos("perf_$path") { c.api.performerVideos(path, it) }.also { flow = it }
+    // Favourites and Watch later keep a local mirror: it backs the list up and is shown when the site
+    // can't be reached (rate limit, offline), instead of an error.
+    fun favorites(username: String) = flow ?: videos { page ->
+        try {
+            c.api.favorites(username, page).also { c.sync.mirrorFavourites(page, it.items) }
+        } catch (e: com.pornhub.android.extractor.ExtractorException) {
+            val local = c.sync.state.value.favourites
+            if (page != 1 || local.isEmpty() || e is com.pornhub.android.extractor.ExtractorException.NotLoggedIn) throw e
+            com.pornhub.android.data.AppLog.w("favorites", "site unavailable, showing local copy", e)
+            com.pornhub.android.extractor.model.Page(local, 1, null)
+        }
+    }.also { flow = it }
+    fun liked() = flow ?: videos { page ->
+        try {
+            c.api.likedVideos(page).also { c.sync.mirrorLiked(page, it.items) }
+        } catch (e: com.pornhub.android.extractor.ExtractorException) {
+            val local = c.sync.state.value.liked
+            if (page != 1 || local.isEmpty() || e is com.pornhub.android.extractor.ExtractorException.NotLoggedIn) throw e
+            com.pornhub.android.data.AppLog.w("liked", "site unavailable, showing local copy", e)
+            com.pornhub.android.extractor.model.Page(local, 1, null)
+        }
+    }.also { flow = it }
+    fun playlist(id: Long) = flow ?: savedVideos("playlist_$id", perAccount = true) { c.api.playlistVideos(id, it) }.also { flow = it }
+    fun watchLater() = flow ?: videos {
+        try {
+            c.api.watchLaterVideos().also { c.sync.mirrorWatchLater(it.items) }
+        } catch (e: com.pornhub.android.extractor.ExtractorException) {
+            val local = c.sync.state.value.watchLater
+            if (local.isEmpty() || e is com.pornhub.android.extractor.ExtractorException.NotLoggedIn) throw e
+            com.pornhub.android.data.AppLog.w("watchlater", "site unavailable, showing local copy", e)
+            com.pornhub.android.extractor.model.Page(local, 1, null)
+        }
+    }.also { flow = it }
+}
+
+data class LoadState<T>(val data: T? = null, val error: Throwable? = null, val loading: Boolean = false)
+
+class BrowseViewModel(app: Application) : SiteViewModel(app) {
+    private val _categories = MutableStateFlow(LoadState<List<Category>>(loading = true))
+    val categories: StateFlow<LoadState<List<Category>>> = _categories.asStateFlow()
+    // Directories change rarely: served from the on-device copy (DirectoryCache) while it is less than a day old.
+    val performers: Flow<PagingData<Performer>> = sitePager(c::report) { p ->
+        c.directory.get("performers_$p", com.pornhub.android.extractor.model.Page.serializer(Performer.serializer())) { c.api.performers(p) }
+            .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
+    }.cachedIn(viewModelScope)
+    val channels: Flow<PagingData<com.pornhub.android.extractor.model.ChannelSummary>> = sitePager(c::report) { p ->
+        c.directory.get("channels_$p", com.pornhub.android.extractor.model.Page.serializer(com.pornhub.android.extractor.model.ChannelSummary.serializer())) { c.api.channels(p) }
+            .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
+    }.cachedIn(viewModelScope)
+
+    init { loadCategories() }
+
+    fun loadCategories() {
+        _categories.value = LoadState(loading = true)
+        viewModelScope.launch {
+            _categories.value = runCatching {
+                withContext(Dispatchers.IO) {
+                    c.directory.get("categories", kotlinx.serialization.builtins.ListSerializer(Category.serializer())) { c.api.categories() }
+                }
+            }
+                .fold({ LoadState(it) }, { c.report(it); LoadState(error = it) })
+        }
+    }
+}
+
+class ChannelViewModel(app: Application) : SiteViewModel(app) {
+    private val _header = MutableStateFlow(LoadState<Channel>(loading = true))
+    val header: StateFlow<LoadState<Channel>> = _header.asStateFlow()
+    private val _sort = MutableStateFlow(ChannelSort.NEWEST)
+    val sort: StateFlow<ChannelSort> = _sort.asStateFlow()
+    private var path = ""
+    /** Pornstar/model page: same header, no sort options. */
+    var isPerformer = false
+        private set
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val videos: Flow<PagingData<VideoSummary>> by lazy {
+        _sort.flatMapLatest { s ->
+            sitePager(c::report) { page ->
+                val ch = if (isPerformer) c.api.performer(path, page, s) else c.api.channel(path, s, page)
+                if (page == 1) { _header.value = LoadState(ch); c.avatars.put(ch.path, ch.avatarUrl) }
+                ch.videos ?: com.pornhub.android.extractor.model.Page(emptyList(), page, null)
+            }
+        }.cachedIn(viewModelScope)
+    }
+
+    /** A pornstar's own uploads (`/videos/upload`), for the Uploads tab. */
+    val uploads: Flow<PagingData<VideoSummary>> by lazy {
+        sitePager(c::report) { page -> c.api.profileUploads(path, page) }.cachedIn(viewModelScope)
+    }
+
+    /** The GIFs tab of a model or pornstar. */
+    val gifs: Flow<PagingData<com.pornhub.android.extractor.model.GifSummary>> by lazy {
+        sitePager(c::report) { page -> c.api.profileGifs(path, page) }.cachedIn(viewModelScope)
+    }
+
+    fun init(path: String, performer: Boolean = false) { this.path = path; isPerformer = performer }
+    fun setSort(s: ChannelSort) { _sort.value = s }
+
+    fun toggleSubscribe() {
+        val ch = _header.value.data ?: return
+        viewModelScope.launch {
+            // Uses the button's own subscribe URLs when the page has them (channels, pornstars, models).
+            runCatching { withContext(Dispatchers.IO) { c.api.setSubscribed(ch, !ch.subscribed) } }
+                .onSuccess { _header.value = LoadState(ch.copy(subscribed = !ch.subscribed)) }
+                .onFailure { c.report(it); _header.value = _header.value.copy(error = it) }
+        }
+    }
+}
+
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+class SearchViewModel(app: Application) : SiteViewModel(app) {
+    val query = MutableStateFlow("")
+    private val _submitted = MutableStateFlow<Pair<String, SearchFilters>?>(null)
+    val submitted: StateFlow<Pair<String, SearchFilters>?> = _submitted.asStateFlow()
+    val filters = MutableStateFlow(SearchFilters())
+    /** The signed-in account's searches (each account keeps its own). */
+    private val owner get() = com.pornhub.android.data.AccountKey.of(c.accounts.active.value)
+    val history = c.settings.searchHistory(owner).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    val suggestions: StateFlow<Suggestions?> = query.debounce(350).distinctUntilChanged().mapLatest { q ->
+        if (q.trim().length < 2) null else runCatching { c.api.suggestions(q.trim()) }.getOrNull()
+    }.stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    val results: Flow<PagingData<VideoSummary>> = _submitted.flatMapLatest { s ->
+        if (s == null) kotlinx.coroutines.flow.flowOf(PagingData.empty())
+        else sitePager(c::report) { page -> c.api.search(s.first, s.second, page) }
+    }.cachedIn(viewModelScope)
+
+    fun submit(q: String = query.value) {
+        val text = q.trim().ifEmpty { return }
+        query.value = text
+        _submitted.value = text to filters.value
+        viewModelScope.launch { c.settings.addSearch(owner, text) }
+    }
+
+    fun applyFilters(f: SearchFilters) {
+        filters.value = f
+        _submitted.value?.let { _submitted.value = it.first to f }
+    }
+
+    fun clearResults() { _submitted.value = null }
+    fun removeHistory(q: String) = viewModelScope.launch { c.settings.removeSearch(owner, q) }
+    fun clearHistory() = viewModelScope.launch { c.settings.clearSearches(owner) }
+}
+
+class PlaylistsViewModel(app: Application) : SiteViewModel(app) {
+    private val _state = MutableStateFlow(LoadState<List<com.pornhub.android.extractor.model.Playlist>>(loading = true))
+    val state: StateFlow<LoadState<List<com.pornhub.android.extractor.model.Playlist>>> = _state.asStateFlow()
+
+    fun load() {
+        _state.value = LoadState(loading = true)
+        viewModelScope.launch {
+            _state.value = runCatching {
+                withContext(Dispatchers.IO) {
+                    val user = c.accounts.active.value ?: c.api.currentUser().username
+                    c.api.playlists(user)
+                }
+            }.fold({ LoadState(it) }, { c.report(it); LoadState(error = it) })
+        }
+    }
+
+    init { load(); warm() }
+
+    /**
+     * Once per app start: fetch Watch later and the first page of Favorites and Liked into the local mirrors,
+     * so the Library's playlist covers and those lists are there before they are opened (and offline).
+     * One request after another, like everything else that talks to the site.
+     */
+    private fun warm() {
+        if (warmed != null && warmed == c.accounts.active.value) return
+        viewModelScope.launch(Dispatchers.IO) {
+            // The active account may not be loaded yet on a cold start: ask the site then, and only count the
+            // warm-up as done once it actually ran.
+            val user = c.accounts.active.value ?: runCatching { c.api.currentUser().username }.getOrNull() ?: return@launch
+            if (warmed == user) return@launch
+            warmed = user
+            runCatching { c.sync.mirrorWatchLater(c.api.watchLaterVideos().items) }.onFailure { com.pornhub.android.data.AppLog.w("warm", "watch later", it) }
+            runCatching { c.sync.mirrorFavourites(1, c.api.favorites(user, 1).items) }.onFailure { com.pornhub.android.data.AppLog.w("warm", "favorites", it) }
+            runCatching { c.sync.mirrorLiked(1, c.api.likedVideos(1).items) }.onFailure { com.pornhub.android.data.AppLog.w("warm", "liked", it) }
+        }
+    }
+
+    /** The account whose lists were fetched this app start (each account gets its own warm-up). */
+    private companion object { @Volatile var warmed: String? = null }
+}

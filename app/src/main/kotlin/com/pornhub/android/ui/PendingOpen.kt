@@ -1,0 +1,13 @@
+package com.pornhub.android.ui
+
+import com.pornhub.android.extractor.SiteLink
+
+/** Something to show as soon as the app is past the lock, the age gate and login. */
+sealed interface PendingOpen {
+    /** A site link from another app. */
+    data class Link(val link: SiteLink) : PendingOpen
+    /** A site link the app has no page for; offered to the browser. */
+    data class Unsupported(val url: String) : PendingOpen
+    /** From a download notification; [playId] = the finished download to play. */
+    data class Downloads(val playId: String?) : PendingOpen
+}

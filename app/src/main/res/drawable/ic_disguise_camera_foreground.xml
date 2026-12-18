@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Disguise icon (camera), foreground. Original drawing for the app's disguise mode. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFECEFF1" android:pathData="M43,31 H57 A3,3 0 0 1 60,34 V38 A3,3 0 0 1 57,41 H43 A3,3 0 0 1 40,38 V34 A3,3 0 0 1 43,31 Z" />
+    <path android:fillColor="#FFECEFF1" android:pathData="M32,38 H76 A8,8 0 0 1 84,46 V70 A8,8 0 0 1 76,78 H32 A8,8 0 0 1 24,70 V46 A8,8 0 0 1 32,38 Z" />
+    <path android:fillColor="#FF263238" android:pathData="M40,58 A14,14 0 1 0 68,58 A14,14 0 1 0 40,58 Z" />
+    <path android:fillColor="#FFFF9000" android:pathData="M46,58 A8,8 0 1 0 62,58 A8,8 0 1 0 46,58 Z" />
+    <path android:fillColor="#FF263238" android:pathData="M72.5,46 A2.5,2.5 0 1 0 77.5,46 A2.5,2.5 0 1 0 72.5,46 Z" />
+</vector>

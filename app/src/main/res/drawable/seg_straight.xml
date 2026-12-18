@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Straight: linked male and female symbols (tools/make_segment_icons.py) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M5.60,14.20 a4.0,4.0 0 1,0 8.00,0 a4.0,4.0 0 1,0 -8.00,0" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M6.77,17.03 L4.37,19.43 M7.05,19.86 L3.94,16.75" />
+    <path android:strokeColor="#FFFF9000" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M10.40,9.80 a4.0,4.0 0 1,0 8.00,0 a4.0,4.0 0 1,0 -8.00,0" />
+    <path android:strokeColor="#FFFF9000" android:strokeWidth="1.9" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" android:pathData="M17.23,6.97 L19.63,4.57 M19.63,4.57 L17.04,4.79 M19.63,4.57 L19.41,7.16" />
+</vector>

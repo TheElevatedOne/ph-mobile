@@ -1,0 +1,473 @@
+package com.pornhub.android.ui.components
+
+import android.content.Context
+import android.content.Intent
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.pornhub.android.ui.theme.ThumbShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import com.pornhub.android.ui.theme.Accent
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import coil3.compose.AsyncImage
+import com.pornhub.android.container
+import com.pornhub.android.data.PreviewMode
+import com.pornhub.android.data.Settings
+import com.pornhub.android.extractor.ExtractorException
+import com.pornhub.android.extractor.model.VideoSummary
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * YouTube-style feed: full-width cards on phones (adaptive grid on wide screens), paging, error/retry,
+ * hold-to-preview and autoplay-on-scroll previews.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun VideoGrid(
+    items: LazyPagingItems<VideoSummary>,
+    settings: Settings,
+    onOpen: (VideoSummary) -> Unit,
+    modifier: Modifier = Modifier,
+    state: LazyGridState = rememberLazyGridState(),
+    /** Library-style rows (thumbnail left) instead of full-width feed cards. */
+    compact: Boolean = false,
+    header: (@Composable () -> Unit)? = null,
+    /** Extra trailing control on compact rows (e.g. a playlist's "remove" menu). */
+    rowTrailing: (@Composable (VideoSummary) -> Unit)? = null,
+    /** View keys removed locally (not yet reflected by the site's list). */
+    hidden: Set<String> = emptySet(),
+) {
+    val previews = LocalContext.current.container.previews
+
+    if (settings.previewMode == PreviewMode.AUTOPLAY_ON_SCROLL) {
+        LaunchedEffect(state, items.itemCount) {
+            snapshotFlow { state.isScrollInProgress }.distinctUntilChanged().filter { !it }.collect {
+                delay(250)
+                val info = state.layoutInfo
+                val target = info.visibleItemsInfo.firstOrNull { it.offset.y >= info.viewportStartOffset && (it.key as? String)?.contains('#') == true }
+                val video = (target?.key as? String)?.substringBefore('#')?.let { k -> items.itemSnapshotList.items.firstOrNull { it.viewKey == k } }
+                val url = video?.previewUrl
+                if (video != null && url != null) previews.play(video.viewKey, url, settings.wifiOnlyPreviews) else previews.stop()
+            }
+        }
+    }
+
+    // Pull down to reload, like YouTube's feeds.
+    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+        isRefreshing = items.loadState.refresh is LoadState.Loading && items.itemCount > 0,
+        onRefresh = { items.refresh() },
+        modifier = modifier.fillMaxSize(),
+    ) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = if (compact) 480.dp else 340.dp),
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 16.dp),
+    ) {
+        if (header != null) item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
+        val refresh = items.loadState.refresh
+        if (refresh is LoadState.Error && items.itemCount == 0) {
+            item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(refresh.error) { items.retry() } }
+        }
+        if (refresh is LoadState.NotLoading && items.itemCount == 0 && refresh.endOfPaginationReached) {
+            item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox("Nothing here.") }
+        }
+        // The site can repeat a video on the next page, so keys include the index (duplicate keys crash the grid).
+        items(count = items.itemCount, key = { i -> "${items.peek(i)?.viewKey}#$i" }, contentType = { "video" }) { i ->
+            items[i]?.takeIf { it.viewKey !in hidden }?.let { if (compact) VideoRow(it, onOpen, trailing = rowTrailing?.let { t -> { t(it) } }) else VideoCard(it, settings, onOpen) }
+        }
+        when (val append = items.loadState.append) {
+            is LoadState.Loading -> item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
+            is LoadState.Error -> item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(append.error) { items.retry() } }
+            else -> Unit
+        }
+        if (refresh is LoadState.Loading && items.itemCount == 0) {
+            // Grey placeholder cards while the first page loads, like YouTube.
+            items(if (compact) 8 else 3, key = { "skeleton$it" }) { SkeletonCard(compact) }
+        }
+    }
+    }
+}
+
+/** Opens an uploader's page; provided by AppRoot so every video card's avatar and name lead there. */
+val LocalOpenUploader = androidx.compose.runtime.staticCompositionLocalOf<((com.pornhub.android.extractor.model.UploaderRef) -> Unit)?> { null }
+
+/** Full-width card: thumbnail (with hold-to-preview), then avatar · title · meta · overflow menu. */
+@OptIn(UnstableApi::class)
+@Composable
+fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) -> Unit, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val c = context.container
+    val previews = c.previews
+    val active by previews.activeKey.collectAsState()
+    val haptics = LocalHapticFeedback.current
+    // A deliberate hold (at least 600 ms), not a finger resting while the list flings.
+    val holdMs = maxOf(LocalViewConfiguration.current.longPressTimeoutMillis, 600L)
+    val scope = rememberCoroutineScope()
+    val isActive = active == video.viewKey
+    var menu by remember { mutableStateOf(false) }
+    DisposableEffect(video.viewKey) { onDispose { previews.stop(video.viewKey) } }
+
+    Column(modifier.fillMaxWidth()) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .background(Color(0xFF111111))
+                .pointerInput(video.viewKey, settings.previewMode, settings.wifiOnlyPreviews) {
+                    // Tap = open. Hold = muted looping preview until release.
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false)
+                        // waitForUpOrCancellation() also returns null when the list starts scrolling (it takes the
+                        // pointer). That is not a hold: only a real timeout with the finger still down starts the preview.
+                        var scrolled = false
+                        val up = withTimeoutOrNull(holdMs) { waitForUpOrCancellation().also { if (it == null) scrolled = true } }
+                        if (scrolled) return@awaitEachGesture
+                        if (up != null) {
+                            up.consume()
+                            onOpen(video)
+                            return@awaitEachGesture
+                        }
+                        val url = video.previewUrl
+                        if (settings.previewMode == PreviewMode.HOLD && url != null) {
+                            if (previews.play(video.viewKey, url, settings.wifiOnlyPreviews)) {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            }
+                            waitForUpOrCancellation()?.consume()
+                            scope.launch { previews.stop(video.viewKey) }
+                        } else {
+                            waitForUpOrCancellation()
+                        }
+                    }
+                },
+        ) {
+            AsyncImage(model = thumbModel(video.viewKey, video.thumbnailUrl), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (isActive) {
+                ContentFrame(player = previews.player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Crop)
+            }
+            WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart))
+            video.durationSeconds?.let {
+                Text(
+                    formatDuration(it.toLong()),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xCC000000)).padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+        }
+        Row(Modifier.fillMaxWidth().clickable { onOpen(video) }.padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.Top) {
+            // Avatars remembered from video/channel pages (lists don't carry them).
+            val avatars by c.avatars.map.collectAsState()
+            val avatar = c.avatars.get(video.uploader?.path).takeIf { avatars.isNotEmpty() }
+            if (avatar == null) LaunchedEffect(video.uploader?.path) { c.avatars.want(video.uploader?.path) }
+            val openUploader = LocalOpenUploader.current
+            val uploaderClick = video.uploader?.takeIf { it.path != null && openUploader != null }?.let { u -> { openUploader!!(u) } }
+            Box(if (uploaderClick != null) Modifier.clip(CircleShape).clickable(onClick = uploaderClick) else Modifier) {
+                InitialAvatar(video.uploader?.name ?: video.title, 36.dp, avatar)
+            }
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    video.uploader?.let { u ->
+                        Text(u.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false).then(if (uploaderClick != null) Modifier.clickable(onClick = uploaderClick) else Modifier))
+                        UploaderBadges(u)
+                    }
+                    video.views?.let {
+                        Text((if (video.uploader != null) " · " else "") + "${formatCount(it)} views", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
+                }
+            }
+            Box {
+                var saving by remember { mutableStateOf(false) }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    video.id?.let { id ->
+                        DropdownMenuItem(text = { Text("Save to Watch later") }, onClick = {
+                            menu = false
+                            // Local-first: saved at once, synced to the site in the background.
+                            c.sync.setWatchLater(video, true)
+                            c.playback.message("Saved to Watch later")
+                        })
+                    }
+                    DropdownMenuItem(text = { Text("Save to playlist") }, onClick = { menu = false; saving = true })
+                    DropdownMenuItem(text = { Text("Download") }, onClick = { menu = false; c.playback.download(video) })
+                    DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
+                    DropdownMenuItem(text = { Text("Copy link") }, onClick = {
+                        menu = false
+                        val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                        cm?.setPrimaryClip(android.content.ClipData.newPlainText(video.title, videoUrl(video.viewKey)))
+                        c.playback.message("Link copied")
+                    })
+                }
+                if (saving) com.pornhub.android.video.SaveToPlaylistFlow(video) { saving = false }
+            }
+        }
+    }
+}
+
+/** Library/channel-list row: rounded 16:9 thumbnail on the left, title and meta on the right. */
+@Composable
+fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
+    Row(modifier.fillMaxWidth().clickable { onOpen(video) }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.size(width = 168.dp, height = 94.dp).clip(ThumbShape).background(Color(0xFF111111))) {
+            AsyncImage(thumbModel(video.viewKey, video.thumbnailUrl), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart))
+            video.durationSeconds?.let {
+                Text(formatDuration(it.toLong()), color = Color.White, style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xCC000000)).padding(horizontal = 4.dp))
+            }
+        }
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            video.uploader?.let {
+                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    UploaderBadges(it)
+                }
+            }
+            video.views?.let { Text("${formatCount(it)} views", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        trailing?.invoke()
+    }
+}
+
+/** Blue check for verified uploaders; a small camera for professional ones (channels and pornstars, not amateur models). */
+@Composable
+fun UploaderBadges(u: com.pornhub.android.extractor.model.UploaderRef, size: androidx.compose.ui.unit.Dp = 14.dp) {
+    if (u.verified) Icon(Icons.Default.Verified, "Verified", Modifier.padding(start = 3.dp).size(size), tint = Color(0xFF3EA6FF))
+    if (u.type == com.pornhub.android.extractor.model.UploaderType.CHANNEL || u.type == com.pornhub.android.extractor.model.UploaderType.PORNSTAR) {
+        Icon(Icons.Default.Videocam, "Professional studio or pornstar", Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Round avatar with the first letter, for list items (the site gives no avatar there). */
+@Composable
+fun InitialAvatar(name: String, size: androidx.compose.ui.unit.Dp, imageUrl: String? = null) {
+    Box(Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        if (imageUrl != null) {
+            AsyncImage(imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        } else {
+            Text(name.trim().take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+fun videoUrl(viewKey: String) = "https://www.pornhub.com/view_video.php?viewkey=$viewKey"
+
+fun shareVideo(context: Context, viewKey: String, title: String) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, videoUrl(viewKey))
+    context.startActivity(Intent.createChooser(send, "Share video").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+}
+
+@Composable
+fun LoadingBox(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+}
+
+@Composable
+fun EmptyBox(text: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun ErrorBox(error: Throwable, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
+    Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(errorMessage(error), color = MaterialTheme.colorScheme.error)
+        if (onRetry != null && error !is ExtractorException.Unsupported) {
+            Button(border = com.pornhub.android.ui.theme.accentBorder(), colors = com.pornhub.android.ui.theme.accentButtonColors(), onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text("Retry") }
+        }
+    }
+}
+
+fun errorMessage(e: Throwable): String = when (e) {
+    is ExtractorException.RateLimited -> "The site is rate limiting us. Wait a minute and retry."
+    is ExtractorException.SessionExpired -> "Your session expired. Please sign in again."
+    is ExtractorException.NotLoggedIn -> "Please sign in."
+    is ExtractorException.GeoBlocked -> e.message ?: "Not available in your region."
+    is ExtractorException.NotFound -> "This page no longer exists."
+    is ExtractorException.PaidContent -> "This is paid content and is hidden in this app."
+    is ExtractorException.ParseFailure -> "The site changed (${e.page}). The app needs an update."
+    is ExtractorException.Unsupported -> e.message ?: "Not supported yet."
+    // Name the cause (timeout, reset, DNS…): "check your connection" alone hid real site/connection problems.
+    is ExtractorException.Network -> "Network error (${networkCause(e)}). Pull down or retry."
+    is ExtractorException.ActionFailed -> e.message ?: "The site refused the action."
+    is ExtractorException.Http -> "The site answered HTTP ${e.code}."
+    else -> e.message ?: e.javaClass.simpleName
+}
+
+private fun networkCause(e: Throwable): String {
+    val root = generateSequence(e.cause ?: e) { it.cause }.last()
+    return when (root) {
+        is java.net.SocketTimeoutException -> "timed out"
+        is java.net.UnknownHostException -> "no DNS / offline"
+        is java.net.ConnectException -> "could not connect"
+        is javax.net.ssl.SSLException -> "TLS: ${root.message?.take(60)}"
+        else -> "${root.javaClass.simpleName}: ${root.message?.take(80) ?: ""}".trimEnd(':', ' ')
+    }
+}
+
+fun formatDuration(totalSeconds: Long): String {
+    val h = totalSeconds / 3600
+    val m = (totalSeconds % 3600) / 60
+    val s = totalSeconds % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
+}
+
+fun formatCount(n: Long): String = when {
+    n >= 1_000_000_000 -> "%.1fB".format(n / 1e9)
+    n >= 1_000_000 -> "%.1fM".format(n / 1e6)
+    n >= 1_000 -> "%.1fK".format(n / 1e3)
+    else -> n.toString()
+}
+
+/** YouTube's progress line under thumbnails of partly watched videos (local history only). */
+@Composable
+fun WatchProgress(viewKey: String, modifier: Modifier = Modifier) {
+    val history by LocalContext.current.container.library.history.collectAsState()
+    val fraction = remember(history, viewKey) {
+        history.firstOrNull { it.video.viewKey == viewKey }
+            ?.takeIf { it.durationMs > 0 && it.positionMs > 0 }
+            ?.let { (it.positionMs.toFloat() / it.durationMs).coerceIn(0f, 1f) }
+    } ?: return
+    Box(modifier.fillMaxWidth().height(3.dp).background(Color(0x66FFFFFF))) {
+        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(Accent))
+    }
+}
+
+/** Loading placeholder shaped like a feed card (or a compact row). */
+@Composable
+fun SkeletonCard(compact: Boolean) {
+    val fill = MaterialTheme.colorScheme.surfaceContainerHigh
+    if (compact) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
+            Box(Modifier.size(width = 168.dp, height = 94.dp).clip(ThumbShape).background(fill))
+            Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(4.dp)).background(fill))
+                Box(Modifier.fillMaxWidth(0.6f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(fill))
+            }
+        }
+    } else {
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(fill))
+            Row(Modifier.padding(12.dp)) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(fill))
+                Column(Modifier.weight(1f).padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.fillMaxWidth(0.9f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(fill))
+                    Box(Modifier.fillMaxWidth(0.5f).height(12.dp).clip(RoundedCornerShape(4.dp)).background(fill))
+                }
+            }
+        }
+    }
+}
+
+/** What a card shows: the mid-video frame for watched videos, else the site's thumbnail. */
+@Composable
+fun thumbModel(viewKey: String, url: String?): Any? {
+    val frames = LocalContext.current.container.frames
+    val have by frames.have.collectAsState()
+    return if (viewKey in have) frames.file(viewKey) ?: url else url
+}
+
+/** Video page placeholder while its details load: title, channel row, action pills, comments box, next videos. */
+@Composable
+fun VideoPageSkeleton(title: String?, wide: Boolean = false) {
+    val fill = MaterialTheme.colorScheme.surfaceContainerHigh
+    val bar = RoundedCornerShape(4.dp)
+    Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!title.isNullOrBlank()) {
+                androidx.compose.material3.Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            } else {
+                Box(Modifier.fillMaxWidth(0.9f).height(18.dp).clip(bar).background(fill))
+            }
+            Box(Modifier.fillMaxWidth(0.55f).height(12.dp).clip(bar).background(fill))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(fill))
+            Box(Modifier.padding(start = 12.dp).width(110.dp).height(14.dp).clip(bar).background(fill))
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.size(width = 96.dp, height = 36.dp).clip(CircleShape).background(fill))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(110, 80, 110, 90).forEach { w -> Box(Modifier.size(width = w.dp, height = 36.dp).clip(CircleShape).background(fill)) }
+        }
+        Box(Modifier.padding(12.dp).fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(fill))
+        repeat(if (wide) 4 else 2) { SkeletonCard(compact = wide) }
+    }
+}

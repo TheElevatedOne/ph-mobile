@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: the "PH" tile from ph_logo.xml in one colour, letters cut out (the system tints it). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="2400" android:viewportHeight="2400">
+    <group android:translateX="200" android:translateY="200">
+        <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+            android:pathData="M340,0 H1660 A340,340 0 0 1 2000,340 V1660 A340,340 0 0 1 1660,2000 H340 A340,340 0 0 1 0,1660 V340 A340,340 0 0 1 340,0 Z M109,492 H627 A315.5,315.5 0 0 1 627,1123 H321 V1501 H109 Z M321,671 V947 H576 A138,138 0 0 0 576,671 Z M1019,492 H1237 V890 H1677 V492 H1894 V1501 H1677 V1061 H1237 V1501 H1019 Z" />
+    </group>
+</vector>

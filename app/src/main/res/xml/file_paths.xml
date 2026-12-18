@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Downloads live in the app's external Movies folder (DownloadRepository); only that folder is shared. -->
+<paths>
+    <external-files-path name="downloads" path="Movies/" />
+    <files-path name="downloads_internal" path="downloads/" />
+    <files-path name="logs" path="logs/" />
+</paths>

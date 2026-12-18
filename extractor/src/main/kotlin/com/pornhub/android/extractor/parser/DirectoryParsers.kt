@@ -1,0 +1,154 @@
+package com.pornhub.android.extractor.parser
+
+import com.pornhub.android.extractor.ExtractorException
+import com.pornhub.android.extractor.filter.ContentFilter
+import com.pornhub.android.extractor.model.Category
+import com.pornhub.android.extractor.model.Channel
+import com.pornhub.android.extractor.model.CurrentUser
+import com.pornhub.android.extractor.model.Page
+import com.pornhub.android.extractor.model.Performer
+import org.jsoup.nodes.Document
+
+/** `GET /categories` */
+/**
+ * The include filter menu on listing pages (`ul.searchCategoryList li.categoryItem`): `data-value` = id,
+ * `data-name` = slug used in `/video/incategories/…`, label = display name.
+ */
+object FilterCategoriesParser {
+    fun parse(doc: Document): List<com.pornhub.android.extractor.model.FilterCategory> {
+        val items = doc.select("li.categoryItem[data-value][data-name]")
+        if (items.isEmpty()) throw ExtractorException.ParseFailure("browse", "li.categoryItem[data-value][data-name]")
+        return items.mapNotNull { li ->
+            val id = li.attr("data-value").toIntOrNull() ?: return@mapNotNull null
+            val slug = li.attr("data-name").ifBlank { return@mapNotNull null }
+            val name = Text.clean(li.selectFirst("label")?.text()) ?: slug
+            com.pornhub.android.extractor.model.FilterCategory(id, slug, name)
+        }.distinctBy { it.id }.sortedBy { it.name.lowercase() }
+    }
+}
+
+object CategoriesParser {
+    fun parse(doc: Document): List<Category> {
+        val items = doc.select("li.catPic[data-category]")
+        if (items.isEmpty()) throw ExtractorException.ParseFailure("categories", "li.catPic[data-category]")
+        return items.mapNotNull { li ->
+            val a = li.selectFirst(".categoryTitleWrapper a, a[href]") ?: return@mapNotNull null
+            val path = a.attr("href").takeUnless { it.isBlank() || ContentFilter.isExternalUrl(it) } ?: return@mapNotNull null
+            val name = Text.clean(li.selectFirst(".categoryTitleWrapper strong")?.text())
+                ?: Text.clean(li.selectFirst("a[alt]")?.attr("alt"))
+                ?: return@mapNotNull null
+            val img = li.selectFirst("img")
+            Category(
+                id = li.attr("data-category").toIntOrNull(),
+                name = name,
+                path = path,
+                imageUrl = (img?.attr("src")?.takeIf { it.startsWith("http") } ?: img?.attr("data-path"))?.ifEmpty { null },
+                videoCount = Text.parseCount(li.selectFirst(".videoCount var")?.text()),
+            )
+        }.distinctBy { it.path }
+    }
+}
+
+/** `GET /pornstars?page=N` (models and pornstars). */
+object PerformersParser {
+    fun parse(doc: Document, page: Int): Page<Performer> {
+        val list = doc.selectFirst("#popularPornstars, ul.popular-pornstar, #pornstarsSearchResult")
+            ?: throw ExtractorException.ParseFailure("pornstars", "#popularPornstars")
+        val items = list.select("li.performerCard, li.modelLi").mapNotNull { li ->
+            val a = li.selectFirst("a[href]") ?: return@mapNotNull null
+            val path = a.attr("href").takeUnless { ContentFilter.isExternalUrl(it) } ?: return@mapNotNull null
+            val img = li.selectFirst("img")
+            Performer(
+                name = Text.clean(li.selectFirst(".performerCardName, .modelName")?.ownText()?.let { first ->
+                    val last = li.selectFirst(".lastName")?.ownText().orEmpty()
+                    "$first $last"
+                }) ?: Text.clean(img?.attr("alt")) ?: return@mapNotNull null,
+                path = path,
+                imageUrl = img?.attr("src")?.takeIf { it.startsWith("http") } ?: img?.attr("data-thumb_url"),
+                rank = li.selectFirst(".rank_number")?.text()?.trim()?.toIntOrNull(),
+                videoCountText = Text.clean(li.selectFirst(".videosNumber")?.text()),
+                viewsText = Text.clean(li.selectFirst(".viewsNumber")?.text()),
+                verified = li.selectFirst(".verified-icon") != null,
+            )
+        }
+        return Page(items, page, VideoListParser.nextPage(doc, page))
+    }
+}
+
+/** `GET /channels/<slug>` and `/channels/<slug>/videos`. */
+object ChannelParser {
+    fun parse(doc: Document, path: String, page: Int): Channel {
+        val name = Text.clean(doc.selectFirst(".titleWrapper h1")?.ownText())
+            // Plain user profiles (/users/<name>/…): `.profileUserName > a` (captured 2026-12-16).
+            ?: Text.clean(doc.selectFirst(".profileUserName > a")?.text())
+            ?: Text.clean(doc.selectFirst("h1")?.ownText())
+            ?: throw ExtractorException.ParseFailure("channel", ".titleWrapper h1")
+        val btn = doc.selectFirst(".js-channelSubscribe button[data-subscribe-url], button[data-subscribe-url]")
+        val videos = runCatching { VideoListParser.parse(doc, "channel", page) }.getOrNull()
+        return Channel(
+            name = name,
+            path = path.substringBefore("/videos").substringBefore('?'),
+            id = btn?.attr("data-id")?.toLongOrNull(),
+            subscribed = btn?.attr("data-subscribed") == "1",
+            videos = videos,
+            actionToken = Text.queryParam(btn?.attr("data-subscribe-url"), "token"),
+            subscription = SubscriptionParser.parse(btn),
+            avatarUrl = doc.selectFirst("img#getAvatar")?.absUrl("src")?.ifEmpty { null },
+            coverUrl = doc.selectFirst("img#coverPictureDefault")?.absUrl("src")?.ifEmpty { null },
+            subscriberCount = stat(doc, "subscribers"),
+            videoViews = stat(doc, "video views"),
+            about = about(doc, name),
+            facts = doc.select(".infoPiece").mapNotNull { Text.clean(it.text())?.takeIf { t -> ':' in t && t.length < 120 } }.distinct(),
+        )
+    }
+
+    /** `.aboutMeSection` starts with an "About <name>" heading; channels have `.cdescriptions`. Links are left as text. */
+    private fun about(doc: Document, name: String): String? {
+        val bio = doc.selectFirst("section.aboutMeSection, .aboutMeSection")?.let { sec ->
+            sec.select("script, style, .title, h2, h3").remove()
+            Text.clean(sec.text())?.removePrefix("About $name")?.trim()
+        } ?: Text.clean(doc.selectFirst(".cdescriptions")?.text())
+        return bio?.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * Exact counts. Channels: `#stats .info` = `602,206,754 <br><span>VIDEO VIEWS</span>`;
+     * pornstars/models: `.infoBox[data-title="Subscribers: 1,334,022"]`.
+     */
+    private fun stat(doc: Document, label: String): Long? {
+        doc.select("#stats .info").firstOrNull { it.selectFirst("span")?.text().equals(label, true) }
+            ?.ownText()?.filter(Char::isDigit)?.toLongOrNull()?.let { return it }
+        doc.select(".infoBox[data-title]").firstOrNull { it.attr("data-title").startsWith(label, true) }
+            ?.attr("data-title")?.substringAfter(':')?.filter(Char::isDigit)?.toLongOrNull()?.let { return it }
+        // User profiles: `.subViewsInfoContainer a[href$=/subscribers] .number`.
+        if (label.equals("subscribers", true)) return doc.selectFirst(".subViewsInfoContainer a[href$=/subscribers] .number")
+            ?.text()?.filter(Char::isDigit)?.toLongOrNull()
+        return null
+    }
+}
+
+/** `button[data-subscribe-url]` on channel and video pages. */
+object SubscriptionParser {
+    fun parse(btn: org.jsoup.nodes.Element?): com.pornhub.android.extractor.model.Subscription? {
+        btn ?: return null
+        val sub = btn.attr("data-subscribe-url").ifEmpty { return null }
+        val unsub = btn.attr("data-unsubscribe-url").ifEmpty { return null }
+        if (ContentFilter.isExternalUrl(sub) || ContentFilter.isExternalUrl(unsub)) return null
+        return com.pornhub.android.extractor.model.Subscription(
+            id = btn.attr("data-id").toLongOrNull() ?: return null,
+            subscribed = btn.attr("data-subscribed") == "1",
+            subscribeUrl = sub,
+            unsubscribeUrl = unsub,
+        )
+    }
+}
+
+/** Logged-in user from the header profile menu. */
+object CurrentUserParser {
+    fun parse(doc: Document): CurrentUser? {
+        val a = doc.selectFirst("#profileMenuDropdownScroll a.username[href^=/users/], a.username[href^=/users/]") ?: return null
+        val path = a.attr("href")
+        val name = Text.clean(a.selectFirst(".js_userName")?.text()) ?: path.removePrefix("/users/").substringBefore('/')
+        return CurrentUser(name, path)
+    }
+}

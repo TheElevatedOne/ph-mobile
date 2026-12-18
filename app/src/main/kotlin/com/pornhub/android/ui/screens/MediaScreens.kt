@@ -1,0 +1,791 @@
+package com.pornhub.android.ui.screens
+
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Tag
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ViewComfy
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.compose.ContentFrame
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
+import androidx.paging.LoadState as PagingLoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import coil3.compose.AsyncImage
+import com.pornhub.android.container
+import com.pornhub.android.ui.components.EmptyBox
+import com.pornhub.android.ui.components.ErrorBox
+import com.pornhub.android.ui.components.LoadingBox
+import com.pornhub.android.ui.components.formatCount
+import com.pornhub.android.ui.theme.Accent
+import com.pornhub.android.ui.theme.accentOutline
+import com.pornhub.android.ui.theme.ThumbShape
+import com.pornhub.android.extractor.model.AlbumSort
+import com.pornhub.android.extractor.model.AlbumSummary
+import com.pornhub.android.extractor.model.GifSort
+import com.pornhub.android.extractor.model.GifSummary
+import com.pornhub.android.extractor.model.PhotoSummary
+import com.pornhub.android.extractor.model.Short
+import com.pornhub.android.extractor.model.StreamFormat
+import com.pornhub.android.extractor.model.UploaderRef
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import androidx.compose.foundation.layout.systemGestures
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+
+// ---------------------------------------------------------------- shared bits
+
+/** One ExoPlayer for a looping clip (GIFs, Shorts). Released with the composable. */
+@OptIn(UnstableApi::class)
+@Composable
+private fun rememberLoopPlayer(muted: Boolean): ExoPlayer {
+    val context = LocalContext.current
+    val c = context.container
+    val player = remember {
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(DefaultDataSource.Factory(context, OkHttpDataSource.Factory(c.mediaClient))))
+            .build().apply {
+                repeatMode = Player.REPEAT_MODE_ONE
+                volume = if (muted) 0f else 1f
+                playWhenReady = true
+            }
+    }
+    DisposableEffect(player) { onDispose { player.release() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { player.pause() }
+    return player
+}
+
+@Composable
+private fun SearchAndSort(
+    hint: String,
+    query: String,
+    onQuery: (String) -> Unit,
+    sorts: List<String>,
+    selected: Int,
+    onSort: (Int) -> Unit,
+) {
+    var text by rememberSaveable(query) { mutableStateOf(query) }
+    val focus = LocalFocusManager.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        OutlinedTextField(
+            value = text, onValueChange = { text = it }, singleLine = true,
+            placeholder = { Text(hint) },
+            leadingIcon = { Icon(Icons.Default.Search, null) },
+            trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = ""; onQuery("") }) { Icon(Icons.Default.Close, "Clear") } },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { onQuery(text.trim()); focus.clearFocus() }),
+            shape = CircleShape,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            sorts.forEachIndexed { i, label ->
+                FilterChip(
+                    selected = selected == i, onClick = { onSort(i) }, label = { Text(label) }, border = null,
+                    colors = com.pornhub.android.ui.theme.tabChipColors(),
+                )
+            }
+        }
+    }
+}
+
+/** Error / loading / empty rows shared by the paged grids. */
+internal fun <T : Any> LazyGridScope.pagingStates(items: LazyPagingItems<T>, empty: String) {
+    (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
+        item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
+    }
+    if (items.loadState.refresh is PagingLoadState.NotLoading && items.itemCount == 0) {
+        item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(empty) }
+    }
+    if (items.loadState.append is PagingLoadState.Loading || items.loadState.refresh is PagingLoadState.Loading) {
+        item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
+    }
+}
+
+@Composable
+private fun ActionPill(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
+    Row(
+        Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, Modifier.size(18.dp), tint = if (active) Accent else MaterialTheme.colorScheme.onSurface)
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
+    }
+}
+
+@Composable
+private fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) {
+    if (tags.isEmpty()) return
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tags.forEach { (label, term) ->
+            AssistChip(onClick = { onTag(term) }, label = { Text("#$label") }, border = null,
+                colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh))
+        }
+    }
+}
+
+@Composable
+private fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
+    u ?: return
+    Row(
+        // Channels, models and pornstars have pages in the app; plain user profiles don't.
+        Modifier.fillMaxWidth().clickable(enabled = u.path?.startsWith("/users/") == false) { onUploader(u) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        com.pornhub.android.ui.components.InitialAvatar(u.name, 32.dp)
+        Text(u.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+    }
+}
+
+// ---------------------------------------------------------------- GIFs
+
+private val GIF_SORTS = listOf(GifSort.NEWEST to "Newest", GifSort.MOST_VIEWED to "Most viewed", GifSort.TOP_RATED to "Top rated")
+
+/** Explore → GIFs: search box, sort chips, grid. With [initialQuery] it is a search result page (tags). */
+@Composable
+fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
+    val vm: MediaListViewModel = viewModel(key = "gifs:${initialQuery.orEmpty()}")
+    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
+    var sort by rememberSaveable { mutableStateOf(0) }
+    val items = vm.gifs(GIF_SORTS[sort].first, query.ifBlank { null }).collectAsLazyPagingItems()
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            // The site's GIF search has no sort; the chips apply to the directory only.
+            SearchAndSort("Search GIFs", query, { query = it }, if (query.isBlank()) GIF_SORTS.map { it.second } else emptyList(), sort) { sort = it }
+        }
+        items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
+            val g = items[i] ?: return@items
+            GifTile(g) { onGif(g) }
+        }
+        pagingStates(items, "No GIFs found.")
+    }
+}
+
+@Composable
+internal fun GifTile(g: GifSummary, onClick: () -> Unit) {
+    Column(Modifier.clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(ThumbShape).background(Color(0xFF111111))) {
+            AsyncImage(g.posterUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Text("GIF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xCC000000), ThumbShape).padding(horizontal = 5.dp, vertical = 1.dp))
+        }
+        if (g.title.isNotBlank()) Text(g.title, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+fun GifScreen(
+    id: Long,
+    onGif: (GifSummary) -> Unit,
+    onSearch: (String) -> Unit,
+    onVideo: (viewKey: String, title: String) -> Unit,
+    onUploader: (UploaderRef) -> Unit,
+) {
+    val vm: GifViewModel = viewModel(key = "gif:$id")
+    LaunchedEffect(id) { vm.load(id) }
+    val state by vm.state.collectAsState()
+    val vote by vm.vote.collectAsState()
+    val g = state.data
+    when {
+        g == null && state.error != null -> ErrorBox(state.error!!) { vm.load(id, force = true) }
+        g == null -> LoadingBox()
+        else -> LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(bottom = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val player = rememberLoopPlayer(muted = true)
+                    LaunchedEffect(g.mp4Url, g.webmUrl) {
+                        (g.mp4Url ?: g.webmUrl)?.let { player.setMediaItem(MediaItem.fromUri(it)); player.prepare(); player.play() }
+                    }
+                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+                        AsyncImage(g.posterUrl, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                        ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
+                    }
+                    Text(g.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
+                    val stats = listOfNotNull(g.views?.let { "${formatCount(it)} views" }, g.ratingPercent?.let { "$it% liked" }, g.addedText).joinToString(" · ")
+                    if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
+                        ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
+                        ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (g.isFavourite) "Favorite" else "Add to favorites", g.isFavourite) { vm.toggleFavourite() }
+                    }
+                    g.sourceVideo?.let { src ->
+                        val vkey = com.pornhub.android.extractor.parser.viewKeyOf(src.path)
+                        Row(
+                            Modifier.fillMaxWidth().clickable(enabled = vkey != null) { vkey?.let { onVideo(it, src.name) } }.padding(horizontal = 16.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Default.SmartDisplay, null, tint = Accent)
+                            Column(Modifier.padding(start = 10.dp)) {
+                                Text("From the video" + (g.sourceTimestamp?.let { " at $it" } ?: ""), style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(src.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                    UploaderLine(g.creator, onUploader)
+                    TagChips(g.tags.map { it.name to it.path }, onSearch)
+                    if (g.related.isNotEmpty()) Text("Related GIFs", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(start = 16.dp, top = 8.dp))
+                }
+            }
+            items(g.related, key = { "rel${it.id}" }) { r -> Box(Modifier.padding(horizontal = 4.dp)) { GifTile(r) { onGif(r) } } }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Photos
+
+private val ALBUM_SORTS = listOf(AlbumSort.FEATURED to "Featured", AlbumSort.MOST_RECENT to "Newest", AlbumSort.MOST_VIEWED to "Most viewed", AlbumSort.TOP_RATED to "Top rated")
+
+@Composable
+fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
+    val vm: MediaListViewModel = viewModel(key = "albums:${initialQuery.orEmpty()}")
+    var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
+    var sort by rememberSaveable { mutableStateOf(0) }
+    val items = vm.albums(ALBUM_SORTS[sort].first, query.ifBlank { null }).collectAsLazyPagingItems()
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            SearchAndSort("Search photos", query, { query = it }, ALBUM_SORTS.map { it.second }, sort) { sort = it }
+        }
+        items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
+            val a = items[i] ?: return@items
+            Column(Modifier.clickable { onAlbum(a) }) {
+                Box(Modifier.fillMaxWidth().aspectRatio(4f / 5f).clip(ThumbShape).background(Color(0xFF111111))) {
+                    AsyncImage(a.coverUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    a.photoCount?.let {
+                        Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xCC000000), ThumbShape).padding(horizontal = 5.dp, vertical = 1.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.PhotoLibrary, null, Modifier.size(12.dp), tint = Color.White)
+                            Text(" $it", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                        }
+                    }
+                }
+                Text(a.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                a.ratingPercent?.let { Text("$it% liked", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
+        pagingStates(items, "No albums found.")
+    }
+}
+
+/** What a multi-selection in a photo grid can do. */
+enum class PhotoBulk(val label: String) { ADD_FAVOURITES("Add to favorites"), REMOVE_FAVOURITES("Remove from favorites") }
+
+/**
+ * Photo grid like a phone's gallery: [Settings.photoColumns] per row (1 = a list where each photo keeps its own
+ * aspect ratio, loaded at full size), long-press to start selecting, tap to add / remove, then [bulk] on all of them.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun PhotoGrid(
+    items: LazyPagingItems<PhotoSummary>,
+    empty: String,
+    onPhoto: (PhotoSummary) -> Unit,
+    bulk: PhotoBulk,
+    header: (@Composable () -> Unit)? = null,
+) {
+    val c = LocalContext.current.container
+    val settings by c.settings.settings.collectAsState(initial = com.pornhub.android.data.Settings())
+    val columns = settings.photoColumns
+    val vm: PhotoBulkViewModel = viewModel()
+    val removed by vm.removed.collectAsState()
+    val busy by vm.busy.collectAsState()
+    val full by vm.fullUrls.collectAsState()
+    var selected by remember { mutableStateOf(setOf<Long>()) }
+    val selecting = selected.isNotEmpty()
+    LazyVerticalGrid(GridCells.Fixed(columns), contentPadding = PaddingValues(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column {
+                header?.invoke()
+                if (selecting) Row(
+                    Modifier.fillMaxWidth().padding(4.dp).clip(ThumbShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Default.Close, "Clear selection") }
+                    Text("${selected.size} selected", modifier = Modifier.weight(1f))
+                    androidx.compose.material3.TextButton(enabled = !busy, onClick = {
+                        vm.apply(bulk, selected.toList())
+                        selected = emptySet()
+                    }) { Text(bulk.label) }
+                } else PhotoColumnsPicker(columns) { n -> vm.setColumns(n) }
+                if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
+        items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
+            val p = items[i] ?: return@items
+            if (p.id in removed) return@items
+            val isSel = p.id in selected
+            val click = Modifier.combinedClickable(
+                onClick = { if (selecting) selected = if (isSel) selected - p.id else selected + p.id else onPhoto(p) },
+                onLongClick = { selected = if (isSel) selected - p.id else selected + p.id },
+            )
+            Box {
+                if (columns == 1) {
+                    // A list: the photo at its own aspect ratio, full size once fetched (one page at a time).
+                    LaunchedEffect(p.id) { vm.wantFull(p.id) }
+                    AsyncImage(full[p.id] ?: p.imageUrl, null, contentScale = ContentScale.FillWidth,
+                        modifier = Modifier.fillMaxWidth().clip(ThumbShape).background(Color(0xFF111111)).then(click))
+                } else {
+                    AsyncImage(p.imageUrl, null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(ThumbShape).background(Color(0xFF111111)).then(click))
+                }
+                if (selecting) Box(
+                    Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape)
+                        .background(if (isSel) Accent else Color(0x88000000)),
+                    contentAlignment = Alignment.Center,
+                ) { if (isSel) Icon(Icons.Default.Check, "Selected", Modifier.size(16.dp), tint = Color.Black) }
+            }
+        }
+        pagingStates(items, empty)
+    }
+}
+
+/** 1 / 2 / 3 / 4 photos per row. */
+@Composable
+private fun PhotoColumnsPicker(columns: Int, onPick: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+        Text("Long-press to select", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        listOf(1 to Icons.Default.ViewAgenda, 2 to Icons.Default.GridView, 3 to Icons.Default.Apps, 4 to Icons.Default.ViewComfy).forEach { (n, icon) ->
+            IconButton(onClick = { onPick(n) }) {
+                Icon(icon, if (n == 1) "One per row (list)" else "$n per row", tint = if (n == columns) Accent else MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) -> Unit, onUploader: (UploaderRef) -> Unit) {
+    val vm: AlbumViewModel = viewModel(key = "album:$id")
+    val items = vm.photos(id).collectAsLazyPagingItems()
+    val header by vm.header.collectAsState()
+    PhotoGrid(items, "This album has no photos.", onPhoto, PhotoBulk.ADD_FAVOURITES, header = header.data?.let { a ->
+        {
+            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(a.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp))
+                val stats = listOfNotNull(a.views?.let { "${formatCount(it)} views" }, a.ratingPercent?.let { "$it% liked" }).joinToString(" · ")
+                if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp))
+                UploaderLine(a.owner, onUploader)
+                TagChips(a.tags.map { it.name to it.path }, onSearch)
+            }
+        }
+    })
+}
+
+@Composable
+fun FavouritePhotosScreen(username: String, onPhoto: (PhotoSummary) -> Unit) {
+    val vm: MediaListViewModel = viewModel(key = "favphotos:$username")
+    PhotoGrid(vm.favouritePhotos(username).collectAsLazyPagingItems(), "No favorite photos yet.", onPhoto, PhotoBulk.REMOVE_FAVOURITES)
+}
+
+/** One photo: pinch or double-tap to zoom; the arrows step to the album's previous / next photo. */
+@Composable
+fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (UploaderRef) -> Unit) {
+    val vm: PhotoViewModel = viewModel(key = "photo:$id")
+    var current by rememberSaveable { mutableLongStateOf(id) }
+    LaunchedEffect(current) { vm.load(current) }
+    val state by vm.state.collectAsState()
+    val vote by vm.vote.collectAsState()
+    val p = state.data?.takeIf { it.id == current }
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxWidth().weight(1f).background(Color.Black), contentAlignment = Alignment.Center) {
+            var scale by remember(current) { mutableFloatStateOf(1f) }
+            var offsetX by remember(current) { mutableFloatStateOf(0f) }
+            var offsetY by remember(current) { mutableFloatStateOf(0f) }
+            val zoom = rememberTransformableState { z, pan, _ ->
+                scale = (scale * z).coerceIn(1f, 5f)
+                if (scale > 1f) { offsetX += pan.x; offsetY += pan.y } else { offsetX = 0f; offsetY = 0f }
+            }
+            when {
+                p != null -> AsyncImage(p.imageUrl, p.albumTitle, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                        .pointerInput(current) { detectTapGestures(onDoubleTap = { scale = if (scale > 1f) 1f else 2.5f; offsetX = 0f; offsetY = 0f }) }
+                        .transformable(zoom)
+                        .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offsetX, translationY = offsetY))
+                state.error != null -> ErrorBox(state.error!!) { vm.load(current, force = true) }
+                else -> LoadingBox()
+            }
+            if (p != null && scale == 1f) {
+                p.previousId?.let { prev ->
+                    IconButton(onClick = { current = prev }, modifier = Modifier.align(Alignment.CenterStart).padding(4.dp).background(Color(0x88000000), CircleShape)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Previous photo", tint = Color.White)
+                    }
+                }
+                p.nextId?.let { next ->
+                    IconButton(onClick = { current = next }, modifier = Modifier.align(Alignment.CenterEnd).padding(4.dp).background(Color(0x88000000), CircleShape)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, "Next photo", tint = Color.White)
+                    }
+                }
+            }
+        }
+        p?.let {
+            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                it.albumTitle?.let { t ->
+                    Text("Album: $t", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.clickable(enabled = it.albumId != null) { it.albumId?.let { a -> onAlbum(a, t) } }.padding(horizontal = 16.dp))
+                }
+                val stats = listOfNotNull(it.views?.let { v -> "${formatCount(v)} views" }, it.ratingPercent?.let { r -> "$r% liked" }, it.addedText).joinToString(" · ")
+                if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp))
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
+                    ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
+                    ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (it.isFavourite) "Favorite" else "Add to favorites", it.isFavourite) { vm.toggleFavourite() }
+                }
+                UploaderLine(it.owner, onUploader)
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------- Shorts
+
+/**
+ * Full-height vertical feed. One player follows the page that has settled; other pages show their poster.
+ * Tap pauses / resumes. Tag pills switch to that tag's feed; the chip at the top returns to the main feed.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+fun ShortsScreen(onVideo: (viewKey: String, title: String) -> Unit, onUploader: (path: String, name: String) -> Unit) {
+    val vm: ShortsViewModel = viewModel()
+    val state by vm.state.collectAsState()
+    val context = LocalContext.current
+    val c = context.container
+    // The main video keeps its place but stops talking over the Shorts.
+    LaunchedEffect(Unit) { c.playback.player.pause() }
+    val player = rememberLoopPlayer(muted = false)
+    var paused by remember { mutableStateOf(false) }
+    // Follows Settings → "Mute videos by default" when the feed opens; the speaker button then holds across swipes.
+    var muted by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val raiseSeek = c.settings.settings.collectAsState(initial = com.pornhub.android.data.Settings()).value.raiseSeekBar
+    LaunchedEffect(Unit) { if (muted == null) muted = c.settings.settings.first().muteByDefault }
+    LaunchedEffect(muted) { player.volume = if (muted == true) 0f else 1f }
+
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        when {
+            state.items.isEmpty() && state.error != null -> ErrorBox(state.error!!, Modifier.align(Alignment.Center)) { vm.loadMore() }
+            state.items.isEmpty() && state.loading -> LoadingBox(Modifier.align(Alignment.Center))
+            state.items.isEmpty() -> EmptyBox(if (state.tag != null) "No Shorts tagged \"${state.tag!!.name}\"." else "No Shorts here.", Modifier.align(Alignment.Center))
+            else -> {
+                val pager = rememberPagerState { state.items.size }
+                LaunchedEffect(state.tag) { pager.scrollToPage(0) }
+                // Restarted when a batch is appended: only switch the clip when the Short on screen really changed,
+                // otherwise loading more would replay the one being watched from the start.
+                var playingKey by remember { mutableStateOf<String?>(null) }
+                // When a Short loops it comes back after the site's branded intro, not into it.
+                var introMs by remember { mutableStateOf(0L) }
+                DisposableEffect(player) {
+                    val l = object : Player.Listener {
+                        override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
+                            if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION && introMs > 0 && new.positionMs < introMs) player.seekTo(introMs)
+                        }
+                    }
+                    player.addListener(l)
+                    onDispose { player.removeListener(l) }
+                }
+                LaunchedEffect(pager, state.items) {
+                    snapshotFlow { pager.settledPage }.distinctUntilChanged().collect { page ->
+                        val s = state.items.getOrNull(page) ?: return@collect
+                        if (s.viewKey != playingKey) {
+                            playingKey = s.viewKey
+                            paused = false
+                            introMs = s.introMs
+                            // Like the site: straight into the action, not the opening of the scene.
+                            player.setMediaItem(shortMediaItem(s), s.startMs)
+                            player.prepare()
+                            player.play()
+                        }
+                        if (page >= state.items.size - 3) vm.loadMore()
+                    }
+                }
+                VerticalPager(pager, Modifier.fillMaxSize(), key = { state.items.getOrNull(it)?.viewKey ?: it }) { page ->
+                    val s = state.items.getOrNull(page) ?: return@VerticalPager
+                    // The video and its overlay end above a strip of their own for the seek bar, so the bar never
+                    // runs through the title, tags or buttons, whatever the screen or text size.
+                    var scrubLabel by remember { mutableStateOf<String?>(null) }
+                    Column(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f).fillMaxWidth().pointerInput(page) {
+                            detectTapGestures(onTap = { paused = !paused; if (paused) player.pause() else player.play() })
+                        }) {
+                            AsyncImage(s.posterUrl, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                            if (pager.settledPage == page) {
+                                ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
+                                if (paused) Icon(Icons.Default.PlayArrow, "Paused", Modifier.align(Alignment.Center).size(72.dp), tint = Color(0xCCFFFFFF))
+                            }
+                            ShortOverlay(s,
+                                onLike = { vm.rate(s, true) }, onDislike = { vm.rate(s, false) }, onFavourite = { vm.toggleFavourite(s) },
+                                onFull = { player.pause(); paused = true; onVideo(s.viewKey, s.title) },
+                                onUploader = { s.uploaderPath?.let { p -> player.pause(); paused = true; onUploader(p, s.uploaderName ?: "") } },
+                                onTag = { vm.showTag(it) },
+                                onShare = { com.pornhub.android.ui.components.shareVideo(context, s.viewKey, s.title) },
+                                onSubscribe = { vm.toggleSubscribe(s) })
+                            // Time while dragging: over the video, centred, clear of the right-hand buttons.
+                            scrubLabel?.let {
+                                Text(it, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.align(Alignment.Center).clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                                        .background(Color(0xCC000000)).padding(horizontal = 12.dp, vertical = 6.dp))
+                            }
+                        }
+                        Box(Modifier.fillMaxWidth().background(Color.Black)) {
+                            if (pager.settledPage == page) ShortsSeekBar(player, raiseSeek) { scrubLabel = it }
+                            else Box(Modifier.fillMaxWidth().height(32.dp))
+                        }
+                    }
+                }
+            }
+        }
+        // Tag search (the site has no text search for Shorts): a field over the top of the feed.
+        var searching by remember { mutableStateOf(false) }
+        if (searching) {
+            var text by remember { mutableStateOf("") }
+            val focus = LocalFocusManager.current
+            val requester = remember { androidx.compose.ui.focus.FocusRequester() }
+            LaunchedEffect(Unit) { requester.requestFocus() }
+            OutlinedTextField(
+                value = text, onValueChange = { text = it }, singleLine = true,
+                placeholder = { Text("Tag or category, e.g. blonde") },
+                leadingIcon = { Icon(Icons.Default.Search, null) },
+                trailingIcon = { IconButton(onClick = { searching = false }) { Icon(Icons.Default.Close, "Close search") } },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { vm.search(text); searching = false; focus.clearFocus() }),
+                shape = CircleShape,
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color(0xEE000000), unfocusedContainerColor = Color(0xEE000000),
+                    focusedTextColor = Color.White, unfocusedTextColor = Color.White),
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(8.dp).focusRequester(requester),
+            )
+        } else {
+            // Top row like YouTube Shorts: the tag being shown left, sound and tag search right (the app bar above
+            // already carries the title and the site search).
+            Row(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                val t = state.tag
+                if (t != null) AssistChip(onClick = { vm.showTag(null) }, label = { Text(t.name) },
+                    trailingIcon = { Icon(Icons.Default.Close, "Back to all Shorts", Modifier.size(16.dp)) },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color(0x99303030), labelColor = Color.White, trailingIconContentColor = Color.White),
+                    border = null)
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { muted = muted != true }) {
+                    Icon(if (muted == true) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, if (muted == true) "Unmute" else "Mute", tint = Color.White)
+                }
+                IconButton(onClick = { searching = true }) { Icon(Icons.Default.Tag, "Find Shorts by tag", tint = Color.White) }
+            }
+        }
+    }
+}
+
+/**
+ * The Short's progress along the bottom (like the site): tap or drag to jump; the time shows while dragging.
+ * [raise]: Settings → Gestures → lift it above the system's gesture strip.
+ */
+@Composable
+private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (String?) -> Unit) {
+    var pos by remember { mutableStateOf(0L) }
+    var dur by remember { mutableStateOf(0L) }
+    var scrub by remember { mutableStateOf<Float?>(null) }
+    LaunchedEffect(player) {
+        while (true) {
+            pos = player.currentPosition.coerceAtLeast(0)
+            dur = player.duration.takeIf { it > 0 } ?: 0
+            kotlinx.coroutines.delay(200)
+        }
+    }
+    Box(Modifier.fillMaxWidth().then(
+        if (raise) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemGestures.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)) else Modifier,
+    ).padding(horizontal = 8.dp)) {
+        com.pornhub.android.video.ThinSeekBar(
+            progress = scrub ?: if (dur > 0) pos.toFloat() / dur else 0f,
+            // A small dot always marks the position, like YouTube Shorts.
+            showThumb = true,
+            onScrub = { f ->
+                scrub = f
+                onScrubLabel("${com.pornhub.android.ui.components.formatDuration((f * dur).toLong() / 1000)} / ${com.pornhub.android.ui.components.formatDuration(dur / 1000)}")
+            },
+            onScrubEnd = { scrub?.let { f -> if (dur > 0) player.seekTo((f * dur).toLong()) }; scrub = null; onScrubLabel(null) },
+            modifier = Modifier.padding(bottom = 10.dp),
+        )
+    }
+}
+
+private fun shortMediaItem(s: Short): MediaItem {
+    // Prefer the site's default quality, else the tallest up to 1080p (the clips are portrait).
+    val v = s.streams.firstOrNull { it.isDefault } ?: s.streams.filter { it.height <= 1920 }.maxByOrNull { it.height } ?: s.streams.first()
+    return MediaItem.Builder().setUri(v.url).apply { if (v.format == StreamFormat.HLS) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+}
+
+@Composable
+private fun ShortOverlay(
+    s: Short,
+    onLike: () -> Unit,
+    onDislike: () -> Unit,
+    onFavourite: () -> Unit,
+    onFull: () -> Unit,
+    onUploader: () -> Unit,
+    onTag: (com.pornhub.android.extractor.model.ShortTag) -> Unit,
+    onShare: () -> Unit,
+    onSubscribe: () -> Unit = {},
+) {
+    // YouTube Shorts layout: plain icons with their labels down the right, the uploader and title bottom-left.
+    val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
+    Box(Modifier.fillMaxSize()) {
+        // Shades so the white text and icons stay readable on bright clips.
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(120.dp)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
+        Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            ShortButton(if (s.userVote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((s.likes ?: 0).toLong()), s.userVote == 1, "Like", onLike)
+            ShortButton(if (s.userVote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((s.dislikes ?: 0).toLong()), s.userVote == 0, "Dislike", onDislike)
+            ShortButton(if (s.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Favorite", s.isFavourite, "Favorite", onFavourite)
+            ShortButton(Icons.Filled.Share, "Share", false, "Share", onShare)
+            ShortButton(Icons.Default.SmartDisplay, "Full video", false, "Open as a video", onFull)
+            // The uploader's picture as a small rounded square, like YouTube's sound / remix tile.
+            s.uploaderName?.let { n ->
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Color.White, RoundedCornerShape(8.dp)).clickable(onClick = onUploader)) {
+                    if (s.uploaderAvatar != null) AsyncImage(s.uploaderAvatar, n, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else com.pornhub.android.ui.components.InitialAvatar(n, 40.dp, null)
+                }
+            }
+        }
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            s.uploaderName?.let { n ->
+                Row(Modifier.clip(CircleShape).clickable(onClick = onUploader), verticalAlignment = Alignment.CenterVertically) {
+                    com.pornhub.android.ui.components.InitialAvatar(n, 34.dp, s.uploaderAvatar)
+                    Text(n, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(shadow = shadow), fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 10.dp, end = 6.dp))
+                    // YouTube's Subscribe pill beside the name (white = not subscribed).
+                    if (s.uploaderId != null) Text(
+                        if (s.isSubscribed) "Subscribed" else "Subscribe",
+                        color = if (s.isSubscribed) Color.White else Color.Black,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(start = 4.dp).clip(CircleShape)
+                            .background(if (s.isSubscribed) Color(0x66303030) else Color.White)
+                            .clickable(onClick = onSubscribe).padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+            }
+            Text(s.title, color = Color.White, style = MaterialTheme.typography.bodyMedium.copy(shadow = shadow), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (s.tags.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                s.tags.forEach { t ->
+                    Text(t.name, color = Color.White, style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.clip(CircleShape).background(Color(0x66303030)).clickable { onTag(t) }.padding(horizontal = 12.dp, vertical = 6.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShortButton(icon: ImageVector, label: String, active: Boolean, description: String, onClick: () -> Unit) {
+    val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 2.dp)) {
+        Icon(icon, description, tint = if (active) Accent else Color.White, modifier = Modifier.size(30.dp))
+        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), modifier = Modifier.padding(top = 4.dp))
+    }
+}

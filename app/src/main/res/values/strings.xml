@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Pornhub</string>
+    <!-- Launcher names for disguise mode (Settings → Privacy). -->
+    <string name="disguise_calculator">Calculator</string>
+    <string name="disguise_camera">Camera</string>
+    <string name="disguise_gallery">Gallery</string>
+    <string name="disguise_notes">Notes</string>
+</resources>

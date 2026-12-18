@@ -1,0 +1,276 @@
+package com.pornhub.android
+
+import android.content.Context
+import android.webkit.CookieManager
+import androidx.media3.database.StandaloneDatabaseProvider
+import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
+import androidx.media3.datasource.cache.SimpleCache
+import coil3.ImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import com.pornhub.android.data.AccountStore
+import com.pornhub.android.data.KeystoreCipher
+import com.pornhub.android.data.LocalLibrary
+import com.pornhub.android.data.SettingsRepository
+import com.pornhub.android.preview.PreviewPlayerManager
+import com.pornhub.android.extractor.ExtractorException
+import com.pornhub.android.extractor.PornhubApi
+import com.pornhub.android.extractor.SiteApi
+import com.pornhub.android.extractor.http.HttpConfig
+import com.pornhub.android.extractor.http.HttpEngine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import java.io.File
+
+/** Why the user is looking at the login screen. */
+enum class LoginReason { FIRST_LOGIN, SESSION_EXPIRED, LOGGED_OUT, ADD_ACCOUNT }
+
+/** Manual DI: one instance per process. */
+class AppContainer(private val context: Context) {
+    val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    val settings = SettingsRepository(context)
+    /** PIN / password lock (Settings → Privacy). */
+    val lock = com.pornhub.android.privacy.AppLock(context.filesDir)
+    /** A link or notification waiting to be opened once the lock, age gate and login are out of the way. */
+    val pendingOpen = MutableStateFlow<com.pornhub.android.ui.PendingOpen?>(null)
+    private val cipher = KeystoreCipher()
+    val accounts = AccountStore(context.filesDir, cipher)
+    /** Watch history / Continue watching, kept separately for each account. */
+    val library = LocalLibrary(context.filesDir, appScope, accounts.active.value).also { lib ->
+        appScope.launch { accounts.active.collect { lib.onAccount(it) } }
+    }
+    val avatars = com.pornhub.android.data.AvatarCache(context.filesDir, appScope)
+    /** Export / import of settings, history, local state and (password-encrypted) accounts. */
+    val backup by lazy { com.pornhub.android.data.BackupManager(context, this) }
+    /** Offline-first favourites / Watch later / likes / playlists / subscriptions with a background sync queue. */
+    val sync by lazy {
+        // Demo mode counts as an account so the queue can be exercised against the demo API.
+        com.pornhub.android.data.SyncQueue(context.filesDir, appScope, { api }, { accounts.active.value ?: demoApi?.let { "demo" } }).also { q ->
+            appScope.launch { accounts.active.collect { q.load() } }
+        }
+    }
+
+    val http = HttpEngine(
+        accounts.cookieJar, HttpConfig(),
+        // Request log (method, path, status, time; no query strings, headers or bodies) for diagnosing stalls.
+        baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(com.pornhub.android.data.AppLog.HttpLogger).build(),
+    )
+    private val realApi: SiteApi = PornhubApi(http)
+    @Volatile private var demoApi: SiteApi? = null
+    val api: SiteApi get() = demoApi ?: realApi
+
+    /**
+     * Offline demo data (screenshots, UI testing). Debuggable builds only; the real site is never contacted
+     * and login is skipped.
+     */
+    fun enableDemo() {
+        if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return
+        demoApi = com.pornhub.android.demo.DemoSiteApi(context)
+        _loginReason.value = null
+        sync.load()
+    }
+
+    /** For media: no site cookies, CDN headers the browser sent. Shares the connection pool. */
+    val mediaClient: OkHttpClient = http.client.newBuilder()
+        .cookieJar(okhttp3.CookieJar.NO_COOKIES)
+        .apply { interceptors().clear() }
+        .addInterceptor { chain ->
+            chain.proceed(
+                chain.request().newBuilder()
+                    .header("User-Agent", http.config.userAgent)
+                    .header("Referer", "https://www.pornhub.com/")
+                    .header("Origin", "https://www.pornhub.com")
+                    .build(),
+            )
+        }
+        .build()
+
+    /** Images: ask for formats Android decodes (the CDN serves JPEG XL to browsers that accept it). */
+    private val imageClient: OkHttpClient = mediaClient.newBuilder()
+        .addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().header("Accept", "image/webp,image/jpeg,image/png;q=0.9,*/*;q=0.5").build())
+        }
+        .build()
+
+    val imageLoader: ImageLoader = ImageLoader.Builder(context)
+        .components {
+            add(com.pornhub.android.data.StableImageKeys())
+            add(OkHttpNetworkFetcherFactory(callFactory = { imageClient }))
+        }
+        // Thumbnails, avatars and category images stay on the device once loaded: in app storage (not the cache
+        // folder Android may empty), keyed without the CDN's expiring signature, up to 2 GB.
+        .diskCache { coil3.disk.DiskCache.Builder().directory(File(context.filesDir, "images").absolutePath.let { okio.Path.Companion.run { it.toPath() } }).maxSizeBytes(2048L * 1024 * 1024).build() }
+        .crossfade(true)
+        .build()
+
+    init {
+        // Page tokens belong to the session they came from: never reuse one after an account switch.
+        appScope.launch { accounts.active.collect { realApi.resetSession() } }
+        // Search history used to be shared by all accounts: it goes to the account signed in now, once.
+        appScope.launch { settings.migrateSearches(com.pornhub.android.data.AccountKey.of(accounts.active.value)) }
+        // Straight / Gay / Sapphic / Trans (Settings.segment) decides which part of the site lists come from.
+        appScope.launch {
+            settings.settings.collect { s ->
+                val seg = runCatching { com.pornhub.android.extractor.model.Segment.valueOf(s.segment) }.getOrDefault(com.pornhub.android.extractor.model.Segment.STRAIGHT)
+                realApi.segment = seg
+            }
+        }
+        // Avatars for uploaders seen on cards: from their channel / performer page.
+        avatars.setFetcher { path ->
+            if (path.startsWith("/channels/")) api.channel(path, com.pornhub.android.extractor.model.ChannelSort.NEWEST, 1).avatarUrl
+            else api.performer(path, 1).avatarUrl
+        }
+    }
+
+    /** Categories / pornstar / channel directories kept on the device (see DirectoryCache). */
+    val directory = com.pornhub.android.data.DirectoryCache(context.filesDir) {
+        realApi.segment.takeIf { it != com.pornhub.android.extractor.model.Segment.STRAIGHT }?.name?.lowercase()?.plus("_") ?: ""
+    }
+
+    /**
+     * Once a day: categories and the first pornstar and channel pages, one request after another, and their
+     * images into the image cache; the directory's avatars also fill the avatar cache used on video cards.
+     */
+    fun warmDirectory() = appScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+        if (demoApi != null || directory.isFresh("categories")) return@launch
+        runCatching {
+            val cats = directory.get("categories", kotlinx.serialization.builtins.ListSerializer(com.pornhub.android.extractor.model.Category.serializer())) { api.categories() }
+            val stars = directory.get("performers_1", com.pornhub.android.extractor.model.Page.serializer(com.pornhub.android.extractor.model.Performer.serializer())) { api.performers(1) }
+            val chans = directory.get("channels_1", com.pornhub.android.extractor.model.Page.serializer(com.pornhub.android.extractor.model.ChannelSummary.serializer())) { api.channels(1) }
+            avatars.putAll(stars.items.map { it.path to it.imageUrl } + chans.items.map { it.path to it.imageUrl })
+            (cats.map { it.imageUrl } + stars.items.map { it.imageUrl } + chans.items.map { it.imageUrl }).filterNotNull().forEach { url ->
+                imageLoader.enqueue(coil3.request.ImageRequest.Builder(context).data(url).build())
+            }
+        }.onFailure { com.pornhub.android.data.AppLog.w("directory", "warm-up", it) }
+    }
+
+    private var previewCacheCreated = false
+    val previewCache: SimpleCache by lazy {
+        previewCacheCreated = true
+        SimpleCache(File(context.cacheDir, "previews"), LeastRecentlyUsedCacheEvictor(256L * 1024 * 1024), StandaloneDatabaseProvider(context))
+    }
+
+    val previews by lazy { PreviewPlayerManager(context, this) }
+
+    /** The single app-wide video player (mini player, PiP, background playback). */
+    val playback by lazy { com.pornhub.android.playback.PlaybackController(context, this) }
+
+    /** Downloads: the files are shared storage, but each account only lists its own. */
+    val downloads by lazy { com.pornhub.android.data.DownloadRepository(context, appScope, accounts.active) }
+
+    /** Every video page opened once (without its expiring stream links), so it can be shown again offline. */
+    val savedPages = com.pornhub.android.data.DirectoryCache(File(context.filesDir, "saved")).also {
+        // Older versions kept one offline copy of Recommended / Subscriptions / own playlists and of every video
+        // page (with that account's like / favourite / subscribe state) for all accounts. Those are now kept per
+        // account; drop the shared ones.
+        File(context.filesDir, "saved/directory").listFiles { f ->
+            f.name.matches(Regex("list_[a-z]+_(subscriptions|recommended|playlist_\\d+)_\\d+\\.json")) ||
+                (f.name.startsWith("video_") && !f.name.matches(Regex("video_(a[0-9a-f]{24}|signedout)_.*")))
+        }?.forEach { f -> f.delete() }
+    }
+
+    /** Likes / dislikes / favourites of other people's playlists, kept on the device. */
+    val playlistMarks by lazy {
+        com.pornhub.android.ui.screens.PlaylistMarks(context.filesDir, appScope, { accounts.active.value }) { api }.also { m ->
+            appScope.launch { accounts.active.collect { m.onAccount(it) } }
+        }
+    }
+
+    /** Mid-video frames used as thumbnails for watched videos. */
+    val frames by lazy {
+        com.pornhub.android.data.WatchedFrames(context.filesDir, appScope) {
+            mapOf("User-Agent" to http.config.userAgent, "Referer" to "https://www.pornhub.com/")
+        }
+    }
+
+    /** uBO filter lists for the login WebView (plain client: no site cookies sent to list hosts). */
+    val filters = com.pornhub.android.data.FilterListRepository(
+        context.filesDir,
+        OkHttpClient.Builder().cookieJar(okhttp3.CookieJar.NO_COOKIES).build(),
+        appScope,
+    ).also { it.start() }
+
+    // ---- session state ----
+
+    private val _loginReason = MutableStateFlow<LoginReason?>(if (accounts.cookieJar.hasLoginCookie()) null else LoginReason.FIRST_LOGIN)
+    /** Null = logged in. */
+    val loginReason: StateFlow<LoginReason?> = _loginReason.asStateFlow()
+
+    fun onLoggedIn() {
+        _loginReason.value = null
+    }
+
+    /** Every screen funnels errors through here so session expiry anywhere sends the user to login. */
+    fun report(e: Throwable) {
+        com.pornhub.android.data.AppLog.w("error", "reported", e)
+        when (e) {
+            is ExtractorException.SessionExpired -> _loginReason.value = LoginReason.SESSION_EXPIRED
+            is ExtractorException.NotLoggedIn -> if (_loginReason.value == null) _loginReason.value = LoginReason.SESSION_EXPIRED
+            else -> Unit
+        }
+    }
+
+    /** Ends the session on the site first (GET /user/logout?token=…, needs the cookies), then locally. */
+    fun logout() {
+        appScope.launch {
+            kotlinx.coroutines.withTimeoutOrNull(8_000) { runCatching { api.logout() } }
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                playback.close()
+                accounts.logoutActive()
+                clearWebViewCookies()
+                _loginReason.value = LoginReason.LOGGED_OUT
+            }
+        }
+    }
+
+    fun addAccount() {
+        playback.close()
+        accounts.beginLogin()
+        clearWebViewCookies()
+        _loginReason.value = LoginReason.ADD_ACCOUNT
+    }
+
+    fun switchAccount(username: String): Boolean {
+        // The video playing belongs to the old account: stop it so its position isn't saved into the new one's history.
+        playback.close()
+        val ok = accounts.switchTo(username)
+        _loginReason.value = if (ok) null else LoginReason.SESSION_EXPIRED
+        return ok
+    }
+
+    fun clearWebViewCookies() {
+        runCatching { CookieManager.getInstance().removeAllCookies(null) }
+    }
+
+    /** "Reset app": accounts, history, settings (incl. 18+ confirmation), caches. */
+    suspend fun resetApp() {
+        withContext(Dispatchers.Main) { playback.close() }
+        accounts.wipe()
+        library.wipeAll()
+        settings.wipe()
+        lock.disable()
+        com.pornhub.android.privacy.CustomDisguise.clear(context)
+        com.pornhub.android.privacy.Disguise.apply(context, com.pornhub.android.privacy.Disguise.NONE)
+        clearWebViewCookies()
+        cipher.deleteKey()
+        // The preview cache is open while the app runs: empty it through its API, delete everything else.
+        if (previewCacheCreated) previewCache.keys.toList().forEach { previewCache.removeResource(it) }
+        context.cacheDir.listFiles()?.filter { it.name != "previews" }?.forEach { it.deleteRecursively() }
+        imageLoader.diskCache?.clear()
+        imageLoader.memoryCache?.clear()
+        frames.clear()
+        directory.clear()
+        savedPages.clear()
+        File(context.filesDir, "playlist-marks").deleteRecursively()
+        File(context.filesDir, "playlist-marks.json").delete()
+        _loginReason.value = LoginReason.FIRST_LOGIN
+    }
+}

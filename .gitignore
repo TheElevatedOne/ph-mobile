@@ -1,0 +1,17 @@
+# HAR captures contain live session cookies/tokens - never commit
+captures/
+*.har
+
+# Gradle / build
+.gradle/
+build/
+**/build/
+local.properties
+.kotlin/
+*.apk
+*.aab
+
+# IDE
+.idea/
+*.iml
+.DS_Store

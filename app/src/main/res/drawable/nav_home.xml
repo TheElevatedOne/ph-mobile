@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original bottom-bar icon (tools: scratchpad make_icons.py): white shape, one orange accent, rounded joins. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineJoin="round" android:strokeLineCap="round" android:pathData="M12,4.3 L4.2,11 V19.3 a1.7,1.7 0 0 0 1.7,1.7 H18.1 a1.7,1.7 0 0 0 1.7,-1.7 V11 Z" />
+    <path android:fillColor="#FFFF9000" android:pathData="M10,21 V16.2 a1.5,1.5 0 0 1 1.5,-1.5 H12.5 a1.5,1.5 0 0 1 1.5,1.5 V21 Z" />
+</vector>

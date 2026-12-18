@@ -1,0 +1,427 @@
+# Site map (reverse-engineered from HAR captures)
+
+Sources (all recorded 2026-11-16, logged in, desktop Chromium 157 UA unless noted):
+`captures/www.pornhub.com.har` (main tour), `captures/www.pornhub.com-missing-things.har` (login, playlists, logout,
+recommended, channels, vertical video, rating, comment sorting) and `captures/www.pornhub.com-mobile.har`
+(same flows in mobile emulation).
+Tooling: `python3 -I tools/har_analyze.py [--summary|--pages|--list|--show=REGEX] captures/*.har`
+(cookie/token values are always redacted in its output).
+Fixtures: `python3 -I tools/make_fixtures.py extractor/src/test/resources/fixtures captures/*.har`.
+
+Status legend: **✔ seen** in the HAR · **◐ partial** (endpoint seen in page JS config, request not captured)
+· **✘ missing** (needs another capture, see the end of this file).
+
+Parsers target the **desktop** markup (see §10 for why).
+
+---
+
+## 1. Session, cookies, tokens
+
+| Cookie | Set by | Lifetime | Meaning |
+|---|---|---|---|
+| `il` | `POST /front/authenticate` (Set-Cookie, HttpOnly) | ~183 days | **Login cookie.** Its presence = logged in. |
+| `bs`, `bsdd` | `/get-allowed-cookies`, re-issued by login | 1 year | Browser/session id (re-keyed on login). |
+| `sessid` | `/get-allowed-cookies` | 1 year | Session id. |
+| `ss`, `platform` | first `GET /` | 1 year / 7 days | Visitor id, `platform=pc`. |
+| `fg_<hash>` | `/get-allowed-cookies` | 30 days | Feature flags. |
+| `accessAgeDisclaimerPH` | client-side JS when the 18+ modal is accepted | – | Suppresses the 18+ modal (see §9). |
+| `cookieConsent` | client-side JS | – | Cookie banner consent (`1`). |
+
+* **Per-page token.** Every HTML page embeds a short-lived anti-CSRF token. Format: base64 of
+  `<unix-time><signature>` (starts with `MTc5…` = `179…`). Found in:
+  `WIDGET_RATINGS_LIKE_FAV.token`, `WIDGET_COMMENTS.token`, `data-token="…"` attributes,
+  `token=` in `data-subscribe-url`, `voteUrl`, `/front/menu_all_cached?token=`.
+  Write actions send it either as a `token` JSON field or `?token=` query. The extractor reads it from the
+  page that triggered the action (the video page for favourite/rate/watch-later; channel page for subscribe).
+* **Current user:** header profile menu `#profileMenuDropdownScroll a.username@href` (`/users/<username>`), name in `.js_userName`.
+* **Logged-in detection:** `<body class="logged-in">` on every HTML page; also `WIDGET_RATINGS_LIKE_FAV.loggedIn: 1`,
+  `VIDEO_SHOW.isUserLogged: true`. **Session expired** = a page we fetched with an `il` cookie comes back
+  without `body.logged-in` → `SessionExpired`; no `il` cookie at all → `NotLoggedIn`.
+* **Rate limiting:** `HTTP 429` with a `text/html` "Down for Maintenance 400" page
+  (`fixtures/maintenance_429.html`, `#maintenancePageResponsive`). Seen on `/api/v1/video/rate` and
+  `/api/v1/video/category_tracker`. → `RateLimited`.
+* Headers sent by the browser for XHR: `X-Requested-With: XMLHttpRequest`, `Origin`/`Referer: https://www.pornhub.com/…`,
+  plus a custom `__m: <numeric user id>` header on write actions (not needed to be reproduced — favourites
+  and subscribe calls without it are not captured, so the extractor sends it when the user id is known).
+
+## 2. Login / logout
+
+**✔ Login request** (entry #144, from the header login modal on the homepage):
+
+```
+POST https://www.pornhub.com/front/authenticate
+Content-Type: application/x-www-form-urlencoded
+X-Requested-With not sent; Origin/Referer https://www.pornhub.com/
+Body: redirect=<opaque, from the modal>&user_id=&intended_action=&token=<page token>
+      &from=pc_login_modal_%3Aindex&email=<username or e-mail>&password=<password>
+Response: 200 application/json (316 bytes) + Set-Cookie il=…, bs=…, bsdd=…
+```
+
+* **✔ Response body** (`www.pornhub.com-mobile2.har`, fixture `login_response.json`):
+  `{"success":"1","message":"","redirect":"<url>","remember_me":false,"oauth_authorize":false,
+  "premium_redirect_cookie":"0","showExpiredModal":false,"username":"<name>","avatar":"<url>"}`.
+  The site's JS (login-form.js / signup-form.js) also handles `twoStepVerification` (shows a code form)
+  and shows `message` on failure.
+* **✔ `token`, `redirect` and `from`** are hidden inputs of `form.js-loginForm` in the logged-out desktop
+  homepage (fixture `login_home.html`); the same values are in the `redirectFieldValue` / `token` /
+  `fromValue` JSON config of the login widget.
+* **Decision:** the app logs in **natively** (`SiteApi.login`): GET `/`, read the form's hidden fields, POST
+  them with the credentials. `il` arrives via `Set-Cookie` into the encrypted jar. If the response asks for
+  2FA/captcha, or the form can't be found, the app shows a visible WebView on the mobile `/login` page
+  (mobile UA so it fits the screen), pre-filled, and copies the cookies (except `platform`) once `il` appears.
+* **✔ Logout:** `GET /user/logout?token=<t>` (mobile adds `&redirect=…`) → `302 Location: /` and
+  `Set-Cookie: il=; Max-Age=0`. The link is in the header profile menu: `.logOutOverlay a[href*="/user/logout"]`.
+  The app calls it, then deletes the account's cookies locally.
+* Seen but not needed: `/authenticate/goToMainhub` → `pornhub.mainhub.com/authenticate/login_auto` (SSO to the
+  model-signup site).
+
+## 3. Listing pages (server-rendered HTML)
+
+All video lists use the same item markup, so a single `VideoItemParser` handles them.
+
+**Item:** `li.pcVideoListItem.videoblock[data-video-vkey]`
+
+| Field | Selector |
+|---|---|
+| id / viewkey | `@data-video-id`, `@data-video-vkey` |
+| URL | `a.linkVideoThumb@href` → `/view_video.php?viewkey=<vkey>` |
+| title | `a.linkVideoThumb@title` (fallback `.title a`) |
+| thumbnail | `img.js-videoThumb@src` (fallback `@data-image`); signed, see §6 |
+| **preview clip** | `img.js-videoThumb@data-mediabook` (180p 225 kbps WebM, signed `hdnea`) |
+| storyboard frames | `img@data-path` with `{index}`, `@data-thumbs` count |
+| duration | `var.duration` (`mm:ss` or `h:mm:ss`) |
+| views | `span.views var` (`1.4M`) |
+| uploader | `.videoUploaderBlock .usernameWrap a` (`/model/…`, `/channels/…`, `/users/…`, `/pornstar/…`) |
+| rating | not on video items (`.rating-container .value` exists only on playlist thumbs) |
+| HD | `.hd-thumbnail` / `span.hd-thumbnail` (optional) |
+
+**Containers** (choose the first that exists; header dropdowns `#hottestMenuSection`, `#recommMenuSection`
+must be ignored):
+
+| Page | URL | Container |
+|---|---|---|
+| Home / recommended | `GET /` | `#singleFeedSection` |
+| Browse all (newest/trending…) | `GET /video?o=<o>&t=<t>&p=<p>&page=N` | `#videoCategory` |
+| Category | `GET /video?c=<id>` or `/categories/<slug>` | `#videoCategory` |
+| Category intersection | `GET /video/incategories/<a>/<b>?…` | `#incategoryVideos` |
+| Personal recommendations | `GET /recommended?page=N` | `#recommendedListings` |
+| Playlist | `GET /playlist/<id>` | `#videoPlaylist` |
+| Site watch history | `GET /users/<u>/videos/recent` (+ `POST …/recent/ajax?o=mr&page=N` for more) | `#moreData` |
+| Search | `GET /video/search?search=<q>&o=&t=&p=&page=N` | `#videoSearchResult` |
+| Channel videos | `GET /channels/<slug>/videos?o=<vi|ra|da>&page=N` | `#showAllChanelVideos` |
+| Pornstar/model videos | `GET /pornstar/<slug>/videos?page=N` | `#mostRecentVideosSection` (+ `#uploadedVideosSection`) |
+| Favourites | `GET /users/<username>/videos/favorites` | `#moreData` |
+| Liked videos | `GET /likedvideos` | `#likedVideosSection` |
+| Video page – related | in `view_video.php` | `#relatedVideosListing` |
+| Video page – recommended | in `view_video.php` | `#recommendedVideosListing` |
+
+**Sort / filter parameters**
+
+| Param | Values |
+|---|---|
+| `o` (browse) | *(none)*=newest/featured, `ht` hottest/trending, `mv` most viewed, `tr` top rated, `cm` newest, `lg` longest |
+| `o` (search) | *(none)* relevance, `mr` most recent, `mv`, `tr`, `lg` |
+| `t` (with `mv`/`tr`) | `a` all, `t` today, `w` week, `m` month, `y` year |
+| `p` | *(none)*, `professional`, `homemade` |
+| `min_duration` / `max_duration` | minutes (`max_duration=20` seen); `getvideocountresultfilters` returns the result count |
+| `c` | category id; `exclude_category` (ids) |
+| `page` | 1-based |
+| `o` (channel videos) | `vi` most viewed, `ra` top rated (only these two seen; default = newest) |
+
+Quality ("HD only") filter was **not observed** in the capture.
+
+**Pagination:** `.pagination3 li.page_next a@href` (`li.page_current` = current page); also `<link rel="next" href>` in `<head>`. On the home page `page_next` points to `/video` without a page number, so `<link rel=next>` (`/video?page=2`) is the fallback; page 2+ of home = `/video?page=N`. No next
+→ last page. Favourites and liked videos had too few items to show pagination (✘ not observed).
+
+**Categories:** `GET /categories` → `li.catPic[data-category]`: id `@data-category`, name
+`.categoryTitleWrapper strong`, link `a@href` (`/categories/<slug>` or `/video?c=<id>`), image `img@src`,
+count `.videoCount var`. Separate segment pages exist: `/gayporn`, `/lesbian`, `/transgender`.
+
+**Pornstars/models:** `GET /pornstars?page=N[&o=t|performerType=pornstar|amateur|gender=male]` →
+`#popularPornstars li.performerCard`: link `a@href` (`/model/…` or `/pornstar/…`), name `.performerCardName`
+(text), image `img@src`, rank `.rank_number`, counts `.videosNumber`, `.viewsNumber`.
+
+**Channels directory:** `GET /channels?page=N` → `#allChannelsSection li.mainChannels`: link/name
+`a.usernameLink[href^="/channels/"]`, avatar `.avatar img`, rank `.rank span`.
+
+**Channels:** `GET /channels/<slug>` → title `.titleWrapper h1` (own text), subscribe button
+`button[data-subscribe-url]` (`data-id`, `data-subscribed`), video list via `/channels/<slug>/videos`.
+
+
+**Search autocomplete:** `GET /api/v1/video/search_autocomplete?pornstars=true&token=<t>&orientation=straight&q=<q>&alt=0`
+→ JSON `{queries:[…], models:[{slug,name,…}], categorySuggestion:[], albums:[] …}` (`fixtures/search_autocomplete.json`).
+
+## 4. Video page `GET /view_video.php?viewkey=<vkey>`
+
+| Field | Source |
+|---|---|
+| streams, duration, title, vertical, thumb sprites | inline JS `var flashvars_<videoId> = {…};` (JSON object) |
+| title | `h1#videoTitle span` (fallback `flashvars.video_title`) |
+| views | `.ratingInfo .views .count` |
+| added (relative) | `.ratingInfo .videoInfo` ; exact date: `ld+json uploadDate` |
+| likes / dislikes / favourited | `WIDGET_RATINGS_LIKE_FAV` JSON: `currentUp`, `currentDown`, `isFavourite`, `token`, `isPremium` |
+| categories | `.categoriesWrapper a.item` |
+| tags | `.tagsWrapper a.isTag` (text), link `/video/search?search=…` |
+| pornstars | `.pornstarsWrapper a.pstar-list-btn` (`data-id`, `href`, text) |
+| uploader | `.video-detailed-info .userInfo .usernameWrap` (`data-type=channel|user|model`, `data-channelid`), name/link `a` |
+| comments | `#cmtContent .commentBlock`: user `.usernameWrap a.usernameLink`, date `.date`, text `.commentMessage > span`, votes `.voteTotal` |
+| comment count | `#cmtWrapper h2 span` "(N)" |
+| related | `#relatedVideosListing`, `#recommendedVideosListing` (same item parser) |
+| premium/locked | `VIDEO_SHOW.isPremium`, `VIDEO_SHOW.locked`, `flashvars.video_unavailable`, `video_unavailable_country` |
+
+### Streams (`flashvars.mediaDefinitions`)
+
+```json
+{"group":1,"height":1080,"width":1920,"defaultQuality":false,"format":"hls","quality":"1080",
+ "videoUrl":"https://hv-h.phncdn.com/hls/…/1080P_4000K_<id>.mp4/master.m3u8?h=<sig>&e=<expiry>&f=1",
+ "segmentFormats":{…}}
+{"format":"mp4","quality":[],"remote":true,"videoUrl":"https://www.pornhub.com/video/get_media?s=…&v=…&e=0&t=…"}
+```
+
+* One HLS entry per quality (240/480/720/1080). Each `master.m3u8` → `index-v1-a1.m3u8` → fMP4 segments
+  (`init-v1-a1.mp4`, `seg-N-v1-a1.m4s`).
+* **Signed and expiring:** `e` = Unix expiry = page load time + **3600 s**; `h` = signature. Expired links
+  must be refreshed by re-fetching the video page (the extractor exposes `expiresAt`).
+* CDN requests carry `Origin`/`Referer: https://www.pornhub.com/` and the same User-Agent. No cookies needed.
+* **✔ `get_media`** (mobile capture): `GET` the `mp4` definition's `videoUrl` → JSON array
+  `[{height,width,defaultQuality,format:"mp4",quality:"240",videoUrl:"https://em.phncdn.com/…/240P_1000K_<id>.mp4?validfrom=…&validto=…&ip=…&hash=…"}]`.
+  These MP4 URLs are signed **and bound to the client IP**. The app uses them only as a fallback when HLS fails.
+* Orientation: `flashvars.isVertical` is `"false"` on normal videos but **`null` on vertical ones** (missing-things
+  page 19). The reliable signal is the definitions' `width`/`height` (1080×1920).
+* **Seek-bar thumbnails:** `flashvars.thumbs` = `{samplingFrequency, urlPattern, thumbWidth, thumbHeight, format:"5x5"}`;
+  `urlPattern` has `{N}` sprite placeholders, each sprite is a 5×5 grid, one frame every `samplingFrequency` s.
+* Watch tracking (ignored): `POST /utils/reportTimeWatched`, `flashvars.viewedRequestURL`, `/svvt/add`.
+
+## 5. Write actions
+
+| Action | Request | Body | Response | Status |
+|---|---|---|---|---|
+| Favourite toggle | `POST /video/favourite` (`Content-Type: application/json`) | `{"toggle":"0"|"1","id":<videoId>,"token":"<t>"}` — `toggle` is the **wanted** state (`1` → add, `0` → remove; video-show-mobile.js sends `isFavourite ? "0" : "1"`) | `{"action":"add"|"remove","success":"true",…}`: `action` is the button's NEXT action, so `remove` = now a favourite | ✔ |
+| Watch later | `POST /api/v2/playlist/video_add_watchlater` (JSON) | `{"vid":"<videoId>","vtype":1,"token":"<t>"}` | `{"video_count":N,"toaster":{…}}` | ✔ |
+| Rate | `POST /api/v1/video/rate?token=<t>` (JSON) | `{"id":…,"vkey":…,"current":<count>,"value":1|0,"token":…}` | `{"id":…,"value":"<vote>|<likes>|<dislikes>","msg":"Thanks!"}` (429 when rated too fast) | ✔ |
+| Subscribe channel | `POST /channel/subscribe_add_json?id=<id>&token=<t>` / `subscribe_remove_json` | empty | `{"success":"PASS","message":…}` | ✔ |
+| List favourites | `GET /users/<username>/videos/favorites` | | HTML, `#moreData` | ✔ |
+| List own playlists | `GET /users/<u>/playlists` | | HTML: `ul.user-playlist[id]` sections except `#playListHeaderSection`; item `li[id^=playlist_]`, title `.thumbnail-info-wrapper .title a`, count `.playlist-videos .number span`, `#privatePlaylistSection` = private | ✔ |
+| Playlist videos | `GET /playlist/<id>` | | HTML `#videoPlaylist` (also JSON `GET /api/v2/playlist/<id>/videos?token=&vid=` → `{pagination:{currentPage,nextPage},videos:[{id,vkey,title,duration,xSmallThumbNew,premium,isPaidView,…}]}`) | ✔ |
+| Create playlist | `POST /api/v2/playlist/create` (JSON) | `{"title","tags":["a","b"],"description","status":"private"|"public","token","vid":<first video>,"vtype":1}` | the new playlist `{id,title,status,videoCount,urlThumbnails,…,"success":1}` | ✔ |
+| Add to playlist | `POST /api/v2/playlist/video` (JSON) | `{"pid":"<id>","vid":"<videoId>","vtype":1,"token"}` | `{"video_count":N,"toaster":{…}}` | ✔ |
+| Watch later list | `GET /api/v2/playlist/videos_watchlater?token=<t>` | | same JSON as playlist videos | ✔ (mobile) |
+| Remove from Watch later | `DELETE /api/v2/playlist/video_remove_watchlater?token=<t>&vid=<videoId>&vtype=1` (XHR) | – | `{"success":1,"toaster":{…}}` | ✔ (3-deleting-a-video-from-watch-later.har) |
+| Unlike | `GET /likedvideos/delete?id=<videoId>&type=video` (XHR, referer `/likedvideos`; URL from `LIKED_VIDEOS.deleteLikedVideoUrl`). Rating the video again is answered 429 | – | `{"success":true}` | ✔ (4-unliking…har) |
+| Rename playlist | `PUT /api/v2/playlist/<id>/update?token=<t>` (JSON), URL from the page's `playlistUpdateUrl` | `{"id","token","tags":"a\|b","title","description","status":"private"\|"public"}` (the desktop page also sends `videosToDelete` and `orderedItems`; the mobile drawer omits them) | `{"success":1,"message":"Success!","toaster":{…}}` | ✔ (desktop only) |
+| Delete playlist | `DELETE` the page's `playlistDeleteUrl` (`/api/v1/playlist/<id>/delete?token=`), XHR | – | the page navigates away before the answer arrives | ✔ request captured (1-deleting-a-playlist.har) |
+| Remove a video | `DELETE <playlistActionBaseUrl><pid>/video_remove/<vid>?token=<t>&vtype=1` (XHR) | – | `{"success":1,"toaster":{"message":"Removed from <title>"…}}` | ✔ (2-deleting-a-video-from-a-playlist.har) |
+
+The site creates a playlist together with its first video, so the app creates playlists from the video page.
+
+Editing only exists on the **desktop** playlist page (`#js-editPlaylistTitle`, `#js-editPlaylistDescription`,
+`#js-status` = `private_albums`/`public_albums`; tags only in `[data-context-tag]` as `a,b`). The mobile site has
+no edit UI. The app reads every URL from the page, never builds them itself.
+
+Playlist error codes from page config: `-13` video not active, `-14` already in playlist.
+Playlist rules: title ≥ 3 chars, ≥ 2 tags, tags ≤ 20 chars.
+
+### Category include / exclude filter (listing pages)
+
+From the site's `filters_core.js` (`_appendLegacyCategories`, `_appendExcluded`, `_appendCommonParams`) and captured URLs:
+
+* The menu is in every desktop listing page: `li.categoryItem[data-value][data-name]` (id, slug) with a `label`;
+  the exclude list is `ul[data-maxcombo="10"]`. Parsed by `FilterCategoriesParser` (fixture: 116 categories).
+* Two included categories → `/video/incategories/<slug>/<slug>` (captured: `/video/incategories/anal/18-25?p=homemade&max_duration=20`;
+  the captured order is the order picked, not sorted). One → `/video?c=<id>`.
+* Excluded → `exclude_category=<id>-<id>-…` (up to 10). The script does not add it to text searches.
+* Then `p`, `o`, `t`, `min_duration`, `max_duration` as usual.
+
+## 6. Images and preview clips
+
+* Thumbnails: `pix-fl.phncdn.com` / `pix-cdn77.phncdn.com` image proxy, served as **image/jxl** to Chromium
+  (Accept-dependent). Android does not decode JPEG XL before API 34+ natively in all paths, so the app sends
+  `Accept: image/webp,image/jpeg,*/*` for images. Signed (`hdnea=st~exp~hmac` valid 24 h, or `hash`+`validto`).
+* **Preview clips (hover):** no request fires on hover for metadata; the clip URL is already in the list
+  markup (`data-mediabook`), e.g. `https://kw.phncdn.com/…/180P_225K_<id>.webm?hdnea=…` (valid 1 h,
+  `Cache-Control: max-age=7776000, immutable`). Hovering just loads that URL (HTTP 206 range request).
+* Avatars/static: `ei.phncdn.com`, `es.phncdn.com` (unsigned).
+
+## 7. Filtered content (ContentFilter)
+
+| Type | Marker | Where |
+|---|---|---|
+| Premium-only video | `i.premiumIcon` inside the item (`data-title="Premium Video"`) | search: 3 items in `#bottomVideos` (outside the main results); `ul.premiumStyle` row on category pages |
+| Premium gateway item | `.phimage[onclick*=triggerGatewayModal]` or `[data-target=_blank]` / `rel=nofollow` on the thumb wrapper | lists |
+| Premium search promo | `data-entrycode="VidPg-premVid-SearchPage"` | search |
+| Paid/locked video page | `VIDEO_SHOW.isPremium==1`, `VIDEO_SHOW.locked`, `saleVideo`, `WIDGET_RATINGS_LIKE_FAV.isPremium` | video page → `PaidContent` error |
+| External/affiliate link | item whose link is not on `pornhub.com` (`/view_video.php`), or links with `target=_blank` + `rel=nofollow` to other hosts (`livesex`, `Spicevids`, `mainhub`) | everywhere |
+| Ads (in-list slots) | `li.js_promoItem` containing `ins.adsbytrafficjunky` (classes `tjListItem`, `videoSearchTjAd1`, `js-nativeTjVideoGrid`) — sit **inside** the result `<ul>`s, filled by JS from `/_xa/ads_batch`; the HTML only has the empty slot | all lists, related/recommended |
+| Ads (player) | `flashvars.adRollGlobalConfig`, `pauseroll_url`, `postroll_url` | ignored |
+| Upsell banners | `.premiumWrapper`, `.gatewayWrapper`, `#gateway-modal`, `.removeAdLink`, `.Modal_*_premium`, `a.gtm-event-header-paidtabs` | page chrome, never parsed |
+| Header dropdown items | `#hottestMenuSection`, `#recommMenuSection` | ignored (not a result) |
+| Fan-only / PPV | doesn't exist on this site (a separate site has it); the filter's `ppv`/`fanOnly` class hook is a harmless leftover | – |
+| Ad-gate links | `a[href*="/interstitial"]` (mobile shows a full-screen ad page between video clicks), `a[href*="/_xa/"]` | lists |
+| Paid items in JSON lists | `premium:"1"`, `isPaidView:1`, non-empty `showLock` | playlist / watch-later JSON |
+
+**Rendered pages (login WebView only).** The native app never renders the site. The login WebView uses two layers:
+1. `RequestFilter`: a host **allowlist** (`pornhub.com`, `phncdn.com`, Google reCAPTCHA hosts). Everything else is blocked,
+   including the ad/cam/affiliate hosts seen in the captures (`trafficjunky.*`, `adtng.com`, `tsyndicate.com`, `etahub.com`,
+   `afterreel04.com`, `createporn.com`, `fancentro.com`, `mainhub.com`, `pornhubpremium.com`, analytics). The site's own
+   `/_xa/`, `/_xd/`, `/interstitial`, `i.pornhub.com/_i` and similar paths are blocked too.
+2. `FilterEngine`: uBlock Origin's default list set (uBO filters, privacy, badware, quick fixes, EasyList, EasyPrivacy,
+   Peter Lowe), downloaded at runtime and refreshed weekly. It applies network rules and the site's cosmetic rules
+   (e.g. `pornhub.com##.js_promoItem`). `window.open` is disabled, so pop-ups and pop-unders can't open.
+
+`data-entrycode="VidPg-premVid"` is on **every** normal item and is *not* a premium marker.
+
+## 8. Other observed endpoints (not used)
+
+`/front/menu_all_cached` (header menu HTML), `/_xa/ads_batch` (ads), `i.pornhub.com/_i` (analytics),
+`/api/v1/video/category_tracker`, `/api/v1/check/has_forbidden_words`, `/getvideocountresultfilters`,
+`/api/v1/stream/*`, `/api/v1/chat/*`, `/notifications`, `/settings`, `/pornhubx/init-purchase-flow-data`.
+
+## 9. 18+ disclaimer
+
+* Shown by page JS when `#js-ageDisclaimerModal` exists and the cookie `accessAgeDisclaimerPH` is missing
+  (`(document.getElementById('js-ageDisclaimerModal') && !getCookie('accessAgeDisclaimerPH'))`).
+  A second variant uses `#age-verification-wrapper` + cookie `age_verified`, and `#mandatoryDobFlag`.
+* No network request is tied to accepting it; it is a client-side cookie only.
+* The extractor parses HTML and never renders it, so the modal is irrelevant. For the login WebView the app
+  sets `accessAgeDisclaimerPH=1` on `.pornhub.com` before loading and also hides
+  `#js-ageDisclaimerModal, #age-verification-wrapper` with injected CSS — only after the in-app 18+
+  confirmation has been given. (Real ID-based age verification is out of scope; if a region requires it,
+  the extractor reports `GeoBlocked`.)
+
+## 10. Desktop vs mobile
+
+The mobile capture (`platform=mobile`) uses different markup. List pages have no `li.pcVideoListItem` (items are
+loaded and rendered differently), related lists are `#relatedVideos`/`#recommendedVideos`, and there is an
+interstitial ad page (`/interstitial?viewkey=…`) between video clicks. The video page still has `flashvars_<id>`.
+Desktop markup has every feature, needs no interstitial, and is already covered by fixtures, so the extractor
+forces `platform=pc` with a desktop UA. Two mobile-only findings are used: `get_media` (MP4 fallback) and the
+watch-later JSON endpoint.
+
+## 11. Still missing
+
+1. Favourites/liked pagination: the account had too few items for a second page.
+2. Shorts feed pages after the first (`/shorties/get`): the first 10 are in the page (`JSON_SHORTIES`), and the
+   2026-12-16 capture didn't scroll further. `POST /shorties/getVideo {token, vkey}` (one Short by key) and
+   `POST /shorties/userProfile {id, type, token}` are captured but not used.
+3. Delete links for the user's older comments: only comments posted in the app's session carry one.
+
+Answered by the 2026-12-16 captures: wrong password → `{"success":"0","message":"Invalid credentials."}` (the
+account has no 2FA, so there is no 2FA response); GIF favourite `POST /api/v1/gif/<id>/favourite?token=` form
+`toggle=<new state>` → `{"success":1,"toggle":<new state>,"toggleNew":<next>}`; Shorts exist only for straight and
+gay; there are no Trans pornstar or category lists; paid / fan-only videos don't exist on this site (a separate site
+has them).
+
+### Comments (15-comments.har, 14-other-user-pages.har)
+
+| Action | Request | Response |
+|---|---|---|
+| Post | `POST form#mainCommentForm[action]` = `/api/v1/comment/add?id=<videoId>&type=Video&vkey=<n>&token=` JSON `{"comment":…}` | `{"status":"PASS","id":"<uuid>","deleteLink","voteUp","voteDown",…}`, else `statusMessage` |
+| Reply | the comment's Reply button `onclick="reply('/api/v1/comment/add?…&parent=<uuid>&…')"`, same body | `PASS` with `"id":0` and empty links |
+| Vote | `POST <button.thumbsUp[data-ratingurl]>` JSON `{"current"?,"type":"Video","value":1\|0,"itemId":"<videoId>","token"}`; the same vote again takes it back | `{"success":1,"value":"<vote>\|<up>\|<down>"}` |
+| Delete own | `DELETE <deleteLink>` JSON `{"type":"Video"}` | `{"success":1}` |
+
+### Profiles (13-model-pages-and-channel-pages.har, 14-other-user-pages.har)
+
+* Pornstars and models: `/videos?o=mv|tr|lg` (no `o` = most recent); channels `/videos?o=vi|ra`.
+* Bio in `.aboutMeSection` (heading "About <name>"), facts in `.infoPiece` ("Gender: Female"), both on the videos
+  page; channels have `.cdescriptions`.
+* Plain users `/users/<name>`: name in `.profileUserName > a`, subscribers in `.subViewsInfoContainer`, subscribe
+  button `button[data-subscribe-url=/user/subscribe_add_json?id=&token=]`; their list is `/users/<name>/videos/favorites`.
+* Tabs used by the app: users → `/playlists` (`#publicPlaylistSection`), `/subscriptions` /
+  `/pornstar_subscriptions` / `/channel_subscriptions` (`ul#moreData` cards); pornstars → `/videos/upload`,
+  `/gifs/video` (`ul#moreData.gifs`), `/stream` (`section.feedItemSection`: `.feedInfo` line + videos or people);
+  models → `/gifs` (`ul#fromVideosGifsSection`), `/stream`, `/achievements` (`ul.achievementsUl`, CSS-sprite badges).
+* Not used: pornstar clips (`/clips` → `view_clip.php?viewkey=p…`, a clip page that was never captured), model and
+  user photo pages (the captured ones had no albums), user stream and achievements (not captured).
+* Shorts uploader subscribe: `POST /shorties/userSubscribeAdd|userSubscribeRemove?id=<entityId>&token=`
+  (X-Request-Token, JSON accept) → `{"success":"PASS",…}`; the item's `isSubscribed` gives the state.
+
+### Straight / Gay / Sapphic / Trans per section
+
+Straight and gay have every section (gay photos: `/albums/gay`, the gay menu's own link, not captured;
+`/gay/albums` → 404). The listing filter's categories come from `<prefix>/video`. Sapphic has no Shorts, photos or GIFs
+of its own. Trans has only its home page (paged `/transgender?page=N`) and `/transgender/playlists`; its other
+sections are the straight ones (no trans pornstar or category lists). The app loads the straight section in those
+cases and says so above the page (`Segment.supports`, `SegmentNotice`).
+
+## 12. GIFs, photos and Shorts
+
+Source: `captures/shorts-gifs-photos-3.har` (re-export with the Doc filter) and, for one Shorts tag feed,
+`captures/www.pornhub.com-shorts-gifs-photos.salvaged.har`. Request formats come from the captures and from the
+site's own scripts (`gif-view-mobile.js`, `album-show_image-mobile.js`, `shorties-mobile-base-external-link.min.js`).
+
+**Markup.** These pages were captured with `platform=mobile`, and the layout follows that cookie, not the user
+agent (an iPhone-UA capture and a desktop-UA capture give identical markup). There is no desktop capture of the
+GIF pages, so the extractor fetches these pages with `platform=mobile` (`PlatformOverrideInterceptor`, marker
+header `X-Phm-Platform`, rewritten in the Cookie header and never sent). The cookie jar never stores a
+site-set `platform` cookie, so everything else stays on `platform=pc`.
+
+| What | Request | Parsed from |
+|---|---|---|
+| GIF list | `GET /gifs[?o=mv\|tr][&page=N]` | `ul.gifs > li#gif<id> > a[href=/gif/<id>]`, clip URLs on `[data-mp4][data-webm][data-jpg]`; pages are `li.page_number` links (no `page_next`) |
+| GIF search | `GET /gifs/search?search=<q>` | same list (`#gifsSearchResults`) |
+| GIF page | `GET /gif/<id>` | `.js-mainGif[data-mp4]`, `section.userContentInfo` (views, `#js-votePercent`, `.fromVideo` source link + `.tstamp`, `a.tagItem`, `.tagDetails` creator), `#relatedBlock a.gifItem`, `var GIF_VIEW = {favUrl, isFav, …}` |
+| GIF rate | `POST <data-vote-url>` form `value=1\|0&current=<that button's data-current>` | `{"success":1,"value":"<vote>\|<likes>\|<dislikes>"}` |
+| GIF favourite | `POST GIF_VIEW.favUrl` form `toggle=1\|0` (from the script; not captured) | answer's `toggle` = new state |
+| Album directory | `GET /albums`, sorts `/albums/female-straight?o=mr\|mv\|tr` | `li#albumphoto<id>` (mobile: `img`, `a.albumInfoTitle`, `.photos`, `.rating`; desktop: `[data-bkg]`, `.title-album`, …) |
+| Photo search | `GET /albums/female-straight-uncategorized?search=<q>[&o=…]` (autocomplete-search.js) | same |
+| Album | `GET /album/<id>` | `#albumWrapper`: `#pageTitle`, `a.usernameLink`, `.tagsContent .tags a`; photos `ul.albumList a.albumPictures[href=/photo/<id>][data-bkg]` |
+| Photo | `GET /photo/<id>` | `.centerImage img[data-image]`, `.navArrow.arrowLeft/.arrowRight`, `#pageTitle a[href=/album/…]`, `var ALBUM_SHOW_IMAGE = {photoId, isFavorite, favoriteUrl, favoriteUrlRemove, rateUp, rateDown, currentUp, currentDown}` |
+| Photo rate | `POST ALBUM_SHOW_IMAGE.rateUp` form `value&current` | as GIF rate |
+| Photo favourite | empty `POST favoriteUrl` / `favoriteUrlRemove` | `{"success":1,"message":"Successfully added to favourites"}` |
+| Favourite photos | `GET /users/<name>/photos/favorites` | `ul.albumList` photo tiles |
+| Shorts token | `GET /shorties`: `#shorties[data-token]`, `ddSeed = N`, `ddOffset = N`; renew with `POST /shorties/token` → `{token}` (on 403) | |
+| Shorts first batch | in the `/shorties` page: `JSON_SHORTIES = insertAfterNthPosition([…10 items…], …)`; the app shows these first | same items as the feed |
+| Shorts feed | `GET /shorties/get?token&offset&orientation=straight&seed`, headers `Accept`/`Content-Type: application/json`, `X-Request-Token: <token>` | `{seed, offset, videos:[…]}` (body never captured; shape from the script) |
+| Shorts tag feed | `GET /shorties/tag/<slug>?orientation&offset&type=category\|tag&token&seed` | `{seed, offset, totalCount, shortiesWatchPageData:[…]}`; items: `videoId, vkey, videoTitle, likeNumber, dislikeNumber, isFavorite, userVoteDetail, mediaDefinitions[{format:hls, height, width, videoUrl, defaultQuality}], name, profileUrl, avatar, pillsData[{name, slug, type}], type` (`ad` items skipped) |
+| Shorts rate | `POST /shorties/rate?value=1\|0&current&vkey&token`, `X-SVVT: 1`; the same value again undoes it (captured: like, unlike, dislike, undislike) | |
+| Shorts favourite | `POST /shorties/favourite` multipart `toggle=1\|0, vkey, token`, `X-SVVT: 1` | |
+
+Not used: `/shorties/userProfile`, `/shorties/userSubscribeAdd|Remove`, `/shorties/analyticsData`, `/svvt/add`
+(view counters), comments on Shorts.
+
+**Shorts search.** The Shorts script has no text search; the only lookups are tag feeds. The app turns typed text
+into a slug and asks `/shorties/tag/<slug>?type=tag`, then `type=category` if that is empty (a 404 there is an
+empty feed, as in the site's `request()` helper).
+
+**More than two included categories.** The site's sidebar stops at two, but `/video/incategories/<a>/<b>/<c>…`
+accepts more (found by hand on the site); the app allows up to `MAX_INCLUDE` = 6. `exclude_category` is the
+excluded categories' numeric ids joined with `-` (e.g. `13-35` = Blowjob 13, Anal 35, ids from `/categories`).
+
+
+## 13. Mobile lists, segments and public playlists (2026-11-21)
+
+**Mobile list markup.** With `platform=mobile` (marker header, see §12) the public lists use
+`ul.videoList > li[data-video-vkey]` with `img.videoThumb` at `rs:fit:480:270` (desktop: 320×180). The page's main
+list is the `ul.videoList` with the most direct items (others are carousels: `.scrollable`,
+`.modelShorties__recent__videos`). Title `.title a`, preview `a[data-webm]`, duration `.duration .time`, views
+`.views` ("3.3K Views"), uploader `.videoUploaderBlock a.uploaderLink` (`.verified-icon`). Pagination: `link[rel=next]`.
+Used for home, browse, category, search and performer videos (`MobileVideoListParser`), with the desktop page as a
+fallback. `/recommended` in mobile markup returned a captcha page, so it stays desktop. Mobile items carry no avatars.
+
+**Segments** (captured in `www.pornhub.com-types.har`). Only the URL changes; no cookie or API call:
+
+| | home | sections | Shorts | photos |
+|---|---|---|---|---|
+| Straight | `/` | `/…` | `/shorties`, `orientation=straight` | yes |
+| Gay | `/gayporn` | `/gay/…` (video, video/search, recommended, pornstars, categories, channels, gifs, playlists) | `/gay/shorties`, `orientation=gay` | `/gay/albums` → 404 |
+| Sapphic | `/lesbian` | `/lesbian/…` | no link on the site | not checked |
+| Trans | `/transgender` | default site; own `/transgender/playlists` | `/shorties/incategories/Transgender` linked, not used yet | default |
+
+The Shorts script decides the orientation as `location.href.includes("gay") ? "gay" : "straight"`
+(`shorties-mobile-base-external-link.min.js`, `getUrl` / `fetchTagFeed`).
+
+**Public playlists** (`www.pornhub.com-playlists*.har`):
+
+| Action | Request | Response |
+|---|---|---|
+| Directory | `GET /playlists[?o=mv\|mr\|tr][&t=t\|w\|m\|a][&page=N]` (period with `o=mv` or `o=tr`, all segments; captured 2026-12-16); segments `/gay/playlists`, `/lesbian/playlists`, `/transgender/playlists` | cards `div.playlistWrapperUpdated` |
+| Count | `GET /api/v1/playlist/count[?t=…\|segment=gay\|lesbian\|transgender]` (X-Requested-With) | `{count}` |
+| One playlist | `GET /playlist/<id>` (first chunk; `var lazyloadUrl`, `"video_count"`), `GET /playlist/viewChunked?id&token&page` (the site's lazy load; only the mobile answer was captured), `GET /api/v2/playlist/<id>/videos?token` (the whole playlist; the app's page 2) | HTML / `{pagination, videos}` |
+| Favourite | `POST /api/v1/playlist/favourite_add` JSON `{pid, token}` | `{success, toaster}` |
+| Unfavourite | `DELETE /api/v1/playlist/<id>/favourite_remove?token=…` JSON `{pid, token}` | `{success, toaster}` |
+| Rate | `POST /api/v1/playlist/rate` JSON `{pid, token, value}` (true = like) | `{id, value}` |
+| User's favourites | `GET /users/<u>/playlists/favorites` | same cards |
+
+The token is the one in the page's `playlistFavouriteRemoveUrl`. The monthly period wasn't captured, so the app
+offers today / this week / all time.

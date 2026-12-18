@@ -1,0 +1,288 @@
+package com.pornhub.android.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import com.pornhub.android.ui.theme.ThumbShape
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Subscriptions
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.WatchLater
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwitchAccount
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.pornhub.android.container
+import com.pornhub.android.data.Settings
+import com.pornhub.android.ui.components.ErrorBox
+import com.pornhub.android.ui.components.InitialAvatar
+import com.pornhub.android.ui.components.LoadingBox
+import com.pornhub.android.ui.components.formatDuration
+import com.pornhub.android.ui.theme.Accent
+import com.pornhub.android.extractor.model.VideoSummary
+
+/** YouTube's "You" page: account, history row, library lists, playlists, downloads. */
+@Composable
+fun LibraryScreen(
+    settings: Settings,
+    onOpen: (VideoSummary) -> Unit,
+    onPlaylist: (id: Long, title: String) -> Unit,
+    onList: (ListKind, String) -> Unit,
+    onHistory: () -> Unit = {},
+    onPlaylists: () -> Unit = {},
+    onSettings: () -> Unit = {},
+    onDownloads: () -> Unit = {},
+    onFavouritePhotos: () -> Unit = {},
+    onFavouritePlaylists: () -> Unit = {},
+    onSubscriptions: () -> Unit = {},
+    onPending: () -> Unit = {},
+) {
+    val c = LocalContext.current.container
+    val active by c.accounts.active.collectAsState()
+    val history by c.library.history.collectAsState()
+    val downloads by c.downloads.items.collectAsState()
+    val playlistsVm: PlaylistsViewModel = viewModel()
+    val playlists by playlistsVm.state.collectAsState()
+    LaunchedEffect(Unit) { c.downloads.refresh() }
+    val local by c.sync.state.collectAsState()
+    var switcher by remember { mutableStateOf(false) }
+    if (switcher) AccountSwitcher(active) { switcher = false }
+
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                InitialAvatar(active ?: "You", 72.dp)
+                Column(Modifier.padding(start = 16.dp)) {
+                    Text(active ?: "You", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("@${active ?: "account"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        // Pill row under the header, like YouTube's "Switch account / … " buttons.
+        item {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                HeaderPill(Icons.Default.SwitchAccount, "Switch account") { switcher = true }
+                HeaderPill(Icons.Default.PersonAdd, "Add account") { c.addAccount() }
+                HeaderPill(Icons.Default.Settings, "Settings", onSettings)
+            }
+        }
+
+        // Changes made in the app that the site hasn't confirmed yet (SyncQueue).
+        item {
+            val local by c.sync.state.collectAsState()
+            val status by c.sync.status.collectAsState()
+            if (local.pending.isNotEmpty()) Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onPending).padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Default.Sync, null, tint = MaterialTheme.colorScheme.primary)
+                Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                    val queued = local.pending.count { !it.localOnly }
+                    Text(when {
+                        local.paused && queued > 0 -> "Sync paused · $queued change(s) kept in the app"
+                        queued == 0 -> "${local.pending.size} change(s) kept in the app only"
+                        else -> "$queued change(s) waiting to sync"
+                    }, style = MaterialTheme.typography.titleSmall)
+                    Text(status ?: "Tap to see them.", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        if (history.isNotEmpty()) {
+            item { SectionHeader("History  ›", onClick = onHistory) { TextButton(onClick = onHistory) { Text("View all") } } }
+            item {
+                LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(history.take(30), key = { it.video.viewKey }) { h ->
+                        Column(Modifier.width(160.dp).clickable { onOpen(h.video) }) {
+                            Box {
+                                AsyncImage(com.pornhub.android.ui.components.thumbModel(h.video.viewKey, h.video.thumbnailUrl), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(ThumbShape).background(Color(0xFF111111)))
+                                IconButton(onClick = { c.library.remove(h.video.viewKey) }, modifier = Modifier.align(Alignment.TopEnd).size(28.dp)) {
+                                    Icon(Icons.Default.Close, "Remove", tint = Color.White)
+                                }
+                            }
+                            if (h.durationMs > 0) LinearProgressIndicator(
+                                progress = { (h.positionMs.toFloat() / h.durationMs).coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth(), color = Accent, trackColor = Color(0x33FFFFFF),
+                            )
+                            Text(h.video.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
+            }
+        }
+
+        item { SectionHeader("Playlists  ›", onClick = onPlaylists) { TextButton(onClick = onPlaylists) { Text("View all") } } }
+        item {
+            LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // YouTube's order: Watch later, then Favorites and Liked (lists of what you saved), then your playlists.
+                // Covers come from the local mirrors (filled at start-up), the list's icon drawn over them.
+                item {
+                    PlaylistCard("Watch later", "Private", local.watchLater.firstOrNull()?.thumbnailUrl, Icons.Default.WatchLater,
+                        local.watchLater.size.takeIf { it > 0 }) { onList(ListKind.WATCH_LATER, "Watch later") }
+                }
+                item {
+                    PlaylistCard("Favorites", "Private", local.favourites.firstOrNull()?.thumbnailUrl, Icons.Default.Favorite) {
+                        onList(ListKind.FAVORITES, "Favorites")
+                    }
+                }
+                item {
+                    PlaylistCard("Liked videos", "Private", local.liked.firstOrNull()?.thumbnailUrl, Icons.Default.ThumbUp) { onList(ListKind.LIKED, "Liked videos") }
+                }
+                when {
+                    playlists.loading -> item { Box(Modifier.width(160.dp)) { LoadingBox() } }
+                    else -> items(playlists.data.orEmpty(), key = { "pl" + it.id }) { p ->
+                        PlaylistCard(p.title, (if (p.isPrivate) "Private" else "Public") + " · Playlist", p.thumbnailUrl, null, p.videoCount) { onPlaylist(p.id, p.title) }
+                    }
+                }
+            }
+        }
+        playlists.error?.let { e -> item { ErrorBox(e) { playlistsVm.load() } } }
+        item { Box(Modifier.padding(top = 12.dp)) }
+        item { LibraryRow(Icons.Default.Subscriptions, "Subscriptions", onSubscriptions) }
+        item { LibraryRow(Icons.Default.PhotoLibrary, "Favorite photos", onFavouritePhotos) }
+        item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, "Favorite playlists", onFavouritePlaylists) }
+
+        item {
+            LibraryRow(Icons.Default.Download, if (downloads.isEmpty()) "Downloads" else "Downloads · ${downloads.size}", onDownloads)
+            // Always reachable, so syncing can be paused or single changes kept local before the site pushes back.
+            val pendingCount = c.sync.state.collectAsState().value.pending.size
+            LibraryRow(Icons.Default.Sync, if (pendingCount == 0) "Pending changes" else "Pending changes · $pendingCount", onPending)
+        }
+    }
+}
+
+/** YouTube-style playlist card: rounded cover with a "stack" edge, centred icon for system lists, count badge. */
+@Composable
+private fun PlaylistCard(title: String, subtitle: String, cover: String?, icon: ImageVector?, count: Int? = null, onClick: () -> Unit) {
+    Column(Modifier.width(170.dp).clickable(onClick = onClick)) {
+        Box(Modifier.padding(horizontal = 10.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest))
+        Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(ThumbShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            if (cover != null) AsyncImage(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (icon != null) {
+                if (cover != null) Box(Modifier.fillMaxSize().background(Color(0x66000000)))
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(32.dp))
+            }
+            if (count != null) Row(
+                Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xCC000000)).padding(horizontal = 6.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                Text(" $count", color = Color.White, style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String, onClick: (() -> Unit)? = null, action: @Composable () -> Unit) {
+    Row(Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        action()
+    }
+}
+
+@Composable
+private fun LibraryRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 24.dp))
+    }
+}
+
+/** Bottom sheet listing the saved accounts (48dp rows) plus "Add account". */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
+    val c = LocalContext.current.container
+    val accounts by c.accounts.accounts.collectAsState()
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        Text("Accounts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        accounts.forEach { acc ->
+            Row(
+                Modifier.fillMaxWidth().height(56.dp).clickable(enabled = acc.username != active) { onDismiss(); c.switchAccount(acc.username) }
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                InitialAvatar(acc.username, 36.dp)
+                Text(acc.username, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
+                if (acc.username == active) Icon(Icons.Default.Check, "Active", tint = Accent)
+            }
+        }
+        Row(
+            Modifier.fillMaxWidth().height(48.dp).clickable { onDismiss(); c.addAccount() }.padding(horizontal = 22.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Default.PersonAdd, null)
+            Text("Add account", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 22.dp))
+        }
+        Box(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun HeaderPill(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, null, modifier = Modifier.size(18.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
+    }
+}
