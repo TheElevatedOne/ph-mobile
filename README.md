@@ -199,7 +199,11 @@ release from this page: uninstall that one first.
 
 ## F-Droid
 
-The app is not on F-Droid yet. What the repository holds for a submission:
+The app is in my own F-Droid repository, not on f-droid.org. In the F-Droid app open **Settings → Repositories → +**
+and add the address shown at [droid.elevated.red](https://droid.elevated.red); PH Mobile then installs and updates
+like any other F-Droid app. It serves the same APKs as the releases page, so the two update each other.
+
+For a submission to f-droid.org itself the repository holds:
 
 - `fastlane/metadata/android/en-US/`: the title, descriptions, icon, screenshots and per-version changelogs that
   F-Droid reads from this repository.
@@ -208,7 +212,8 @@ The app is not on F-Droid yet. What the repository holds for a submission:
   is the full hash of the release tag. It passes `fdroid lint`, `fdroid rewritemeta`, `fdroid scanner` and
   `fdroid build` for 1.1.0.
 
-F-Droid builds and signs the app itself, so its build and the APK from the releases page do not update each other.
+f-droid.org builds and signs the app itself, so a build from there and the APK from the releases page would not
+update each other.
 
 ## License
 
