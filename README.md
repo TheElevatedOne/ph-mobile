@@ -205,7 +205,8 @@ The app is not on F-Droid yet. What the repository holds for a submission:
   F-Droid reads from this repository.
 - [`fdroid/red.elevated.phmobile.yml`](fdroid/red.elevated.phmobile.yml): the build metadata to copy to
   `metadata/red.elevated.phmobile.yml` in a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata). Its `commit`
-  is the full hash of the release tag.
+  is the full hash of the release tag. It passes `fdroid lint`, `fdroid rewritemeta`, `fdroid scanner` and
+  `fdroid build` for 1.1.0.
 
 F-Droid builds and signs the app itself, so its build and the APK from the releases page do not update each other.
 
