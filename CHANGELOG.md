@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0
+
+- The app ID is now `red.elevated.phmobile` (it was `com.pornhub.android`). Android treats it as a new app: uninstall
+  1.0.0 first. To keep your data, export a backup under **Settings → Backup & restore** before you uninstall and
+  restore it in the new version.
+- The code is now licensed under GPL-3.0-or-later.
+
 ## 1.0.0
 
 First release.

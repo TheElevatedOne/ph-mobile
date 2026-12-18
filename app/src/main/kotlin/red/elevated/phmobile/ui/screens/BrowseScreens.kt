@@ -1,0 +1,518 @@
+package red.elevated.phmobile.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryScrollableTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.foundation.layout.width
+import red.elevated.phmobile.container
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.paging.LoadState as PagingLoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import coil3.compose.AsyncImage
+import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.ui.components.EmptyBox
+import red.elevated.phmobile.ui.components.ErrorBox
+import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.VideoGrid
+import red.elevated.phmobile.ui.components.formatCount
+import red.elevated.phmobile.extractor.model.BrowseSort
+import red.elevated.phmobile.extractor.model.ChannelSort
+import red.elevated.phmobile.extractor.model.VideoSummary
+
+/** How long a partly watched video stays in "Continue watching" after it was last opened. */
+private const val CONTINUE_WATCHING_MS = 24 * 60 * 60 * 1000L
+
+private val HOME_TABS = listOf<Pair<BrowseSort?, String>>(
+    null to "All",
+    BrowseSort.FEATURED to "Home",
+    BrowseSort.HOTTEST to "Trending",
+    BrowseSort.MOST_VIEWED to "Most viewed",
+    BrowseSort.TOP_RATED to "Top rated",
+    BrowseSort.NEWEST to "Newest",
+    BrowseSort.LONGEST to "Longest",
+)
+
+@Composable
+fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: () -> Unit = {}) {
+    val vm: HomeViewModel = viewModel()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        // YouTube-style chip row
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // Compass chip → Explore, like YouTube's chip row.
+            FilterChip(
+                selected = false, onClick = onExplore, border = null,
+                label = { Icon(androidx.compose.material.icons.Icons.Outlined.Explore, "Explore") },
+                colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+            )
+            HOME_TABS.forEachIndexed { i, (_, label) ->
+                FilterChip(
+                    selected = tab == i,
+                    onClick = { tab = i },
+                    label = { Text(label) },
+                    colors = red.elevated.phmobile.ui.theme.tabChipColors(),
+                    border = null,
+                )
+            }
+        }
+        val items = vm.feed(HOME_TABS[tab].first).collectAsLazyPagingItems()
+        // "Continue watching": partly watched videos from local history, only on the default tab.
+        val history by androidx.compose.ui.platform.LocalContext.current.container.library.history.collectAsState()
+        // A video leaves the row 24 hours after it was last opened; it stays in the watch history.
+        var now by remember { mutableStateOf(System.currentTimeMillis()) }
+        LaunchedEffect(Unit) {
+            while (true) {
+                now = System.currentTimeMillis()
+                kotlinx.coroutines.delay(60_000)
+            }
+        }
+        val unfinished = remember(history, now) {
+            history.filter {
+                now - it.watchedAt < CONTINUE_WATCHING_MS &&
+                    it.durationMs > 0 && it.positionMs > 10_000 && it.positionMs < it.durationMs * 0.95
+            }.take(15)
+        }
+        VideoGrid(items, settings, onOpen, header = if (tab == 0 && unfinished.isNotEmpty()) {
+            {
+                Column(Modifier.padding(bottom = 8.dp)) {
+                    Text("Continue watching", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                    androidx.compose.foundation.lazy.LazyRow(
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        items(unfinished.size, key = { "cw" + unfinished[it].video.viewKey }) { i ->
+                            val h = unfinished[i]
+                            Column(Modifier.width(200.dp).clickable { onOpen(h.video) }) {
+                                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(Color(0xFF111111))) {
+                                    AsyncImage(red.elevated.phmobile.ui.components.thumbModel(h.video.viewKey, h.video.thumbnailUrl), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                    red.elevated.phmobile.ui.components.WatchProgress(h.video.viewKey, Modifier.align(Alignment.BottomStart))
+                                }
+                                Text(h.video.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        } else null)
+    }
+}
+
+/** Explore's sections. Each is also available as its own bottom-bar button (see NavDest). */
+enum class ExploreSection(val label: String) { CATEGORIES("Categories"), PERFORMERS("Pornstars & models"), CHANNELS("Channels"), PLAYLISTS("Playlists"), GIFS("GIFs"), PHOTOS("Photos") }
+
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+fun BrowseScreen(
+    onCategory: (path: String, title: String) -> Unit,
+    onPerformer: (path: String, title: String) -> Unit,
+    onChannel: (path: String, title: String) -> Unit,
+    onFilter: () -> Unit = {},
+    onGif: (red.elevated.phmobile.extractor.model.GifSummary) -> Unit = {},
+    onAlbum: (red.elevated.phmobile.extractor.model.AlbumSummary) -> Unit = {},
+    onPlaylist: (red.elevated.phmobile.extractor.model.PlaylistCard) -> Unit = {},
+) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val sections = ExploreSection.entries
+    if (tab >= sections.size) tab = 0
+    Column(Modifier.fillMaxSize()) {
+        // Every section visible at once (wrapping chips), instead of a tab row that hides some off-screen.
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            sections.forEachIndexed { i, sec ->
+                FilterChip(
+                    selected = tab == i, onClick = { tab = i }, label = { Text(sec.label) }, border = null,
+                    colors = red.elevated.phmobile.ui.theme.tabChipColors(),
+                )
+            }
+        }
+        ExplorePane(sections[tab], onCategory, onPerformer, onChannel, onFilter, onGif, onAlbum, onPlaylist)
+    }
+}
+
+@Composable
+fun ExplorePane(
+    section: ExploreSection,
+    onCategory: (path: String, title: String) -> Unit,
+    onPerformer: (path: String, title: String) -> Unit,
+    onChannel: (path: String, title: String) -> Unit,
+    onFilter: () -> Unit,
+    onGif: (red.elevated.phmobile.extractor.model.GifSummary) -> Unit,
+    onAlbum: (red.elevated.phmobile.extractor.model.AlbumSummary) -> Unit,
+    onPlaylist: (red.elevated.phmobile.extractor.model.PlaylistCard) -> Unit = {},
+) {
+    val segment = androidx.compose.ui.platform.LocalContext.current.container.api.segment
+    val site = when (section) {
+        ExploreSection.PLAYLISTS -> red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS
+        ExploreSection.CATEGORIES -> red.elevated.phmobile.extractor.model.SiteSection.CATEGORIES
+        ExploreSection.PERFORMERS -> red.elevated.phmobile.extractor.model.SiteSection.PORNSTARS
+        ExploreSection.CHANNELS -> red.elevated.phmobile.extractor.model.SiteSection.CHANNELS
+        ExploreSection.GIFS -> red.elevated.phmobile.extractor.model.SiteSection.GIFS
+        ExploreSection.PHOTOS -> red.elevated.phmobile.extractor.model.SiteSection.PHOTOS
+    }
+    Column(Modifier.fillMaxSize()) {
+        red.elevated.phmobile.ui.SegmentNotice(segment, site)
+        Box(Modifier.weight(1f)) { ExplorePaneContent(section, onCategory, onPerformer, onChannel, onFilter, onGif, onAlbum, onPlaylist) }
+    }
+}
+
+@Composable
+private fun ExplorePaneContent(
+    section: ExploreSection,
+    onCategory: (path: String, title: String) -> Unit,
+    onPerformer: (path: String, title: String) -> Unit,
+    onChannel: (path: String, title: String) -> Unit,
+    onFilter: () -> Unit,
+    onGif: (red.elevated.phmobile.extractor.model.GifSummary) -> Unit,
+    onAlbum: (red.elevated.phmobile.extractor.model.AlbumSummary) -> Unit,
+    onPlaylist: (red.elevated.phmobile.extractor.model.PlaylistCard) -> Unit,
+) {
+    when (section) {
+        ExploreSection.PLAYLISTS -> PublicPlaylistsScreen(onPlaylist)
+        ExploreSection.CATEGORIES -> CategoriesPane(onCategory, onFilter)
+        ExploreSection.PERFORMERS -> PerformersPane(onPerformer)
+        ExploreSection.CHANNELS -> ChannelsPane(onChannel)
+        ExploreSection.GIFS -> GifsScreen(null, onGif)
+        ExploreSection.PHOTOS -> AlbumsScreen(null, onAlbum)
+    }
+}
+
+@Composable
+fun CategoriesPane(onCategory: (path: String, title: String) -> Unit, onFilter: () -> Unit) {
+    val vm: BrowseViewModel = viewModel()
+    val state by vm.categories.collectAsState()
+    when {
+        state.data == null && state.loading -> LoadingBox()
+        state.data == null && state.error != null -> ErrorBox(state.error!!) { vm.loadCategories() }
+        else -> LazyVerticalGrid(GridCells.Adaptive(160.dp), contentPadding = PaddingValues(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                OutlinedButton(onClick = onFilter, modifier = Modifier.fillMaxWidth()) {
+                    Icon(androidx.compose.material.icons.Icons.Default.Tune, null)
+                    Text("  Filter videos by categories")
+                }
+            }
+            items(state.data.orEmpty(), key = { it.path }) { cat ->
+                Column(Modifier.clickable { onCategory(cat.path, cat.name) }) {
+                    AsyncImage(cat.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(Color.Black))
+                    Text(cat.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                    cat.videoCount?.let { Text("${formatCount(it)} videos", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
+    val vm: BrowseViewModel = viewModel()
+    val items = vm.performers.collectAsLazyPagingItems()
+    LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
+            item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
+        }
+        items(items.itemCount, key = { i -> "${items.peek(i)?.path}#$i" }) { i ->
+            val p = items[i] ?: return@items
+            // Round avatars with centred names, like YouTube's channel lists.
+            Column(Modifier.clickable { onPerformer(p.path, p.name) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                AsyncImage(p.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).background(Color.Black))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    Text(p.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    red.elevated.phmobile.ui.components.UploaderBadges(
+                        red.elevated.phmobile.extractor.model.UploaderRef(p.name, p.path, red.elevated.phmobile.extractor.parser.VideoItemParser.uploaderType(p.path), p.verified))
+                }
+                p.videoCountText?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
+        if (items.loadState.append is PagingLoadState.Loading || items.loadState.refresh is PagingLoadState.Loading) {
+            item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
+        }
+    }
+}
+
+@Composable
+fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
+    val vm: BrowseViewModel = viewModel()
+    val items = vm.channels.collectAsLazyPagingItems()
+    LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
+            item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
+        }
+        items(items.itemCount, key = { i -> "${items.peek(i)?.path}#$i" }) { i ->
+            val ch = items[i] ?: return@items
+            Column(Modifier.clickable { onChannel(ch.path, ch.name) }) {
+                AsyncImage(ch.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(Color.Black))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                    Text(ch.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    red.elevated.phmobile.ui.components.UploaderBadges(red.elevated.phmobile.extractor.model.UploaderRef(ch.name, ch.path, red.elevated.phmobile.extractor.model.UploaderType.CHANNEL))
+                }
+                ch.rank?.let { Text("#$it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
+        if (items.loadState.append is PagingLoadState.Loading || items.loadState.refresh is PagingLoadState.Loading) {
+            item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
+        }
+    }
+}
+
+enum class ListKind { CATEGORY, PERFORMER, FAVORITES, LIKED, PLAYLIST, WATCH_LATER }
+
+@Composable
+fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (VideoSummary) -> Unit) {
+    val vm: VideoListViewModel = viewModel(key = "$kind:$arg")
+    val flow = when (kind) {
+        ListKind.CATEGORY -> vm.categoryVideos(arg)
+        ListKind.PERFORMER -> vm.performerVideos(arg)
+        ListKind.FAVORITES -> vm.favorites(arg)
+        ListKind.LIKED -> vm.liked()
+        ListKind.PLAYLIST -> vm.playlist(arg.toLong())
+        ListKind.WATCH_LATER -> vm.watchLater()
+    }
+    val compact = kind in setOf(ListKind.FAVORITES, ListKind.LIKED, ListKind.WATCH_LATER, ListKind.PLAYLIST)
+    val items = flow.collectAsLazyPagingItems()
+    val c = androidx.compose.ui.platform.LocalContext.current.container
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Local-first (SyncQueue): rows disappear at once, the change is queued for the site, Undo puts it back.
+    val local by c.sync.state.collectAsState()
+    var hidden by remember { androidx.compose.runtime.mutableStateOf(setOf<String>()) }
+    val removeType = when (kind) {
+        ListKind.FAVORITES -> red.elevated.phmobile.data.PendingAction.Type.FAV_REMOVE
+        ListKind.WATCH_LATER -> red.elevated.phmobile.data.PendingAction.Type.WATCH_LATER_REMOVE
+        ListKind.LIKED -> red.elevated.phmobile.data.PendingAction.Type.UNLIKE
+        else -> null
+    }
+    val addType = when (kind) {
+        ListKind.FAVORITES -> red.elevated.phmobile.data.PendingAction.Type.FAV_ADD
+        ListKind.WATCH_LATER -> red.elevated.phmobile.data.PendingAction.Type.WATCH_LATER_ADD
+        else -> null
+    }
+    val pendingRemoved = local.pending.filter { it.type == removeType }.map { it.video.viewKey }.toSet()
+    val loadedKeys = items.itemSnapshotList.items.map { it.viewKey }.toSet()
+    val pendingAdded = local.pending.filter { it.type == addType && it.video.viewKey !in loadedKeys }.map { it.video }.reversed()
+
+    fun removeLocally(v: VideoSummary, label: String, doIt: () -> Unit, undo: () -> Unit) {
+        doIt()
+        hidden = hidden + v.viewKey
+        c.playback.undoable(label) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { undo(); hidden = hidden - v.viewKey }
+        }
+    }
+
+    VideoGrid(
+        items, settings, onOpen, compact = compact,
+        hidden = hidden + pendingRemoved,
+        header = if (pendingAdded.isEmpty()) null else {
+            {
+                androidx.compose.foundation.layout.Column {
+                    Text("Added in the app · syncing", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
+                    pendingAdded.forEach { v -> red.elevated.phmobile.ui.components.VideoRow(v, onOpen) }
+                }
+            }
+        },
+        rowTrailing = { v ->
+            when (kind) {
+                ListKind.WATCH_LATER -> RowMenu(v, "Remove from Watch later") {
+                    removeLocally(v, "Removed from Watch later", { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
+                }
+                ListKind.FAVORITES -> RowMenu(v, "Remove from Favorites") {
+                    removeLocally(v, "Removed from Favorites", { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
+                }
+                // widgets-rating-like-fav.js: liking an already-liked video again is the site's "unlike".
+                ListKind.LIKED -> RowMenu(v, "Remove from Liked videos") {
+                    removeLocally(v, "Removed from Liked videos", { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
+                }
+                else -> RowMenu(v, null, null)
+            }
+        },
+    )
+}
+
+/** ⋮ menu for library rows: remove (where the list supports it), save to playlist, share. */
+@Composable
+private fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit)?) {
+    var menu by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var saving by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Box {
+        androidx.compose.material3.IconButton(onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
+            Icon(androidx.compose.material.icons.Icons.Default.MoreVert, "More")
+        }
+        androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            if (onRemove != null && removeLabel != null) androidx.compose.material3.DropdownMenuItem(text = { Text(removeLabel) }, onClick = { menu = false; onRemove() })
+            androidx.compose.material3.DropdownMenuItem(text = { Text("Save to playlist") }, onClick = { menu = false; saving = true })
+            androidx.compose.material3.DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; red.elevated.phmobile.ui.components.shareVideo(context, v.viewKey, v.title) })
+        }
+        if (saving) red.elevated.phmobile.video.SaveToPlaylistFlow(v) { saving = false }
+    }
+}
+
+@Composable
+fun ChannelScreen(
+    path: String, settings: Settings, onOpen: (VideoSummary) -> Unit, performer: Boolean = false,
+    onGif: (red.elevated.phmobile.extractor.model.GifSummary) -> Unit = {},
+    onPlaylist: (id: Long, title: String) -> Unit = { _, _ -> },
+    onProfile: (path: String, name: String) -> Unit = { _, _ -> },
+) {
+    val vm: ChannelViewModel = viewModel(key = "channel:$path")
+    vm.init(path, performer) // before the first page loads
+    val header by vm.header.collectAsState()
+    val sort by vm.sort.collectAsState()
+    val items = vm.videos.collectAsLazyPagingItems()
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
+    val hasAbout = header.data?.let { it.about != null || it.facts.isNotEmpty() } == true
+    // Tabs follow what each kind of profile has on the site (captured 2026-12-16).
+    val tabs = buildList {
+        add(ProfileTab.VIDEOS)
+        when {
+            path.startsWith("/users/") -> { add(ProfileTab.PLAYLISTS); add(ProfileTab.SUBSCRIPTIONS) }
+            path.startsWith("/pornstar/") -> { add(ProfileTab.UPLOADS); add(ProfileTab.GIFS); add(ProfileTab.ACTIVITY); add(ProfileTab.ACHIEVEMENTS) }
+            path.startsWith("/model/") -> { add(ProfileTab.GIFS); add(ProfileTab.ACTIVITY); add(ProfileTab.ACHIEVEMENTS) }
+        }
+        if (hasAbout) add(ProfileTab.ABOUT)
+    }
+    if (tab >= tabs.size) tab = 0
+    val current = tabs[tab]
+    val headerContent: @Composable () -> Unit = {
+        // Current YouTube channel layout: rounded banner, big avatar + name + stats, full-width
+        // Subscribe pill, tabs, then sort chips.
+        Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+            header.data?.let { ch ->
+                ch.coverUrl?.let {
+                    AsyncImage(it, null, contentScale = ContentScale.Crop,
+                        modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().aspectRatio(6.2f).clip(red.elevated.phmobile.ui.theme.ThumbShape))
+                }
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    red.elevated.phmobile.ui.components.InitialAvatar(ch.name, 72.dp, ch.avatarUrl)
+                    Column(Modifier.padding(start = 16.dp)) {
+                        Text(ch.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        val stats = listOfNotNull(
+                            ch.subscriberCount?.let { "${formatCount(it)} subscribers" },
+                            ch.videoViews?.let { "${formatCount(it)} views" },
+                        ).joinToString(" · ")
+                        if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Text(
+                    if (ch.subscribed) "Subscribed" else "Subscribe",
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    color = if (ch.subscribed) MaterialTheme.colorScheme.onSurface else red.elevated.phmobile.ui.theme.onEmphasis,
+                    modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(CircleShape)
+                        .background(if (ch.subscribed) MaterialTheme.colorScheme.surfaceContainerHigh else red.elevated.phmobile.ui.theme.emphasis)
+                        .clickable(onClick = vm::toggleSubscribe).padding(vertical = 9.dp),
+                )
+            }
+            header.error?.let { Text(red.elevated.phmobile.ui.components.errorMessage(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp, containerColor = MaterialTheme.colorScheme.background,
+                modifier = Modifier.padding(top = 8.dp)) {
+                tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t.label) }) }
+            }
+            // Plain users' lists are their favourites: the site has no order options there.
+            val sorts = when {
+                path.startsWith("/users/") -> emptyList()
+                performer -> listOf(ChannelSort.NEWEST to "Latest", ChannelSort.MOST_VIEWED to "Popular", ChannelSort.TOP_RATED to "Top rated", ChannelSort.LONGEST to "Longest")
+                else -> listOf(ChannelSort.NEWEST to "Latest", ChannelSort.MOST_VIEWED to "Popular", ChannelSort.TOP_RATED to "Top rated")
+            }
+            if (current == ProfileTab.VIDEOS && sorts.isNotEmpty()) Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                sorts.forEach { (s, l) ->
+                    FilterChip(selected = sort == s, onClick = { vm.setSort(s) }, label = { Text(l) }, shape = CircleShape,
+                        colors = red.elevated.phmobile.ui.theme.tabChipColors(),
+                        border = null)
+                }
+            }
+        }
+    }
+    val ch = header.data
+    when (current) {
+        ProfileTab.VIDEOS -> VideoGrid(items, settings, onOpen, header = headerContent)
+        ProfileTab.UPLOADS -> VideoGrid(vm.uploads.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
+        ProfileTab.ABOUT -> if (ch != null) ProfileAbout(ch, headerContent)
+        else -> ProfileExtraTab(path, current, headerContent, onOpen, onGif, onPlaylist, onProfile)
+    }
+}
+
+/** The tabs a profile page can have; which ones show depends on the kind of profile. */
+enum class ProfileTab(val label: String) {
+    VIDEOS("Videos"), UPLOADS("Uploads"), PLAYLISTS("Playlists"), GIFS("GIFs"), SUBSCRIPTIONS("Subscriptions"),
+    ACTIVITY("Activity"), ACHIEVEMENTS("Achievements"), ABOUT("About"),
+}
+
+@Composable
+private fun ProfileAbout(ch: red.elevated.phmobile.extractor.model.Channel, headerContent: @Composable () -> Unit) {
+    run {
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize()) {
+            item { headerContent() }
+            ch.about?.let { item { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) } }
+            items(ch.facts.size) { i -> val f = ch.facts[i]
+                val label = f.substringBefore(':').trim()
+                val value = f.substringAfter(':').trim()
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.45f))
+                    Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.55f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CenteredMessage(text: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyBox(text) }
+}

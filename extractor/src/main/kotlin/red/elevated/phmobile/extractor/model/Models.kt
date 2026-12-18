@@ -1,0 +1,340 @@
+package red.elevated.phmobile.extractor.model
+
+import kotlinx.serialization.Serializable
+
+/** One page of results. [nextPage] is null on the last page. [filtered] counts items dropped by ContentFilter. */
+@Serializable
+data class Page<T>(
+    val items: List<T>,
+    val page: Int,
+    val nextPage: Int?,
+    val filtered: Int = 0,
+)
+
+@Serializable
+enum class UploaderType { CHANNEL, MODEL, PORNSTAR, USER, UNKNOWN }
+
+@Serializable
+data class UploaderRef(
+    val name: String,
+    /** Site-relative path, e.g. `/channels/futanari`, `/model/foo`, `/pornstar/bar`. */
+    val path: String?,
+    val type: UploaderType,
+    val verified: Boolean = false,
+)
+
+@Serializable
+data class VideoSummary(
+    val id: Long?,
+    val viewKey: String,
+    val title: String,
+    val thumbnailUrl: String?,
+    /** Muted looping preview clip (180p WebM), signed, valid ~1 h. */
+    val previewUrl: String?,
+    val durationSeconds: Int?,
+    val views: Long?,
+    val uploader: UploaderRef?,
+) {
+    val path: String get() = "/view_video.php?viewkey=$viewKey"
+}
+
+@Serializable
+data class LinkRef(val name: String, val path: String)
+
+/** Subscribe button state. The URLs carry the page token (secret). Channels use `/channel/…`, models/users `/user/…`. */
+@Serializable
+data class Subscription(
+    val id: Long,
+    val subscribed: Boolean,
+    val subscribeUrl: String,
+    val unsubscribeUrl: String,
+)
+
+@Serializable
+enum class StreamFormat { HLS, MP4 }
+
+@Serializable
+data class StreamVariant(
+    val format: StreamFormat,
+    val height: Int,
+    val width: Int?,
+    val url: String,
+    val isDefault: Boolean,
+)
+
+/** Seek-bar storyboard: each sprite is a [columns]×[rows] grid, one frame every [intervalSeconds]. */
+@Serializable
+data class SeekThumbnails(
+    val sprites: List<String>,
+    val intervalSeconds: Int,
+    val frameWidth: Int,
+    val frameHeight: Int,
+    val columns: Int,
+    val rows: Int,
+)
+
+@Serializable
+data class Comment(
+    val author: String,
+    val authorPath: String?,
+    val dateText: String?,
+    val message: String,
+    val votes: Int,
+    /** The site's comment id (a UUID). */
+    val id: String? = null,
+    /** `/api/v1/comment/<id>/rate?token=` (token-bearing: not persisted). */
+    val rateUrl: String? = null,
+    /** `/api/v1/comment/add?…&parent=<id>&token=` from the comment's Reply button (token-bearing). */
+    val replyUrl: String? = null,
+    /** The video's numeric id as the rate call wants it (`data-itemId`). */
+    val itemId: String? = null,
+    /** Only for the user's own new comments: `/api/v1/comment/<id>/delete?token=` (token-bearing). */
+    val deleteUrl: String? = null,
+    /** The user's vote in this session: 1 up, 0 down, null none. */
+    val myVote: Int? = null,
+) {
+    /** The copy that may be stored on disk: no token-bearing links. */
+    fun withoutLinks() = copy(rateUrl = null, replyUrl = null, deleteUrl = null)
+}
+
+@Serializable
+data class VideoDetail(
+    val id: Long,
+    val viewKey: String,
+    val title: String,
+    val durationSeconds: Int?,
+    val views: Long?,
+    val likes: Int?,
+    val dislikes: Int?,
+    val addedText: String?,
+    /** ISO-8601 upload date from ld+json, if present. */
+    val uploadDate: String?,
+    val thumbnailUrl: String?,
+    val uploader: UploaderRef?,
+    val categories: List<LinkRef>,
+    val tags: List<LinkRef>,
+    val pornstars: List<LinkRef>,
+    val streams: List<StreamVariant>,
+    /** Unix seconds after which [streams] URLs stop working; re-fetch the page then. */
+    val streamsExpireAt: Long?,
+    val isVertical: Boolean,
+    val width: Int?,
+    val height: Int?,
+    val seekThumbnails: SeekThumbnails?,
+    val isFavourite: Boolean,
+    val commentCount: Int?,
+    val comments: List<Comment>,
+    val related: List<VideoSummary>,
+    val recommended: List<VideoSummary>,
+    /** Per-page anti-CSRF token for write actions. Secret: never log or persist. */
+    val actionToken: String?,
+    /** `/video/get_media?…` indirection that lists progressive MP4s (see SiteApi.progressiveStreams). */
+    val progressiveSource: String? = null,
+    val uploaderAvatar: String? = null,
+    val subscription: Subscription? = null,
+    /** `form#mainCommentForm[action]`: `/api/v1/comment/add?id=&type=Video&vkey=&token=` (token-bearing). */
+    val commentAddUrl: String? = null,
+) {
+    val ratingPercent: Int?
+        get() {
+            val up = likes ?: return null
+            val total = up + (dislikes ?: 0)
+            return if (total == 0) null else (up * 100 / total)
+        }
+}
+
+@Serializable
+data class Category(
+    val id: Int?,
+    val name: String,
+    val path: String,
+    val imageUrl: String?,
+    val videoCount: Long?,
+)
+
+@Serializable
+data class Performer(
+    val name: String,
+    val path: String,
+    val imageUrl: String?,
+    val rank: Int?,
+    val videoCountText: String?,
+    val viewsText: String?,
+    val verified: Boolean,
+)
+
+@Serializable
+data class Channel(
+    val name: String,
+    val path: String,
+    val id: Long?,
+    val subscribed: Boolean,
+    val videos: Page<VideoSummary>?,
+    /** Token taken from the subscribe button; secret. */
+    val actionToken: String?,
+    val subscription: Subscription? = null,
+    val avatarUrl: String? = null,
+    /** Wide banner (`#coverPictureDefault`, ~1323×270). */
+    val coverUrl: String? = null,
+    val subscriberCount: Long? = null,
+    val videoViews: Long? = null,
+    /** Bio (`.aboutMeSection`) or a channel's description (`.cdescriptions`). */
+    val about: String? = null,
+    /** Profile facts as shown: "Gender: Female", "Height: 5 ft 1 in (155 cm)", … (`.infoPiece`). */
+    val facts: List<String> = emptyList(),
+)
+
+@Serializable
+data class Suggestions(
+    val queries: List<String>,
+    val models: List<LinkRef>,
+)
+
+@Serializable
+data class CurrentUser(val username: String, val profilePath: String)
+
+@Serializable
+data class Playlist(
+    val id: Long,
+    val title: String,
+    val videoCount: Int?,
+    val thumbnailUrl: String?,
+    val isPrivate: Boolean = false,
+)
+
+@Serializable
+data class ChannelSummary(val name: String, val path: String, val imageUrl: String?, val rank: Int?)
+
+@Serializable
+data class RateResult(val likes: Int?, val dislikes: Int?, val message: String?)
+
+/** Sort orders for `/video`. `param` is the `o` query value (null = site default). */
+@Serializable
+enum class BrowseSort(val param: String?, val supportsPeriod: Boolean = false) {
+    FEATURED(null), HOTTEST("ht"), MOST_VIEWED("mv", true), TOP_RATED("tr", true), NEWEST("cm"), LONGEST("lg")
+}
+
+@Serializable
+enum class SearchSort(val param: String?, val supportsPeriod: Boolean = false) {
+    RELEVANCE(null), MOST_RECENT("mr"), MOST_VIEWED("mv", true), TOP_RATED("tr", true), LONGEST("lg")
+}
+
+@Serializable
+enum class Period(val param: String?) { ALL(null), DAY("t"), WEEK("w"), MONTH("m"), YEAR("y") }
+
+@Serializable
+enum class Production(val param: String?) { ALL(null), PROFESSIONAL("professional"), HOMEMADE("homemade") }
+
+@Serializable
+/**
+ * Uploader video order. Channels: `/videos?o=vi|ra`; pornstars and models: `/videos?o=mv|tr|lg` (captured 2026-12-16).
+ * Longest exists only for pornstars and models.
+ */
+enum class ChannelSort(val param: String?, val performerParam: String?) {
+    NEWEST(null, null), MOST_VIEWED("vi", "mv"), TOP_RATED("ra", "tr"), LONGEST(null, "lg")
+}
+
+@Serializable
+data class SearchFilters(
+    val sort: SearchSort = SearchSort.RELEVANCE,
+    val period: Period = Period.ALL,
+    val production: Production = Production.ALL,
+    /** Minutes. */
+    val minDuration: Int? = null,
+    /** Minutes. */
+    val maxDuration: Int? = null,
+)
+
+@Serializable
+data class BrowseFilters(
+    val sort: BrowseSort = BrowseSort.FEATURED,
+    val period: Period = Period.ALL,
+    val production: Production = Production.ALL,
+    val categoryId: Int? = null,
+    val minDuration: Int? = null,
+    val maxDuration: Int? = null,
+    /** Categories that must all apply (up to MAX_INCLUDE; 2+ use /video/incategories/a/b/…). */
+    val include: List<FilterCategory> = emptyList(),
+    /** Up to 10 categories to leave out (`exclude_category`). */
+    val exclude: List<FilterCategory> = emptyList(),
+)
+
+/** A category as the listing pages' filter menu describes it: id, URL slug, display name. */
+@Serializable
+data class FilterCategory(val id: Int, val slug: String, val name: String)
+
+/**
+ * The site's Straight / Gay / Sapphic / Trans switch. It is only the URL: gay pages live under `/gay/…` (home
+ * `/gayporn`), sapphic under `/lesbian/…`; trans has its own landing page (`/transgender`) and otherwise uses the
+ * default site. Photos don't exist for gay (`/gay/albums` → 404); the sapphic site has no Shorts.
+ */
+enum class Segment(val label: String, val homePath: String, val prefix: String, val playlistsPath: String) {
+    STRAIGHT("Straight", "/", "", "/playlists"),
+    GAY("Gay", "/gayporn", "/gay", "/gay/playlists"),
+    SAPPHIC("Sapphic", "/lesbian", "/lesbian", "/lesbian/playlists"),
+    // Trans has its own home page (paged as /transgender?page=N) and playlist directory, nothing else.
+    TRANS("Trans", "/transgender", "", "/transgender/playlists"),
+    ;
+
+    /** `orientation` for the Shorts API and autocomplete: "gay" on the gay site, "straight" everywhere else (site JS). */
+    val orientation: String get() = if (this == GAY) "gay" else "straight"
+
+    /**
+     * Which parts of the site exist in this part. Straight and gay have everything (gay photos are `/albums/gay`, the
+     * link in the gay menu; `/gay/albums` is a 404); sapphic has no Shorts, photos or GIFs of its own; trans only has
+     * its home page and its playlist directory (no trans pornstar or category lists, captured 2026-12-16).
+     */
+    fun supports(section: SiteSection): Boolean = when (this) {
+        STRAIGHT -> true
+        GAY -> true
+        SAPPHIC -> section != SiteSection.SHORTS && section != SiteSection.PHOTOS && section != SiteSection.GIFS
+        TRANS -> section == SiteSection.HOME || section == SiteSection.PLAYLISTS
+    }
+
+    /** The part a section is actually loaded from: this one, or straight where this part has no such section. */
+    fun effective(section: SiteSection): Segment = if (supports(section)) this else STRAIGHT
+}
+
+/** Parts of the site that depend on Straight / Gay / Sapphic / Trans. */
+enum class SiteSection(val label: String) {
+    HOME("home page"), VIDEOS("videos"), CATEGORIES("categories"), PORNSTARS("pornstars"), CHANNELS("channels"),
+    PLAYLISTS("playlists"), GIFS("GIFs"), PHOTOS("photos"), SHORTS("Shorts"),
+}
+
+/** A playlist made by someone else, as listed in the public directory (`/playlists`) or the user's favourites. */
+@Serializable
+data class PlaylistCard(
+    val id: Long,
+    val title: String,
+    val thumbnailUrl: String?,
+    val videoCount: Int?,
+    val views: Long?,
+    val favourites: Long?,
+    /** Performers named under the card ("Anastasia Knight, Alex Adams…"). */
+    val performers: List<String> = emptyList(),
+)
+
+/** `/playlists` sort: the site's default order, `o=mr` (most recent), `o=tr` (top rated). */
+enum class PlaylistSort(val label: String, val param: String?) { DEFAULT("Most viewed"), MOST_RECENT("Most recent", "mr"), TOP_RATED("Top rated", "tr");
+    constructor(label: String) : this(label, null)
+}
+
+/** `/playlists?o=mv|tr&t=` (captured 2026-12-16: t, w, m, a on every segment's most-viewed and on top rated). */
+enum class PlaylistPeriod(val label: String, val param: String?) { ALL("All time", null), DAY("Today", "t"), WEEK("This week", "w"), MONTH("This month", "m") }
+
+/** Someone in a profile's subscription lists (users, pornstars or channels). */
+@Serializable
+data class ProfileCard(val name: String, val path: String, val imageUrl: String?, val verified: Boolean = false)
+
+/** An achievement badge on a model/pornstar profile (`ul.achievementsUl`); the badges are CSS sprites, so text only. */
+@Serializable
+data class Achievement(val title: String, val description: String?, val progress: String?)
+
+/** One entry of a profile's activity stream: "<name> uploaded 1 new video! 5 months ago", and the videos or people. */
+@Serializable
+data class StreamItem(val text: String, val videos: List<VideoSummary>, val people: List<ProfileCard>)
+
+/** `/users/<name>/subscriptions`, `/pornstar_subscriptions`, `/channel_subscriptions`. */
+enum class SubscriptionKind(val label: String, val pathSuffix: String) {
+    USERS("Users", "/subscriptions"), PORNSTARS("Pornstars", "/pornstar_subscriptions"), CHANNELS("Channels", "/channel_subscriptions")
+}

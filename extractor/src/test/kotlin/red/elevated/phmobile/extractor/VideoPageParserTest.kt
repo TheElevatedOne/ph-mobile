@@ -1,0 +1,106 @@
+package red.elevated.phmobile.extractor
+
+import red.elevated.phmobile.extractor.model.StreamFormat
+import red.elevated.phmobile.extractor.model.UploaderType
+import red.elevated.phmobile.extractor.parser.VideoPageParser
+import org.jsoup.Jsoup
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VideoPageParserTest {
+    private fun parse(name: String) = Fixtures.text(name).let { VideoPageParser.parse(Jsoup.parse(it, "https://www.pornhub.com/"), it) }
+
+    @Test
+    fun channelVideo() {
+        val v = parse("video_channel.html")
+        assertEquals(492730915L, v.id)
+        assertEquals("6accc083dcd86", v.viewKey)
+        assertEquals("Hard asshole penetration for a teen", v.title)
+        assertEquals(1903, v.durationSeconds)
+        assertEquals(2_000L, v.views)
+        assertEquals(12, v.likes)
+        assertEquals(1, v.dislikes)
+        assertEquals(92, v.ratingPercent)
+        assertFalse(v.isFavourite)
+        assertFalse(v.isVertical)
+        assertEquals(1920, v.width)
+        assertEquals(1080, v.height)
+        assertEquals(UploaderType.CHANNEL, v.uploader?.type)
+        assertTrue(v.categories.any { it.name == "Anal" && it.path == "/video?c=35" })
+        assertTrue(v.tags.any { it.name == "anal penetration" })
+        assertEquals(0, v.commentCount)
+        assertTrue(v.related.isNotEmpty())
+        assertTrue(v.recommended.isNotEmpty())
+        assertNotNull(v.actionToken)
+        assertTrue(v.uploaderAvatar!!.startsWith("https://ei.phncdn.com/"))
+        val sub = v.subscription!!
+        assertEquals(45221L, sub.id)
+        assertFalse(sub.subscribed)
+        assertTrue(sub.subscribeUrl.startsWith("/channel/subscribe_add_json?id=45221"))
+    }
+
+    @Test
+    fun modelSubscriptionUsesUserEndpoint() {
+        val v = parse("video_vertical.html")
+        assertTrue(v.subscription!!.subscribeUrl.startsWith("/user/subscribe_add_json?"))
+    }
+
+    @Test
+    fun streamsAreHlsSortedAndExpire() {
+        val v = parse("video_channel.html")
+        assertEquals(listOf(1080, 720, 480, 240), v.streams.map { it.height })
+        assertTrue(v.streams.all { it.format == StreamFormat.HLS && it.url.contains("master.m3u8") })
+        assertEquals(720, v.streams.single { it.isDefault }.height)
+        // e = page time + 3600
+        assertEquals(1794860699L, v.streamsExpireAt)
+    }
+
+    @Test
+    fun seekThumbnails() {
+        val s = parse("video_channel.html").seekThumbnails!!
+        assertEquals(9, s.intervalSeconds)
+        assertEquals(5, s.columns)
+        assertEquals(5, s.rows)
+        assertEquals(160, s.frameWidth)
+        assertTrue(s.sprites.size > 1)
+    }
+
+    @Test
+    fun pornstarsAndComments() {
+        val v = parse("video_with_pornstars.html")
+        assertEquals("Futanari Petite Facial - Ava Amira & Lexi Lore", v.title)
+        assertTrue(v.pornstars.isNotEmpty())
+        assertTrue(v.pornstars.all { it.path.startsWith("/pornstar/") || it.path.startsWith("/model/") })
+        assertTrue(v.comments.isNotEmpty())
+        val c = v.comments.first()
+        assertEquals("IvyHearttttttttt", c.author)
+        assertEquals("early morning and im ready to come", c.message)
+        assertEquals(2, c.votes)
+        assertEquals("2026-08-20T19:38:43+00:00", v.uploadDate)
+    }
+
+    @Test
+    fun premiumPageIsPaidContent() {
+        val html = Fixtures.text("video_channel.html").replace("\"isPremium\":0", "\"isPremium\":1")
+        val e = runCatching { VideoPageParser.parse(Jsoup.parse(html), html) }.exceptionOrNull()
+        assertTrue(e is ExtractorException.PaidContent)
+    }
+
+    @Test
+    fun geoBlockedPage() {
+        val html = Fixtures.text("video_channel.html")
+            .replace("\"video_unavailable_country\":\"false\"", "\"video_unavailable_country\":\"true\"")
+        val e = runCatching { VideoPageParser.parse(Jsoup.parse(html), html) }.exceptionOrNull()
+        assertTrue(e is ExtractorException.GeoBlocked)
+    }
+
+    @Test
+    fun missingFlashvarsIsParseFailure() {
+        val html = Fixtures.text("categories.html")
+        val e = runCatching { VideoPageParser.parse(Jsoup.parse(html), html) }.exceptionOrNull()
+        assertTrue(e is ExtractorException.ParseFailure)
+    }
+}

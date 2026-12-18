@@ -170,6 +170,9 @@ Without the secrets the workflow only builds, and the APK is attached to the rel
 Download `ph-mobile-<version>.apk` from the [latest release][releases] and open it on the phone, or install it with
 `adb install -r ph-mobile-<version>.apk`. Releases are signed with the same key, so a new one installs over the last.
 
+Version 1.0.0 had the app ID `com.pornhub.android`. Later versions are `red.elevated.phmobile`, which Android treats
+as a different app: uninstall 1.0.0 before installing a newer one.
+
 [releases]: https://github.com/TheElevatedOne/ph-mobile/releases/latest
 
 To install a build of your own, turn on USB debugging on the phone, then:
@@ -178,7 +181,7 @@ To install a build of your own, turn on USB debugging on the phone, then:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The debug build installs as `com.pornhub.android.debug`, so it can sit next to a release build.
+The debug build installs as `red.elevated.phmobile.debug`, so it can sit next to a release build.
 
 The release APK (`app-release.apk`) installs the same way. A build signed with your own key does not install over a
 release from this page: uninstall that one first.
@@ -193,3 +196,19 @@ release from this page: uninstall that one first.
    `python3 -I tools/make_fixtures.py extractor/src/test/resources/fixtures captures/*.har`.
 4. Run `./gradlew :extractor:test`. Each page type has its own parser in `extractor/src/main/kotlin/.../parser/`,
    so a failing test points to the parser that needs fixing.
+
+## F-Droid
+
+The app is not on F-Droid yet. What the repository holds for a submission:
+
+- `fastlane/metadata/android/en-US/`: the title, descriptions, icon, screenshots and per-version changelogs that
+  F-Droid reads from this repository.
+- [`fdroid/red.elevated.phmobile.yml`](fdroid/red.elevated.phmobile.yml): the build metadata to copy to
+  `metadata/red.elevated.phmobile.yml` in a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata). Its `commit`
+  is the full hash of the release tag.
+
+F-Droid builds and signs the app itself, so its build and the APK from the releases page do not update each other.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). The app is not affiliated with or endorsed by Pornhub or Aylo.

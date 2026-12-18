@@ -10,15 +10,15 @@ plugins {
 val sdk = (findProperty("compileSdk") as String?)?.toInt() ?: 37
 
 android {
-    namespace = "com.pornhub.android"
+    namespace = "red.elevated.phmobile"
     compileSdk = sdk
 
     defaultConfig {
-        applicationId = "com.pornhub.android"
+        applicationId = "red.elevated.phmobile"
         minSdk = 29 // Android 10
         targetSdk = sdk
-        versionCode = 10000 // major * 10000 + minor * 100 + patch
-        versionName = "1.0.0"
+        versionCode = 10100 // major * 10000 + minor * 100 + patch
+        versionName = "1.1.0"
     }
 
     // The release key: PH_KEYSTORE and its passwords (the GitHub build), else the file

@@ -1,0 +1,597 @@
+package red.elevated.phmobile.playback
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import androidx.annotation.OptIn
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import red.elevated.phmobile.AppContainer
+import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.ui.components.errorMessage
+import red.elevated.phmobile.extractor.model.Comment
+import red.elevated.phmobile.extractor.model.Playlist
+import red.elevated.phmobile.extractor.model.StreamFormat
+import red.elevated.phmobile.extractor.model.StreamVariant
+import red.elevated.phmobile.extractor.model.VideoDetail
+import red.elevated.phmobile.extractor.model.VideoSummary
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+
+/** Where the player is shown. */
+enum class SheetState { HIDDEN, EXPANDED, MINIMIZED }
+
+data class NowPlaying(
+    /** What we know before the page loads (title/thumbnail from the list item). */
+    val summary: VideoSummary? = null,
+    val detail: VideoDetail? = null,
+    val loading: Boolean = false,
+    val error: Throwable? = null,
+    val quality: StreamVariant? = null,
+    /** Streams offered in the quality menu (HLS, or progressive MP4 after a fallback). */
+    val streams: List<StreamVariant> = emptyList(),
+    val voted: Boolean? = null,
+    val subscribed: Boolean? = null,
+    val popularComments: Boolean = true,
+    /** Saved to Watch later from this page (drives the pill's "Saved" state). */
+    val inWatchLater: Boolean = false,
+    val playlists: List<Playlist>? = null,
+    /** Playing a downloaded file (app storage) … */
+    val localFile: File? = null,
+    /** … or any downloaded item, including ones in a user-picked folder (content:// URI). */
+    val localUri: String? = null,
+) {
+    val title: String get() = detail?.title ?: summary?.title ?: localFile?.nameWithoutExtension.orEmpty()
+    /** Playing a download (offline-capable), not a site stream. */
+    val isLocal: Boolean get() = localFile != null || localUri != null
+    val viewKey: String? get() = detail?.viewKey ?: summary?.viewKey
+    val isVertical: Boolean get() = detail?.isVertical == true
+}
+
+/**
+ * One player for the whole app (YouTube-style): it keeps playing while the user browses (mini player),
+ * in picture-in-picture, and in the background via [PlaybackService] (notification + lock-screen controls).
+ */
+@OptIn(UnstableApi::class)
+class PlaybackController(private val context: Context, private val c: AppContainer) {
+    private val scope = c.appScope
+
+    private val _sheet = MutableStateFlow(SheetState.HIDDEN)
+    val sheet: StateFlow<SheetState> = _sheet.asStateFlow()
+    private val _now = MutableStateFlow(NowPlaying())
+    val now: StateFlow<NowPlaying> = _now.asStateFlow()
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val messages: SharedFlow<String> = _messages
+
+    /** A message with an "Undo" action (removals from library lists). */
+    class Undoable(val text: String, val undo: suspend () -> Unit)
+    private val _undoables = MutableSharedFlow<Undoable>(extraBufferCapacity = 4)
+    val undoables: SharedFlow<Undoable> = _undoables
+    fun undoable(text: String, undo: suspend () -> Unit) { _undoables.tryEmit(Undoable(text, undo)) }
+
+    @Volatile var settings: Settings = Settings()
+        private set
+
+    private val mediaSourceFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, OkHttpDataSource.Factory(c.mediaClient)))
+
+    val player: ExoPlayer = ExoPlayer.Builder(context)
+        .setMediaSourceFactory(mediaSourceFactory)
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+        .setHandleAudioBecomingNoisy(true)
+        .setWakeMode(C.WAKE_MODE_NETWORK)
+        .build()
+
+    private var loadJob: Job? = null
+    private var triedMp4 = false
+
+    init {
+        scope.launch {
+            c.settings.settings.collect { s ->
+                val first = settings == Settings()
+                settings = s
+                withContext(Dispatchers.Main) {
+                    player.repeatMode = if (s.loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+                    if (first && s.rememberSpeed) player.setPlaybackSpeed(s.speed)
+                }
+            }
+        }
+        player.addListener(object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) = handleError(error)
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (!isPlaying) savePosition()
+            }
+            override fun onPlaybackStateChanged(state: Int) {
+                // Playlist loop keeps going through the queue even with autoplay off.
+                if (state == Player.STATE_ENDED && !settings.loop && (settings.autoplayNext || loopMode.value == LoopMode.PLAYLIST)) startUpNext()
+            }
+        })
+        // "Background playback" off: pause when the whole app goes to the background (PiP keeps the app started).
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                savePosition()
+                if (!settings.backgroundPlayback) player.pause()
+            }
+            override fun onStart(owner: LifecycleOwner) = ensureFreshStreams()
+        })
+    }
+
+    // ---- sheet ----
+
+    fun expand() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.EXPANDED }
+    fun minimize() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.MINIMIZED }
+
+    fun close() {
+        savePosition()
+        loadJob?.cancel()
+        player.stop()
+        player.clearMediaItems()
+        _now.value = NowPlaying()
+        _sheet.value = SheetState.HIDDEN
+    }
+
+    // ---- loading ----
+
+    fun open(video: VideoSummary) = open(video.viewKey, video)
+
+    fun open(viewKey: String, summary: VideoSummary? = null) {
+        cancelUpNext()
+        // Opening a video that is not part of the playlist queue leaves the playlist.
+        if (_queue.value?.videos?.none { it.viewKey == viewKey } == true) clearQueue()
+        _sheet.value = SheetState.EXPANDED
+        if (_now.value.viewKey == viewKey && _now.value.error == null && !_now.value.isLocal) return
+        savePosition()
+        triedMp4 = false
+        player.stop()
+        // "Mute videos by default": every newly opened video starts muted.
+        player.volume = if (settings.muteByDefault) 0f else 1f
+        _now.value = NowPlaying(summary = summary, loading = true, popularComments = true)
+        val start = if (settings.resumePlayback) c.library.resumePosition(viewKey) else 0
+        fetch(viewKey, start, autoplay = true)
+    }
+
+    /**
+     * Plays a download. Its saved page (channel, tags, comments, related) is shown as the video page, so
+     * nothing has to be loaded from the site, and nothing is requested at all when the phone is offline.
+     */
+    fun openDownload(d: red.elevated.phmobile.data.DownloadedVideo) {
+        val uri = d.uri ?: d.file?.let(Uri::fromFile) ?: return
+        player.volume = if (settings.muteByDefault) 0f else 1f
+        savePosition()
+        loadJob?.cancel()
+        cancelUpNext()
+        clearQueue()
+        _sheet.value = SheetState.EXPANDED
+        val detail = d.meta.detail
+        _now.value = NowPlaying(
+            localFile = d.file, localUri = uri.toString(), detail = detail,
+            summary = detail?.toSummary() ?: VideoSummary(null, d.meta.viewKey, d.meta.title, d.meta.thumbnailUrl, null, d.meta.durationSeconds, null, null),
+            voted = detail?.let { c.sync.vote(it.viewKey) }, inWatchLater = detail?.let { c.sync.inWatchLater(it.viewKey) } ?: false,
+        )
+        player.setMediaItem(MediaItem.Builder().setUri(uri).setMediaId(d.meta.viewKey)
+            .setMediaMetadata(MediaMetadata.Builder().setTitle(d.meta.title).setArtist(detail?.uploader?.name).build()).build())
+        player.prepare()
+        player.play()
+    }
+
+    fun openLocal(file: File, title: String?) {
+        player.volume = if (settings.muteByDefault) 0f else 1f
+        savePosition()
+        loadJob?.cancel()
+        _sheet.value = SheetState.EXPANDED
+        _now.value = NowPlaying(localFile = file, summary = title?.let { VideoSummary(null, file.nameWithoutExtension, it, null, null, null, null, null) })
+        player.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file)).setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
+        player.prepare()
+        player.play()
+    }
+
+    /** Watched video → a frame from its middle becomes its thumbnail (one small MP4, read only in part). */
+    private fun captureFrame(d: red.elevated.phmobile.extractor.model.VideoDetail) {
+        if (c.frames.file(d.viewKey) != null || d.progressiveSource == null) return
+        scope.launch(Dispatchers.IO) {
+            kotlinx.coroutines.delay(5_000) // after playback has started, so it never competes with the video itself
+            val mp4 = runCatching { c.api.progressiveStreams(d) }.getOrNull()?.minByOrNull { it.height } ?: return@launch
+            c.frames.capture(context, d.viewKey, mp4.url, d.durationSeconds)
+        }
+    }
+
+    fun retry() {
+        val key = _now.value.viewKey ?: return
+        fetch(key, player.currentPosition.coerceAtLeast(0), autoplay = true)
+    }
+
+    private fun fetch(viewKey: String, startPosition: Long, autoplay: Boolean) {
+        loadJob?.cancel()
+        _now.value = _now.value.copy(loading = true, error = null)
+        loadJob = scope.launch {
+            runCatching { c.api.video(viewKey) }
+                .onSuccess { d ->
+                    c.avatars.put(d.uploader?.path, d.uploaderAvatar)
+                    c.sync.remember(d)
+                    // Local state wins over the page: changes may still be queued for the site.
+                    val local = d.copy(isFavourite = c.sync.isFavourite(d.viewKey, d.isFavourite))
+                    withContext(Dispatchers.Main) {
+                        val keep = _now.value
+                        val q = pickQuality(d.streams, keep.quality?.height ?: preferredQuality())
+                        _now.value = keep.copy(
+                            loading = false, detail = local, quality = q, streams = d.streams,
+                            subscribed = c.sync.subscribed(d.uploader?.path) ?: d.subscription?.subscribed,
+                            voted = c.sync.vote(d.viewKey), inWatchLater = c.sync.inWatchLater(d.viewKey),
+                        )
+                        if (q != null) prepare(q, startPosition, autoplay) else _messages.tryEmit("No playable stream")
+                    }
+                    if (settings.saveHistory) {
+                        c.library.recordWatch(d.toSummary())
+                        captureFrame(d)
+                    }
+                    // Kept for offline use; stream links expire, so they are not stored.
+                    withContext(Dispatchers.IO) {
+                        c.savedPages.put("video_${red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)}_${d.viewKey}", red.elevated.phmobile.extractor.model.VideoDetail.serializer(), d.copy(streams = emptyList(), commentAddUrl = null, comments = d.comments.map { it.withoutLinks() }))
+                    }
+                }
+                .onFailure { e ->
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    c.report(e)
+                    // Offline (or the site refuses): show the page as it was last seen; actions still work locally and sync later.
+                    val saved = withContext(Dispatchers.IO) { c.savedPages.peek("video_${red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)}_$viewKey", red.elevated.phmobile.extractor.model.VideoDetail.serializer()) }
+                    if (saved != null && e !is red.elevated.phmobile.extractor.ExtractorException.NotLoggedIn) {
+                        _now.value = _now.value.copy(
+                            loading = false, error = e,
+                            detail = saved.copy(isFavourite = c.sync.isFavourite(saved.viewKey, saved.isFavourite)),
+                            subscribed = c.sync.subscribed(saved.uploader?.path) ?: saved.subscription?.subscribed,
+                            voted = c.sync.vote(saved.viewKey), inWatchLater = c.sync.inWatchLater(saved.viewKey),
+                        )
+                        _messages.tryEmit("Offline: showing the saved page")
+                    } else {
+                        _now.value = _now.value.copy(loading = false, error = e)
+                    }
+                }
+        }
+    }
+
+    private fun preferredQuality(): Int = if (isUnmetered()) settings.qualityWifi else settings.qualityMobile
+
+    private fun prepare(v: StreamVariant, position: Long, autoplay: Boolean) {
+        val n = _now.value
+        val meta = MediaMetadata.Builder()
+            .setTitle(n.title)
+            .setArtist(n.detail?.uploader?.name)
+            .setArtworkUri(n.detail?.thumbnailUrl?.let(Uri::parse))
+            .build()
+        val item = MediaItem.Builder().setUri(v.url).setMediaId(n.viewKey ?: v.url)
+            .setMimeType(if (v.format == StreamFormat.HLS) MimeTypes.APPLICATION_M3U8 else MimeTypes.VIDEO_MP4)
+            .setMediaMetadata(meta)
+            .build()
+        player.setMediaItem(item, position.coerceAtLeast(0))
+        player.prepare()
+        player.playWhenReady = autoplay
+    }
+
+    fun selectQuality(v: StreamVariant) {
+        if (v == _now.value.quality) return
+        val pos = player.currentPosition
+        _now.value = _now.value.copy(quality = v)
+        prepare(v, pos, player.playWhenReady)
+    }
+
+    /** Called before resuming: the signed stream URLs expire 1 h after the page was loaded. */
+    fun ensureFreshStreams() {
+        val exp = _now.value.detail?.streamsExpireAt ?: return
+        val key = _now.value.viewKey ?: return
+        if (!_now.value.isLocal && System.currentTimeMillis() / 1000 > exp - 60) {
+            fetch(key, player.currentPosition, autoplay = player.playWhenReady)
+        }
+    }
+
+    private fun handleError(error: PlaybackException) {
+        val n = _now.value
+        val expired = n.detail?.streamsExpireAt?.let { System.currentTimeMillis() / 1000 > it - 60 } == true
+        when {
+            expired -> n.viewKey?.let { fetch(it, player.currentPosition, true) }
+            n.quality?.format == StreamFormat.HLS && !triedMp4 -> fallbackToMp4()
+            else -> _messages.tryEmit("Playback error: ${error.errorCodeName}")
+        }
+    }
+
+    /** HLS failed → try the progressive MP4s (`get_media`) once. */
+    private fun fallbackToMp4() {
+        val d = _now.value.detail ?: return
+        triedMp4 = true
+        val pos = player.currentPosition
+        scope.launch {
+            runCatching { c.api.progressiveStreams(d) }
+                .onSuccess { mp4 ->
+                    withContext(Dispatchers.Main) {
+                        val q = pickQuality(mp4, _now.value.quality?.height ?: preferredQuality())
+                        if (q == null) { _messages.tryEmit("This video can't be played right now"); return@withContext }
+                        _now.value = _now.value.copy(streams = mp4, quality = q)
+                        prepare(q, pos, true)
+                    }
+                }
+                .onFailure { c.report(it); _messages.tryEmit(errorMessage(it)) }
+        }
+    }
+
+    fun playNext() {
+        cancelUpNext()
+        val next = nextCandidate() ?: return
+        open(next)
+    }
+
+    /** Playlist queue ("Play all"): while the current video is in it, "next" follows the queue. */
+    data class Queue(val title: String, val videos: List<VideoSummary>)
+    private val _queue = MutableStateFlow<Queue?>(null)
+    val queue: StateFlow<Queue?> = _queue.asStateFlow()
+
+    fun playQueue(videos: List<VideoSummary>, start: VideoSummary? = null, title: String = "Playlist") {
+        if (videos.isEmpty()) return
+        _queue.value = Queue(title, videos)
+        open(start ?: videos.first())
+    }
+
+    fun clearQueue() { _queue.value = null; _loopPlaylist.value = false }
+
+    /**
+     * One loop button, cycled like a music player. In a playlist: off → whole playlist → this video → off.
+     * Outside one: off ↔ this video. "This video" is remembered across videos (Settings.loop); playlist loop
+     * lasts as long as the playlist does.
+     */
+    private val _loopPlaylist = MutableStateFlow(false)
+    val loopMode: StateFlow<LoopMode> = combine(c.settings.settings, _loopPlaylist, _queue, _now) { s, lp, q, n ->
+        when {
+            s.loop -> LoopMode.VIDEO
+            lp && q?.videos?.any { it.viewKey == n.viewKey } == true -> LoopMode.PLAYLIST
+            else -> LoopMode.OFF
+        }
+    }.stateIn(scope, SharingStarted.Eagerly, LoopMode.OFF)
+
+    fun cycleLoop() {
+        val inQueue = _queue.value?.videos?.any { it.viewKey == _now.value.viewKey } == true
+        when {
+            settings.loop -> { _loopPlaylist.value = false; scope.launch { c.settings.setLoop(false) } }
+            inQueue && !_loopPlaylist.value -> _loopPlaylist.value = true
+            else -> { _loopPlaylist.value = false; scope.launch { c.settings.setLoop(true) } }
+        }
+    }
+
+    /** Replaces the queue's list (e.g. after the remaining playlist pages loaded) if it is still the active one. */
+    fun extendQueue(title: String, videos: List<VideoSummary>) {
+        val q = _queue.value ?: return
+        if (q.title == title && videos.size > q.videos.size) _queue.value = q.copy(videos = videos)
+    }
+
+    /** In a playlist queue: back to the previous video (after 3 s into the current one, restart it instead). */
+    fun playPrevious() {
+        val q = _queue.value?.videos.orEmpty()
+        val i = q.indexOfFirst { it.viewKey == _now.value.viewKey }
+        if (i > 0 && player.currentPosition < 3000) open(q[i - 1]) else player.seekTo(0)
+    }
+
+    private fun nextCandidate(): VideoSummary? {
+        val current = _now.value.viewKey
+        val q = _queue.value?.videos.orEmpty()
+        val i = q.indexOfFirst { it.viewKey == current }
+        if (i >= 0) return q.getOrNull(i + 1) ?: q.firstOrNull()?.takeIf { _loopPlaylist.value }
+        val d = _now.value.detail ?: return null
+        return (d.related + d.recommended).firstOrNull { it.viewKey != d.viewKey }
+    }
+
+    /** YouTube-style "Up next" card shown when a video ends with autoplay on; counts down, then plays. */
+    data class UpNext(val video: VideoSummary, val secondsLeft: Int)
+    private val _upNext = MutableStateFlow<UpNext?>(null)
+    val upNext: StateFlow<UpNext?> = _upNext.asStateFlow()
+    private var upNextJob: kotlinx.coroutines.Job? = null
+
+    private fun startUpNext() {
+        val next = nextCandidate() ?: return
+        upNextJob?.cancel()
+        // Main thread: open() touches the player, which must only be used from the main thread.
+        upNextJob = scope.launch(kotlinx.coroutines.Dispatchers.Main) {
+            for (left in UP_NEXT_SECONDS downTo 1) {
+                _upNext.value = UpNext(next, left)
+                kotlinx.coroutines.delay(1000)
+            }
+            _upNext.value = null
+            open(next)
+        }
+    }
+
+    fun cancelUpNext() {
+        upNextJob?.cancel()
+        upNextJob = null
+        _upNext.value = null
+    }
+
+    // ---- player options ----
+
+    fun setSpeed(speed: Float) {
+        player.setPlaybackSpeed(speed)
+        if (settings.rememberSpeed) scope.launch { c.settings.setSpeed(speed) }
+    }
+
+
+    fun savePosition() {
+        val key = _now.value.viewKey ?: return
+        if (_now.value.isLocal) return
+        val dur = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
+        c.library.savePosition(key, player.currentPosition, dur)
+    }
+
+    // ---- site actions ----
+
+    private fun act(block: suspend (VideoDetail) -> Unit) {
+        val d = _now.value.detail ?: return
+        scope.launch {
+            runCatching { block(d) }.onFailure {
+                c.report(it)
+                _messages.tryEmit((it as? IllegalArgumentException)?.message ?: errorMessage(it))
+            }
+        }
+    }
+
+    // Local-first: these update the page at once and queue the change for the site (SyncQueue), so rate
+    // limits never block or interrupt the user.
+
+    fun toggleFavourite() {
+        val d = _now.value.detail ?: return
+        val fav = !d.isFavourite
+        c.sync.setFavourite(d.toSummary(), fav)
+        _now.value = _now.value.copy(detail = d.copy(isFavourite = fav))
+        _messages.tryEmit(if (fav) "Added to favorites" else "Removed from favorites")
+    }
+
+    fun watchLater() {
+        val d = _now.value.detail ?: return
+        c.sync.setWatchLater(d.toSummary(), true)
+        _now.value = _now.value.copy(inWatchLater = true)
+        _messages.tryEmit("Saved to Watch later")
+    }
+
+    /** Tapping the active vote again removes it, like on the site. Counts update locally. */
+    fun rate(like: Boolean) {
+        val n = _now.value
+        val d = n.detail ?: return
+        val before = n.voted
+        val after: Boolean? = if (before == like) null else like
+        c.sync.setVote(d.toSummary(), after)
+        fun Int?.plus(x: Int) = this?.let { (it + x).coerceAtLeast(0) }
+        val likes = d.likes.plus((if (after == true) 1 else 0) - (if (before == true) 1 else 0))
+        val dislikes = d.dislikes.plus((if (after == false) 1 else 0) - (if (before == false) 1 else 0))
+        _now.value = n.copy(voted = after, detail = d.copy(likes = likes, dislikes = dislikes))
+    }
+
+    fun toggleSubscribe() {
+        val n = _now.value
+        val d = n.detail ?: return
+        val sub = d.subscription ?: return
+        val path = d.uploader?.path ?: return
+        val target = !(n.subscribed ?: sub.subscribed)
+        c.sync.setSubscribed(d.toSummary(), path, target)
+        _now.value = n.copy(subscribed = target)
+        _messages.tryEmit(if (target) "Subscribed" else "Unsubscribed")
+    }
+
+    fun sortComments(popular: Boolean) = act { d ->
+        _now.value = _now.value.copy(popularComments = popular)
+        val list: List<Comment> = c.api.comments(d, popular)
+        _now.value = _now.value.copy(detail = _now.value.detail?.copy(comments = list))
+    }
+
+    /** Replaces one comment in the open video's list (matched by id, else by identity). */
+    private fun updateComment(old: Comment, new: Comment?) {
+        val n = _now.value
+        val d = n.detail ?: return
+        val list = d.comments.flatMap { if (it === old || (old.id != null && it.id == old.id)) listOfNotNull(new) else listOf(it) }
+        _now.value = n.copy(detail = d.copy(comments = list))
+    }
+
+    fun postComment(text: String, replyTo: Comment?, done: () -> Unit) = act { d ->
+        val posted = c.api.postComment(d, text.trim(), replyTo)
+        val cur = _now.value.detail ?: return@act
+        // New comments go on top; a reply goes right under the comment it answers.
+        // (Comments without an id must not all match each other, and a reply whose parent is gone still shows.)
+        fun isParent(it: Comment) = replyTo != null && (it === replyTo || (replyTo.id != null && it.id == replyTo.id))
+        val list = if (replyTo == null || cur.comments.none(::isParent)) listOf(posted) + cur.comments
+        else cur.comments.flatMap { if (isParent(it)) listOf(it, posted) else listOf(it) }
+        _now.value = _now.value.copy(detail = cur.copy(comments = list, commentCount = (cur.commentCount ?: cur.comments.size) + 1))
+        _messages.tryEmit(if (replyTo == null) "Comment posted" else "Reply posted")
+        done()
+    }
+
+    /** Up/down vote; the same vote again takes it back. Updated on screen right away. */
+    fun rateComment(comment: Comment, like: Boolean) {
+        val vote = if (like) 1 else 0
+        val undo = comment.myVote == vote
+        val delta = (if (comment.myVote == 1) -1 else 0) + (if (!undo && like) 1 else 0)
+        val updated = comment.copy(myVote = if (undo) null else vote, votes = comment.votes + delta)
+        updateComment(comment, updated)
+        act { c.api.rateComment(comment, like) }
+    }
+
+    fun deleteComment(comment: Comment) = act {
+        c.api.deleteComment(comment)
+        updateComment(comment, null)
+        _messages.tryEmit("Comment deleted")
+    }
+
+    fun loadPlaylists() = act {
+        val user = c.accounts.active.value ?: c.api.currentUser().username
+        _now.value = _now.value.copy(playlists = c.api.playlists(user))
+    }
+
+    fun addToPlaylist(id: Long) {
+        val d = _now.value.detail ?: return
+        c.sync.addToPlaylist(d.toSummary(), id)
+        _messages.tryEmit("Saved to playlist")
+    }
+
+    fun createPlaylist(title: String, tags: List<String>, description: String, private: Boolean) = act { d ->
+        val p = c.api.createPlaylist(title, tags, description, private, d)
+        _now.value = _now.value.copy(playlists = _now.value.playlists.orEmpty() + p)
+        _messages.tryEmit("Created \"${p.title}\" with this video")
+    }
+
+    /** Asks the UI to show the download dialog for [video] (it loads the qualities and options). */
+    private val _downloadRequest = MutableStateFlow<VideoSummary?>(null)
+    val downloadRequest: StateFlow<VideoSummary?> = _downloadRequest.asStateFlow()
+    fun download(video: VideoSummary) { _downloadRequest.value = video }
+    fun download() { _now.value.detail?.let { _downloadRequest.value = it.toSummary() } }
+    fun dismissDownload() { _downloadRequest.value = null }
+
+    /** The page already open for [viewKey], if any (saves a request when downloading from the video page). */
+    fun loadedDetail(viewKey: String): VideoDetail? = _now.value.detail?.takeIf { it.viewKey == viewKey }
+
+    /** True when the device has a working internet connection. */
+    fun isOnline(): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    fun message(text: String) { _messages.tryEmit(text) }
+
+    private fun isUnmetered(): Boolean {
+        val cm = context.getSystemService(ConnectivityManager::class.java) ?: return true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return true
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+    }
+
+    companion object {
+        private const val UP_NEXT_SECONDS = 5
+        /** 0 = site default, -1 = highest, otherwise the best stream not above the wanted height. */
+        fun pickQuality(streams: List<StreamVariant>, wanted: Int): StreamVariant? = when {
+            streams.isEmpty() -> null
+            wanted == 0 -> streams.firstOrNull { it.isDefault } ?: streams.first()
+            wanted < 0 -> streams.maxBy { it.height }
+            else -> streams.filter { it.height <= wanted }.maxByOrNull { it.height } ?: streams.minBy { it.height }
+        }
+    }
+}
+
+fun VideoDetail.toSummary() = VideoSummary(id, viewKey, title, thumbnailUrl, null, durationSeconds, views, uploader)
+
+enum class LoopMode { OFF, PLAYLIST, VIDEO }

@@ -1,0 +1,30 @@
+AntiFeatures:
+  NonFreeNet:
+    en-US: The app is a client for pornhub.com, a proprietary service.
+  TetheredNet:
+    en-US: The app works only with pornhub.com; there is no other server to point it at.
+  NSFW:
+    en-US: The app shows sexually explicit content from the site.
+Categories:
+  - Multimedia
+License: GPL-3.0-or-later
+AuthorName: TheElevatedOne
+SourceCode: https://github.com/TheElevatedOne/ph-mobile
+IssueTracker: https://github.com/TheElevatedOne/ph-mobile/issues
+Changelog: https://github.com/TheElevatedOne/ph-mobile/blob/HEAD/CHANGELOG.md
+
+RepoType: git
+Repo: https://github.com/TheElevatedOne/ph-mobile.git
+
+Builds:
+  - versionName: 1.1.0
+    versionCode: 10100
+    commit: COMMIT_OF_TAG_1.1.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.1.0
+CurrentVersionCode: 10100
