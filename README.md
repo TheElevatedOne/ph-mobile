@@ -157,7 +157,8 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 ```
 
 The release APK is signed with your machine's debug key. To sign it with your own key, set `PH_KEYSTORE` (path to the
-keystore), `PH_KEYSTORE_PASSWORD`, `PH_KEY_ALIAS` and `PH_KEY_PASSWORD` before building.
+keystore), `PH_KEYSTORE_PASSWORD`, `PH_KEY_ALIAS` and `PH_KEY_PASSWORD` before building, or put `storeFile`,
+`storePassword`, `keyAlias` and `keyPassword` in `~/.android/ph-mobile/release.properties`.
 
 The [Build workflow](.github/workflows/build.yml) runs the extractor tests and builds the release APK on every push.
 Pushing a tag such as `1.0.0` publishes a release with the APK when the release key is stored in the repository

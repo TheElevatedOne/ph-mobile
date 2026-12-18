@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -19,16 +21,21 @@ android {
         versionName = "1.0.0"
     }
 
-    // Release signing key: set PH_KEYSTORE (path), PH_KEYSTORE_PASSWORD, PH_KEY_ALIAS and PH_KEY_PASSWORD.
-    // Without them the release is signed with this machine's debug key.
-    val releaseKeystore = System.getenv("PH_KEYSTORE")?.takeIf { it.isNotBlank() }
+    // The release key: PH_KEYSTORE and its passwords (the GitHub build), else the file
+    // ~/.android/ph-mobile/release.properties (storeFile, storePassword, keyAlias, keyPassword) on a developer's
+    // machine. Without either the release is signed with this machine's debug key.
+    val keyFile = File(System.getProperty("user.home"), ".android/ph-mobile/release.properties")
+    val keyProps = Properties().apply { if (keyFile.isFile) keyFile.inputStream().use { load(it) } }
+    fun key(env: String, prop: String): String? =
+        System.getenv(env)?.takeIf { it.isNotBlank() } ?: keyProps.getProperty(prop)?.takeIf { it.isNotBlank() }
+    val releaseKeystore = key("PH_KEYSTORE", "storeFile")?.let { file(it) }?.takeIf { it.exists() }
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
-                storeFile = file(releaseKeystore)
-                storePassword = System.getenv("PH_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("PH_KEY_ALIAS")
-                keyPassword = System.getenv("PH_KEY_PASSWORD")
+                storeFile = releaseKeystore
+                storePassword = key("PH_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = key("PH_KEY_ALIAS", "keyAlias")
+                keyPassword = key("PH_KEY_PASSWORD", "keyPassword") ?: key("PH_KEYSTORE_PASSWORD", "storePassword")
             }
         }
     }
