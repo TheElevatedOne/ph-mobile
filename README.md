@@ -223,7 +223,7 @@ For a submission to f-droid.org itself the repository holds:
 - [`fdroid/red.elevated.phmobile.yml`](fdroid/red.elevated.phmobile.yml): the build metadata to copy to
   `metadata/red.elevated.phmobile.yml` in a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata). Its `commit`
   is the full hash of the release tag. It passes `fdroid lint`, `fdroid rewritemeta`, `fdroid scanner` and
-  `fdroid build` for 1.1.0.
+  `fdroid build` for 1.2.0.
 
 f-droid.org builds and signs the app itself, so a build from there and the APK from the releases page would not
 update each other.
