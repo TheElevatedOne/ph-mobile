@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -64,47 +64,54 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import red.elevated.phmobile.privacy.CustomDisguise
 import red.elevated.phmobile.privacy.Disguise
+import red.elevated.phmobile.privacy.HelperApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
  * Settings → Privacy → App name and icon. Pick a built-in disguise (fills in its name), an icon from an icon pack or
- * an image, and type any name. A built-in icon with its own name switches the app-list entry; anything else becomes
- * a home-screen shortcut (see [CustomDisguise]).
+ * an image, and type any name. A built-in icon with its own name switches the app-list entry; anything else is put
+ * on a helper app that takes this app's place in the app list (see [HelperApp]).
  */
 @Composable
 internal fun AppNameAndIcon() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val saved = remember { CustomDisguise.active(context) }
-    // With a custom shortcut, the app list should not show the real name either: default to the calculator.
-    var listEntry by remember { mutableStateOf(Disguise.current(context).takeIf { it != Disguise.NONE } ?: Disguise.CALCULATOR) }
-    // What the editor shows: a preset, or a bitmap from a pack/image.
+    val helper by HelperApp.status.collectAsState()
+    // What the editor shows: a preset, or a picture from a pack/image.
     var preset by remember { mutableStateOf<Disguise?>(if (saved?.icon == null) Disguise.current(context) else null) }
-    var bitmap by remember { mutableStateOf<Bitmap?>(saved?.icon) }
+    var bitmap by remember { mutableStateOf<CustomDisguise.Picture?>(saved?.icon) }
     var name by remember { mutableStateOf(saved?.name ?: context.getString(Disguise.current(context).label)) }
     var status by remember { mutableStateOf<String?>(null) }
     var showPacks by remember { mutableStateOf(false) }
     val packs = produceState<List<CustomDisguise.IconPack>?>(null) { value = withContext(Dispatchers.IO) { CustomDisguise.iconPacks(context) } }.value
 
+    // Any change to the name or icon clears the last result.
+    fun edited() { status = null; HelperApp.status.value = HelperApp.Status.Idle }
+
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val bmp = withContext(Dispatchers.IO) { runCatching { CustomDisguise.imageBitmap(context, uri) }.getOrNull() }
-            if (bmp == null) status = "That image couldn't be opened." else { bitmap = bmp; preset = null; status = null }
+            if (bmp == null) status = "That image couldn't be opened." else { bitmap = CustomDisguise.Picture(bmp, true); preset = null; edited() }
         }
     }
 
     val trimmed = name.trim()
-    // A built-in icon under its own name needs no shortcut: the app-list entry itself changes.
-    val needsShortcut = preset == null || trimmed != context.getString(preset!!.label)
+    // A built-in icon under its own name is one of the app's own entries; anything else needs the helper app.
+    val needsHelper = preset == null || trimmed != context.getString(preset!!.label)
+    // The recent-apps card follows the new name once Android has installed or removed the helper app.
+    LaunchedEffect(helper) {
+        if (helper is HelperApp.Status.Done || helper is HelperApp.Status.Removed) (context as? Activity)?.let(Disguise::applyTaskDescription)
+    }
 
     Text("Show the app under another name and icon. Tap a built-in icon, or use one from an icon pack or your own image, then type any name.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconPreview(preset, bitmap, 64)
-        OutlinedTextField(name, { name = it.take(40); status = null }, Modifier.weight(1f).padding(start = 16.dp),
+        OutlinedTextField(name, { name = it.take(40); edited() }, Modifier.weight(1f).padding(start = 16.dp),
             label = { Text("App name") }, singleLine = true)
     }
 
@@ -113,7 +120,7 @@ internal fun AppNameAndIcon() {
             val selected = d == preset
             Column(
                 Modifier.clip(MaterialTheme.shapes.medium).clickable {
-                    preset = d; bitmap = null; name = context.getString(d.label); status = null
+                    preset = d; bitmap = null; name = context.getString(d.label); edited()
                 }.padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -140,58 +147,61 @@ internal fun AppNameAndIcon() {
         Text("No icon packs installed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
-    if (needsShortcut) {
-        Text("Android only lets an app list itself under the built-in names, so your name and icon go on a home-screen shortcut. The app list shows:",
+    if (needsHelper) {
+        Text("Android can't rename an installed app. So your name and icon go on a small helper app that opens this one, and this app's own entry leaves the app list. Android asks you to allow the install.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Disguise.entries.forEach { d ->
-                FilterChip(d == listEntry, { listEntry = d }, label = { Text(stringResource(d.label)) })
-            }
-        }
     }
 
     Button(
         onClick = {
             if (trimmed.isEmpty()) { status = "Type a name first."; return@Button }
-            if (!needsShortcut) {
+            edited()
+            if (!needsHelper) {
                 CustomDisguise.clear(context)
                 Disguise.apply(context, preset!!)
-                listEntry = preset!!
                 (context as? Activity)?.let(Disguise::applyTaskDescription)
-                status = "Done. Some launchers take a moment to update. A home-screen shortcut to the app may disappear; add it again from the app list."
+                status = if (HelperApp.installed(context)) {
+                    HelperApp.remove(context)
+                    "Done. Confirm removing the old entry."
+                } else {
+                    "Done. Some launchers take a moment to update. A home-screen icon of the app may disappear; add it again from the app list."
+                }
                 return@Button
             }
-            if (!CustomDisguise.isSupported(context)) { status = "This launcher doesn't accept shortcuts from apps."; return@Button }
             val p = preset
             scope.launch {
-                val (icon, adaptive) = withContext(Dispatchers.Default) {
-                    if (p != null) CustomDisguise.presetBitmap(context, p) to true else bitmap!! to false
+                val icon = withContext(Dispatchers.Default) {
+                    if (p != null) CustomDisguise.Picture(CustomDisguise.presetBitmap(context, p), true) else bitmap!!
                 }
-                val outcome = CustomDisguise.apply(context, trimmed, icon, adaptive, listEntry)
-                (context as? Activity)?.let(Disguise::applyTaskDescription)
-                status = when (outcome) {
-                    CustomDisguise.Outcome.REFUSED -> "The launcher refused the shortcut."
-                    CustomDisguise.Outcome.UPDATED -> "Updated the shortcut on your home screen."
-                    CustomDisguise.Outcome.ASKED -> "Confirm adding it to your home screen. If nothing appears, allow \"Home screen shortcuts\" for this app in App info → Permissions (on Xiaomi: Other permissions), then tap Apply again."
-                }
+                HelperApp.apply(context, trimmed, icon)
             }
         },
-        enabled = preset != null || bitmap != null,
+        enabled = (preset != null || bitmap != null) && helper != HelperApp.Status.Working,
         modifier = Modifier.padding(top = 12.dp),
     ) { Text("Apply") }
-    status?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+    val message = when (val h = helper) {
+        HelperApp.Status.Idle -> status
+        HelperApp.Status.Working -> "Making the app entry…"
+        HelperApp.Status.Confirm -> "Confirm it in Android's dialog. If Android asks, allow this app to install apps, then go back."
+        is HelperApp.Status.Done -> "Done. \"${h.name}\" is in the app list and opens this app; this app's own entry is gone. To undo, pick a built-in icon with its own name, or uninstall \"${h.name}\"."
+        HelperApp.Status.Removed -> "Done. The old entry is removed."
+        is HelperApp.Status.Failed -> h.message
+    }
+    message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
 
     if (showPacks && !packs.isNullOrEmpty()) {
-        IconPackDialog(packs, onDismiss = { showPacks = false }) { bmp ->
-            bitmap = bmp; preset = null; status = null; showPacks = false
+        IconPackDialog(packs, onDismiss = { showPacks = false }) { picture ->
+            bitmap = picture; preset = null; edited(); showPacks = false
         }
     }
 }
 
 @Composable
-private fun IconPreview(preset: Disguise?, bitmap: Bitmap?, sizeDp: Int) {
+private fun IconPreview(preset: Disguise?, bitmap: CustomDisguise.Picture?, sizeDp: Int) {
     when {
-        bitmap != null -> Image(bitmap.asImageBitmap(), "Icon", Modifier.size(sizeDp.dp).clip(RoundedCornerShape(12.dp)))
+        // A whole icon layer: round like the built-in ones, showing the middle that launchers show.
+        bitmap != null && bitmap.adaptive -> Image(remember(bitmap) { bitmap.visible().asImageBitmap() }, "Icon", Modifier.size(sizeDp.dp).clip(CircleShape))
+        bitmap != null -> Image(bitmap.bitmap.asImageBitmap(), "Icon", Modifier.size(sizeDp.dp).clip(RoundedCornerShape(12.dp)))
         preset != null -> Box(Modifier.size(sizeDp.dp).clip(CircleShape).background(Color(preset.background))) {
             Image(painterResource(preset.foreground), "Icon", Modifier.fillMaxSize())
         }
@@ -201,7 +211,7 @@ private fun IconPreview(preset: Disguise?, bitmap: Bitmap?, sizeDp: Int) {
 
 /** Pick a pack (if there are several), then one of its icons. */
 @Composable
-private fun IconPackDialog(packs: List<CustomDisguise.IconPack>, onDismiss: () -> Unit, onPick: (Bitmap) -> Unit) {
+private fun IconPackDialog(packs: List<CustomDisguise.IconPack>, onDismiss: () -> Unit, onPick: (CustomDisguise.Picture) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pack by remember { mutableStateOf(packs.singleOrNull()) }
@@ -249,7 +259,7 @@ private fun IconPackDialog(packs: List<CustomDisguise.IconPack>, onDismiss: () -
                                     Column(
                                         Modifier.clip(MaterialTheme.shapes.small).clickable {
                                             scope.launch {
-                                                withContext(Dispatchers.IO) { CustomDisguise.packIcon(context, p.pkg, drawable) }?.let(onPick)
+                                                withContext(Dispatchers.IO) { CustomDisguise.packPicture(context, p.pkg, drawable) }?.let(onPick)
                                             }
                                         }.padding(6.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,

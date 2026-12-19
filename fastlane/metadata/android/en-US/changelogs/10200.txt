@@ -1,0 +1,3 @@
+A custom app name or icon is now a real entry in the app list, not a home-screen shortcut: the app builds a small helper app with your name and icon, and Android asks you to install it.
+A picked image or an adaptive pack icon fills the launcher's icon shape.
+The app's icon now appears when it first runs: after a fresh install, or if the icon is gone after this update, open it once from Settings → Apps → Pornhub → Open.

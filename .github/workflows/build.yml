@@ -45,7 +45,7 @@ jobs:
           fi
 
       - name: Test
-        run: ./gradlew :extractor:test
+        run: ./gradlew :extractor:test :app:testDebugUnitTest
 
       - name: Signing key
         id: key

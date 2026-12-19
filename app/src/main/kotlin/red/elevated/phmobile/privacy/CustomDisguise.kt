@@ -1,6 +1,5 @@
 package red.elevated.phmobile.privacy
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,80 +12,70 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.core.content.ContextCompat
-import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
-import androidx.core.graphics.drawable.IconCompat
 import androidx.core.content.edit
 import org.xmlpull.v1.XmlPullParser
 import java.io.File
 
 /**
- * A home-screen shortcut with any name and icon (a disguise preset, an icon from an installed icon pack, or an image).
+ * A custom name and icon (a disguise preset under another name, an icon from an installed icon pack, or an image):
+ * what is saved about it, and how the icons are found and drawn. The app-list entry itself is a [HelperApp].
  *
- * Android only lets an app change its app-list entry to one of the names/icons declared in the manifest, so a custom
- * name or icon is a pinned shortcut. The app-list entry is switched to a [Disguise] preset at the same time so the
- * real name doesn't show there either. Re-applying updates the same shortcut in place (fixed id).
+ * Version 1.1 and older used a pinned home-screen shortcut for this; [dropShortcut] retires it.
  */
 object CustomDisguise {
     private const val PREFS = "custom_disguise"
     private const val SHORTCUT_ID = "disguise"
     const val ICON_PX = 192
 
-    /** Where the chosen icon came from. */
-    sealed interface Source {
-        data class Preset(val preset: Disguise) : Source
-        data class Pack(val pack: String, val drawable: String) : Source
-        data object Image : Source
+    /** 108 dp at 4x: an adaptive icon layer is the whole 108 dp square. */
+    const val LAYER_PX = 432
+
+    /**
+     * An icon picture. [adaptive]: it is a whole 108 dp adaptive-icon layer (the launcher cuts its shape out of the
+     * middle two thirds); otherwise it is a finished icon, shown as it is.
+     */
+    data class Picture(val bitmap: Bitmap, val adaptive: Boolean) {
+        /** As a launcher shows it, for the recent-apps card. */
+        fun visible(): Bitmap = if (!adaptive) bitmap else {
+            val edge = bitmap.width / 6
+            Bitmap.createBitmap(bitmap, edge, edge, bitmap.width - 2 * edge, bitmap.height - 2 * edge)
+        }
     }
 
-    data class Active(val name: String, val icon: Bitmap?)
+    data class Active(val name: String, val icon: Picture?)
 
-    enum class Outcome { ASKED, UPDATED, REFUSED }
-
-    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-    private fun iconFile(context: Context) = File(context.filesDir, "disguise_icon.png")
+    internal fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    internal fun iconFile(context: Context) = File(context.filesDir, "disguise_icon.png")
 
     /** The custom name/icon if one is in use, else null. */
     fun active(context: Context): Active? {
         val p = prefs(context)
         val name = p.getString("name", null)?.takeIf { p.getBoolean("on", false) } ?: return null
         val icon = iconFile(context).takeIf { it.exists() }?.let { BitmapFactory.decodeFile(it.path) }
-        return Active(name, icon)
+        // Before 1.2 only the built-in icons were saved as whole layers, and those were the larger pictures.
+        return Active(name, icon?.let { Picture(it, p.getBoolean("adaptive", it.width > ICON_PX)) })
     }
 
-    fun isSupported(context: Context) = ShortcutManagerCompat.isRequestPinShortcutSupported(context)
-
-    /**
-     * Pins (or updates) the shortcut, saves the choice and switches the app-list entry to [listEntry].
-     */
-    fun apply(context: Context, name: String, icon: Bitmap, adaptive: Boolean, listEntry: Disguise): Outcome {
-        iconFile(context).outputStream().use { icon.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        prefs(context).edit { putBoolean("on", true); putString("name", name) }
-        Disguise.apply(context, listEntry)
-        val info = ShortcutInfoCompat.Builder(context, SHORTCUT_ID)
-            .setShortLabel(name).setLongLabel(name)
-            .setIcon(if (adaptive) IconCompat.createWithAdaptiveBitmap(icon) else IconCompat.createWithBitmap(icon))
-            .setIntent(Intent(Intent.ACTION_MAIN).setComponent(ComponentName(context, "red.elevated.phmobile.MainActivity")))
-            // Launchers that badge shortcuts use this entry's icon, so the badge shows the disguise, not the real app.
-            .setActivity(listEntry.component(context))
-            .build()
-        val pinned = runCatching {
-            ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED).any { it.id == SHORTCUT_ID }
-        }.getOrDefault(false)
-        return if (pinned) {
-            // Already on the home screen: change it in place (re-enables it if it was turned off before).
-            runCatching { ShortcutManagerCompat.enableShortcuts(context, listOf(info)) }
-            if (ShortcutManagerCompat.updateShortcuts(context, listOf(info))) Outcome.UPDATED else Outcome.REFUSED
-        } else {
-            if (ShortcutManagerCompat.requestPinShortcut(context, info, null)) Outcome.ASKED else Outcome.REFUSED
-        }
-    }
-
-    /** Stops using the custom shortcut. Launchers keep pinned shortcuts, so it is greyed out with a message instead. */
+    /** Stops using the custom name and icon. The helper app's package is kept, so a later one updates it in place. */
     fun clear(context: Context) {
         if (!prefs(context).getBoolean("on", false)) return
-        prefs(context).edit { clear() }
+        prefs(context).edit { remove("on"); remove("name"); remove("adaptive"); remove("fallback") }
         iconFile(context).delete()
+        dropShortcut(context)
+    }
+
+    /**
+     * The helper app is gone: forgets the custom name and returns the entry the app list showed before it, if known.
+     */
+    internal fun endHelper(context: Context): Disguise? {
+        val before = prefs(context).getString("fallback", null)?.let { name -> Disguise.entries.firstOrNull { it.name == name } }
+        clear(context)
+        return before
+    }
+
+    /** Launchers keep pinned shortcuts, so the old one is greyed out with a message instead. */
+    internal fun dropShortcut(context: Context) {
         runCatching { ShortcutManagerCompat.disableShortcuts(context, listOf(SHORTCUT_ID), "Removed. Remove this shortcut from the home screen.") }
     }
 
@@ -94,7 +83,7 @@ object CustomDisguise {
 
     /** A preset as a full-bleed adaptive bitmap (background colour + foreground layer). */
     fun presetBitmap(context: Context, d: Disguise): Bitmap {
-        val size = 432 // 108 dp at 4x: adaptive icons use the whole 108 dp square
+        val size = LAYER_PX
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         canvas.drawColor(d.background.toInt())
@@ -109,7 +98,10 @@ object CustomDisguise {
         return bmp
     }
 
-    /** Decodes a picked image and centre-crops it to a square icon. */
+    /**
+     * Decodes a picked image into a whole icon layer: its centre square fills the part launchers show, so the image
+     * takes the launcher's icon shape with no plate around it; the same image, larger, fills the hidden rim.
+     */
     fun imageBitmap(context: Context, uri: Uri): Bitmap {
         val src = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, uri)) { dec, info, _ ->
             dec.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
@@ -117,9 +109,14 @@ object CustomDisguise {
             if (longest > 1024) { val s = 1024f / longest; dec.setTargetSize((info.size.width * s).toInt().coerceAtLeast(1), (info.size.height * s).toInt().coerceAtLeast(1)) }
         }
         val side = minOf(src.width, src.height)
-        val out = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888)
+        val out = Bitmap.createBitmap(LAYER_PX, LAYER_PX, Bitmap.Config.ARGB_8888)
         val from = Rect((src.width - side) / 2, (src.height - side) / 2, (src.width + side) / 2, (src.height + side) / 2)
-        Canvas(out).drawBitmap(src, from, Rect(0, 0, ICON_PX, ICON_PX), Paint(Paint.FILTER_BITMAP_FLAG))
+        val canvas = Canvas(out)
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        canvas.drawColor(android.graphics.Color.BLACK)
+        canvas.drawBitmap(src, from, Rect(0, 0, LAYER_PX, LAYER_PX), paint)
+        val edge = LAYER_PX / 6
+        canvas.drawBitmap(src, from, Rect(edge, edge, LAYER_PX - edge, LAYER_PX - edge), paint)
         return out
     }
 
@@ -171,6 +168,27 @@ object CustomDisguise {
         val res = context.packageManager.getResourcesForApplication(pkg)
         val id = res.getIdentifier(drawable, "drawable", pkg).takeIf { it != 0 } ?: res.getIdentifier(drawable, "mipmap", pkg)
         if (id == 0) null else androidx.core.content.res.ResourcesCompat.getDrawable(res, id, null)?.let { drawableBitmap(it, size) }
+    }.getOrNull()
+
+    /**
+     * A pack icon for the app entry. A pack's adaptive icon keeps its two layers, so the launcher shapes it like any
+     * other app; a ready-drawn icon is used as it is.
+     */
+    @Suppress("DiscouragedApi")
+    fun packPicture(context: Context, pkg: String, drawable: String): Picture? = runCatching {
+        val res = context.packageManager.getResourcesForApplication(pkg)
+        val id = res.getIdentifier(drawable, "drawable", pkg).takeIf { it != 0 } ?: res.getIdentifier(drawable, "mipmap", pkg)
+        val d = if (id == 0) null else androidx.core.content.res.ResourcesCompat.getDrawable(res, id, null)
+        when (d) {
+            null -> null
+            is android.graphics.drawable.AdaptiveIconDrawable -> {
+                val bmp = Bitmap.createBitmap(LAYER_PX, LAYER_PX, Bitmap.Config.ARGB_8888)
+                val canvas = Canvas(bmp)
+                listOfNotNull(d.background, d.foreground).forEach { it.setBounds(0, 0, LAYER_PX, LAYER_PX); it.draw(canvas) }
+                Picture(bmp, true)
+            }
+            else -> Picture(drawableBitmap(d), false)
+        }
     }.getOrNull()
 
     /** Default name for a pack icon: "google_calculator" → "Google Calculator". */

@@ -13,6 +13,8 @@ class PhApp : Application(), SingletonImageLoader.Factory {
         super.onCreate()
         red.elevated.phmobile.data.AppLog.init(filesDir)
         container = AppContainer(this)
+        // Every app-list entry is off in the manifest; this turns the right one on (first start, after an update).
+        runCatching { red.elevated.phmobile.privacy.Disguise.ensureEntry(this) }
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = container.imageLoader

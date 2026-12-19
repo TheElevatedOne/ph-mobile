@@ -259,6 +259,7 @@ class AppContainer(private val context: Context) {
         lock.disable()
         red.elevated.phmobile.privacy.CustomDisguise.clear(context)
         red.elevated.phmobile.privacy.Disguise.apply(context, red.elevated.phmobile.privacy.Disguise.NONE)
+        red.elevated.phmobile.privacy.HelperApp.remove(context)
         clearWebViewCookies()
         cipher.deleteKey()
         // The preview cache is open while the app runs: empty it through its API, delete everything else.

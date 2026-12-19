@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- **App name and icon**: a custom name or icon is now a real entry in the app list, not a home-screen shortcut.
+  The app builds a small helper app with your name and icon that opens PH Mobile, and Android asks you to install
+  it; PH Mobile's own entry then leaves the app list. To undo, pick a built-in icon under its own name, or
+  uninstall the helper app. A shortcut made by an older version is turned off: remove it from the home screen.
+- A picked image and an adaptive icon from an icon pack now fill the launcher's icon shape.
+- New permissions for this: install and remove apps (only ever the helper app, and Android asks you first).
+- The app's icon now appears when it first runs. After a fresh install, open it once with the installer's **Open**
+  button or from **Settings → Apps → Pornhub → Open**. If the icon is gone after updating from 1.1.0, do the same.
+
 ## 1.1.0
 
 - The app ID is now `red.elevated.phmobile` (it was `com.pornhub.android`). Android treats it as a new app: uninstall

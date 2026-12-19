@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "pornhub-mobile"
-include(":extractor", ":app")
+include(":extractor", ":stub", ":app")

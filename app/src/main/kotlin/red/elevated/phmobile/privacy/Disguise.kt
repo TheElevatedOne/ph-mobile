@@ -11,8 +11,13 @@ import androidx.annotation.StringRes
 import red.elevated.phmobile.R
 
 /**
- * The launcher name and icon. Each option is an `<activity-alias>` of MainActivity in the manifest; exactly one is
- * enabled. The disguise icons are the app's own drawings (generic calculator, camera…), not other apps' icons.
+ * The launcher name and icon. Each option is an `<activity-alias>` of MainActivity in the manifest. One is enabled,
+ * or none while a helper app carries a custom name and icon ([HelperApp]). The disguise icons are the app's own
+ * drawings (generic calculator, camera…), not other apps' icons.
+ *
+ * Every entry is off in the manifest and the app turns one on itself ([ensureEntry]). Android 10+ puts an
+ * "App info" entry in the app list for any app that turns off an entry which the manifest had on, so this is the
+ * only way the app can leave the app list to its helper app.
  */
 enum class Disguise(val alias: String, @StringRes val label: Int, @DrawableRes val foreground: Int, val background: Long) {
     NONE("Launcher", R.string.app_name, R.drawable.ic_launcher_foreground, 0xFF000000),
@@ -24,22 +29,36 @@ enum class Disguise(val alias: String, @StringRes val label: Int, @DrawableRes v
     fun component(context: Context) = ComponentName(context.packageName, "red.elevated.phmobile.$alias")
 
     companion object {
-        fun current(context: Context): Disguise {
+        /** The entry that is switched on, or null when there is none (the helper app is the entry, or a first start). */
+        fun enabled(context: Context): Disguise? {
             val pm = context.packageManager
-            return entries.firstOrNull { d ->
-                when (pm.getComponentEnabledSetting(d.component(context))) {
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-                    // Manifest default: only the normal launcher entry is enabled.
-                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> d == NONE
-                    else -> false
-                }
-            } ?: NONE
+            return entries.firstOrNull { pm.getComponentEnabledSetting(it.component(context)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED }
+        }
+
+        fun current(context: Context): Disguise = enabled(context) ?: NONE
+
+        /**
+         * Gives the app an entry in the app list when it has none: on the first start, after an update from a
+         * version whose normal entry was on in the manifest, and when the helper app was uninstalled.
+         */
+        fun ensureEntry(context: Context) {
+            if (enabled(context) != null) return
+            if (CustomDisguise.active(context) != null && HelperApp.installed(context)) return
+            apply(context, CustomDisguise.endHelper(context) ?: NONE)
+        }
+
+        /** No entry of this app's own: the helper app is the only one. */
+        fun hideAll(context: Context) {
+            val pm = context.packageManager
+            entries.forEach {
+                pm.setComponentEnabledSetting(it.component(context), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            }
         }
 
         /** The name the app shows itself under (notifications, recent apps). */
         fun label(context: Context): String = CustomDisguise.active(context)?.name ?: context.getString(current(context).label)
 
-        /** True when the app shows under any name but its own (a preset or a custom shortcut). */
+        /** True when the app shows under any name but its own (a preset or a custom name). */
         fun isDisguised(context: Context): Boolean = current(context) != NONE || CustomDisguise.active(context) != null
 
         fun apply(context: Context, target: Disguise) {
@@ -57,7 +76,7 @@ enum class Disguise(val alias: String, @StringRes val label: Int, @DrawableRes v
             val label = custom?.name ?: activity.getString(current(activity).label)
             if (custom?.icon != null) {
                 @Suppress("DEPRECATION")
-                activity.setTaskDescription(ActivityManager.TaskDescription(label, custom.icon))
+                activity.setTaskDescription(ActivityManager.TaskDescription(label, custom.icon.visible()))
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 activity.setTaskDescription(ActivityManager.TaskDescription.Builder().setLabel(label).build())
             } else {

@@ -16,7 +16,15 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- Installed icon packs, for a custom home-screen icon (Settings → Privacy → App name and icon). -->
+    <!-- A custom app name or icon is a small helper app that this one builds and asks Android to install or remove
+         (Settings → Privacy → App name and icon). Android 12+ may update it without asking again. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
     <queries>
+        <!-- The helper app (see above): lets this app see whether it is still installed. -->
+        <intent><action android:name="app.entry.OPEN" /></intent>
         <intent><action android:name="org.adw.launcher.THEMES" /></intent>
         <intent><action android:name="com.novalauncher.THEME" /></intent>
         <intent><action android:name="com.anddoes.launcher.THEME" /></intent>
@@ -45,6 +53,11 @@
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
+            <!-- "Open" in the installer and on the App info page. Not an app-list entry: those are the aliases below. -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
             <!-- Links to the site from other apps open here (no autoVerify: that needs files on the site's domain). -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -56,10 +69,12 @@
                 <data android:host="*.pornhub.com" />
             </intent-filter>
         </activity>
-        <!-- Launcher entries: the normal one, and the disguises (Settings → Privacy). Exactly one is enabled. -->
+        <!-- App-list entries: the normal one and the disguises (Settings → Privacy). All are off here and the app
+             turns one on when it starts (Disguise.ensureEntry). With a custom name and icon none is on: Android 10+
+             only lets an app leave the app list to its helper app if no entry is on in the manifest. -->
         <activity-alias
             android:name=".Launcher"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"
             android:label="@string/app_name"
@@ -136,6 +151,18 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <!-- Android's answer when the helper app for a custom name and icon is installed or removed. -->
+        <receiver android:name=".privacy.HelperStatusReceiver" android:exported="false" />
+        <!-- Keeps an app-list entry after an update and when the helper app is uninstalled. -->
+        <receiver android:name=".privacy.PackageEventsReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.PACKAGE_FULLY_REMOVED" />
+                <data android:scheme="package" />
+            </intent-filter>
+        </receiver>
         <!-- Cancel / pause / resume / retry buttons in download notifications. -->
         <receiver android:name=".data.DownloadActionReceiver" android:exported="false" />
         <!-- WorkManager's foreground service hosts downloads (dataSync). -->

@@ -15,6 +15,7 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 |---|---|---|
 | Extractor | `extractor/` | Pure Kotlin/JVM library: HTTP client, page parsers, `ContentFilter`, unit tests against fixtures |
 | App | `app/` | Jetpack Compose app: login, browse, search, player, previews, library, settings |
+| Helper app | `stub/` | Template of the helper app behind a custom name and icon; built unsigned into the app's assets |
 | HAR tools | `tools/` | `har_analyze.py` (site map from HAR captures) and `make_fixtures.py` (redacted test fixtures) |
 | Site map | `docs/site-map.md` | Endpoints, selectors, tokens, filter markers, and the captures that are still missing |
 
@@ -84,8 +85,10 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
   unlock on top with the PIN as fallback, re-lock timing, slow-down after wrong tries, optional screenshot blocking.
 - **Disguise** (**Settings → Privacy → App name and icon**): show the app as Calculator, Camera, Gallery or Notes, with
   the app's own icons for each, or give it any name with an icon from an installed icon pack (ADW/Nova-style) or your
-  own image. Android only lets an app list itself under names declared in its manifest, so a custom name or icon is
-  added as a home-screen shortcut, and the app list shows one of the built-in disguises.
+  own image. Android has no call that renames an installed app, so a custom name or icon goes on a small helper app:
+  PH Mobile builds it on the phone (name, icon, a random package name), signs it with a key made on the phone, and
+  asks Android to install it. Tapping it opens PH Mobile, and PH Mobile's own entry leaves the app list. To undo,
+  pick a built-in icon under its own name, or uninstall the helper app; PH Mobile's entry then comes back.
 - **Site links**: links to the site from other apps open in the app (videos, Shorts, GIFs, albums, photos, channels,
   performers, playlists, categories, searches). Turn it on under Settings → Privacy → Open by default.
 - **Shorts** start at the action, as on the site (its `pre_seek_time`, else the hottest point, else the poster
@@ -132,6 +135,12 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 
 ## Known limitations
 
+- **No icon until the first start.** Android 10 and later put an "App info" entry in the app list for any app that
+  turns off an entry its manifest had on. For PH Mobile to leave the app list to its helper app (see Disguise), all
+  its entries are off in the manifest and it turns one on when it first runs. After a fresh install, open it once
+  with the installer's **Open** button or from **Settings → Apps → Pornhub → Open**; its icon then appears and stays.
+  The same applies if you uninstall the helper app while PH Mobile is force-stopped.
+
 - **Some edits come from the site's JavaScript, not from captured traffic.** Renaming a playlist is captured.
   Deleting a playlist, removing a video from a playlist or from Watch later, and removing a like (sending the like
   again) follow what the site's own scripts do, so a site change shows up as an error message.
@@ -152,7 +161,9 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 ```sh
 ./gradlew :extractor:test          # parser + ContentFilter tests against redacted fixtures
 ./gradlew :extractor:test -PfilterLists=/dir/with/lists   # also test FilterEngine against real uBO lists
+./gradlew :app:testDebugUnitTest   # the app's own unit tests (helper-app template)
 ./gradlew assembleDebug            # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleDebug -PminifyDebug   # debug build shrunk like the release (demo mode + R8 rules)
 ./gradlew assembleRelease          # app/build/outputs/apk/release/app-release.apk (R8-shrunk)
 ```
 
@@ -169,6 +180,8 @@ Without the secrets the workflow only builds, and the APK is attached to the rel
 
 Download `ph-mobile-<version>.apk` from the [latest release][releases] and open it on the phone, or install it with
 `adb install -r ph-mobile-<version>.apk`. Releases are signed with the same key, so a new one installs over the last.
+After the first install, tap **Open** in the installer: the app's icon appears once it has run (see
+[Known limitations](#known-limitations)).
 
 Version 1.0.0 had the app ID `com.pornhub.android`. Later versions are `red.elevated.phmobile`, which Android treats
 as a different app: uninstall 1.0.0 before installing a newer one.

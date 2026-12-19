@@ -17,8 +17,8 @@ android {
         applicationId = "red.elevated.phmobile"
         minSdk = 29 // Android 10
         targetSdk = sdk
-        versionCode = 10100 // major * 10000 + minor * 100 + patch
-        versionName = "1.1.0"
+        versionCode = 10200 // major * 10000 + minor * 100 + patch
+        versionName = "1.2.0"
     }
 
     // The release key: PH_KEYSTORE and its passwords (the GitHub build), else the file
@@ -43,6 +43,12 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // -PminifyDebug: shrink the debug build like the release, to try the R8 rules with demo mode
+            // (which only a debug build has).
+            if (project.hasProperty("minifyDebug")) {
+                isMinifyEnabled = true
+                proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            }
         }
         release {
             isMinifyEnabled = true
@@ -103,5 +109,40 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
+    // Signs the helper app that carries a custom app name and icon (privacy/HelperApp.kt).
+    implementation(libs.apksig)
+
     testImplementation(libs.junit)
+}
+
+/** Copies the helper-app templates built by :stub into the assets as helper/<kind>.apk (see privacy/HelperApp.kt). */
+abstract class PackHelperTemplates : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val templates: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun pack() {
+        val dir = outputDir.get().asFile.resolve("helper")
+        dir.deleteRecursively()
+        dir.mkdirs()
+        // stub-<kind>-release-unsigned.apk → <kind>.apk
+        templates.files.forEach { it.copyTo(dir.resolve(it.name.removePrefix("stub-").substringBefore('-') + ".apk")) }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val stubBuild = project(":stub").layout.buildDirectory
+        val pack = tasks.register<PackHelperTemplates>("pack${variant.name.replaceFirstChar(Char::uppercase)}HelperTemplates") {
+            listOf("adaptive", "plain").forEach { kind ->
+                templates.from(stubBuild.file("outputs/apk/$kind/release/stub-$kind-release-unsigned.apk"))
+                dependsOn(":stub:assemble${kind.replaceFirstChar(Char::uppercase)}Release")
+            }
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(pack, PackHelperTemplates::outputDir)
+    }
 }

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- __LABEL__ and __TARGET__ (and the package) are placeholders: the main app replaces them on the phone. -->
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/icon"
+        android:label="__LABEL__"
+        tools:ignore="HardcodedText,MissingApplicationIcon">
+        <meta-data android:name="target" android:value="__TARGET__" />
+        <activity
+            android:name=".Open"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- How the main app finds this one: Android only shows an app the packages it asks for by name or by
+                 an action like this (its "queries" entry). -->
+            <intent-filter>
+                <action android:name="app.entry.OPEN" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
