@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -91,7 +90,7 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (page == null) {
             CategoryRow(Icons.Default.AccountCircle, "Accounts", "Switch, add or sign out") { onCategory("Accounts") }
-            CategoryRow(Icons.Default.Palette, "Appearance", "Theme, accent colour") { onCategory("Appearance") }
+            CategoryRow(Icons.Default.Palette, "Appearance", "Style, theme, accent colour") { onCategory("Appearance") }
             CategoryRow(Icons.Default.Lock, "Privacy", "App lock, app name and icon, site links") { onCategory("Privacy") }
             CategoryRow(Icons.Default.Dashboard, "Bottom bar", "Choose and order up to 5 buttons") { onCategory("Bottom bar") }
             CategoryRow(Icons.Default.HighQuality, "Video quality", "Wi-Fi and mobile data") { onCategory("Video quality") }
@@ -428,14 +427,9 @@ private fun CategoryRow(icon: androidx.compose.ui.graphics.vector.ImageVector, t
     }
 }
 
+/** Heading of a group on a settings page, set apart from the group above it. */
 @Composable
-private fun Section(title: String) {
-    HorizontalDivider(Modifier.padding(top = 8.dp))
-    Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
-}
-
-@Composable
-private fun Label(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
+internal fun Label(text: String) = Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -452,7 +446,7 @@ private fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T)
 @Composable
 private fun Toggle(label: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(label)
             description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -80,6 +81,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -132,6 +134,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.Comment
 
 // ---------------------------------------------------------------- shared bits
 
@@ -188,12 +191,30 @@ private fun SearchAndSort(
     }
 }
 
+/**
+ * Waits a moment for the page's surface. A decoder that starts without one has to be moved over to it afterwards, which
+ * takes longer and stays black on some devices.
+ */
+private suspend fun Player.awaitSurface() {
+    kotlinx.coroutines.withTimeoutOrNull(400) { while (surfaceSize.width <= 0) kotlinx.coroutines.delay(16) }
+}
+
+/** Fills the page when that cuts off only a little of the picture (a portrait Short on almost any phone), else shows all of it. */
+private val FillIfClose = object : ContentScale {
+    override fun computeScaleFactor(srcSize: androidx.compose.ui.geometry.Size, dstSize: androidx.compose.ui.geometry.Size): androidx.compose.ui.layout.ScaleFactor {
+        val w = dstSize.width / srcSize.width
+        val h = dstSize.height / srcSize.height
+        val s = if (maxOf(w, h) <= minOf(w, h) * 1.15f) maxOf(w, h) else minOf(w, h)
+        return androidx.compose.ui.layout.ScaleFactor(s, s)
+    }
+}
+
 /** Error / loading / empty rows shared by the paged grids. */
 internal fun <T : Any> LazyGridScope.pagingStates(items: LazyPagingItems<T>, empty: String) {
     (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
         item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
     }
-    if (items.loadState.refresh is PagingLoadState.NotLoading && items.itemCount == 0) {
+    if (items.loadState.refresh is PagingLoadState.NotLoading && items.loadState.append.endOfPaginationReached && items.itemCount == 0) {
         item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(empty) }
     }
     if (items.loadState.append is PagingLoadState.Loading || items.loadState.refresh is PagingLoadState.Loading) {
@@ -251,8 +272,9 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            // The site's GIF search has no sort; the chips apply to the directory only.
-            SearchAndSort("Search GIFs", query, { query = it }, if (query.isBlank()) GIF_SORTS.map { it.second } else emptyList(), sort) { sort = it }
+            // The site's GIF search has no sort, and neither have the trans GIFs; the chips apply to the other directories.
+            val sorted = query.isBlank() && LocalContext.current.container.api.segment != red.elevated.phmobile.extractor.model.Segment.TRANS
+            SearchAndSort("Search GIFs", query, { query = it }, if (sorted) GIF_SORTS.map { it.second } else emptyList(), sort) { sort = it }
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
@@ -301,7 +323,7 @@ fun GifScreen(
                     }
                     Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
                         AsyncImage(g.posterUrl, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-                        ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
+                        ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
                     val stats = listOfNotNull(g.views?.let { "${formatCount(it)} views" }, g.ratingPercent?.let { "$it% liked" }, g.addedText).joinToString(" · ")
@@ -354,22 +376,27 @@ fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val a = items[i] ?: return@items
-            Column(Modifier.clickable { onAlbum(a) }) {
-                Box(Modifier.fillMaxWidth().aspectRatio(4f / 5f).clip(ThumbShape).background(Color(0xFF111111))) {
-                    AsyncImage(a.coverUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    a.photoCount?.let {
-                        Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xCC000000), ThumbShape).padding(horizontal = 5.dp, vertical = 1.dp),
-                            verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.PhotoLibrary, null, Modifier.size(12.dp), tint = Color.White)
-                            Text(" $it", style = MaterialTheme.typography.labelSmall, color = Color.White)
-                        }
-                    }
-                }
-                Text(a.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                a.ratingPercent?.let { Text("$it% liked", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
+            AlbumTile(a) { onAlbum(a) }
         }
         pagingStates(items, "No albums found.")
+    }
+}
+
+@Composable
+internal fun AlbumTile(a: AlbumSummary, onClick: () -> Unit) {
+    Column(Modifier.clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(4f / 5f).clip(ThumbShape).background(Color(0xFF111111))) {
+            AsyncImage(a.coverUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            a.photoCount?.let {
+                Row(Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xCC000000), ThumbShape).padding(horizontal = 5.dp, vertical = 1.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.PhotoLibrary, null, Modifier.size(12.dp), tint = Color.White)
+                    Text(" $it", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                }
+            }
+        }
+        Text(a.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
+        a.ratingPercent?.let { Text("$it% liked", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
@@ -382,7 +409,7 @@ enum class PhotoBulk(val label: String) { ADD_FAVOURITES("Add to favorites"), RE
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun PhotoGrid(
+internal fun PhotoGrid(
     items: LazyPagingItems<PhotoSummary>,
     empty: String,
     onPhoto: (PhotoSummary) -> Unit,
@@ -552,9 +579,17 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun ShortsScreen(onVideo: (viewKey: String, title: String) -> Unit, onUploader: (path: String, name: String) -> Unit) {
-    val vm: ShortsViewModel = viewModel()
+fun ShortsScreen(
+    onVideo: (viewKey: String, title: String) -> Unit,
+    onUploader: (path: String, name: String) -> Unit,
+    /** Shorts to start with (a link, an uploader's Shorts); [thenFeed]: the feed follows them. */
+    keys: List<String> = emptyList(),
+    thenFeed: Boolean = true,
+) {
+    val vm: ShortsViewModel = viewModel(key = "shorts:" + keys.joinToString(","))
+    LaunchedEffect(vm) { vm.start(keys, thenFeed) }
     val state by vm.state.collectAsState()
+    val comments by vm.comments.collectAsState()
     val context = LocalContext.current
     val c = context.container
     // The main video keeps its place but stops talking over the Shorts.
@@ -563,14 +598,16 @@ fun ShortsScreen(onVideo: (viewKey: String, title: String) -> Unit, onUploader: 
     var paused by remember { mutableStateOf(false) }
     // Follows Settings → "Mute videos by default" when the feed opens; the speaker button then holds across swipes.
     var muted by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val raiseSeek = c.settings.settings.collectAsState(initial = red.elevated.phmobile.data.Settings()).value.raiseSeekBar
+    val prefs = c.settings.settings.collectAsState(initial = red.elevated.phmobile.data.Settings()).value
+    val raiseSeek = prefs.raiseSeekBar
+    val hideComments = prefs.hideComments
     LaunchedEffect(Unit) { if (muted == null) muted = c.settings.settings.first().muteByDefault }
     LaunchedEffect(muted) { player.volume = if (muted == true) 0f else 1f }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         when {
             state.items.isEmpty() && state.error != null -> ErrorBox(state.error!!, Modifier.align(Alignment.Center)) { vm.loadMore() }
-            state.items.isEmpty() && state.loading -> LoadingBox(Modifier.align(Alignment.Center))
+            state.items.isEmpty() && (state.loading || !state.end) -> LoadingBox(Modifier.align(Alignment.Center))
             state.items.isEmpty() -> EmptyBox(if (state.tag != null) "No Shorts tagged \"${state.tag!!.name}\"." else "No Shorts here.", Modifier.align(Alignment.Center))
             else -> {
                 val pager = rememberPagerState { state.items.size }
@@ -598,6 +635,7 @@ fun ShortsScreen(onVideo: (viewKey: String, title: String) -> Unit, onUploader: 
                             introMs = s.introMs
                             // Like the site: straight into the action, not the opening of the scene.
                             player.setMediaItem(shortMediaItem(s), s.startMs)
+                            player.awaitSurface()
                             player.prepare()
                             player.play()
                         }
@@ -610,16 +648,18 @@ fun ShortsScreen(onVideo: (viewKey: String, title: String) -> Unit, onUploader: 
                     // runs through the title, tags or buttons, whatever the screen or text size.
                     var scrubLabel by remember { mutableStateOf<String?>(null) }
                     Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.weight(1f).fillMaxWidth().pointerInput(page) {
+                        Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().pointerInput(page) {
                             detectTapGestures(onTap = { paused = !paused; if (paused) player.pause() else player.play() })
                         }) {
-                            AsyncImage(s.posterUrl, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                            AsyncImage(s.posterUrl, null, contentScale = FillIfClose, modifier = Modifier.fillMaxSize())
                             if (pager.settledPage == page) {
-                                ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
+                                ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = FillIfClose,
+                                    shutter = {}) // the poster stays until the first frame, instead of a black page
                                 if (paused) Icon(Icons.Default.PlayArrow, "Paused", Modifier.align(Alignment.Center).size(72.dp), tint = Color(0xCCFFFFFF))
                             }
                             ShortOverlay(s,
                                 onLike = { vm.rate(s, true) }, onDislike = { vm.rate(s, false) }, onFavourite = { vm.toggleFavourite(s) },
+                                onComments = if (hideComments) null else ({ vm.openComments(s) }),
                                 onFull = { player.pause(); paused = true; onVideo(s.viewKey, s.title) },
                                 onUploader = { s.uploaderPath?.let { p -> player.pause(); paused = true; onUploader(p, s.uploaderName ?: "") } },
                                 onTag = { vm.showTag(it) },
@@ -639,6 +679,13 @@ fun ShortsScreen(onVideo: (viewKey: String, title: String) -> Unit, onUploader: 
                     }
                 }
             }
+        }
+        comments?.let { cs ->
+            red.elevated.phmobile.video.CommentsSheet(
+                count = state.items.firstOrNull { it.viewKey == cs.short.viewKey }?.commentCount ?: cs.list.size, comments = cs.list, loading = cs.loading,
+                popular = cs.popular, canPost = true, onSort = vm::sortComments, onPost = vm::postComment, onVote = vm::rateComment,
+                onDelete = vm::deleteComment, onDismiss = vm::closeComments,
+            )
         }
         // Tag search (the site has no text search for Shorts): a field over the top of the feed.
         var searching by remember { mutableStateOf(false) }
@@ -729,36 +776,32 @@ private fun ShortOverlay(
     onTag: (red.elevated.phmobile.extractor.model.ShortTag) -> Unit,
     onShare: () -> Unit,
     onSubscribe: () -> Unit = {},
+    onComments: (() -> Unit)? = null,
 ) {
     // YouTube Shorts layout: plain icons with their labels down the right, the uploader and title bottom-left.
     val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
-    Box(Modifier.fillMaxSize()) {
-        // Shades so the white text and icons stay readable on bright clips.
-        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(120.dp)
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp)
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
-        Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            ShortButton(if (s.userVote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((s.likes ?: 0).toLong()), s.userVote == 1, "Like", onLike)
-            ShortButton(if (s.userVote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((s.dislikes ?: 0).toLong()), s.userVote == 0, "Dislike", onDislike)
-            ShortButton(if (s.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Favorite", s.isFavourite, "Favorite", onFavourite)
-            ShortButton(Icons.Filled.Share, "Share", false, "Share", onShare)
-            ShortButton(Icons.Default.SmartDisplay, "Full video", false, "Open as a video", onFull)
-            // The uploader's picture as a small rounded square, like YouTube's sound / remix tile.
-            s.uploaderName?.let { n ->
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Color.White, RoundedCornerShape(8.dp)).clickable(onClick = onUploader)) {
-                    if (s.uploaderAvatar != null) AsyncImage(s.uploaderAvatar, n, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    else red.elevated.phmobile.ui.components.InitialAvatar(n, 40.dp, null)
-                }
+    val buttons: @Composable () -> Unit = {
+        ShortButton(if (s.userVote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((s.likes ?: 0).toLong()), s.userVote == 1, "Like", onLike)
+        ShortButton(if (s.userVote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((s.dislikes ?: 0).toLong()), s.userVote == 0, "Dislike", onDislike)
+        if (onComments != null) ShortButton(Icons.AutoMirrored.Outlined.Comment, formatCount((s.commentCount ?: 0).toLong()), false, "Comments", onComments)
+        ShortButton(if (s.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Favorite", s.isFavourite, "Favorite", onFavourite)
+        ShortButton(Icons.Filled.Share, "Share", false, "Share", onShare)
+        ShortButton(Icons.Default.SmartDisplay, "Full video", false, "Open as a video", onFull)
+        // The uploader's picture as a small rounded square, like YouTube's sound / remix tile.
+        s.uploaderName?.let { n ->
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Color.White, RoundedCornerShape(8.dp)).clickable(onClick = onUploader)) {
+                if (s.uploaderAvatar != null) AsyncImage(s.uploaderAvatar, n, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                else red.elevated.phmobile.ui.components.InitialAvatar(n, 40.dp, null)
             }
         }
-        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    }
+    val info: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             s.uploaderName?.let { n ->
                 Row(Modifier.clip(CircleShape).clickable(onClick = onUploader), verticalAlignment = Alignment.CenterVertically) {
                     red.elevated.phmobile.ui.components.InitialAvatar(n, 34.dp, s.uploaderAvatar)
                     Text(n, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(shadow = shadow), fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 10.dp, end = 6.dp))
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 6.dp))
                     // YouTube's Subscribe pill beside the name (white = not subscribed).
                     if (s.uploaderId != null) Text(
                         if (s.isSubscribed) "Subscribed" else "Subscribe",
@@ -776,6 +819,31 @@ private fun ShortOverlay(
                     Text(t.name, color = Color.White, style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.clip(CircleShape).background(Color(0x66303030)).clickable { onTag(t) }.padding(horizontal = 12.dp, vertical = 6.dp))
                 }
+            }
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Shades so the white text and icons stay readable on bright clips.
+        Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(120.dp)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(260.dp)
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0x99000000)))))
+        when {
+            maxHeight >= 470.dp -> {
+                Column(Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(if (maxHeight >= 560.dp) 18.dp else 8.dp)) { buttons() }
+                info(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 14.dp, end = 76.dp, bottom = 14.dp))
+            }
+            // Landscape: too low for the column of buttons, so they go in a row beside the title …
+            maxWidth >= 600.dp -> Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 14.dp, end = 12.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                info(Modifier.weight(1f).padding(end = 12.dp))
+                buttons()
+            }
+            // … and in split screen, where that is too narrow as well, below it.
+            else -> Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 14.dp, end = 6.dp, bottom = 8.dp)) {
+                info(Modifier.fillMaxWidth())
+                Row(Modifier.padding(top = 8.dp).horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) { buttons() }
             }
         }
     }

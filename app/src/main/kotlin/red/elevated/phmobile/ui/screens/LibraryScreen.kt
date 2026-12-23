@@ -142,8 +142,12 @@ fun LibraryScreen(
                 }
             }
         }
-        if (history.isNotEmpty()) {
-            item { SectionHeader("History  ›", onClick = onHistory) { TextButton(onClick = onHistory) { Text("View all") } } }
+        // The header is always there: the page behind it also has the site's own history.
+        item { SectionHeader("History  ›", onClick = onHistory) { TextButton(onClick = onHistory) { Text("View all") } } }
+        if (history.isEmpty()) item {
+            Text("Nothing watched on this phone yet.", style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
+        } else {
             item {
                 LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(history.take(30), key = { it.video.viewKey }) { h ->
@@ -251,7 +255,8 @@ private fun LibraryRow(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
     val c = LocalContext.current.container
     val accounts by c.accounts.accounts.collectAsState()
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Text("Accounts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         accounts.forEach { acc ->
             Row(

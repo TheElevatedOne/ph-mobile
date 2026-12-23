@@ -22,6 +22,7 @@ import red.elevated.phmobile.extractor.parser.PhotoPageParser
 import red.elevated.phmobile.extractor.parser.ShortsParser
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.Category
+import red.elevated.phmobile.extractor.model.ChannelListSort
 import red.elevated.phmobile.extractor.model.ChannelSummary
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.RateResult
@@ -40,11 +41,17 @@ import red.elevated.phmobile.extractor.model.ChannelSort
 import red.elevated.phmobile.extractor.model.CurrentUser
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.extractor.model.Performer
+import red.elevated.phmobile.extractor.model.PerformerFilters
 import red.elevated.phmobile.extractor.model.Playlist
+import red.elevated.phmobile.extractor.model.Production
 import red.elevated.phmobile.extractor.model.SearchFilters
+import red.elevated.phmobile.extractor.model.Segment
+import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.Suggestions
+import red.elevated.phmobile.extractor.model.UploaderType
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.extractor.model.pagePath
 import red.elevated.phmobile.extractor.parser.ActionResponseParser
 import red.elevated.phmobile.extractor.parser.FilterCategoriesParser
 import red.elevated.phmobile.extractor.model.FilterCategory
@@ -59,6 +66,7 @@ import red.elevated.phmobile.extractor.parser.Text
 import red.elevated.phmobile.extractor.parser.AutocompleteParser
 import red.elevated.phmobile.extractor.parser.CategoriesParser
 import red.elevated.phmobile.extractor.parser.ChannelParser
+import red.elevated.phmobile.extractor.parser.ClipListParser
 import red.elevated.phmobile.extractor.parser.CurrentUserParser
 import red.elevated.phmobile.extractor.parser.PageGuard
 import red.elevated.phmobile.extractor.parser.PerformersParser
@@ -77,8 +85,8 @@ interface SiteApi {
     fun resetSession() {}
 
     /** Which part of the site lists come from (Straight / Gay / Sapphic / Trans). */
-    var segment: red.elevated.phmobile.extractor.model.Segment
-        get() = red.elevated.phmobile.extractor.model.Segment.STRAIGHT
+    var segment: Segment
+        get() = Segment.STRAIGHT
         set(_) {}
 
     suspend fun home(page: Int = 1): Page<VideoSummary>
@@ -96,7 +104,8 @@ interface SiteApi {
     suspend fun ratePlaylist(playlistId: Long, like: Boolean): Boolean = throw unsupported("playlist rating")
     /** Personal recommendations (`/recommended`). */
     suspend fun recommended(page: Int = 1): Page<VideoSummary>
-    suspend fun channels(page: Int = 1): Page<ChannelSummary>
+    /** [letter]: for [ChannelListSort.NAME], 'a' to 'z', or '#' for names that start with a digit. */
+    suspend fun channels(page: Int = 1, sort: ChannelListSort = ChannelListSort.POPULAR, letter: Char = 'a'): Page<ChannelSummary>
     suspend fun browse(filters: BrowseFilters, page: Int = 1): Page<VideoSummary>
     /** The category list of the listing pages' include/exclude filter menu. */
     suspend fun filterCategories(): List<FilterCategory>
@@ -104,7 +113,7 @@ interface SiteApi {
     suspend fun search(query: String, filters: SearchFilters = SearchFilters(), page: Int = 1): Page<VideoSummary>
     suspend fun suggestions(query: String): Suggestions
     suspend fun categories(): List<Category>
-    suspend fun performers(page: Int = 1): Page<Performer>
+    suspend fun performers(page: Int = 1, filters: PerformerFilters = PerformerFilters()): Page<Performer>
     suspend fun performerVideos(performerPath: String, page: Int = 1): Page<VideoSummary>
     /** Pornstar/model page with its header (avatar, banner, stats, subscribe button) and videos. No sort options. */
     suspend fun performer(performerPath: String, page: Int = 1, sort: ChannelSort = ChannelSort.NEWEST): Channel
@@ -114,6 +123,8 @@ interface SiteApi {
     suspend fun progressiveStreams(video: VideoDetail): List<StreamVariant>
     /** Re-fetches the comment block, sorted by popularity or newest first. */
     suspend fun comments(video: VideoDetail, popular: Boolean): List<Comment>
+    /** A Short is a video like any other, so its comments are the video's. */
+    suspend fun shortComments(short: Short, popular: Boolean): List<Comment> = unsupported("Shorts")
     /** Posts a comment, or a reply when [replyTo] is given (its Reply link). Returns the new comment as the site echoes it. */
     suspend fun postComment(video: VideoDetail, text: String, replyTo: Comment? = null): Comment
     /** Up (true) or down vote; the same vote again takes it back (captured 2026-12-16). */
@@ -132,7 +143,15 @@ interface SiteApi {
     suspend fun profileUploads(profilePath: String, page: Int = 1): Page<VideoSummary>
     suspend fun profileStream(profilePath: String): List<red.elevated.phmobile.extractor.model.StreamItem>
     suspend fun profileAchievements(profilePath: String): List<red.elevated.phmobile.extractor.model.Achievement>
-    /** Another user's public playlists (`/users/<name>/playlists`). */
+    /** Clips people cut from a pornstar's videos (`<root>/clips`); [video] opens them by their key. */
+    suspend fun profileClips(profilePath: String, page: Int = 1): Page<VideoSummary> = unsupported("Clips")
+    /** A model's or pornstar's public photo albums (`<root>/photos/public`). */
+    suspend fun profileAlbums(profilePath: String, page: Int = 1): Page<AlbumSummary> = unsupported("Photos")
+    /** What a user watched lately, as their profile shows it (`/users/<name>/videos/recent`); one's own list too. */
+    suspend fun recentlyWatched(username: String, page: Int = 1): Page<VideoSummary> = unsupported("Watch history")
+    /** A model's, pornstar's or channel's Shorts (at most 30, the site has no second page). */
+    suspend fun uploaderShorts(userId: Long, channel: Boolean = false): List<VideoSummary> = unsupported("Shorts")
+    /** A user's or pornstar's public playlists (`<root>/playlists`). */
     suspend fun userPlaylists(profilePath: String): List<red.elevated.phmobile.extractor.model.Playlist>
     suspend fun userSubscriptions(profilePath: String, kind: red.elevated.phmobile.extractor.model.SubscriptionKind): List<red.elevated.phmobile.extractor.model.ProfileCard>
 
@@ -153,6 +172,8 @@ interface SiteApi {
 
     suspend fun playlists(username: String): List<Playlist>
     suspend fun playlistVideos(playlistId: Long, page: Int = 1): Page<VideoSummary>
+    /** The whole playlist in one answer, without uploaders and view counts: for play queues. */
+    suspend fun playlistQueue(playlistId: Long): List<VideoSummary>
     /** The site creates a playlist together with its first video. Title ≥ 3 chars, ≥ 2 tags of ≤ 20 chars. */
     suspend fun createPlaylist(title: String, tags: List<String>, description: String, isPrivate: Boolean, firstVideo: VideoDetail): Playlist
     suspend fun addToPlaylist(playlistId: Long, video: VideoDetail): Int
@@ -192,6 +213,8 @@ interface SiteApi {
     /** Main feed. First call: no [offset]/[seed] (they come from the `/shorties` page); then pass the last page's. */
     suspend fun shorts(offset: Int? = null, seed: Long? = null): ShortsPage = unsupported("Shorts")
     suspend fun shortsByTag(tag: ShortTag, offset: Int = 0, seed: Long? = null): ShortsPage = unsupported("Shorts")
+    /** One Short by its key (a `/shorties/<vkey>` link, or one of [uploaderShorts]). */
+    suspend fun short(viewKey: String): Short = unsupported("Shorts")
     /** `like` true = 1, false = 0 (dislike). Sending the current vote again removes it, as on the site. */
     suspend fun rateShort(short: Short, like: Boolean): Unit = unsupported("Shorts")
     suspend fun setShortFavourite(short: Short, favourite: Boolean): Unit = unsupported("Shorts")
@@ -213,10 +236,18 @@ class PornhubApi(
 ) : SiteApi {
     private val base = config.baseUrl.trimEnd('/')
 
-    @Volatile override var segment: red.elevated.phmobile.extractor.model.Segment = red.elevated.phmobile.extractor.model.Segment.STRAIGHT
+    private companion object {
+        /** `var … lazyloadUrl = "/playlist/viewChunked?id=…&token=…"` on a playlist page. */
+        val TRANS_SHORTS = ShortTag("Transgender", "Transgender", "category")
+        /** A search for "homemade" in words. */
+        val HOMEMADE = Regex("""\bhome[ -]?made\b""", RegexOption.IGNORE_CASE)
+        val LAZY_URL = Regex("""lazyloadUrl["']?\s*[:=]\s*["']([^"']+)""")
+    }
+
+    @Volatile override var segment: Segment = Segment.STRAIGHT
         set(v) { if (field != v) { field = v; shortsToken = null } }
 
-    override fun resetSession() { lastToken = null; shortsToken = null; playlistShown.clear() }
+    override fun resetSession() { lastToken = null; shortsToken = null; playlistChunks.clear() }
 
     override suspend fun subscriptionFeed(page: Int): Page<VideoSummary> = ownList(page) {
         MobileVideoListParser.parse(fetchDoc("/subscriptions" + Query().page(page), "subscriptions", mobile = true).first, "subscriptions", page)
@@ -228,7 +259,7 @@ class PornhubApi(
         val o = sort.param ?: "mv".takeIf { timed }
         val q = Query().add("o", o).add("t", period.param.takeIf { timed }).page(page)
         // The directory's cards are read from the mobile layout (the captures came from a phone browser).
-        return PlaylistDirectoryParser.parse(fetchDoc(segment.effective(red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS).playlistsPath + q, "playlists", mobile = true).first, page)
+        return PlaylistDirectoryParser.parse(fetchDoc(segment.effective(SiteSection.PLAYLISTS).playlistsPath + q, "playlists", mobile = true).first, page)
     }
 
     override suspend fun favouritePlaylists(username: String, page: Int): Page<red.elevated.phmobile.extractor.model.PlaylistCard> = ownList(page) {
@@ -241,15 +272,28 @@ class PornhubApi(
     }
 
     override suspend fun setPlaylistFavourite(playlistId: Long, favourite: Boolean): Boolean {
+        // Told to remove a playlist that wasn't a favourite, the site took another one off the list (2026-12-23), and the
+        // playlist's page doesn't say whether it is one. So the list is looked at first.
+        if (!favourite && !isFavouritePlaylist(playlistId)) return true
         val token = playlistToken(playlistId)
-        val body = kotlinx.serialization.json.buildJsonObject {
-            put("pid", kotlinx.serialization.json.JsonPrimitive(playlistId.toString())); put("token", kotlinx.serialization.json.JsonPrimitive(token))
-        }.toString()
+        // `pid` must be a number: the site refuses a string ("Wrong data format").
+        val body = buildJsonObject { put("pid", playlistId); put("token", token) }.toString()
         val referer = "$base/playlist/$playlistId"
         val r = if (favourite) http.postJson("$base/api/v1/playlist/favourite_add", body, referer)
         else http.send("DELETE", "$base/api/v1/playlist/$playlistId/favourite_remove" + Query().add("token", token), body, referer)
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         return Regex(""""success"\s*:\s*(1|true)""").containsMatchIn(r.body)
+    }
+
+    private suspend fun isFavouritePlaylist(playlistId: Long): Boolean {
+        val me = currentUser().username
+        var page: Int? = 1
+        while (page != null && page <= 30) {
+            val p = favouritePlaylists(me, page)
+            if (p.items.any { it.id == playlistId }) return true
+            page = p.nextPage
+        }
+        return false
     }
 
     override suspend fun ratePlaylist(playlistId: Long, like: Boolean): Boolean {
@@ -265,25 +309,27 @@ class PornhubApi(
     }
 
     /** Section path in the current segment: `/pornstars` → `/gay/pornstars`; straight where the part has no such section. */
-    private fun seg(section: red.elevated.phmobile.extractor.model.SiteSection, path: String) = segment.effective(section).prefix + path
+    private fun seg(section: SiteSection, path: String) = segment.effective(section).prefix + path
 
     override suspend fun home(page: Int) =
         // Trans pages its own landing page (`/transgender?page=N`); the others continue on `<prefix>/video?page=N`.
         if (page <= 1) mobileList(segment.homePath, "home", 1)
-        else if (segment == red.elevated.phmobile.extractor.model.Segment.TRANS) mobileList(segment.homePath + Query().page(page), "home", page)
-        else mobileList(seg(red.elevated.phmobile.extractor.model.SiteSection.HOME, "/video?page=$page"), "home", page)
+        else if (segment == Segment.TRANS) mobileList(segment.homePath + Query().page(page), "home", page)
+        else mobileList(seg(SiteSection.HOME, "/video?page=$page"), "home", page)
 
-    override suspend fun recommended(page: Int) = list(seg(red.elevated.phmobile.extractor.model.SiteSection.VIDEOS, "/recommended") + Query().page(page), "recommended", page)
+    override suspend fun recommended(page: Int) = list(seg(SiteSection.VIDEOS, "/recommended") + Query().page(page), "recommended", page)
 
-    override suspend fun channels(page: Int): Page<ChannelSummary> =
-        ChannelsDirectoryParser.parse(fetchDoc(seg(red.elevated.phmobile.extractor.model.SiteSection.CHANNELS, "/channels") + Query().page(page), "channels").first, page)
+    override suspend fun channels(page: Int, sort: ChannelListSort, letter: Char): Page<ChannelSummary> {
+        val q = Query().add("o", sort.param).add("l", (if (letter == '#') "number" else "$letter").takeIf { sort == ChannelListSort.NAME }).page(page)
+        return ChannelsDirectoryParser.parse(fetchDoc(seg(SiteSection.CHANNELS, "/channels") + q, "channels").first, page)
+    }
 
     override suspend fun browse(filters: BrowseFilters, page: Int): Page<VideoSummary> =
-        mobileList(seg(red.elevated.phmobile.extractor.model.SiteSection.VIDEOS, browsePath(filters, page)), "browse", page)
+        mobileList(seg(SiteSection.VIDEOS, browsePath(filters, page)), "browse", page).homemadeIf(filters.production == Production.HOMEMADE)
 
     /** The filter menu of the listing page the results come from (`/gay/video` has the gay categories and ids). */
     override suspend fun filterCategories(): List<FilterCategory> {
-        val own = seg(red.elevated.phmobile.extractor.model.SiteSection.VIDEOS, "/video")
+        val own = seg(SiteSection.VIDEOS, "/video")
         return try {
             FilterCategoriesParser.parse(fetchDoc(own, "browse").first)
         } catch (e: ExtractorException.ParseFailure) {
@@ -294,7 +340,7 @@ class PornhubApi(
 
     override suspend fun categoryVideos(categoryPath: String, page: Int): Page<VideoSummary> {
         val sep = if ('?' in categoryPath) '&' else '?'
-        return mobileList(if (page > 1) "$categoryPath${sep}page=$page" else categoryPath, "category", page)
+        return mobileList(if (page > 1) "$categoryPath${sep}page=$page" else categoryPath, "category", page).homemadeIf("p=homemade" in categoryPath)
     }
 
     override suspend fun search(query: String, filters: SearchFilters, page: Int): Page<VideoSummary> {
@@ -306,22 +352,32 @@ class PornhubApi(
             .add("min_duration", filters.minDuration?.toString())
             .add("max_duration", filters.maxDuration?.toString())
             .page(page)
-        return mobileList(seg(red.elevated.phmobile.extractor.model.SiteSection.VIDEOS, "/video/search") + q, "search", page)
+        return mobileList(seg(SiteSection.VIDEOS, "/video/search") + q, "search", page).homemadeIf(
+            filters.production == Production.HOMEMADE || filters.production == Production.ALL && HOMEMADE.containsMatchIn(query))
+    }
+
+    /** The site's "homemade" also lists videos made by studios and pornstars. Here it means neither of the two. */
+    private fun Page<VideoSummary>.homemadeIf(wanted: Boolean): Page<VideoSummary> {
+        if (!wanted) return this
+        val kept = items.filterNot { it.uploader?.type == UploaderType.CHANNEL || it.uploader?.type == UploaderType.PORNSTAR }
+        return copy(items = kept, filtered = filtered + items.size - kept.size)
     }
 
     override suspend fun suggestions(query: String): Suggestions {
         // The autocomplete endpoint wants a page token: the last page's (tokens aren't page-specific), else a cheap page's.
         val token = lastToken ?: tokenFrom(fetchDoc("/categories", "categories").first)
-        val q = Query().add("pornstars", "true").add("token", token).add("orientation", segment.effective(red.elevated.phmobile.extractor.model.SiteSection.VIDEOS).orientation).add("q", query).add("alt", "0")
+        val q = Query().add("pornstars", "true").add("token", token).add("orientation", segment.effective(SiteSection.VIDEOS).orientation).add("q", query).add("alt", "0")
         val r = http.get("$base/api/v1/video/search_autocomplete$q", referer = "$base/", xhr = true)
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         return AutocompleteParser.parse(r.body)
     }
 
-    override suspend fun categories(): List<Category> = CategoriesParser.parse(fetchDoc(seg(red.elevated.phmobile.extractor.model.SiteSection.CATEGORIES, "/categories"), "categories").first)
+    override suspend fun categories(): List<Category> = CategoriesParser.parse(fetchDoc(seg(SiteSection.CATEGORIES, "/categories"), "categories").first)
 
-    override suspend fun performers(page: Int): Page<Performer> =
-        PerformersParser.parse(fetchDoc(seg(red.elevated.phmobile.extractor.model.SiteSection.PORNSTARS, "/pornstars") + Query().page(page), "pornstars").first, page)
+    override suspend fun performers(page: Int, filters: PerformerFilters): Page<Performer> {
+        val q = Query().add("performerType", filters.type.param).add("gender", filters.gender.param).add("o", filters.sort.param).page(page)
+        return PerformersParser.parse(fetchDoc(seg(SiteSection.PORNSTARS, "/pornstars") + q, "pornstars").first, page)
+    }
 
     override suspend fun performerVideos(performerPath: String, page: Int): Page<VideoSummary> {
         val root = performerPath.trimEnd('/').removeSuffix("/videos")
@@ -346,7 +402,7 @@ class PornhubApi(
 
     override suspend fun video(viewKey: String): VideoDetail {
         require(viewKey.matches(Regex("[A-Za-z0-9]+"))) { "bad viewkey" }
-        val (doc, html) = fetchDoc("/view_video.php?viewkey=$viewKey", "video page")
+        val (doc, html) = fetchDoc(pagePath(viewKey), "video page")
         return VideoPageParser.parse(doc, html)
     }
 
@@ -422,9 +478,14 @@ class PornhubApi(
         return GetMediaParser.parse(r.body)
     }
 
-    override suspend fun comments(video: VideoDetail, popular: Boolean): List<Comment> {
-        val q = Query().add("id", video.id.toString()).add("popular", if (popular) "1" else "0").add("what", "video")
-        val r = http.postForm("$base/comment/show$q", mapOf("isSortCommentsAjax" to "1"), referer = videoUrl(video.viewKey))
+    override suspend fun comments(video: VideoDetail, popular: Boolean) = comments(video.id, video.viewKey, popular)
+
+    override suspend fun shortComments(short: Short, popular: Boolean) = comments(short.videoId, short.viewKey, popular)
+
+    /** All comments in one answer; the video page itself only carries the first dozen. */
+    private suspend fun comments(videoId: Long, viewKey: String, popular: Boolean): List<Comment> {
+        val q = Query().add("id", videoId.toString()).add("popular", if (popular) "1" else "0").add("what", "video")
+        val r = http.postForm("$base/comment/show$q", mapOf("isSortCommentsAjax" to "1"), referer = videoUrl(viewKey))
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         return VideoPageParser.parseComments(Jsoup.parse(r.body, base))
     }
@@ -439,6 +500,10 @@ class PornhubApi(
             put("token", token)
         }.toString()
         val r = http.postJson("$base/api/v1/video/rate" + Query().add("token", token), body, referer = videoUrl(video.viewKey))
+        // The site answers nearly every rating with its 429 "maintenance" page, in a browser too, and takes it anyway
+        // (checked live 2026-12-23). So a like counts as done when the video is among the liked ones; a dislike shows
+        // nowhere, and sending it over and over would only hold up everything else that waits to be sent.
+        if (r.code == 429 && (!like || likedVideos(1).items.any { it.viewKey == video.viewKey })) return RateResult(null, null, null)
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         return RateParser.parse(r.body)
     }
@@ -459,6 +524,27 @@ class PornhubApi(
 
     override suspend fun profileAchievements(profilePath: String) =
         red.elevated.phmobile.extractor.parser.ProfileParsers.achievements(fetchDoc(profileRoot(profilePath) + "/achievements", "achievements").first)
+
+    override suspend fun profileClips(profilePath: String, page: Int): Page<VideoSummary> =
+        ClipListParser.parse(fetchDoc(profileRoot(profilePath) + "/clips" + Query().page(page), "clips").first, page)
+
+    override suspend fun profileAlbums(profilePath: String, page: Int): Page<AlbumSummary> = ownList(page) {
+        try {
+            AlbumListParser.parse(fetchDoc(profileRoot(profilePath) + "/photos/public" + Query().page(page), "photos", mobile = true).first, "photos", page)
+        } catch (e: ExtractorException.NotFound) { Page(emptyList(), page, null) } // no albums: the site answers 404
+    }
+
+    override suspend fun recentlyWatched(username: String, page: Int): Page<VideoSummary> = ownList(page) {
+        mobileList("/users/${enc(username)}/videos/recent" + Query().page(page), "recently watched", page)
+    }
+
+    override suspend fun uploaderShorts(userId: Long, channel: Boolean): List<VideoSummary> {
+        val token = shortsToken ?: shortsStart().first
+        val body = buildJsonObject { put("id", userId); put("type", if (channel) "Cpp" else "Mpp"); put("token", token) }.toString()
+        val r = http.postJson("$base/shorties/userProfile", body, referer = "$base/shorties")
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        return ShortsParser.uploaderList(r.body)
+    }
 
     override suspend fun userPlaylists(profilePath: String) =
         PlaylistsParser.parse(fetchDoc(profileRoot(profilePath) + "/playlists", "playlists").first)
@@ -521,32 +607,45 @@ class PornhubApi(
     override suspend fun playlists(username: String): List<Playlist> =
         ownList(1) { Page(PlaylistsParser.parse(fetchDoc("/users/${enc(username)}/playlists", "playlists").first), 1, null) }.items
 
-    /** What the playlist page itself listed, so the full JSON list (page 2) only adds the rest. */
-    private val playlistShown = java.util.concurrent.ConcurrentHashMap<Long, Set<String>>()
+    /** Where an opened playlist loads its next chunks from (`lazyloadUrl`, with the page's token), and when it was read. */
+    private class Chunks(val url: String, val at: Long = System.currentTimeMillis()) {
+        val fresh: Boolean get() = System.currentTimeMillis() - at < 30 * 60_000
+    }
+    private val playlistChunks = java.util.concurrent.ConcurrentHashMap<Long, Chunks>()
+
+    private fun rememberChunks(playlistId: Long, html: String): Chunks? {
+        val url = LAZY_URL.find(html)?.groupValues?.get(1)?.replace("\\/", "/")?.replace("&amp;", "&")?.takeIf { it.startsWith("/playlist/") }
+        return if (url == null) { playlistChunks.remove(playlistId); null } else Chunks(url).also { playlistChunks[playlistId] = it }
+    }
 
     /**
-     * Page 1 is the playlist page: its first chunk of videos, with full cards. The site loads the rest while
-     * scrolling (`lazyloadUrl`, `/playlist/viewChunked`); the app takes it from the playlist's JSON list
-     * (`/api/v2/playlist/<id>/videos?token=`, the whole playlist in one answer) as page 2.
+     * Page 1 is the playlist page: its first videos. The rest comes the way the site loads it while scrolling, in
+     * chunks of 40 cards (`lazyloadUrl` = `/playlist/viewChunked?id=&token=` + `&page=N`) until one is empty.
      */
     override suspend fun playlistVideos(playlistId: Long, page: Int): Page<VideoSummary> = ownList(page) {
         if (page <= 1) {
             val (doc, html) = fetchDoc("/playlist/$playlistId", "playlist")
             val first = VideoListParser.parse(doc, "playlist", 1)
-            playlistShown[playlistId] = first.items.mapTo(HashSet()) { it.viewKey }
             val total = Regex(""""video_count"\s*:\s*(\d+)""").find(html)?.groupValues?.get(1)?.toIntOrNull()
-            val more = total != null && total > first.items.size + first.filtered && html.contains("lazyloadUrl")
+            val more = rememberChunks(playlistId, html) != null && total != null && total > first.items.size + first.filtered
             first.copy(nextPage = if (more) 2 else null)
         } else {
-            val shown = playlistShown[playlistId] ?: fetchDoc("/playlist/$playlistId", "playlist").first.let { doc ->
-                VideoListParser.parse(doc, "playlist", 1).items.mapTo(HashSet()) { it.viewKey }.also { playlistShown[playlistId] = it }
-            }
-            val token = lastToken ?: tokenFrom(fetchDoc("/playlist/$playlistId", "playlist").first)
-            val r = http.get("$base/api/v2/playlist/$playlistId/videos" + Query().add("token", token), referer = "$base/playlist/$playlistId", xhr = true)
+            val chunks = playlistChunks[playlistId]?.takeIf { it.fresh }
+                ?: rememberChunks(playlistId, fetchDoc("/playlist/$playlistId", "playlist").second)
+                ?: return@ownList Page(emptyList(), page, null)
+            val r = http.get("$base${chunks.url}&page=$page", referer = "$base/playlist/$playlistId", xhr = true)
             PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
-            val all = PlaylistVideosJsonParser.parse(r.body, page)
-            Page(all.items.filter { it.viewKey !in shown }, page, null, all.filtered)
+            val (items, filtered) = VideoListParser.parseItems(Jsoup.parseBodyFragment(r.body, base).body())
+            Page(items, page, if (items.isEmpty() && filtered == 0) null else page + 1, filtered)
         }
+    }
+
+    /** `/api/v2/playlist/<id>/videos?token=`: every video in one JSON answer. */
+    override suspend fun playlistQueue(playlistId: Long): List<VideoSummary> {
+        val token = lastToken ?: tokenFrom(fetchDoc("/playlist/$playlistId", "playlist").first)
+        val r = http.get("$base/api/v2/playlist/$playlistId/videos" + Query().add("token", token), referer = "$base/playlist/$playlistId", xhr = true)
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        return PlaylistVideosJsonParser.parse(r.body, 1).items
     }
 
     override suspend fun createPlaylist(title: String, tags: List<String>, description: String, isPrivate: Boolean, firstVideo: VideoDetail): Playlist {
@@ -656,11 +755,16 @@ class PornhubApi(
 
     // ---- GIFs ----
 
-    override suspend fun gifs(sort: GifSort, page: Int): Page<GifSummary> =
-        GifListParser.parse(fetchDoc(seg(red.elevated.phmobile.extractor.model.SiteSection.GIFS, "/gifs") + Query().add("o", sort.param).page(page), "gifs", mobile = true).first, "gifs", page)
+    private val gifRoot: String get() = if (segment == Segment.TRANS) "/transgender/gifs" else seg(SiteSection.GIFS, "/gifs")
+
+    override suspend fun gifs(sort: GifSort, page: Int): Page<GifSummary> {
+        // Trans GIFs have no order options: `?o=tr` shows the newest too, and its second page doesn't exist.
+        val order = sort.param.takeIf { segment != Segment.TRANS }
+        return GifListParser.parse(fetchDoc(gifRoot + Query().add("o", order).page(page), "gifs", mobile = true).first, "gifs", page)
+    }
 
     override suspend fun searchGifs(query: String, page: Int): Page<GifSummary> =
-        GifListParser.parse(fetchDoc(seg(red.elevated.phmobile.extractor.model.SiteSection.GIFS, "/gifs/search") + Query().add("search", query).page(page), "gif search", mobile = true).first, "gif search", page)
+        GifListParser.parse(fetchDoc("$gifRoot/search" + Query().add("search", query).page(page), "gif search", mobile = true).first, "gif search", page)
 
     override suspend fun gif(id: Long): GifDetail {
         val (doc, html) = fetchDoc("/gif/$id", "gif page", mobile = true)
@@ -688,14 +792,21 @@ class PornhubApi(
 
     override suspend fun albums(query: String?, sort: AlbumSort, page: Int): Page<AlbumSummary> {
         // autocomplete-search.js maps the "photo" search to albums/female-straight-uncategorized (site-wide); the
-        // directory's own sort links go to /albums/female-straight?o=…. The gay menu's Photos link is /albums/gay.
-        val gay = segment.effective(red.elevated.phmobile.extractor.model.SiteSection.PHOTOS) == red.elevated.phmobile.extractor.model.Segment.GAY
-        val path = when {
-            !query.isNullOrBlank() -> "/albums/female-straight-uncategorized" + Query().add("search", query.trim()).add("o", sort.param).page(page)
-            gay -> "/albums/gay" + Query().add("o", sort.param).page(page)
-            sort.param != null -> "/albums/female-straight" + Query().add("o", sort.param).page(page)
-            else -> "/albums" + Query().page(page)
+        // directory's own sort links go to /albums/female-straight?o=…. The other parts of the site have one album
+        // directory each, which takes both `search` and `o`.
+        val own = when (segment.effective(SiteSection.PHOTOS)) {
+            Segment.GAY -> "/albums/gay"
+            Segment.SAPPHIC -> "/albums/female-lesbian"
+            Segment.TRANS -> "/albums/female-straight-transgender"
+            Segment.STRAIGHT -> null
         }
+        val search = query?.trim()?.ifEmpty { null }
+        val root = own ?: when {
+            search != null -> "/albums/female-straight-uncategorized"
+            sort.param != null -> "/albums/female-straight"
+            else -> "/albums"
+        }
+        val path = root + Query().add("search", search).add("o", sort.param).page(page)
         return AlbumListParser.parse(fetchDoc(path, "albums", mobile = true).first, "albums", page)
     }
 
@@ -735,7 +846,7 @@ class PornhubApi(
     @Volatile private var shortsToken: String? = null
 
     private suspend fun shortsStart(): Triple<String, Int?, Long?> {
-        val (doc, html) = fetchDoc(if (segment.effective(red.elevated.phmobile.extractor.model.SiteSection.SHORTS) == red.elevated.phmobile.extractor.model.Segment.GAY) "/gay/shorties" else "/shorties", "shorts", mobile = true)
+        val (doc, html) = fetchDoc(if (segment.effective(SiteSection.SHORTS) == Segment.GAY) "/gay/shorties" else "/shorties", "shorts", mobile = true)
         val token = doc.selectFirst("#shorties[data-token]")?.attr("data-token")?.ifEmpty { null } ?: tokenFrom(doc)
         shortsToken = token
         embeddedShorts = ShortsParser.embedded(html)
@@ -769,6 +880,8 @@ class PornhubApi(
     }
 
     override suspend fun shorts(offset: Int?, seed: Long?): ShortsPage {
+        // The Shorts of the trans home page are a category (/shorties/incategories/Transgender).
+        if (segment == Segment.TRANS) return shortsByTag(TRANS_SHORTS, offset ?: 0, seed)
         var o = offset
         var s = seed
         if (o == null) {
@@ -778,7 +891,7 @@ class PornhubApi(
             if (first.isNotEmpty()) return ShortsPage(first, po ?: first.size, s ?: ps)
             o = po ?: 0; s = s ?: ps
         }
-        val body = shortsGet { t -> "/shorties/get" + Query().add("token", t).add("offset", o.toString()).add("orientation", segment.effective(red.elevated.phmobile.extractor.model.SiteSection.SHORTS).orientation).add("seed", s?.toString()) }
+        val body = shortsGet { t -> "/shorties/get" + Query().add("token", t).add("offset", o.toString()).add("orientation", segment.effective(SiteSection.SHORTS).orientation).add("seed", s?.toString()) }
         return ShortsParser.parse(body, o, s)
     }
 
@@ -786,10 +899,20 @@ class PornhubApi(
         require(tag.slug.matches(Regex("[A-Za-z0-9_-]+"))) { "bad tag" }
         // The site's request(): a 404 from /shorties/tag means "no such tag" → an empty feed.
         val body = try { shortsGet { t ->
-            "/shorties/tag/${tag.slug}" + Query().add("orientation", segment.effective(red.elevated.phmobile.extractor.model.SiteSection.SHORTS).orientation).add("offset", offset.toString())
+            "/shorties/tag/${tag.slug}" + Query().add("orientation", segment.effective(SiteSection.SHORTS).orientation).add("offset", offset.toString())
                 .add("type", tag.type).add("token", t).add("seed", seed?.toString())
         } } catch (e: ExtractorException.NotFound) { return ShortsPage(emptyList(), null, seed) }
         return ShortsParser.parse(body, offset, seed)
+    }
+
+    override suspend fun short(viewKey: String): Short {
+        require(viewKey.matches(Regex("[A-Za-z0-9]+"))) { "bad viewkey" }
+        suspend fun ask(token: String) = http.postJson("$base/shorties/getVideo",
+            buildJsonObject { put("token", token); put("vkey", viewKey) }.toString(), referer = "$base/shorties")
+        var r = ask(shortsToken ?: shortsStart().first)
+        if (r.code == 403) r = ask(refreshShortsToken())
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        return ShortsParser.single(r.body) ?: throw ExtractorException.NotFound("$base/shorties/$viewKey")
     }
 
     /** A Shorts write with the current token; on 403 (expired token) the token is renewed once and it is sent again. */
@@ -816,7 +939,8 @@ class PornhubApi(
 
     override suspend fun setShortUploaderSubscribed(short: Short, subscribe: Boolean) = shortsWrite { token ->
         val id = short.uploaderId ?: throw ExtractorException.ParseFailure("short", "entityId")
-        val action = if (subscribe) "userSubscribeAdd" else "userSubscribeRemove"
+        // The site's own script: channels ("Cpp") have their own pair of calls.
+        val action = (if (short.uploaderType == "Cpp") "channelSubscribe" else "userSubscribe") + (if (subscribe) "Add" else "Remove")
         http.postEmpty("$base/shorties/$action" + Query().add("id", id.toString()).add("token", token), referer = "$base/shorties", extra = shortsHeaders(token))
     }
 
@@ -833,7 +957,7 @@ class PornhubApi(
     /** Token from the most recent page; the site's tokens are not page-specific. Secret. */
     @Volatile private var lastToken: String? = null
 
-    private fun videoUrl(vkey: String) = "$base/view_video.php?viewkey=$vkey"
+    private fun videoUrl(vkey: String) = base + pagePath(vkey)
 
     private fun absolute(href: String) = when {
         href.startsWith("http") -> href

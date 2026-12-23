@@ -324,7 +324,12 @@ class SyncQueue(
                 if (v.id != null) api.addToWatchLater(v.id!!, v.viewKey) else api.addToWatchLater(detail(v.viewKey))
             PendingAction.Type.WATCH_LATER_REMOVE -> api.removeFromWatchLater(v.id ?: detail(v.viewKey).id)
             PendingAction.Type.LIKE -> api.rate(detail(v.viewKey), true)
-            PendingAction.Type.DISLIKE -> api.rate(detail(v.viewKey), false)
+            PendingAction.Type.DISLIKE -> {
+                val d = detail(v.viewKey)
+                api.rate(d, false)
+                // On the site a video stays among the liked ones when it is disliked later.
+                if (api.likedVideos().items.any { it.viewKey == v.viewKey }) api.removeLike(d.id)
+            }
             // Rating again is refused by the site; removing it from the liked list is what the site's own page does.
             PendingAction.Type.UNLIKE -> api.removeLike(v.id ?: detail(v.viewKey).id)
             PendingAction.Type.PLAYLIST_ADD -> api.addToPlaylist(a.playlistId!!, detail(v.viewKey))

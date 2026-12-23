@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
@@ -78,7 +79,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -388,38 +388,17 @@ private fun VideoSheets(now: NowPlaying, showPlaylists: Boolean, setPlaylists: (
             onDismiss = { setPlaylists(false) },
             onAdd = { pb.addToPlaylist(it); setPlaylists(false) },
             onCreate = { t, tags, d, priv -> pb.createPlaylist(t, tags, d, priv); setPlaylists(false) },
-            onWatchLater = { pb.watchLater(); setPlaylists(false) },
+            onWatchLater = { pb.setWatchLater(true); setPlaylists(false) },
         )
     }
     if (showComments && detail != null) {
-        ModalBottomSheet(onDismissRequest = { setComments(false) }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-            // YouTube-style comments panel: title + count, close, divider, Top/Newest chips.
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Comments", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Text("  ${detail.commentCount ?: detail.comments.size}", style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                IconButton(onClick = { setComments(false) }) { Icon(Icons.Filled.Close, "Close") }
-            }
-            HorizontalDivider()
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(true to "Top", false to "Newest").forEach { (popular, label) ->
-                    FilterChip(
-                        selected = now.popularComments == popular, onClick = { pb.sortComments(popular) }, label = { Text(label) }, border = null,
-                        colors = red.elevated.phmobile.ui.theme.tabChipColors(MaterialTheme.colorScheme.surfaceContainerHighest),
-                    )
-                }
-            }
-            var replyTo by remember { mutableStateOf<Comment?>(null) }
-            if (detail.commentAddUrl != null || detail.comments.any { it.replyUrl != null }) {
-                CommentComposer(replyTo, onCancelReply = { replyTo = null }) { text, done -> pb.postComment(text, replyTo) { replyTo = null; done() } }
-            }
-            if (detail.comments.isEmpty()) Text("No comments yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 600.dp).imePadding()) {
-                items(detail.comments) { cm ->
-                    CommentRow(cm, onVote = { like -> pb.rateComment(cm, like) }, onReply = { replyTo = cm }, onDelete = { pb.deleteComment(cm) })
-                }
-            }
-        }
+        LaunchedEffect(detail.viewKey) { pb.loadComments() }
+        CommentsSheet(
+            count = detail.commentCount ?: detail.comments.size, comments = detail.comments, loading = now.commentsLoading,
+            popular = now.popularComments, canPost = detail.commentAddUrl != null || detail.comments.any { it.replyUrl != null },
+            onSort = pb::sortComments, onPost = pb::postComment, onVote = pb::rateComment, onDelete = pb::deleteComment,
+            onDismiss = { setComments(false) },
+        )
     }
 }
 
@@ -429,6 +408,7 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
     val context = LocalContext.current
     val pb = context.container.playback
     val d = now.detail ?: return
+    if (d.isClip) return
     @Composable
     fun Action(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean = false, count: String? = null, onClick: () -> Unit) {
         Column(Modifier.clip(CircleShape).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -445,8 +425,8 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
         var menu by remember { mutableStateOf(false) }
         Action(Icons.Filled.MoreHoriz, "More") { menu = true }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text(if (now.inWatchLater) "Saved to Watch later" else "Save to Watch later") }, enabled = !now.inWatchLater,
-                onClick = { menu = false; pb.watchLater() })
+            DropdownMenuItem(text = { Text(if (now.inWatchLater) "Remove from Watch later" else "Save to Watch later") },
+                onClick = { menu = false; pb.setWatchLater(!now.inWatchLater) })
             DropdownMenuItem(text = { Text(if (d.isFavourite) "Remove from favorites" else "Add to favorites") }, onClick = { menu = false; pb.toggleFavourite() })
             if (d.progressiveSource != null) DropdownMenuItem(text = { Text("Download") }, onClick = { menu = false; pb.download() })
         }
@@ -526,8 +506,11 @@ private fun Details(now: NowPlaying, settings: Settings, onShowPlaylists: () -> 
             }
         }
 
-        // Action pills: like|dislike · save · … (scrolls horizontally)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Action pills: like|dislike · save · … (scrolls horizontally). A clip only has its full video and a share link.
+        if (d.isClip) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            d.fullVideo?.path?.substringAfter("viewkey=")?.let { key -> Pill(Icons.Filled.PlayArrow, "Full video", false) { pb.open(key) } }
+            Pill(Icons.Filled.Share, "Share", false) { shareVideo(context, d.viewKey, d.title) }
+        } else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // like | dislike in one pill
             Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.clickable { pb.rate(true) }.padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -540,13 +523,14 @@ private fun Details(now: NowPlaying, settings: Settings, onShowPlaylists: () -> 
                     Text(d.dislikes?.toLong()?.let(::formatCount).orEmpty(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
                 }
             }
-            Pill(Icons.Outlined.BookmarkBorder, "Save", false, onShowPlaylists)
-            // Reactive: turns into a highlighted "Saved" once added.
-            if (now.inWatchLater) Pill(Icons.Filled.CheckCircle, "Saved", true) {}
-            else Pill(Icons.Filled.WatchLater, "Watch later", false) { pb.watchLater() }
-            Pill(if (d.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "", d.isFavourite) { pb.toggleFavourite() }
-            Pill(Icons.Filled.Share, "", false) { shareVideo(context, d.viewKey, d.title) }
-            if (d.progressiveSource != null) Pill(Icons.Filled.Download, "", false) { pb.download() }
+            Pill(Icons.Outlined.BookmarkBorder, "Save", false, onClick = onShowPlaylists)
+            // Reactive: turns into a highlighted "Saved" once added; tapping that takes it off again.
+            if (now.inWatchLater) Pill(Icons.Filled.CheckCircle, "Saved", true, "Remove from Watch later") { pb.setWatchLater(false) }
+            else Pill(Icons.Filled.WatchLater, "Watch later", false) { pb.setWatchLater(true) }
+            Pill(if (d.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "", d.isFavourite,
+                if (d.isFavourite) "Remove from favorites" else "Add to favorites") { pb.toggleFavourite() }
+            Pill(Icons.Filled.Share, "", false, "Share") { shareVideo(context, d.viewKey, d.title) }
+            if (d.progressiveSource != null) Pill(Icons.Filled.Download, "", false, "Download") { pb.download() }
         }
 
         if (expanded) DescriptionSheet(d, nav, onDismiss = { expanded = false }) { go -> expanded = false; leave(go) }
@@ -554,12 +538,12 @@ private fun Details(now: NowPlaying, settings: Settings, onShowPlaylists: () -> 
 }
 
 @Composable
-private fun Pill(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
+private fun Pill(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, active: Boolean, description: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, tint = if (active) Accent else MaterialTheme.colorScheme.onSurface, modifier = Modifier.height(18.dp))
+        Icon(icon, description, tint = if (active) Accent else MaterialTheme.colorScheme.onSurface, modifier = Modifier.height(18.dp))
         if (label.isNotEmpty()) Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
     }
 }
@@ -575,65 +559,6 @@ private fun CommentsPreview(count: Int, first: Comment?, onClick: () -> Unit) {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 InitialAvatar(it.author, 24.dp)
                 Text(it.message, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
-            }
-        }
-    }
-}
-
-/** "Add a comment…" box (or "Reply to @name"), with a send button. */
-@Composable
-private fun CommentComposer(replyTo: Comment?, onCancelReply: () -> Unit, onSend: (String, () -> Unit) -> Unit) {
-    var text by rememberSaveable(replyTo?.id) { mutableStateOf("") }
-    var sending by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
-        replyTo?.let { r ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Replying to @${r.author}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                TextButton(onClick = onCancelReply) { Text("Cancel") }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.material3.OutlinedTextField(
-                text, { text = it.take(1000) }, Modifier.weight(1f),
-                placeholder = { Text(if (replyTo != null) "Add a reply…" else "Add a comment…") }, maxLines = 4,
-            )
-            IconButton(
-                onClick = { sending = true; onSend(text) { text = ""; sending = false } },
-                enabled = text.isNotBlank() && !sending,
-            ) { Icon(Icons.AutoMirrored.Filled.Send, "Send") }
-        }
-    }
-    // A failed post leaves the text in place; let the button work again after a moment.
-    if (sending) LaunchedEffect(Unit) { kotlinx.coroutines.delay(4000); sending = false }
-}
-
-@Composable
-private fun CommentRow(c: Comment, onVote: (Boolean) -> Unit = {}, onReply: () -> Unit = {}, onDelete: () -> Unit = {}) {
-    var expanded by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        InitialAvatar(c.author, 32.dp)
-        Column(Modifier.padding(start = 12.dp)) {
-            Text(listOfNotNull("@" + c.author, c.dateText).joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(c.message, style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                val dim = MaterialTheme.colorScheme.onSurfaceVariant
-                val canVote = c.rateUrl != null
-                IconButton(onClick = { onVote(true) }, enabled = canVote, modifier = Modifier.size(32.dp)) {
-                    Icon(if (c.myVote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, "Like comment", Modifier.size(16.dp),
-                        tint = if (c.myVote == 1) MaterialTheme.colorScheme.onSurface else dim)
-                }
-                if (c.votes != 0) Text(formatCount(c.votes.toLong()), style = MaterialTheme.typography.labelSmall, color = dim)
-                IconButton(onClick = { onVote(false) }, enabled = canVote, modifier = Modifier.padding(start = 8.dp).size(32.dp)) {
-                    Icon(if (c.myVote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, "Dislike comment", Modifier.size(16.dp),
-                        tint = if (c.myVote == 0) MaterialTheme.colorScheme.onSurface else dim)
-                }
-                if (c.replyUrl != null) TextButton(onClick = onReply, contentPadding = PaddingValues(horizontal = 8.dp)) {
-                    Text("Reply", style = MaterialTheme.typography.labelMedium)
-                }
-                if (c.deleteUrl != null) IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Outlined.Delete, "Delete comment", Modifier.size(16.dp), tint = dim)
-                }
             }
         }
     }
@@ -806,7 +731,6 @@ private fun PlaylistDialog(
 @Composable
 fun SaveToPlaylistFlow(video: red.elevated.phmobile.extractor.model.VideoSummary, onDone: () -> Unit) {
     val c = LocalContext.current.container
-    val scope = rememberCoroutineScope()
     var playlists by remember { mutableStateOf<List<red.elevated.phmobile.extractor.model.Playlist>?>(null) }
     LaunchedEffect(video.viewKey) {
         runCatching {
@@ -825,7 +749,7 @@ fun SaveToPlaylistFlow(video: red.elevated.phmobile.extractor.model.VideoSummary
         // Creating a playlist needs the new playlist's id back, so it stays a direct request.
         onCreate = { t, tags, desc, priv ->
             onDone()
-            scope.launch {
+            c.userAction {
                 runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.createPlaylist(t, tags, desc, priv, c.api.video(video.viewKey)) } }
                     .onSuccess { c.playback.message("Created \"$t\"") }
                     .onFailure { c.report(it); c.playback.message(red.elevated.phmobile.ui.components.errorMessage(it)) }
@@ -844,7 +768,7 @@ private fun QueuePanel(currentKey: String?) {
     val index = queue.videos.indexOfFirst { it.viewKey == currentKey }
     if (index < 0) return
     var open by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
+    Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp))
         .background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(start = 12.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -857,8 +781,9 @@ private fun QueuePanel(currentKey: String?) {
             Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, if (open) "Collapse" else "Expand",
                 modifier = Modifier.padding(end = 12.dp))
         }
-        if (open) Column(Modifier.heightIn(max = 360.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-            queue.videos.forEachIndexed { i, v ->
+        // Lazy: a playlist can hold thousands of videos. It opens at the one playing.
+        if (open) LazyColumn(Modifier.heightIn(max = 360.dp), androidx.compose.foundation.lazy.rememberLazyListState(index)) {
+            itemsIndexed(queue.videos) { i, v ->
                 Box(Modifier.background(if (i == index) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent)) {
                     VideoRow(v, onOpen = { pb.playQueue(queue.videos, it, queue.title) })
                 }

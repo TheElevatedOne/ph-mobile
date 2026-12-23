@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -137,7 +138,9 @@ fun VideoGrid(
         if (refresh is LoadState.Error && items.itemCount == 0) {
             item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(refresh.error) { items.retry() } }
         }
-        if (refresh is LoadState.NotLoading && items.itemCount == 0 && refresh.endOfPaginationReached) {
+        // Only `append` knows that there is nothing more (a page can be empty because everything on it was filtered out).
+        if (refresh is LoadState.NotLoading && items.loadState.append.endOfPaginationReached &&
+            (items.itemCount == 0 || hidden.isNotEmpty() && items.itemSnapshotList.items.all { it.viewKey in hidden })) {
             item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox("Nothing here.") }
         }
         // The site can repeat a video on the next page, so keys include the index (duplicate keys crash the grid).
@@ -159,6 +162,25 @@ fun VideoGrid(
 
 /** Opens an uploader's page; provided by AppRoot so every video card's avatar and name lead there. */
 val LocalOpenUploader = androidx.compose.runtime.staticCompositionLocalOf<((red.elevated.phmobile.extractor.model.UploaderRef) -> Unit)?> { null }
+
+/**
+ * Takes the taps that land on this element itself. The uploader's name below a title is a tap target of at least 48 dp,
+ * so its touch area reaches up into the title; without this, tapping the title opened the uploader.
+ */
+@Composable
+private fun Modifier.ownTap(press: androidx.compose.foundation.interaction.MutableInteractionSource, onTap: () -> Unit): Modifier {
+    val tap by androidx.compose.runtime.rememberUpdatedState(onTap)
+    return pointerInput(press) {
+        detectTapGestures(
+            onPress = { at ->
+                val p = androidx.compose.foundation.interaction.PressInteraction.Press(at)
+                press.emit(p)
+                press.emit(if (tryAwaitRelease()) androidx.compose.foundation.interaction.PressInteraction.Release(p) else androidx.compose.foundation.interaction.PressInteraction.Cancel(p))
+            },
+            onTap = { tap() },
+        )
+    }
+}
 
 /** Full-width card: thumbnail (with hold-to-preview), then avatar · title · meta · overflow menu. */
 @OptIn(UnstableApi::class)
@@ -211,7 +233,8 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
         ) {
             AsyncImage(model = thumbModel(video.viewKey, video.thumbnailUrl), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (isActive) {
-                ContentFrame(player = previews.player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Crop)
+                ContentFrame(player = previews.player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Crop,
+                    shutter = {}) // the thumbnail stays until the first frame, instead of a black flash
             }
             WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart))
             video.durationSeconds?.let {
@@ -224,7 +247,9 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                 )
             }
         }
-        Row(Modifier.fillMaxWidth().clickable { onOpen(video) }.padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.Top) {
+        val press = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        Row(Modifier.fillMaxWidth().clickable(interactionSource = press, indication = androidx.compose.material3.ripple()) { onOpen(video) }
+            .padding(start = 12.dp, top = 10.dp), verticalAlignment = Alignment.Top) {
             // Avatars remembered from video/channel pages (lists don't carry them).
             val avatars by c.avatars.map.collectAsState()
             val avatar = c.avatars.get(video.uploader?.path).takeIf { avatars.isNotEmpty() }
@@ -235,7 +260,8 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                 InitialAvatar(video.uploader?.name ?: video.title, 36.dp, avatar)
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.ownTap(press) { onOpen(video) })
                 Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     video.uploader?.let { u ->
                         Text(u.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -254,15 +280,18 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     video.id?.let { id ->
-                        DropdownMenuItem(text = { Text("Save to Watch later") }, onClick = {
+                        val saved = c.sync.inWatchLater(video.viewKey)
+                        DropdownMenuItem(text = { Text(if (saved) "Remove from Watch later" else "Save to Watch later") }, onClick = {
                             menu = false
                             // Local-first: saved at once, synced to the site in the background.
-                            c.sync.setWatchLater(video, true)
-                            c.playback.message("Saved to Watch later")
+                            c.sync.setWatchLater(video, !saved)
+                            c.playback.message(if (saved) "Removed from Watch later" else "Saved to Watch later")
                         })
                     }
-                    DropdownMenuItem(text = { Text("Save to playlist") }, onClick = { menu = false; saving = true })
-                    DropdownMenuItem(text = { Text("Download") }, onClick = { menu = false; c.playback.download(video) })
+                    if (!video.isClip) {
+                        DropdownMenuItem(text = { Text("Save to playlist") }, onClick = { menu = false; saving = true })
+                        DropdownMenuItem(text = { Text("Download") }, onClick = { menu = false; c.playback.download(video) })
+                    }
                     DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
                     DropdownMenuItem(text = { Text("Copy link") }, onClick = {
                         menu = false
@@ -325,7 +354,7 @@ fun InitialAvatar(name: String, size: androidx.compose.ui.unit.Dp, imageUrl: Str
     }
 }
 
-fun videoUrl(viewKey: String) = "https://www.pornhub.com/view_video.php?viewkey=$viewKey"
+fun videoUrl(viewKey: String) = "https://www.pornhub.com" + red.elevated.phmobile.extractor.model.pagePath(viewKey)
 
 fun shareVideo(context: Context, viewKey: String, title: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, videoUrl(viewKey))

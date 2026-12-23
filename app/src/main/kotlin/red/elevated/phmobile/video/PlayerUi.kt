@@ -533,7 +533,8 @@ private fun PlayerMenu(
     onClose: () -> Unit,
 ) {
     var page by remember { mutableIntStateOf(0) } // 0 main, 1 quality, 2 speed
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         @Composable
         fun Item(icon: androidx.compose.ui.graphics.vector.ImageVector?, label: String, value: String? = null, checked: Boolean = false, onClick: () -> Unit) {
             Row(Modifier.fillMaxWidth().height(48.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {

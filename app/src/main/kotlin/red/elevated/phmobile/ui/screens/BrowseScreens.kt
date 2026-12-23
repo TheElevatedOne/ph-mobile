@@ -21,6 +21,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.filled.Slideshow
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -42,6 +43,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.layout.width
 import red.elevated.phmobile.container
+import red.elevated.phmobile.extractor.model.ChannelListSort
+import red.elevated.phmobile.extractor.model.PerformerGender
+import red.elevated.phmobile.extractor.model.PerformerSort
+import red.elevated.phmobile.extractor.model.PerformerType
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.layout.size
@@ -261,8 +266,16 @@ fun CategoriesPane(onCategory: (path: String, title: String) -> Unit, onFilter: 
 fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
     val vm: BrowseViewModel = viewModel()
     val items = vm.performers.collectAsLazyPagingItems()
+    val filters by vm.performerFilters.collectAsState()
     LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(PerformerSort.entries, filters.sort, PerformerSort.POPULAR, { it.label }) { vm.performerFilters.value = filters.copy(sort = it) }
+                ChoiceChip(PerformerType.entries, filters.type, PerformerType.ALL, { if (it == PerformerType.ALL) "Everyone" else it.label }) { vm.performerFilters.value = filters.copy(type = it) }
+                ChoiceChip(PerformerGender.entries, filters.gender, PerformerGender.ANY, { it.label }) { vm.performerFilters.value = filters.copy(gender = it) }
+            }
+        }
         (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
             item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
         }
@@ -285,12 +298,46 @@ fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
     }
 }
 
+/** A chip that opens a menu to pick one of [options]; it looks selected when the choice isn't the [default] one. */
+@Composable
+private fun <T> ChoiceChip(options: List<T>, value: T, default: T?, label: (T) -> String, onPick: (T) -> Unit) {
+    var open by androidx.compose.runtime.remember { mutableStateOf(false) }
+    Box {
+        FilterChip(selected = value != default, onClick = { open = true }, label = { Text(label(value)) }, shape = CircleShape,
+            trailingIcon = { Icon(androidx.compose.material.icons.Icons.Default.ArrowDropDown, null) },
+            colors = red.elevated.phmobile.ui.theme.tabChipColors(), border = null)
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { o -> androidx.compose.material3.DropdownMenuItem(text = { Text(label(o)) }, onClick = { open = false; onPick(o) }) }
+        }
+    }
+}
+
 @Composable
 fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
     val vm: BrowseViewModel = viewModel()
     val items = vm.channels.collectAsLazyPagingItems()
+    val order by vm.channelSort.collectAsState()
     LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Column {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChannelListSort.entries.forEach { s ->
+                        FilterChip(selected = order.first == s, onClick = { vm.channelSort.value = s to 'a' }, label = { Text(s.label) }, shape = CircleShape,
+                            colors = red.elevated.phmobile.ui.theme.tabChipColors(), border = null)
+                    }
+                }
+                // The site lists A–Z one letter at a time.
+                if (order.first == ChannelListSort.NAME) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (('a'..'z') + '#').forEach { l ->
+                            FilterChip(selected = order.second == l, onClick = { vm.channelSort.value = ChannelListSort.NAME to l }, label = { Text(l.uppercase()) }, shape = CircleShape,
+                                colors = red.elevated.phmobile.ui.theme.tabChipColors(), border = null)
+                        }
+                    }
+                }
+            }
+        }
         (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
             item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
         }
@@ -405,30 +452,16 @@ private fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit
 
 @Composable
 fun ChannelScreen(
-    path: String, settings: Settings, onOpen: (VideoSummary) -> Unit, performer: Boolean = false,
-    onGif: (red.elevated.phmobile.extractor.model.GifSummary) -> Unit = {},
-    onPlaylist: (id: Long, title: String) -> Unit = { _, _ -> },
-    onProfile: (path: String, name: String) -> Unit = { _, _ -> },
+    path: String, settings: Settings, onOpen: (VideoSummary) -> Unit, nav: ProfileNav, performer: Boolean = false,
 ) {
     val vm: ChannelViewModel = viewModel(key = "channel:$path")
     vm.init(path, performer) // before the first page loads
     val header by vm.header.collectAsState()
     val sort by vm.sort.collectAsState()
     val items = vm.videos.collectAsLazyPagingItems()
-    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
-    val hasAbout = header.data?.let { it.about != null || it.facts.isNotEmpty() } == true
-    // Tabs follow what each kind of profile has on the site (captured 2026-12-16).
-    val tabs = buildList {
-        add(ProfileTab.VIDEOS)
-        when {
-            path.startsWith("/users/") -> { add(ProfileTab.PLAYLISTS); add(ProfileTab.SUBSCRIPTIONS) }
-            path.startsWith("/pornstar/") -> { add(ProfileTab.UPLOADS); add(ProfileTab.GIFS); add(ProfileTab.ACTIVITY); add(ProfileTab.ACHIEVEMENTS) }
-            path.startsWith("/model/") -> { add(ProfileTab.GIFS); add(ProfileTab.ACTIVITY); add(ProfileTab.ACHIEVEMENTS) }
-        }
-        if (hasAbout) add(ProfileTab.ABOUT)
-    }
-    if (tab >= tabs.size) tab = 0
-    val current = tabs[tab]
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ProfileTab.VIDEOS) }
+    val tabs = profileTabs(path, header.data)
+    val current = if (tab in tabs) tab else ProfileTab.VIDEOS
     val headerContent: @Composable () -> Unit = {
         // Current YouTube channel layout: rounded banner, big avatar + name + stats, full-width
         // Subscribe pill, tabs, then sort chips.
@@ -460,9 +493,9 @@ fun ChannelScreen(
                 )
             }
             header.error?.let { Text(red.elevated.phmobile.ui.components.errorMessage(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
-            PrimaryScrollableTabRow(selectedTabIndex = tab, edgePadding = 16.dp, containerColor = MaterialTheme.colorScheme.background,
+            PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(current), edgePadding = 16.dp, containerColor = MaterialTheme.colorScheme.background,
                 modifier = Modifier.padding(top = 8.dp)) {
-                tabs.forEachIndexed { i, t -> Tab(selected = tab == i, onClick = { tab = i }, text = { Text(t.label) }) }
+                tabs.forEach { t -> Tab(selected = current == t, onClick = { tab = t }, text = { Text(t.label) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             // Plain users' lists are their favourites: the site has no order options there.
             val sorts = when {
@@ -470,7 +503,7 @@ fun ChannelScreen(
                 performer -> listOf(ChannelSort.NEWEST to "Latest", ChannelSort.MOST_VIEWED to "Popular", ChannelSort.TOP_RATED to "Top rated", ChannelSort.LONGEST to "Longest")
                 else -> listOf(ChannelSort.NEWEST to "Latest", ChannelSort.MOST_VIEWED to "Popular", ChannelSort.TOP_RATED to "Top rated")
             }
-            if (current == ProfileTab.VIDEOS && sorts.isNotEmpty()) Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (current == ProfileTab.VIDEOS && sorts.isNotEmpty()) Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sorts.forEach { (s, l) ->
                     FilterChip(selected = sort == s, onClick = { vm.setSort(s) }, label = { Text(l) }, shape = CircleShape,
                         colors = red.elevated.phmobile.ui.theme.tabChipColors(),
@@ -483,15 +516,37 @@ fun ChannelScreen(
     when (current) {
         ProfileTab.VIDEOS -> VideoGrid(items, settings, onOpen, header = headerContent)
         ProfileTab.UPLOADS -> VideoGrid(vm.uploads.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
+        ProfileTab.CLIPS -> VideoGrid(vm.clips.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
+        ProfileTab.WATCHED -> VideoGrid(vm.watched.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
         ProfileTab.ABOUT -> if (ch != null) ProfileAbout(ch, headerContent)
-        else -> ProfileExtraTab(path, current, headerContent, onOpen, onGif, onPlaylist, onProfile)
+        else -> ProfileExtraTab(path, ch, current, headerContent, onOpen, nav)
     }
 }
 
-/** The tabs a profile page can have; which ones show depends on the kind of profile. */
+/** The tabs a profile page can have. */
 enum class ProfileTab(val label: String) {
-    VIDEOS("Videos"), UPLOADS("Uploads"), PLAYLISTS("Playlists"), GIFS("GIFs"), SUBSCRIPTIONS("Subscriptions"),
-    ACTIVITY("Activity"), ACHIEVEMENTS("Achievements"), ABOUT("About"),
+    VIDEOS("Videos"), UPLOADS("Uploads"), SHORTS("Shorts"), CLIPS("Clips"), WATCHED("Watched"), PLAYLISTS("Playlists"), GIFS("GIFs"),
+    PHOTOS("Photos"), SUBSCRIPTIONS("Subscriptions"), ACTIVITY("Activity"), ACHIEVEMENTS("Achievements"), ABOUT("About"),
+}
+
+/** The tabs of this profile: what its own page links to ([Channel.sections]); just Videos until the page is here. */
+private fun profileTabs(path: String, ch: red.elevated.phmobile.extractor.model.Channel?): List<ProfileTab> = buildList {
+    add(ProfileTab.VIDEOS)
+    ch ?: return@buildList
+    fun has(vararg section: String) = section.any { it in ch.sections }
+    val user = path.startsWith("/users/")
+    if (has("/videos/upload")) add(ProfileTab.UPLOADS)
+    // Not a page of its own on the site: the Shorts player lists them for every uploader.
+    if (!user && (ch.userId ?: ch.id) != null) add(ProfileTab.SHORTS)
+    if (has("/clips")) add(ProfileTab.CLIPS)
+    if (user && has("/videos/recent")) add(ProfileTab.WATCHED)
+    if (has("/playlists")) add(ProfileTab.PLAYLISTS)
+    if (has("/gifs")) add(ProfileTab.GIFS)
+    if (has("/photos")) add(ProfileTab.PHOTOS)
+    if (user && has("/subscriptions", "/pornstar_subscriptions", "/channel_subscriptions")) add(ProfileTab.SUBSCRIPTIONS)
+    if (has("/stream")) add(ProfileTab.ACTIVITY)
+    if (has("/achievements")) add(ProfileTab.ACHIEVEMENTS)
+    if (ch.about != null || ch.facts.isNotEmpty()) add(ProfileTab.ABOUT)
 }
 
 @Composable

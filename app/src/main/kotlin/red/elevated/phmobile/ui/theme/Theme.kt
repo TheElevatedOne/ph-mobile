@@ -90,14 +90,27 @@ private val Light = lightColorScheme(
     primaryContainer = Color(0xFFFFE0B8),
     onPrimaryContainer = Color(0xFF3A2000),
     secondary = OrangeDim,
+    onSecondary = Color.White,
+    // Neutral greys throughout: roles left out here fall back to Material's violet ones.
+    secondaryContainer = Color(0xFFE0E0E0),
+    onSecondaryContainer = Color(0xFF0F0F0F),
+    tertiary = OrangeDim,
     background = Color.White,
+    onBackground = Color(0xFF0F0F0F),
     surface = Color.White,
+    onSurface = Color(0xFF0F0F0F),
     surfaceVariant = Color(0xFFF0F0F0),
     onSurfaceVariant = Color(0xFF606060),
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color(0xFFFAFAFA),
     surfaceContainer = Color(0xFFF5F5F5),
     surfaceContainerHigh = Color(0xFFEDEDED),
     surfaceContainerHighest = Color(0xFFE5E5E5),
     surfaceTint = Color.Transparent,
+    outline = Color(0xFF8A8A8A),
+    outlineVariant = Color(0xFFCFCFCF),
+    inverseSurface = Color(0xFF1F1F1F),
+    inverseOnSurface = Color.White,
 )
 
 private val Type = Typography().let { t ->

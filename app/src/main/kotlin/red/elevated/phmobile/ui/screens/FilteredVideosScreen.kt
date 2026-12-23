@@ -117,7 +117,8 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
         }
     })
 
-    if (picking) ModalBottomSheet(onDismissRequest = { picking = false }, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    if (picking) ModalBottomSheet(onDismissRequest = { picking = false },
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         var query by remember { mutableStateOf("") }
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Filter by category", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

@@ -16,7 +16,7 @@ object AutocompleteParser {
             val mo = m as? JsonObject ?: return@mapNotNull null
             val slug = mo["slug"].str() ?: return@mapNotNull null
             LinkRef(mo["name"].str() ?: slug, "/model/$slug")
-        }.orEmpty()
+        }?.distinctBy { it.path }.orEmpty()
         return Suggestions(queries, models)
     }
 }

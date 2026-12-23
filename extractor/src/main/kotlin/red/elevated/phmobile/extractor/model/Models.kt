@@ -35,8 +35,18 @@ data class VideoSummary(
     val views: Long?,
     val uploader: UploaderRef?,
 ) {
-    val path: String get() = "/view_video.php?viewkey=$viewKey"
+    val path: String get() = pagePath(viewKey)
+
+    /** A clip someone cut from a video (see [isClipKey]). */
+    val isClip: Boolean get() = isClipKey(viewKey)
 }
+
+/** Clips cut from a video have their own keys: `p` and hex digits (videos: hex, digits, or `ph…`). */
+fun isClipKey(viewKey: String): Boolean = CLIP_KEY.matches(viewKey)
+private val CLIP_KEY = Regex("p[0-9a-f]{8,}")
+
+/** The page a key opens: `/view_video.php`, or `/view_clip.php` for clips. */
+fun pagePath(viewKey: String): String = (if (isClipKey(viewKey)) "/view_clip.php" else "/view_video.php") + "?viewkey=$viewKey"
 
 @Serializable
 data class LinkRef(val name: String, val path: String)
@@ -134,7 +144,12 @@ data class VideoDetail(
     val subscription: Subscription? = null,
     /** `form#mainCommentForm[action]`: `/api/v1/comment/add?id=&type=Video&vkey=&token=` (token-bearing). */
     val commentAddUrl: String? = null,
+    /** Clips only: the full video the clip was cut from. */
+    val fullVideo: LinkRef? = null,
 ) {
+    /** A clip plays like a video, but the site's like, favourite, playlist and comment calls don't take it. */
+    val isClip: Boolean get() = isClipKey(viewKey)
+
     val ratingPercent: Int?
         get() {
             val up = likes ?: return null
@@ -182,6 +197,10 @@ data class Channel(
     val about: String? = null,
     /** Profile facts as shown: "Gender: Female", "Height: 5 ft 1 in (155 cm)", … (`.infoPiece`). */
     val facts: List<String> = emptyList(),
+    /** The profile's own sub-pages the page links to ("/gifs", "/clips", "/photos"…): the site only links what exists. */
+    val sections: Set<String> = emptySet(),
+    /** The site's user id behind a model, pornstar or user profile (`[data-user-id]`), which the Shorts API asks for. */
+    val userId: Long? = null,
 )
 
 @Serializable
@@ -208,6 +227,36 @@ data class ChannelSummary(val name: String, val path: String, val imageUrl: Stri
 @Serializable
 data class RateResult(val likes: Int?, val dislikes: Int?, val message: String?)
 
+/** `/channels?o=`: the directory's own tabs (each pages, unlike the `/channels` landing page). A–Z goes by letter (`l=`). */
+@Serializable
+enum class ChannelListSort(val label: String, val param: String) {
+    POPULAR("Most popular", "rk"), TRENDING("Trending", "tr"), NEWEST("Most recent", "mr"), NAME("A–Z", "al")
+}
+
+/** `/pornstars?performerType=`: everyone, verified pornstars or verified amateur models. */
+@Serializable
+enum class PerformerType(val label: String, val param: String?) { ALL("All", null), PORNSTARS("Pornstars", "pornstar"), AMATEURS("Amateurs", "amateur") }
+
+/** `/pornstars?o=`. */
+@Serializable
+enum class PerformerSort(val label: String, val param: String?) {
+    POPULAR("Most popular", null), TRENDING("Trending", "t"), MOST_VIEWED("Most viewed", "mv"),
+    MOST_SUBSCRIBED("Most subscribed", "ms"), MOST_VIDEOS("Most videos", "nv"), NAME("A–Z", "a"),
+}
+
+/** `/pornstars?gender=`. */
+@Serializable
+enum class PerformerGender(val label: String, val param: String?) {
+    ANY("Any gender", null), FEMALE("Women", "female"), MALE("Men", "male"), TRANS_WOMAN("Trans women", "m2f"), TRANS_MAN("Trans men", "f2m")
+}
+
+@Serializable
+data class PerformerFilters(
+    val type: PerformerType = PerformerType.ALL,
+    val sort: PerformerSort = PerformerSort.POPULAR,
+    val gender: PerformerGender = PerformerGender.ANY,
+)
+
 /** Sort orders for `/video`. `param` is the `o` query value (null = site default). */
 @Serializable
 enum class BrowseSort(val param: String?, val supportsPeriod: Boolean = false) {
@@ -222,6 +271,7 @@ enum class SearchSort(val param: String?, val supportsPeriod: Boolean = false) {
 @Serializable
 enum class Period(val param: String?) { ALL(null), DAY("t"), WEEK("w"), MONTH("m"), YEAR("y") }
 
+/** Homemade: the app also leaves out what channels and pornstars uploaded, which the site lists there too. */
 @Serializable
 enum class Production(val param: String?) { ALL(null), PROFESSIONAL("professional"), HOMEMADE("homemade") }
 
@@ -266,13 +316,13 @@ data class FilterCategory(val id: Int, val slug: String, val name: String)
 /**
  * The site's Straight / Gay / Sapphic / Trans switch. It is only the URL: gay pages live under `/gay/…` (home
  * `/gayporn`), sapphic under `/lesbian/…`; trans has its own landing page (`/transgender`) and otherwise uses the
- * default site. Photos don't exist for gay (`/gay/albums` → 404); the sapphic site has no Shorts.
+ * default site. Gay photos are under `/albums/gay` (`/gay/albums` → 404); the sapphic site has no Shorts.
  */
 enum class Segment(val label: String, val homePath: String, val prefix: String, val playlistsPath: String) {
     STRAIGHT("Straight", "/", "", "/playlists"),
     GAY("Gay", "/gayporn", "/gay", "/gay/playlists"),
     SAPPHIC("Sapphic", "/lesbian", "/lesbian", "/lesbian/playlists"),
-    // Trans has its own home page (paged as /transgender?page=N) and playlist directory, nothing else.
+    // Trans pages its own home page (/transgender?page=N) and has no `/transgender/video`.
     TRANS("Trans", "/transgender", "", "/transgender/playlists"),
     ;
 
@@ -281,14 +331,16 @@ enum class Segment(val label: String, val homePath: String, val prefix: String, 
 
     /**
      * Which parts of the site exist in this part. Straight and gay have everything (gay photos are `/albums/gay`, the
-     * link in the gay menu; `/gay/albums` is a 404); sapphic has no Shorts, photos or GIFs of its own; trans only has
-     * its home page and its playlist directory (no trans pornstar or category lists, captured 2026-12-16).
+     * link in the gay menu); sapphic has everything but Shorts (`/lesbian/gifs`, `/albums/female-lesbian`); trans has
+     * its home page, playlist directory, GIFs (`/transgender/gifs`, newest first only), photos
+     * (`/albums/female-straight-transgender`) and Shorts (a category of them, linked from its home page), but no video,
+     * category, pornstar or channel lists of its own.
      */
     fun supports(section: SiteSection): Boolean = when (this) {
         STRAIGHT -> true
         GAY -> true
-        SAPPHIC -> section != SiteSection.SHORTS && section != SiteSection.PHOTOS && section != SiteSection.GIFS
-        TRANS -> section == SiteSection.HOME || section == SiteSection.PLAYLISTS
+        SAPPHIC -> section != SiteSection.SHORTS
+        TRANS -> section in setOf(SiteSection.HOME, SiteSection.PLAYLISTS, SiteSection.PHOTOS, SiteSection.GIFS, SiteSection.SHORTS)
     }
 
     /** The part a section is actually loaded from: this one, or straight where this part has no such section. */

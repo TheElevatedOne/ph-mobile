@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,13 +34,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import red.elevated.phmobile.container
+import red.elevated.phmobile.extractor.model.AlbumSummary
+import red.elevated.phmobile.extractor.model.Channel
 import red.elevated.phmobile.extractor.model.GifSummary
+import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.SubscriptionKind
 import red.elevated.phmobile.extractor.model.VideoSummary
@@ -64,16 +70,26 @@ private fun <T> rememberLoad(vararg keys: Any?, load: suspend () -> T): Pair<Loa
     return state to { attempt++ }
 }
 
-/** Playlists, GIFs, Subscriptions, Activity and Achievements on a profile page, under the same header as Videos. */
+/** Where the things on a profile page lead (videos open in the player). */
+class ProfileNav(
+    val onGif: (GifSummary) -> Unit,
+    val onPlaylist: (id: Long, title: String) -> Unit,
+    val onProfile: (path: String, name: String) -> Unit,
+    val onAlbum: (AlbumSummary) -> Unit,
+    val onPhoto: (PhotoSummary) -> Unit,
+    /** Keys of the uploader's Shorts, the tapped one first. */
+    val onShorts: (keys: List<String>) -> Unit,
+)
+
+/** The profile tabs that aren't video lists, under the same header as Videos. */
 @Composable
 internal fun ProfileExtraTab(
     path: String,
+    profile: Channel?,
     tab: ProfileTab,
     header: @Composable () -> Unit,
     onOpen: (VideoSummary) -> Unit,
-    onGif: (GifSummary) -> Unit,
-    onPlaylist: (Long, String) -> Unit,
-    onProfile: (String, String) -> Unit,
+    nav: ProfileNav,
 ) {
     val api = androidx.compose.ui.platform.LocalContext.current.container.api
     when (tab) {
@@ -83,16 +99,48 @@ internal fun ProfileExtraTab(
             LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) { header() }
                 items(gifs.itemCount, key = { i -> "${gifs.peek(i)?.id}#$i" }) { i ->
-                    gifs[i]?.let { g -> Box(Modifier.padding(4.dp)) { GifTile(g) { onGif(g) } } }
+                    gifs[i]?.let { g -> Box(Modifier.padding(4.dp)) { GifTile(g) { nav.onGif(g) } } }
                 }
                 pagingStates(gifs, "No GIFs.")
+            }
+        }
+        ProfileTab.SHORTS -> {
+            val channel = path.startsWith("/channels/")
+            val id = if (channel) profile?.id else profile?.userId ?: profile?.id
+            val (state, retry) = rememberLoad(path, tab, id) { if (id == null) emptyList() else api.uploaderShorts(id, channel) }
+            LazyVerticalGrid(GridCells.Adaptive(110.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
+                item(span = { GridItemSpan(maxLineSpan) }) { header() }
+                when (state) {
+                    Loaded.Loading -> item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
+                    is Loaded.Failed -> item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(state.e) { retry() } }
+                    is Loaded.Ok -> if (state.value.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox("No Shorts.") }
+                    else items(state.value.size, key = { i -> state.value[i].viewKey }) { i ->
+                        val keys = state.value.map { it.viewKey }
+                        ShortTile(state.value[i]) { nav.onShorts(keys.drop(i) + keys.take(i)) }
+                    }
+                }
+            }
+        }
+        ProfileTab.PHOTOS -> {
+            val vm: ChannelViewModel = viewModel(key = "channel:$path")
+            // A plain user's photos are their favourites; models and pornstars have albums.
+            if (path.startsWith("/users/")) PhotoGrid(vm.photos.collectAsLazyPagingItems(), "No photos.", nav.onPhoto, PhotoBulk.ADD_FAVOURITES, header = header)
+            else {
+                val albums = vm.albums.collectAsLazyPagingItems()
+                LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
+                    item(span = { GridItemSpan(maxLineSpan) }) { header() }
+                    items(albums.itemCount, key = { i -> "${albums.peek(i)?.id}#$i" }) { i ->
+                        albums[i]?.let { a -> Box(Modifier.padding(4.dp)) { AlbumTile(a) { nav.onAlbum(a) } } }
+                    }
+                    pagingStates(albums, "No photos.")
+                }
             }
         }
         ProfileTab.PLAYLISTS -> {
             val (state, retry) = rememberLoad(path, tab) { api.userPlaylists(path) }
             TabList(header, state, retry, "No public playlists.") { list ->
                 items(list, key = { it.id }) { p ->
-                    Row(Modifier.fillMaxWidth().clickable { onPlaylist(p.id, p.title) }.padding(horizontal = 16.dp, vertical = 8.dp),
+                    Row(Modifier.fillMaxWidth().clickable { nav.onPlaylist(p.id, p.title) }.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         coil3.compose.AsyncImage(p.thumbnailUrl, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                             modifier = Modifier.width(140.dp).aspectRatio(16f / 9f).clip(red.elevated.phmobile.ui.theme.ThumbShape))
@@ -118,7 +166,7 @@ internal fun ProfileExtraTab(
                     }
                 }
             }, state, retry, "Nothing here.") { list ->
-                items(list, key = { it.path }) { p -> PersonRow(p) { onProfile(p.path, p.name) } }
+                items(list, key = { it.path }) { p -> PersonRow(p) { nav.onProfile(p.path, p.name) } }
             }
         }
         ProfileTab.ACTIVITY -> {
@@ -130,7 +178,7 @@ internal fun ProfileExtraTab(
                             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp))
                     }
                     items(s.videos, key = { "s$i-${it.viewKey}" }) { v -> VideoRow(v, onOpen) }
-                    items(s.people, key = { "s$i-${it.path}" }) { p -> PersonRow(p) { onProfile(p.path, p.name) } }
+                    items(s.people, key = { "s$i-${it.path}" }) { p -> PersonRow(p) { nav.onProfile(p.path, p.name) } }
                 }
             }
         }
@@ -176,5 +224,20 @@ private fun PersonRow(p: ProfileCard, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         InitialAvatar(p.name, 44.dp, p.imageUrl)
         Text(p.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A Short in an uploader's list: portrait picture with its length, title below. */
+@Composable
+private fun ShortTile(v: VideoSummary, onClick: () -> Unit) {
+    Column(Modifier.padding(4.dp).clickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(9f / 16f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            coil3.compose.AsyncImage(v.thumbnailUrl, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            v.durationSeconds?.let {
+                Text(red.elevated.phmobile.ui.components.formatDuration(it.toLong()), color = Color.White, style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xCC000000)).padding(horizontal = 4.dp))
+            }
+        }
+        Text(v.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
     }
 }

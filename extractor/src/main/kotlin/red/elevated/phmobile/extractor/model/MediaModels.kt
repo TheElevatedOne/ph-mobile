@@ -137,6 +137,8 @@ data class Short(
     /** The uploader's numeric id (`entityId`), for subscribing from the Short. */
     val uploaderId: Long? = null,
     val isSubscribed: Boolean = false,
+    /** `entityType`: "Mpp" (model or pornstar), "Cpp" (channel) or "User". */
+    val uploaderType: String? = null,
 )
 
 /** One batch of the Shorts feed. Pass [offset] and [seed] back to get the next batch. */

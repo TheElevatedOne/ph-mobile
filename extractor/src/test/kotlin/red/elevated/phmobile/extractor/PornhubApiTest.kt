@@ -131,7 +131,9 @@ class PornhubApiTest {
         html("pornstars.html"); api.performers(1)
         assertEquals("/lesbian/pornstars", server.takeRequest().target)
         html("gifs_list.html"); api.gifs(red.elevated.phmobile.extractor.model.GifSort.NEWEST, 1)
-        assertTrue(server.takeRequest().target!!.startsWith("/gifs"))
+        assertEquals("/lesbian/gifs", server.takeRequest().target)
+        html("shorties.html"); api.shorts()
+        assertEquals("/shorties", server.takeRequest().target)
         api.segment = red.elevated.phmobile.extractor.model.Segment.STRAIGHT
     }
 
@@ -144,7 +146,7 @@ class PornhubApiTest {
     }
 
     @Test
-    fun longPlaylistLoadsTheRestFromTheJsonList() = runTest {
+    fun longPlaylistLoadsTheRestInChunks() = runTest {
         login()
         // The playlist page shows the first chunk and says more exist (as on the site: lazyloadUrl + video_count).
         val page = Fixtures.text("playlist.html").replaceFirst("</body>",
@@ -154,12 +156,21 @@ class PornhubApiTest {
         assertTrue(first.items.isNotEmpty())
         assertEquals(2, first.nextPage)
         server.takeRequest()
-        server.enqueue(MockResponse.Builder().body(Fixtures.text("playlist_videos.json")).addHeader("Content-Type", "application/json").build())
+        // A chunk is the bare list of cards.
+        val cards = Fixtures.doc("playlist_owner.html").select("li.pcVideoListItem").outerHtml()
+        server.enqueue(MockResponse.Builder().body(cards).addHeader("Content-Type", "text/html").build())
         val rest = api.playlistVideos(485434153, 2)
+        assertEquals("/playlist/viewChunked?id=485434153&token=x&page=2", server.takeRequest().target)
+        assertEquals(3, rest.nextPage)
+        assertTrue(rest.items.isNotEmpty() && rest.items.all { it.uploader != null && it.views != null })
+        // The site goes on until a chunk is empty.
+        html("playlist_chunk.html")
+        assertEquals(null, api.playlistVideos(485434153, 3).nextPage)
+        assertEquals("/playlist/viewChunked?id=485434153&token=x&page=3", server.takeRequest().target)
+        // Play queues take the whole list in one answer.
+        server.enqueue(MockResponse.Builder().body(Fixtures.text("playlist_videos.json")).addHeader("Content-Type", "application/json").build())
+        assertTrue(api.playlistQueue(485434153).size > 20)
         assertTrue(server.takeRequest().target!!.startsWith("/api/v2/playlist/485434153/videos?token="))
-        assertEquals(null, rest.nextPage)
-        assertTrue(rest.items.size > 20)
-        assertTrue(rest.items.none { r -> first.items.any { it.viewKey == r.viewKey } })
         // A short playlist (everything on the page) asks for nothing more.
         html("playlist.html")
         assertEquals(null, api.playlistVideos(1, 1).nextPage)

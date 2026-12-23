@@ -40,9 +40,12 @@ object VideoItemParser {
         a ?: return null
         val name = Text.clean(a.text()) ?: Text.clean(a.attr("title")) ?: return null
         val path = a.attr("href").ifEmpty { null }
-        val verified = a.parent()?.selectFirst(".verified-icon") != null
+        val verified = a.parent()?.selectFirst(VERIFIED) != null
         return UploaderRef(name, path, uploaderType(path), verified)
     }
+
+    /** The verified tick: `.verified-icon` (desktop, older mobile pages), `.ph-icon-badge-verified` (mobile since 2026-12). */
+    const val VERIFIED = ".verified-icon, .verifiedIcon, .ph-icon-badge-verified"
 
     fun uploaderType(path: String?): UploaderType = when {
         path == null -> UploaderType.UNKNOWN
@@ -84,10 +87,14 @@ object VideoListParser {
         return items to filtered
     }
 
-    /** `li.page_next a` first; the home page's points at `/video` without a page, so fall back to `<link rel=next>`. */
+    /**
+     * `li.page_next a` first; the home page's points at `/video` without a page, so fall back to `<link rel=next>`.
+     * The mobile subscription feed and watch history only have a "Next" button (`div.page_next > a`).
+     */
     fun nextPage(doc: Document, current: Int): Int? = listOf(
         doc.selectFirst(".pagination3 li.page_next a[href]")?.attr("href"),
         doc.selectFirst("link[rel=next]")?.attr("href"),
+        doc.selectFirst("div.page_next a[href]")?.attr("href"),
     ).firstNotNullOfOrNull { href -> Text.queryParam(href, "page")?.toIntOrNull()?.takeIf { it > current } }
 }
 
@@ -122,7 +129,7 @@ object MobileVideoListParser {
         val uploader = a?.let {
             val name = Text.clean(it.text()) ?: return@let null
             val path = it.attr("href").ifEmpty { null }
-            val verified = li.selectFirst(".videoUploaderBlock .verified-icon") != null
+            val verified = li.selectFirst(VideoItemParser.VERIFIED) != null
             UploaderRef(name, path, VideoItemParser.uploaderType(path), verified)
         }
         return VideoSummary(
@@ -131,8 +138,9 @@ object MobileVideoListParser {
             title = title,
             thumbnailUrl = thumb,
             previewUrl = link?.attr("data-webm")?.takeIf { it.startsWith("http") },
-            durationSeconds = Text.parseDuration(li.selectFirst(".duration .time, .duration")?.text()),
-            views = Text.parseCount(li.selectFirst(".views")?.text()?.replace(Regex("(?i)\\s*views?"), "")),
+            // The badge holds more than the time on some cards (language, HD), so its `.time` comes first.
+            durationSeconds = Text.parseDuration((li.selectFirst(".duration .time") ?: li.selectFirst(".duration"))?.text()),
+            views = Text.parseCount(li.selectFirst(".views, .videoViews")?.text()?.replace(Regex("(?i)\\s*views?"), "")),
             uploader = uploader,
         )
     }

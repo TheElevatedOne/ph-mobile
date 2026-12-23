@@ -36,6 +36,12 @@ enum class LoginReason { FIRST_LOGIN, SESSION_EXPIRED, LOGGED_OUT, ADD_ACCOUNT }
 class AppContainer(private val context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /**
+     * Something the user did (a like, a comment, a new playlist). It is finished even when the screen or dialog it came
+     * from is gone by then; in that screen's own scope it would be cancelled with it.
+     */
+    fun userAction(block: suspend CoroutineScope.() -> Unit) { appScope.launch(Dispatchers.Main, block = block) }
+
     val settings = SettingsRepository(context)
     /** PIN / password lock (Settings → Privacy). */
     val lock = red.elevated.phmobile.privacy.AppLock(context.filesDir)
@@ -59,7 +65,7 @@ class AppContainer(private val context: Context) {
     }
 
     val http = HttpEngine(
-        accounts.cookieJar, HttpConfig(),
+        accounts.cookieJar, DebugHooks.userAgent(context)?.let { HttpConfig(userAgent = it) } ?: HttpConfig(),
         // Request log (method, path, status, time; no query strings, headers or bodies) for diagnosing stalls.
         baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.HttpLogger).build(),
     )
@@ -98,6 +104,7 @@ class AppContainer(private val context: Context) {
         .addInterceptor { chain ->
             chain.proceed(chain.request().newBuilder().header("Accept", "image/webp,image/jpeg,image/png;q=0.9,*/*;q=0.5").build())
         }
+        .apply { DebugHooks.blankImages(context)?.let(::addInterceptor) }
         .build()
 
     val imageLoader: ImageLoader = ImageLoader.Builder(context)
@@ -112,6 +119,7 @@ class AppContainer(private val context: Context) {
         .build()
 
     init {
+        DebugHooks.importSession(context, accounts)
         // Page tokens belong to the session they came from: never reuse one after an account switch.
         appScope.launch { accounts.active.collect { realApi.resetSession() } }
         // Search history used to be shared by all accounts: it goes to the account signed in now, once.
@@ -144,7 +152,7 @@ class AppContainer(private val context: Context) {
         runCatching {
             val cats = directory.get("categories", kotlinx.serialization.builtins.ListSerializer(red.elevated.phmobile.extractor.model.Category.serializer())) { api.categories() }
             val stars = directory.get("performers_1", red.elevated.phmobile.extractor.model.Page.serializer(red.elevated.phmobile.extractor.model.Performer.serializer())) { api.performers(1) }
-            val chans = directory.get("channels_1", red.elevated.phmobile.extractor.model.Page.serializer(red.elevated.phmobile.extractor.model.ChannelSummary.serializer())) { api.channels(1) }
+            val chans = directory.get("channels_rk_1", red.elevated.phmobile.extractor.model.Page.serializer(red.elevated.phmobile.extractor.model.ChannelSummary.serializer())) { api.channels(1) }
             avatars.putAll(stars.items.map { it.path to it.imageUrl } + chans.items.map { it.path to it.imageUrl })
             (cats.map { it.imageUrl } + stars.items.map { it.imageUrl } + chans.items.map { it.imageUrl }).filterNotNull().forEach { url ->
                 imageLoader.enqueue(coil3.request.ImageRequest.Builder(context).data(url).build())

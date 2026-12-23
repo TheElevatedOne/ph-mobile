@@ -43,8 +43,11 @@ object PlaylistsParser {
 /** `GET /channels?page=N` */
 object ChannelsDirectoryParser {
     fun parse(doc: Document, page: Int): Page<ChannelSummary> {
-        val list = doc.selectFirst("#allChannelsSection") ?: throw ExtractorException.ParseFailure("channels", "#allChannelsSection")
-        val items = list.select("li.mainChannels").mapNotNull { li ->
+        // `/channels` (landing page): `#allChannelsSection li.mainChannels`; `/channels?o=…`: `li.wrap` in
+        // `#filterChannelsSection`, or `#alphabeticChannelSection` for A–Z.
+        val list = doc.selectFirst("#filterChannelsSection, #alphabeticChannelSection, #allChannelsSection")
+            ?: throw ExtractorException.ParseFailure("channels", "#filterChannelsSection")
+        val items = list.select("li.mainChannels, li.wrap").mapNotNull { li ->
             val a = li.selectFirst("a.usernameLink[href^=/channels/]") ?: return@mapNotNull null
             ChannelSummary(
                 name = Text.clean(a.text()) ?: return@mapNotNull null,

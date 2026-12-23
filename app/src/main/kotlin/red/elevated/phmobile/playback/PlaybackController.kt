@@ -58,6 +58,9 @@ data class NowPlaying(
     val voted: Boolean? = null,
     val subscribed: Boolean? = null,
     val popularComments: Boolean = true,
+    /** The page only brings the first dozen comments; the rest is loaded when the comments are opened. */
+    val commentsLoaded: Boolean = false,
+    val commentsLoading: Boolean = false,
     /** Saved to Watch later from this page (drives the pill's "Saved" state). */
     val inWatchLater: Boolean = false,
     val playlists: List<Playlist>? = null,
@@ -202,6 +205,8 @@ class PlaybackController(private val context: Context, private val c: AppContain
         player.volume = if (settings.muteByDefault) 0f else 1f
         savePosition()
         loadJob?.cancel()
+        cancelUpNext()
+        clearQueue()
         _sheet.value = SheetState.EXPANDED
         _now.value = NowPlaying(localFile = file, summary = title?.let { VideoSummary(null, file.nameWithoutExtension, it, null, null, null, null, null) })
         player.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file)).setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
@@ -464,11 +469,11 @@ class PlaybackController(private val context: Context, private val c: AppContain
         _messages.tryEmit(if (fav) "Added to favorites" else "Removed from favorites")
     }
 
-    fun watchLater() {
+    fun setWatchLater(add: Boolean) {
         val d = _now.value.detail ?: return
-        c.sync.setWatchLater(d.toSummary(), true)
-        _now.value = _now.value.copy(inWatchLater = true)
-        _messages.tryEmit("Saved to Watch later")
+        c.sync.setWatchLater(d.toSummary(), add)
+        _now.value = _now.value.copy(inWatchLater = add)
+        _messages.tryEmit(if (add) "Saved to Watch later" else "Removed from Watch later")
     }
 
     /** Tapping the active vote again removes it, like on the site. Counts update locally. */
@@ -495,10 +500,25 @@ class PlaybackController(private val context: Context, private val c: AppContain
         _messages.tryEmit(if (target) "Subscribed" else "Unsubscribed")
     }
 
-    fun sortComments(popular: Boolean) = act { d ->
-        _now.value = _now.value.copy(popularComments = popular)
-        val list: List<Comment> = c.api.comments(d, popular)
-        _now.value = _now.value.copy(detail = _now.value.detail?.copy(comments = list))
+    fun sortComments(popular: Boolean) {
+        val key = _now.value.detail?.viewKey ?: return
+        _now.value = _now.value.copy(popularComments = popular, commentsLoading = true)
+        act { d ->
+            try {
+                val list: List<Comment> = c.api.comments(d, popular)
+                // Another video may have been opened meanwhile.
+                if (_now.value.viewKey == key) _now.value = _now.value.copy(detail = _now.value.detail?.copy(comments = list), commentsLoaded = true)
+            } finally {
+                if (_now.value.viewKey == key) _now.value = _now.value.copy(commentsLoading = false)
+            }
+        }
+    }
+
+    /** All comments, once, when the panel is opened (a download shows the ones saved with it). */
+    fun loadComments() {
+        val n = _now.value
+        val d = n.detail ?: return
+        if (!n.commentsLoaded && !n.commentsLoading && !n.isLocal && (d.commentCount ?: 0) > d.comments.size) sortComments(n.popularComments)
     }
 
     /** Replaces one comment in the open video's list (matched by id, else by identity). */

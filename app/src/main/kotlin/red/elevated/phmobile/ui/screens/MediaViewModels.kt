@@ -62,14 +62,16 @@ abstract class MediaDetailViewModel<T>(app: Application) : SiteViewModel(app) {
         job?.cancel()
         _state.value = LoadState(loading = true)
         job = viewModelScope.launch {
-            _state.value = runCatching { withContext(Dispatchers.IO) { fetch(id) } }
-                .fold({ LoadState(it) }, { c.report(it); LoadState(error = it) })
+            _state.value = runCatching { withContext(Dispatchers.IO) { fetch(id) } }.fold({ LoadState(it) }, {
+                if (it is kotlinx.coroutines.CancellationException) throw it // the next one is loading already
+                c.report(it); LoadState(error = it)
+            })
         }
     }
 
     protected fun act(okMessage: String?, block: suspend (T) -> T?) {
         val current = _state.value.data ?: return
-        viewModelScope.launch {
+        c.userAction {
             runCatching { withContext(Dispatchers.IO) { block(current) } }
                 .onSuccess { updated ->
                     if (updated != null) _state.value = LoadState(updated)
@@ -143,7 +145,20 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
     private var seed: Long? = null
     private var job: Job? = null
 
-    init { loadMore() }
+    /** Shorts to show first (a link, or an uploader's Shorts), by key; then the feed, if [thenFeed]. */
+    private val queue = ArrayDeque<String>()
+    private var thenFeed = true
+    private var started = false
+    /** Batches in a row that brought nothing new. */
+    private var emptyBatches = 0
+
+    fun start(keys: List<String> = emptyList(), feed: Boolean = true) {
+        if (started) return
+        started = true
+        queue.addAll(keys)
+        thenFeed = feed
+        loadMore()
+    }
 
     /**
      * The Shorts API has no text search, only tag feeds: the text becomes a slug ("Big Dick" → big-dick), tried as a
@@ -160,6 +175,9 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
 
     fun showTag(tag: ShortTag?) {
         job?.cancel()
+        queue.clear()
+        thenFeed = true
+        emptyBatches = 0
         offset = if (tag == null) null else 0
         _state.value = State(tag = tag)
         loadMore()
@@ -169,6 +187,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         val s = _state.value
         if (s.loading || s.end) return
         _state.value = s.copy(loading = true, error = null)
+        if (queue.isNotEmpty()) { loadQueued(); return }
         job = viewModelScope.launch {
             runCatching {
                 withContext(Dispatchers.IO) {
@@ -183,15 +202,106 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
                 }
                 val known = _state.value.items.map { it.viewKey }.toHashSet()
                 val fresh = p.items.filter { it.viewKey !in known && it.streams.isNotEmpty() }
-                // A batch that adds nothing, or an offset that doesn't move, is the end of the feed.
-                val end = fresh.isEmpty() || p.offset == null || p.offset == offset
+                // The site moves the offset on only with every second batch, so a repeated offset is normal; the feed
+                // ends when batches stop bringing anything new.
+                emptyBatches = if (fresh.isEmpty()) emptyBatches + 1 else 0
+                val end = p.items.isEmpty() || p.offset == null || emptyBatches >= 3
                 offset = p.offset
                 seed = p.seed ?: seed
                 _state.value = _state.value.copy(items = _state.value.items + fresh, loading = false, end = end)
+                if (fresh.isEmpty() && !end) loadMore()
             }.onFailure {
+                // Another tag was picked meanwhile: its own load is running already.
+                if (it is kotlinx.coroutines.CancellationException) throw it
                 c.report(it)
                 _state.value = _state.value.copy(loading = false, error = it)
             }
+        }
+    }
+
+    /** The next few Shorts of [queue]; ones that are gone are skipped. */
+    private fun loadQueued() {
+        job = viewModelScope.launch {
+            val batch = List(minOf(3, queue.size)) { queue.removeFirst() }
+            var failure: Throwable? = null
+            for (key in batch) {
+                runCatching { withContext(Dispatchers.IO) { c.api.short(key) } }
+                    .onSuccess { sh ->
+                        if (sh.streams.isNotEmpty() && _state.value.items.none { it.viewKey == sh.viewKey }) _state.value = _state.value.copy(items = _state.value.items + sh)
+                    }
+                    .onFailure {
+                        if (it is kotlinx.coroutines.CancellationException) throw it
+                        c.report(it)
+                        if (it !is red.elevated.phmobile.extractor.ExtractorException.NotFound) failure = it
+                    }
+            }
+            val nothing = _state.value.items.isEmpty()
+            // Nothing to show yet because of an error: say so, and let "Retry" ask for the same Shorts again.
+            if (nothing && failure != null) queue.addAll(0, batch)
+            _state.value = _state.value.copy(loading = false, error = failure.takeIf { nothing }, end = queue.isEmpty() && !thenFeed)
+            if (nothing && failure == null && !_state.value.end) loadMore()
+        }
+    }
+
+    // ---- Comments of the Short on screen ----
+    data class CommentsState(val short: Short, val list: List<red.elevated.phmobile.extractor.model.Comment> = emptyList(), val loading: Boolean = true, val popular: Boolean = true)
+    private val _comments = MutableStateFlow<CommentsState?>(null)
+    val comments: StateFlow<CommentsState?> = _comments.asStateFlow()
+    /** The Short as a video, loaded when something is written: its page has the link comments are posted to. */
+    private var commentVideo: red.elevated.phmobile.extractor.model.VideoDetail? = null
+
+    fun openComments(short: Short) { commentVideo = null; loadComments(short, true) }
+    fun closeComments() { _comments.value = null }
+    fun sortComments(popular: Boolean) { _comments.value?.let { loadComments(it.short, popular, it.list) } }
+
+    private fun loadComments(short: Short, popular: Boolean, shown: List<red.elevated.phmobile.extractor.model.Comment> = emptyList()) {
+        _comments.value = CommentsState(short, shown, true, popular)
+        write(short) { it.copy(list = c.api.shortComments(short, popular), loading = false) }
+    }
+
+    /** Runs [block] off the main thread and applies its result if the same Short's comments are still open. */
+    private fun write(short: Short, done: () -> Unit = {}, block: suspend (CommentsState) -> CommentsState) {
+        c.userAction {
+            val before = _comments.value ?: return@userAction
+            runCatching { withContext(Dispatchers.IO) { block(before) } }
+                .onSuccess { if (_comments.value?.short?.viewKey == short.viewKey) _comments.value = it; done() }
+                .onFailure { e ->
+                    if (e is kotlinx.coroutines.CancellationException) throw e
+                    if (_comments.value?.short?.viewKey == short.viewKey) _comments.value = _comments.value?.copy(loading = false)
+                    c.report(e); c.playback.message(errorMessage(e))
+                }
+        }
+    }
+
+    fun postComment(text: String, replyTo: red.elevated.phmobile.extractor.model.Comment?, done: () -> Unit) {
+        val short = _comments.value?.short ?: return
+        write(short, done) { s ->
+            val video = commentVideo ?: c.api.video(short.viewKey).also { commentVideo = it }
+            val posted = c.api.postComment(video, text.trim(), replyTo)
+            update(short.viewKey) { it.copy(commentCount = (it.commentCount ?: 0) + 1) }
+            // A new comment goes on top, a reply right under the comment it answers.
+            val now = _comments.value ?: s
+            val at = if (replyTo == null) -1 else now.list.indexOfFirst { it === replyTo || (it.id != null && it.id == replyTo.id) }
+            now.copy(list = now.list.take(at + 1) + posted + now.list.drop(at + 1))
+        }
+    }
+
+    fun rateComment(comment: red.elevated.phmobile.extractor.model.Comment, like: Boolean) {
+        val s = _comments.value ?: return
+        val vote = if (like) 1 else 0
+        val undo = comment.myVote == vote
+        val delta = (if (comment.myVote == 1) -1 else 0) + (if (!undo && like) 1 else 0)
+        val updated = comment.copy(myVote = if (undo) null else vote, votes = comment.votes + delta)
+        _comments.value = s.copy(list = s.list.map { if (it === comment) updated else it })
+        write(s.short) { now -> c.api.rateComment(comment, like); _comments.value ?: now }
+    }
+
+    fun deleteComment(comment: red.elevated.phmobile.extractor.model.Comment) {
+        val s = _comments.value ?: return
+        write(s.short) { now ->
+            c.api.deleteComment(comment)
+            update(s.short.viewKey) { it.copy(commentCount = (it.commentCount ?: 1) - 1) }
+            (_comments.value ?: now).let { n -> n.copy(list = n.list.filterNot { it === comment }) }
         }
     }
 
@@ -214,8 +324,14 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
             if (!undo) { if (like) likes++ else dislikes++ }
             it.copy(userVote = if (undo) -1 else value, likes = likes.coerceAtLeast(0), dislikes = dislikes.coerceAtLeast(0))
         }
-        viewModelScope.launch {
-            runCatching { withContext(Dispatchers.IO) { c.api.rateShort(short, like) } }
+        c.userAction {
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    c.api.rateShort(short, like)
+                    // Taking a like back leaves the Short among the liked videos, so it is removed there too.
+                    if (short.userVote == 1) c.api.removeLike(short.videoId)
+                }
+            }
                 .onFailure { e -> update(short.viewKey) { short }; c.report(e); c.playback.message(errorMessage(e)) }
         }
     }
@@ -224,7 +340,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         val now = !short.isSubscribed
         // Every Short by the same uploader shows the new state.
         updateAll({ it.uploaderId == short.uploaderId }) { it.copy(isSubscribed = now) }
-        viewModelScope.launch {
+        c.userAction {
             runCatching { withContext(Dispatchers.IO) { c.api.setShortUploaderSubscribed(short, now) } }
                 .onSuccess { c.playback.message(if (now) "Subscribed" else "Unsubscribed") }
                 .onFailure { e -> updateAll({ it.uploaderId == short.uploaderId }) { it.copy(isSubscribed = !now) }; c.report(e); c.playback.message(errorMessage(e)) }
@@ -234,7 +350,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
     fun toggleFavourite(short: Short) {
         val now = !short.isFavourite
         update(short.viewKey) { it.copy(isFavourite = now) }
-        viewModelScope.launch {
+        c.userAction {
             runCatching { withContext(Dispatchers.IO) { c.api.setShortFavourite(short, now) } }
                 .onSuccess { c.playback.message(if (now) "Added to Favorites" else "Removed from Favorites") }
                 .onFailure { e -> update(short.viewKey) { it.copy(isFavourite = !now) }; c.report(e); c.playback.message(errorMessage(e)) }
@@ -273,7 +389,7 @@ class PhotoBulkViewModel(app: Application) : SiteViewModel(app) {
     fun apply(action: PhotoBulk, ids: List<Long>) {
         if (_busy.value || ids.isEmpty()) return
         _busy.value = true
-        viewModelScope.launch(Dispatchers.IO) {
+        c.appScope.launch(Dispatchers.IO) {
             var done = 0
             var failed: Throwable? = null
             for (id in ids) {

@@ -23,12 +23,14 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 
 ## Features
 
-- **Straight / Gay / Sapphic / Trans**: each section loads from the chosen part of the site when it exists there;
-  otherwise the straight one is shown with a line saying so (sapphic has no Shorts, photos or GIFs; trans only has its
-  home page and playlists).
+- **Straight / Gay / Sapphic / Trans**: the site's switch, in the top bar. Each section loads from the chosen part of the
+  site when it exists there; otherwise the straight one is shown with a line saying so (sapphic has no Shorts; trans has
+  its home page, Shorts, photos, GIFs and playlists, but no video, category, pornstar or channel lists).
 - **Profiles**: pornstar, model, channel and user pages with Videos (Latest / Popular / Top rated / Longest), Uploads,
-  GIFs, Activity, Achievements, Playlists, Subscriptions and About, depending on what the site has for that profile.
-  Comments can be posted, replied to and voted on.
+  Shorts, Clips, GIFs, Photos, Playlists, Watched, Subscriptions, Activity, Achievements and About, depending on what the
+  site has for that profile.
+- **Comments** on videos and Shorts: read all of them, post, reply and vote.
+- **Clips**: short cuts other users made from a video. They play like videos and link to the full one.
 - **Opening animation**: on a cold start the app plays a ~3.9 s intro redrawn in code after the site's community-upload
   intro (REC, laptop upload, play button and cursor, wordmark without the clip's "community" line). It runs at the
   same speed whatever the system animation scale. Tap to skip; turn it off under **Settings → Layout**.
@@ -103,9 +105,9 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
   history, the Downloads list, saved video pages and lists, and changes waiting to sync. Only images (thumbnails,
   avatars, frames) and settings are shared. A queued change is only ever sent while the account that made it is signed in; switching accounts starts
   the app fresh.
-- **Straight / Gay / Sapphic / Trans**: the site's switch, in the top bar. Lists, search, categories, pornstars,
-  channels, GIFs, Shorts and playlists follow it; sections a part doesn't have (photos on the gay site, Shorts on the
-  sapphic one) are hidden.
+- **Explore**: categories, pornstars and models (by popularity, views, subscribers and more; pornstars or amateurs;
+  gender), channels (popular, trending, newest, A–Z), playlists, GIFs and photos.
+- **History**: what you watched on this device, and in a second tab what the site itself remembers.
 - **Subscriptions** (You → Subscriptions): the models, pornstars and channels you follow, and their new videos.
 - **Playlists by other people**: Explore → Playlists (or a bottom-bar button), sorted by most viewed / most recent /
   top rated, with a time period on the straight site; like, dislike and favorite them; favorites are listed in the
@@ -118,13 +120,14 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
   the background.
 - **Category filters**: include up to 6 categories and exclude up to 10.
 - **Backup**: export / import settings, history, local lists, queued changes and, encrypted with a password, accounts.
-- **Diagnostics**: a small redacted log with a UI-Sample Channel 60 watchdog, viewable and shareable from Settings → About.
+- **Diagnostics**: a small redacted log with a watchdog for a frozen UI, viewable and shareable from Settings → About.
 - **18+ confirmation, once**: an in-app screen before the first login. It is stored in DataStore and cleared only by
   **Settings → Reset app** or by clearing the app's data.
 - **Native login**: a Compose form posts straight to the site's sign-in endpoint, the same request the site's own
   form sends. A WebView on the site's mobile sign-in page appears only when the site asks for 2FA or a captcha. Cookies are kept in a jar encrypted with AES-GCM using a key in the Android Keystore.
   Multiple accounts are supported, and **Remember password** is off by default.
-- **Search** with sort, date, production and duration filters, autocomplete and search history.
+- **Search** with sort, date, production and duration filters, autocomplete and search history. **Homemade** (the filter
+  or the word) leaves out videos made by channels and pornstars, which the site lists there too.
 - **Hold-to-preview**: long-press a thumbnail to play its muted clip on loop. One shared player handles all
   previews, with a 256 MB disk cache. The other modes are autoplay-on-scroll, off, and Wi-Fi only.
 - **No ads**: the app parses pages instead of showing them, so the site's banners, pop-unders and overlays never load.
@@ -141,9 +144,8 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
   with the installer's **Open** button or from **Settings → Apps → Pornhub → Open**; its icon then appears and stays.
   The same applies if you uninstall the helper app while PH Mobile is force-stopped.
 
-- **Some edits come from the site's JavaScript, not from captured traffic.** Renaming a playlist is captured.
-  Deleting a playlist, removing a video from a playlist or from Watch later, and removing a like (sending the like
-  again) follow what the site's own scripts do, so a site change shows up as an error message.
+- **A dislike can't be checked.** The site answers most ratings with an error page and takes them anyway. For a like the
+  app looks at your liked videos; a dislike shows up nowhere on the site, so the app sends it once and counts it as done.
 - **Cosmetic filtering is partial.** uBO scriptlets (`+js()`) and procedural cosmetic filters (`:has-text`, `:style`, …) need
   uBO's own runtime and are skipped. Network rules, exceptions and plain CSS rules are applied.
 - Thumbnails: the CDN serves JPEG XL to browsers that accept it. The app asks for WebP/JPEG instead, and this is
@@ -204,10 +206,12 @@ release from this page: uninstall that one first.
 1. Record new HAR captures (Firefox DevTools, logged in, with "Persist Logs" on) into `captures/`. This folder is git-ignored
    because HARs contain live session cookies.
 2. Look at the endpoints with `python3 -I tools/har_analyze.py --summary captures/*.har`. To dump one request with
-   its secrets redacted, use `--show=REGEX`.
+   its secrets redacted, use `--show=REGEX`. `--endpoints` lists every page and call of all captures in one table;
+   [docs/site-map.md](docs/site-map.md) ("Coverage") says which part of the app uses which.
 3. Add the new HAR's targets to `TARGETS` in `tools/make_fixtures.py`, then regenerate the fixtures with
    `python3 -I tools/make_fixtures.py extractor/src/test/resources/fixtures captures/*.har`.
-4. Run `./gradlew :extractor:test`. Each page type has its own parser in `extractor/src/main/kotlin/.../parser/`,
+4. Run `./gradlew :extractor:test`. `LiveSiteTest` checks the real site with your own session; it only runs when you
+   ask for it (see the comment at its top). Each page type has its own parser in `extractor/src/main/kotlin/.../parser/`,
    so a failing test points to the parser that needs fixing.
 
 ## F-Droid

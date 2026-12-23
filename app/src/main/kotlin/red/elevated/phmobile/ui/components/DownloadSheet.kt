@@ -27,7 +27,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,7 +55,6 @@ import kotlinx.coroutines.withContext
 fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val c = context.container
-    val scope = rememberCoroutineScope()
     var detail by remember { mutableStateOf<VideoDetail?>(null) }
     var streams by remember { mutableStateOf<List<StreamVariant>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -89,7 +87,7 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
         val d = detail ?: return
         val s = chosen ?: return
         c.downloads.enqueue(d, s, DownloadRepository.Options(s.height, style, metadata, tree))
-        scope.launch {
+        c.userAction {
             // Remember the choices as the new defaults.
             c.settings.setDownloadNameStyle(style); c.settings.setDownloadMetadata(metadata); c.settings.setDownloadDir(tree)
         }
@@ -98,7 +96,8 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+    ModalBottomSheet(onDismissRequest = onDismiss,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text("Download", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

@@ -79,32 +79,25 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
     var deleting by remember { mutableStateOf(false) }
 
     fun run(done: String, block: suspend () -> Unit, after: () -> Unit = {}) {
-        scope.launch {
+        c.userAction {
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onSuccess { c.playback.message(done); after() }
                 .onFailure { c.playback.message(errorMessage(it)) }
         }
     }
 
-    // Rows and "Play all" play through the loaded playlist in order (autoplay / Next follow it).
-    // Start with what is loaded, then fetch the remaining pages (max 10) and extend the queue.
+    // Rows and "Play all" play through the playlist in order (autoplay / Next follow it): start with what is loaded,
+    // then add the rest of the playlist, which the site gives in one answer.
     fun play(v: VideoSummary?, shuffle: Boolean) {
         val loaded = items.itemSnapshotList.items.let { if (shuffle) it.shuffled() else it }
         c.playback.playQueue(loaded, v, title)
-        if (shuffle) return // a shuffled queue keeps the loaded items only
+        if (items.loadState.append.endOfPaginationReached) return
         scope.launch {
-            runCatching {
-                withContext(Dispatchers.IO) {
-                    val all = mutableListOf<VideoSummary>()
-                    var page: Int? = 1
-                    while (page != null && page <= 10) {
-                        val p = c.api.playlistVideos(id, page)
-                        all += p.items
-                        page = p.nextPage
-                    }
-                    all.distinctBy { it.viewKey }
-                }
-            }.onSuccess { c.playback.extendQueue(title, it) }
+            runCatching { withContext(Dispatchers.IO) { c.api.playlistQueue(id) } }.onSuccess { all ->
+                // The loaded cards also know the uploader and the views.
+                val cards = loaded.associateBy { it.viewKey }
+                c.playback.extendQueue(title, if (shuffle) loaded + all.filter { it.viewKey !in cards }.shuffled() else all.map { cards[it.viewKey] ?: it })
+            }.onFailure { c.report(it) }
         }
     }
     val playFrom: (VideoSummary?) -> Unit = { v -> play(v, shuffle = false) }

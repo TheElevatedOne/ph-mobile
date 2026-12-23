@@ -22,7 +22,9 @@ object VideoPageParser {
 
     fun parse(doc: Document, html: String): VideoDetail {
         val idMatch = FLASHVARS.find(html) ?: throw ExtractorException.ParseFailure(PAGE, "var flashvars_<id>")
-        val flash = InlineJson.extract(html, FLASHVARS).obj()
+        // Clip pages assign the variable twice: first only `{nextVideo}`, then the player's real settings.
+        val flash = FLASHVARS.findAll(html).mapNotNull { InlineJson.extractAt(html, it).obj() }
+            .let { all -> all.firstOrNull { "mediaDefinitions" in it } ?: all.firstOrNull() }
             ?: throw ExtractorException.ParseFailure(PAGE, "flashvars JSON")
         val ratings = InlineJson.extract(html, RATINGS).obj()
         val show = InlineJson.extract(html, VIDEO_SHOW).obj()
@@ -40,7 +42,11 @@ object VideoPageParser {
         if (flash["video_unavailable"].bool() == true) throw ExtractorException.NotFound(doc.location())
 
         val id = idMatch.groupValues[1].toLong()
-        val viewKey = show?.get("vkey").str()
+        // On a clip's page the player links the full video; the clip's own key is in the page address.
+        val clipKey = listOf(doc.selectFirst("link[rel=canonical]")?.attr("href"), doc.location())
+            .firstNotNullOfOrNull { u -> u?.takeIf { "view_clip.php" in it }?.let { Text.queryParam(it, "viewkey") } }
+        val viewKey = clipKey
+            ?: show?.get("vkey").str()
             ?: ratings?.get("vkey").str()
             ?: Text.queryParam(flash["link_url"].str(), "viewkey")
             ?: throw ExtractorException.ParseFailure(PAGE, "viewkey")
@@ -53,7 +59,8 @@ object VideoPageParser {
         return VideoDetail(
             id = id,
             viewKey = viewKey,
-            title = Text.clean(doc.selectFirst("h1#videoTitle")?.text()) ?: flash["video_title"].str()
+            title = Text.clean(doc.selectFirst("h1#videoTitle")?.text())
+                ?: Text.clean(doc.selectFirst("h1.title")?.text()).takeIf { clipKey != null } ?: flash["video_title"].str()
                 ?: throw ExtractorException.ParseFailure(PAGE, "h1#videoTitle"),
             durationSeconds = flash["video_duration"].int(),
             views = Text.parseCount(doc.selectFirst(".ratingInfo .views .count")?.text()),
@@ -75,10 +82,13 @@ object VideoPageParser {
             isFavourite = ratings?.get("isFavourite").bool() ?: false,
             commentCount = doc.selectFirst("#cmtWrapper .cmtHeader h2 span")?.text()?.filter { it.isDigit() }?.toIntOrNull(),
             comments = parseComments(doc),
-            commentAddUrl = doc.selectFirst("form#mainCommentForm[action*=/comment/add]")?.attr("action")?.ifEmpty { null },
+            commentAddUrl = if (clipKey != null) null else doc.selectFirst("form#mainCommentForm[action*=/comment/add]")?.attr("action")?.ifEmpty { null },
+            fullVideo = if (clipKey == null) null else Text.queryParam(flash["link_url"].str(), "viewkey")
+                ?.let { LinkRef(flash["video_title"].str() ?: "Full video", "/view_video.php?viewkey=$it") },
             related = doc.selectFirst("#relatedVideosListing")?.let { VideoListParser.parseItems(it).first }.orEmpty(),
             recommended = doc.selectFirst("#recommendedVideosListing")?.let { VideoListParser.parseItems(it).first }.orEmpty(),
-            actionToken = ratings?.get("token").str(),
+            // A clip's page carries a token too, but for the site's clip calls, not the video ones.
+            actionToken = if (clipKey != null) null else ratings?.get("token").str(),
             uploaderAvatar = doc.selectFirst(".video-detailed-info .userAvatar img")?.attr("src")?.takeIf { it.startsWith("http") },
             subscription = SubscriptionParser.parse(doc.selectFirst(".video-detailed-info button[data-subscribe-url]")),
             progressiveSource = (flash["mediaDefinitions"] as? JsonArray)?.firstNotNullOfOrNull { el ->
@@ -97,7 +107,8 @@ object VideoPageParser {
         }
         // The mp4 entry is an indirection (`/video/get_media`) whose response was not captured: skip it.
         if (format == StreamFormat.MP4 && (o["remote"].bool() == true || url.contains("/video/get_media"))) return@mapNotNull null
-        val height = o["height"].int() ?: o["quality"].int() ?: return@mapNotNull null
+        // Clips say height 1, width 0.56 (only the shape); their `quality` is the real height.
+        val height = o["height"].int()?.takeIf { it > 1 } ?: o["quality"].int() ?: return@mapNotNull null
         StreamVariant(format, height, o["width"].int(), url, o["defaultQuality"].bool() ?: false)
     }.sortedByDescending { it.height }
 

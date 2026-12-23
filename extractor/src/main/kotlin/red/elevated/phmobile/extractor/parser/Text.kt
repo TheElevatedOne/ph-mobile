@@ -51,8 +51,10 @@ internal object InlineJson {
      * Finds `<marker>` followed by `=` or `:` and returns the balanced JSON object/array that follows,
      * honouring string literals. Null if the marker is absent.
      */
-    fun extract(source: String, marker: Regex): JsonElement? {
-        val m = marker.find(source) ?: return null
+    fun extract(source: String, marker: Regex): JsonElement? = marker.find(source)?.let { extractAt(source, it) }
+
+    /** Like [extract], for one particular match of the marker. */
+    fun extractAt(source: String, m: MatchResult): JsonElement? {
         var i = m.range.last + 1
         while (i < source.length && source[i] != '{' && source[i] != '[') {
             if (!source[i].isWhitespace() && source[i] != '=' && source[i] != ':') return null

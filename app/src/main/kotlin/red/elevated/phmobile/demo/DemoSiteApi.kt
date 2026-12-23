@@ -85,8 +85,13 @@ class DemoSiteApi(private val context: android.content.Context) : SiteApi {
     override suspend fun setPlaylistFavourite(playlistId: Long, favourite: Boolean) = slow().let { true }
     override suspend fun ratePlaylist(playlistId: Long, like: Boolean) = slow().let { true }
     override suspend fun recommended(page: Int) = slow().let { page(2, page) }
-    override suspend fun channels(page: Int) = Page(
-        (0 until 24).map { ChannelSummary("${channels[it % channels.size]} ${it + 1}", "/channels/demo$it", thumb(it), (page - 1) * 24 + it + 1) },
+    override suspend fun channels(page: Int, sort: red.elevated.phmobile.extractor.model.ChannelListSort, letter: Char) = Page(
+        (0 until 24).map {
+            val byName = sort == red.elevated.phmobile.extractor.model.ChannelListSort.NAME
+            val i = it + sort.ordinal * 5 + if (byName) letter.code else 0
+            ChannelSummary(if (byName) "${if (letter == '#') "1" else letter.uppercase()} ${channels[i % channels.size]}" else "${channels[i % channels.size]} ${it + 1}",
+                "/channels/demo$it", thumb(i), if (byName) null else (page - 1) * 24 + it + 1)
+        },
         page, if (page < 3) page + 1 else null,
     )
     override suspend fun browse(filters: BrowseFilters, page: Int) =
@@ -101,21 +106,25 @@ class DemoSiteApi(private val context: android.content.Context) : SiteApi {
     )
     override suspend fun categories() = listOf("Category A", "Category B", "Category C", "Category D", "Category E", "Category F", "Category G", "Category H", "Category I", "Category J")
         .mapIndexed { i, n -> Category(i, n, "/video?c=$i", thumb(i + 3), 1000L + i * 12345) }
-    override suspend fun performers(page: Int) = Page(
+    override suspend fun performers(page: Int, filters: red.elevated.phmobile.extractor.model.PerformerFilters) = Page(
         (0 until 24).map { Performer("${models[it % models.size]} ${(page - 1) * 24 + it + 1}", "/model/demo$it", thumb(it + 5), it + 1, "${40 + it} Videos", "${it + 1}.2M Views", it % 3 == 0) },
         page, if (page < 3) page + 1 else null,
     )
     override suspend fun performerVideos(performerPath: String, page: Int) = page(performerPath.length + 5, page)
     override suspend fun performer(performerPath: String, page: Int, sort: ChannelSort) =
         Channel("Model Four", performerPath, 2, false, page(performerPath.length + 5, page), null, Subscription(2, false, "/x", "/y"),
-            avatarUrl = thumb(5), coverUrl = thumb(10), subscriberCount = 1_334_022, videoViews = 1_842_945_865)
+            avatarUrl = thumb(5), coverUrl = thumb(10), subscriberCount = 1_334_022, videoViews = 1_842_945_865, userId = 2,
+            about = "Sample profile text.", facts = listOf("Gender: Female", "Career Start: 2019"),
+            sections = if (performerPath.startsWith("/users/")) setOf("/videos/recent", "/playlists", "/photos", "/subscriptions", "/stream")
+            else setOf("/videos/upload", "/clips", "/playlists", "/gifs", "/photos", "/stream", "/achievements"))
     override suspend fun channel(channelPath: String, sort: ChannelSort, page: Int) =
         Channel("Demo Studio", channelPath, 1, false, page(sort.ordinal + 7, page), null, Subscription(1, false, "/x", "/y"),
             avatarUrl = thumb(3), coverUrl = thumb(8), subscriberCount = 426_470, videoViews = 602_206_754)
 
     override suspend fun video(viewKey: String): VideoDetail {
         delay(400)
-        val n = viewKey.removePrefix("demo").toIntOrNull() ?: 0
+        val clip = red.elevated.phmobile.extractor.model.isClipKey(viewKey)
+        val n = if (clip) 4 else viewKey.removePrefix("demo").toIntOrNull() ?: 0
         val s = video(n)
         val vertical = n % 5 == 4
         return VideoDetail(
@@ -136,6 +145,7 @@ class DemoSiteApi(private val context: android.content.Context) : SiteApi {
             ),
             related = (1..10).map { video(n + it, 3) }, recommended = emptyList(),
             actionToken = "demo", uploaderAvatar = thumb(n + 7), subscription = Subscription(1, n % 2 == 0, "/x", "/y"),
+            fullVideo = if (clip) LinkRef(s.title, "/view_video.php?viewkey=demo$n") else null,
         )
     }
 
@@ -158,6 +168,13 @@ class DemoSiteApi(private val context: android.content.Context) : SiteApi {
         red.elevated.phmobile.extractor.model.Achievement("The Squire", "Upload 10 videos", "40%"),
     )
     override suspend fun userPlaylists(profilePath: String) = playlists("demo")
+    override suspend fun profileClips(profilePath: String, page: Int) = Page((0 until 8).map { video(it, 34).copy(viewKey = "p000000${it}a", title = "Clip ${it + 1} of a sample video") }, 1, null)
+    override suspend fun profileAlbums(profilePath: String, page: Int) = albums(null, red.elevated.phmobile.extractor.model.AlbumSort.FEATURED, page)
+    override suspend fun recentlyWatched(username: String, page: Int) = page(35, page)
+    override suspend fun uploaderShorts(userId: Long, channel: Boolean) = slow().let { (0 until 9).map { i -> shortItem(i).let { VideoSummary(null, it.viewKey, it.title, it.posterUrl, null, 20 + i, null, null) } } }
+    override suspend fun playlistQueue(playlistId: Long) = (0 until 33).map { video(it, 30 + playlistId.toInt()) }
+    override suspend fun shortComments(short: red.elevated.phmobile.extractor.model.Short, popular: Boolean) = comments(video("demo1"), popular)
+    override suspend fun short(viewKey: String) = slow().let { shortItem(viewKey.removePrefix("short").toIntOrNull() ?: 0) }
     override suspend fun userSubscriptions(profilePath: String, kind: red.elevated.phmobile.extractor.model.SubscriptionKind) =
         (1..6).map { red.elevated.phmobile.extractor.model.ProfileCard("${kind.label} $it", if (kind == red.elevated.phmobile.extractor.model.SubscriptionKind.CHANNELS) "/channels/demo-$it" else "/model/demo-$it", thumb(it)) }
     override suspend fun postComment(video: VideoDetail, text: String, replyTo: red.elevated.phmobile.extractor.model.Comment?) =

@@ -198,7 +198,7 @@ count `.videoCount var`. Separate segment pages exist: `/gayporn`, `/lesbian`, `
 |---|---|---|---|---|
 | Favourite toggle | `POST /video/favourite` (`Content-Type: application/json`) | `{"toggle":"0"|"1","id":<videoId>,"token":"<t>"}` — `toggle` is the **wanted** state (`1` → add, `0` → remove; video-show-mobile.js sends `isFavourite ? "0" : "1"`) | `{"action":"add"|"remove","success":"true",…}`: `action` is the button's NEXT action, so `remove` = now a favourite | ✔ |
 | Watch later | `POST /api/v2/playlist/video_add_watchlater` (JSON) | `{"vid":"<videoId>","vtype":1,"token":"<t>"}` | `{"video_count":N,"toaster":{…}}` | ✔ |
-| Rate | `POST /api/v1/video/rate?token=<t>` (JSON) | `{"id":…,"vkey":…,"current":<count>,"value":1|0,"token":…}` | `{"id":…,"value":"<vote>|<likes>|<dislikes>","msg":"Thanks!"}` (429 when rated too fast) | ✔ |
+| Rate | `POST /api/v1/video/rate?token=<t>` (JSON) | `{"id":…,"vkey":…,"current":<count>,"value":1|0,"token":…}` | `{"id":…,"value":"<vote>|<likes>|<dislikes>","msg":"Thanks!"}` . Nearly every rating is answered 429 with the "Down for Maintenance" page, in a browser too, but is **taken anyway**: the video is among the liked ones afterwards (checked live). So after a 429 the app looks there; a dislike shows nowhere (`userVotedVideoDetail` stays `-1` on every page) and counts as sent | ✔ |
 | Subscribe channel | `POST /channel/subscribe_add_json?id=<id>&token=<t>` / `subscribe_remove_json` | empty | `{"success":"PASS","message":…}` | ✔ |
 | List favourites | `GET /users/<username>/videos/favorites` | | HTML, `#moreData` | ✔ |
 | List own playlists | `GET /users/<u>/playlists` | | HTML: `ul.user-playlist[id]` sections except `#playListHeaderSection`; item `li[id^=playlist_]`, title `.thumbnail-info-wrapper .title a`, count `.playlist-videos .number span`, `#privatePlaylistSection` = private | ✔ |
@@ -272,9 +272,15 @@ From the site's `filters_core.js` (`_appendLegacyCategories`, `_appendExcluded`,
 
 ## 8. Other observed endpoints (not used)
 
-`/front/menu_all_cached` (header menu HTML), `/_xa/ads_batch` (ads), `i.pornhub.com/_i` (analytics),
-`/api/v1/video/category_tracker`, `/api/v1/check/has_forbidden_words`, `/getvideocountresultfilters`,
-`/api/v1/stream/*`, `/api/v1/chat/*`, `/notifications`, `/settings`, `/pornhubx/init-purchase-flow-data`.
+* Ads, analytics, chrome: `/_xa/*`, `/_xd/*`, `i.pornhub.com/_i`, `/interstitial`, `/front/menu_all_cached` (header menu),
+  `/api/v1/video/category_tracker`, `/utils/reportTimeWatched`, `/shorties/analyticsData`, `/svvt/*`, cookie consent.
+* Account and community pages the app doesn't cover: `/settings`, `/user/edit`, `/notifications`, `/api/v1/stream/*`,
+  `/chat/*`, `/api/v1/chat/*`, `/user/discover`, `/user/search`, `/user/hover`, `/community`, `/contest_hub`, `/myclips`,
+  `/notInterested/manage`, `/comment/users_lookup` (names for `@` in a comment), model sign-up, Premium purchase.
+* Counts that add nothing: `/getvideocountresultfilters` (a bare number, 20000 in every capture),
+  `/api/v1/playlist/count`, `/api/v1/comment/count` (the pages already say it).
+* Like and favourite of a **clip** (`WIDGET_RATINGS_LIKE_FAV` with `controller: "compilations"`): the calls are in the page,
+  their answers were never captured, so the app doesn't offer them.
 
 ## 9. 18+ disclaimer
 
@@ -299,11 +305,9 @@ watch-later JSON endpoint.
 
 ## 11. Still missing
 
-1. Favourites/liked pagination: the account had too few items for a second page.
-2. Shorts feed pages after the first (`/shorties/get`): the first 10 are in the page (`JSON_SHORTIES`), and the
-   2026-12-16 capture didn't scroll further. `POST /shorties/getVideo {token, vkey}` (one Short by key) and
-   `POST /shorties/userProfile {id, type, token}` are captured but not used.
-3. Delete links for the user's older comments: only comments posted in the app's session carry one.
+1. Favourites/liked pagination: the account still has too few items for a second page.
+2. Delete links for the user's older comments: only comments posted in the app's session carry one.
+3. Answers to like / favourite of a clip, and what the site shows after a dislike (nothing found so far).
 
 Answered by the 2026-12-16 captures: wrong password → `{"success":"0","message":"Invalid credentials."}` (the
 account has no 2FA, so there is no 2FA response); GIF favourite `POST /api/v1/gif/<id>/favourite?token=` form
@@ -319,6 +323,7 @@ has them).
 | Reply | the comment's Reply button `onclick="reply('/api/v1/comment/add?…&parent=<uuid>&…')"`, same body | `PASS` with `"id":0` and empty links |
 | Vote | `POST <button.thumbsUp[data-ratingurl]>` JSON `{"current"?,"type":"Video","value":1\|0,"itemId":"<videoId>","token"}`; the same vote again takes it back | `{"success":1,"value":"<vote>\|<up>\|<down>"}` |
 | Delete own | `DELETE <deleteLink>` JSON `{"type":"Video"}` | `{"success":1}` |
+| All comments | `POST /comment/show?id=<videoId>&popular=0\|1&what=video` (XHR) | HTML with **all** comments; the video page itself holds only the first dozen. The mobile `/comment/get_comments?page=1` answers the same list, further pages only repeat it |
 
 ### Profiles (13-model-pages-and-channel-pages.har, 14-other-user-pages.har)
 
@@ -331,18 +336,34 @@ has them).
   `/pornstar_subscriptions` / `/channel_subscriptions` (`ul#moreData` cards); pornstars → `/videos/upload`,
   `/gifs/video` (`ul#moreData.gifs`), `/stream` (`section.feedItemSection`: `.feedInfo` line + videos or people);
   models → `/gifs` (`ul#fromVideosGifsSection`), `/stream`, `/achievements` (`ul.achievementsUl`, CSS-sprite badges).
-* Not used: pornstar clips (`/clips` → `view_clip.php?viewkey=p…`, a clip page that was never captured), model and
-  user photo pages (the captured ones had no albums), user stream and achievements (not captured).
+* A profile links exactly the pages it has, so the app's tabs follow those links (`Channel.sections`): `/videos`,
+  `/videos/upload`, `/clips`, `/playlists`, `/gifs`, `/photos`, `/stream`, `/achievements`, users also `/videos/recent`.
+* Clips `/clips`: `li.profileBoxClip` / `.verticalVideoBox` → `/view_clip.php?viewkey=p<hex>` (length in `.time` or
+  `var.duration`). The clip page is a video page with its own `flashvars_` (HLS only; an earlier `flashvars_` script holds
+  just `nextVideo`), `link_url` + `video_title` = the full video. Its actions belong to another controller (§8).
+* Photos `/photos/public` (the plain `/photos` page mixes public, private and favourite albums): album cards as in §12;
+  a pornstar without albums answers 404. `/users/<name>/videos/recent[?page=N]` = watch history, also of other users.
+* Shorts of an uploader: `POST /shorties/userProfile {id, type: "Mpp"|"Cpp", token}` → `{videoList:[{title, imageUrl, link,
+  duration, vkey}], subscribersNumber, videoCount, …}`. `id` = the profile's `data-user-id`, or the `data-id` of the
+  subscribe button on model and user pages; channels are `Cpp`.
 * Shorts uploader subscribe: `POST /shorties/userSubscribeAdd|userSubscribeRemove?id=<entityId>&token=`
-  (X-Request-Token, JSON accept) → `{"success":"PASS",…}`; the item's `isSubscribed` gives the state.
+  (X-Request-Token, JSON accept) → `{"success":"PASS",…}`; the item's `isSubscribed` gives the state. Items with
+  `entityType: "Cpp"` belong to a channel: `channelSubscribeAdd|channelSubscribeRemove`.
 
 ### Straight / Gay / Sapphic / Trans per section
 
-Straight and gay have every section (gay photos: `/albums/gay`, the gay menu's own link, not captured;
-`/gay/albums` → 404). The listing filter's categories come from `<prefix>/video`. Sapphic has no Shorts, photos or GIFs
-of its own. Trans has only its home page (paged `/transgender?page=N`) and `/transgender/playlists`; its other
-sections are the straight ones (no trans pornstar or category lists). The app loads the straight section in those
-cases and says so above the page (`Segment.supports`, `SegmentNotice`).
+Checked live on 2026-12-23. The app loads the straight section where a part has none and says so above the page
+(`Segment.supports`, `SegmentNotice`). The listing filter's categories come from `<prefix>/video`.
+
+| | Straight | Gay | Sapphic | Trans |
+|---|---|---|---|---|
+| Home | `/` | `/gayporn` | `/lesbian` | `/transgender?page=N` |
+| Videos, search, recommended, pornstars, categories, channels | `/…` | `/gay/…` | `/lesbian/…` | – |
+| Playlists | `/playlists` | `/gay/playlists` | `/lesbian/playlists` | `/transgender/playlists` |
+| GIFs | `/gifs` | `/gay/gifs` | `/lesbian/gifs` | `/transgender/gifs?page=N` (no sorting; its own "next" link wrongly leads to `/gifs`) |
+| GIF search | `/gifs/search` | `/gay/gifs/search` | `/lesbian/gifs/search` | `/transgender/gifs/search` |
+| Photos (browse, `?o=`, `?search=`) | `/albums/female-straight…` | `/albums/gay` (`/gay/albums` is a 404) | `/albums/female-lesbian` | `/albums/female-straight-transgender` |
+| Shorts | `/shorties` | `/gay/shorties` | – | a category: `/shorties/incategories/Transgender` (linked from the home page), feed `/shorties/tag/Transgender?type=category` |
 
 ## 12. GIFs, photos and Shorts
 
@@ -360,7 +381,7 @@ site-set `platform` cookie, so everything else stays on `platform=pc`.
 |---|---|---|
 | GIF list | `GET /gifs[?o=mv\|tr][&page=N]` | `ul.gifs > li#gif<id> > a[href=/gif/<id>]`, clip URLs on `[data-mp4][data-webm][data-jpg]`; pages are `li.page_number` links (no `page_next`) |
 | GIF search | `GET /gifs/search?search=<q>` | same list (`#gifsSearchResults`) |
-| GIF page | `GET /gif/<id>` | `.js-mainGif[data-mp4]`, `section.userContentInfo` (views, `#js-votePercent`, `.fromVideo` source link + `.tstamp`, `a.tagItem`, `.tagDetails` creator), `#relatedBlock a.gifItem`, `var GIF_VIEW = {favUrl, isFav, …}` |
+| GIF page | `GET /gif/<id>` | `.js-mainGif[data-mp4]`, `section.userContentInfo` (views, `#js-votePercent`, `.fromVideo` source link + `.tstamp`, `a.tagItem`, `.tagDetails` creator), `#relatedBlock a.gifItem` (empty on current pages: `#thumbSliderWrapper a.gifItem` has the related ones), `var GIF_VIEW = {favUrl, isFav, …}` |
 | GIF rate | `POST <data-vote-url>` form `value=1\|0&current=<that button's data-current>` | `{"success":1,"value":"<vote>\|<likes>\|<dislikes>"}` |
 | GIF favourite | `POST GIF_VIEW.favUrl` form `toggle=1\|0` (from the script; not captured) | answer's `toggle` = new state |
 | Album directory | `GET /albums`, sorts `/albums/female-straight?o=mr\|mv\|tr` | `li#albumphoto<id>` (mobile: `img`, `a.albumInfoTitle`, `.photos`, `.rating`; desktop: `[data-bkg]`, `.title-album`, …) |
@@ -372,13 +393,12 @@ site-set `platform` cookie, so everything else stays on `platform=pc`.
 | Favourite photos | `GET /users/<name>/photos/favorites` | `ul.albumList` photo tiles |
 | Shorts token | `GET /shorties`: `#shorties[data-token]`, `ddSeed = N`, `ddOffset = N`; renew with `POST /shorties/token` → `{token}` (on 403) | |
 | Shorts first batch | in the `/shorties` page: `JSON_SHORTIES = insertAfterNthPosition([…10 items…], …)`; the app shows these first | same items as the feed |
-| Shorts feed | `GET /shorties/get?token&offset&orientation=straight&seed`, headers `Accept`/`Content-Type: application/json`, `X-Request-Token: <token>` | `{seed, offset, videos:[…]}` (body never captured; shape from the script) |
+| Shorts feed | `GET /shorties/get?token&offset&orientation=straight&seed`, headers `Accept`/`Content-Type: application/json`, `X-Request-Token: <token>` | `{seed, offset, videos:[…5 items…]}`. `offset` moves only with every second batch (10, 10, 20, 20, 30) while the items keep changing, so an unchanged offset is not the end |
+| One Short | `POST /shorties/getVideo {token, vkey}` (JSON) | the item itself |
+| Comments of a Short | as for videos, `what=video` | |
 | Shorts tag feed | `GET /shorties/tag/<slug>?orientation&offset&type=category\|tag&token&seed` | `{seed, offset, totalCount, shortiesWatchPageData:[…]}`; items: `videoId, vkey, videoTitle, likeNumber, dislikeNumber, isFavorite, userVoteDetail, mediaDefinitions[{format:hls, height, width, videoUrl, defaultQuality}], name, profileUrl, avatar, pillsData[{name, slug, type}], type` (`ad` items skipped) |
 | Shorts rate | `POST /shorties/rate?value=1\|0&current&vkey&token`, `X-SVVT: 1`; the same value again undoes it (captured: like, unlike, dislike, undislike) | |
 | Shorts favourite | `POST /shorties/favourite` multipart `toggle=1\|0, vkey, token`, `X-SVVT: 1` | |
-
-Not used: `/shorties/userProfile`, `/shorties/userSubscribeAdd|Remove`, `/shorties/analyticsData`, `/svvt/add`
-(view counters), comments on Shorts.
 
 **Shorts search.** The Shorts script has no text search; the only lookups are tag feeds. The app turns typed text
 into a slug and asks `/shorties/tag/<slug>?type=tag`, then `type=category` if that is empty (a 404 there is an
@@ -394,19 +414,16 @@ excluded categories' numeric ids joined with `-` (e.g. `13-35` = Blowjob 13, Ana
 **Mobile list markup.** With `platform=mobile` (marker header, see §12) the public lists use
 `ul.videoList > li[data-video-vkey]` with `img.videoThumb` at `rs:fit:480:270` (desktop: 320×180). The page's main
 list is the `ul.videoList` with the most direct items (others are carousels: `.scrollable`,
-`.modelShorties__recent__videos`). Title `.title a`, preview `a[data-webm]`, duration `.duration .time`, views
-`.views` ("3.3K Views"), uploader `.videoUploaderBlock a.uploaderLink` (`.verified-icon`). Pagination: `link[rel=next]`.
+`.modelShorties__recent__videos`). Title `.title a`, preview `a[data-webm]`, duration `.duration .time` (`.duration` also holds the
+language badge), views `.views` ("3.3K Views") or `.videoViews`, uploader `.videoUploaderBlock a.uploaderLink` (`.verified-icon`
+or `.ph-icon-badge-verified`). Pagination: `link[rel=next]`, on `/subscriptions` only `div.page_next a`.
 Used for home, browse, category, search and performer videos (`MobileVideoListParser`), with the desktop page as a
 fallback. `/recommended` in mobile markup returned a captcha page, so it stays desktop. Mobile items carry no avatars.
 
-**Segments** (captured in `www.pornhub.com-types.har`). Only the URL changes; no cookie or API call:
+**Segments.** Only the URL changes, no cookie or API call; the table is in §11.
 
-| | home | sections | Shorts | photos |
-|---|---|---|---|---|
-| Straight | `/` | `/…` | `/shorties`, `orientation=straight` | yes |
-| Gay | `/gayporn` | `/gay/…` (video, video/search, recommended, pornstars, categories, channels, gifs, playlists) | `/gay/shorties`, `orientation=gay` | `/gay/albums` → 404 |
-| Sapphic | `/lesbian` | `/lesbian/…` | no link on the site | not checked |
-| Trans | `/transgender` | default site; own `/transgender/playlists` | `/shorties/incategories/Transgender` linked, not used yet | default |
+**Homemade.** `p=homemade` (listing and search) also lists videos of channels and pornstars; the app drops those by the
+uploader's link (`/channels/…`, `/pornstar/…`).
 
 The Shorts script decides the orientation as `location.href.includes("gay") ? "gay" : "straight"`
 (`shorties-mobile-base-external-link.min.js`, `getUrl` / `fetchTagFeed`).
@@ -417,11 +434,44 @@ The Shorts script decides the orientation as `location.href.includes("gay") ? "g
 |---|---|---|
 | Directory | `GET /playlists[?o=mv\|mr\|tr][&t=t\|w\|m\|a][&page=N]` (period with `o=mv` or `o=tr`, all segments; captured 2026-12-16); segments `/gay/playlists`, `/lesbian/playlists`, `/transgender/playlists` | cards `div.playlistWrapperUpdated` |
 | Count | `GET /api/v1/playlist/count[?t=…\|segment=gay\|lesbian\|transgender]` (X-Requested-With) | `{count}` |
-| One playlist | `GET /playlist/<id>` (first chunk; `var lazyloadUrl`, `"video_count"`), `GET /playlist/viewChunked?id&token&page` (the site's lazy load; only the mobile answer was captured), `GET /api/v2/playlist/<id>/videos?token` (the whole playlist; the app's page 2) | HTML / `{pagination, videos}` |
-| Favourite | `POST /api/v1/playlist/favourite_add` JSON `{pid, token}` | `{success, toaster}` |
-| Unfavourite | `DELETE /api/v1/playlist/<id>/favourite_remove?token=…` JSON `{pid, token}` | `{success, toaster}` |
+| One playlist | `GET /playlist/<id>` (first chunk; `var lazyloadUrl`, `"video_count"`), `GET /playlist/viewChunked?id&token&page` (the site's lazy load and the app's page 2 onwards: page 1 shows 36, each chunk 40 cards, an empty one is the end), `GET /api/v2/playlist/<id>/videos?token` (the whole playlist in one answer, without uploaders or views; the app's play queue) | HTML / `{pagination, videos}` |
+| Favourite | `POST /api/v1/playlist/favourite_add` JSON `{pid, token}`, `pid` a **number** (a string → 400 "Wrong data format") | `{success, toaster}` |
+| Unfavourite | `DELETE /api/v1/playlist/<id>/favourite_remove?token=…` JSON `{pid, token}`. For a playlist that is no favourite the site has taken **another** one off the list, and its page doesn't say whether it is one: the app reads the favourites first | `{success, toaster}` |
 | Rate | `POST /api/v1/playlist/rate` JSON `{pid, token, value}` (true = like) | `{id, value}` |
 | User's favourites | `GET /users/<u>/playlists/favorites` | same cards |
 
 The token is the one in the page's `playlistFavouriteRemoveUrl`. The monthly period wasn't captured, so the app
 offers today / this week / all time.
+
+**Directories** (live, 2026-12-23): pornstars `/pornstars?performerType=pornstar|amateur&gender=female|male|m2f|f2m&o=t|mv|ms|nv|a`;
+channels `/channels?o=rk|tr|mr` (`#filterChannelsSection`) and `?o=al&l=a…z|number` (`#alphabeticChannelSection`, one letter
+at a time). A plain `/channels` ends after its first 36.
+
+## 14. Coverage (2026-12-23)
+
+`python3 -I tools/har_analyze.py --endpoints *.har captures/*.har` lists every page and call in the captures. All of them are
+either used by the app (below) or named in §8. "Live" = checked against the real site with `LiveSiteTest` (run by hand, see
+its header): **R** read, **W** changed and undone again, – only against captured answers.
+
+| Page or call | `SiteApi` | Screen | Live |
+|---|---|---|---|
+| `/`, `/gayporn`, `/lesbian`, `/transgender`, `/recommended`, `/subscriptions` | `home`, `recommended`, `subscriptionFeed` | Home, Subscriptions | R |
+| `/video`, `/video?c=`, `/video/incategories/…`, `/categories` | `browse`, `categoryVideos`, `categories`, `filterCategories` | Home chips, Explore, category filter | R |
+| `/video/search`, `/api/v1/video/search_autocomplete` | `search`, `suggestions` | Search | R |
+| `/pornstars`, `/channels` with their filters | `performers`, `channels` | Explore | R |
+| `/pornstar/…`, `/model/…`, `/channels/…`, `/users/…` and their pages | `performer`, `channel`, `performerVideos`, `profile*`, `userPlaylists`, `userSubscriptions` | Profile and its tabs | R |
+| `/users/<name>/videos/recent` | `recentlyWatched` | History → On the site, a user's Watched tab | R |
+| `/shorties/userProfile`, `/shorties/getVideo` | `uploaderShorts`, `short` | Shorts tab, Short links | R |
+| `/view_video.php`, `/view_clip.php`, `/video/get_media` | `video`, `progressiveStreams` | Player, downloads | R |
+| `/comment/show`, comment `add` / `rate` / `delete` | `comments`, `shortComments`, `postComment`, `rateComment`, `deleteComment` | Comments of videos and Shorts | R, writing – |
+| `/api/v1/video/rate`, `/likedvideos`, `/likedvideos/delete` | `rate`, `likedVideos`, `removeLike` | Player, Liked videos | W (dislike –) |
+| `/video/favourite`, `/users/<name>/videos/favorites` | `setFavourite`, `favorites` | Player, Favourites | W |
+| Watch later list, `video_add_watchlater`, `video_remove_watchlater` | `watchLaterVideos`, `addToWatchLater`, `removeFromWatchLater` | Watch later | W |
+| subscribe / unsubscribe: channel, pornstar, model or user, uploader of a Short | `setSubscribed`, `setShortUploaderSubscribed` | Player, profiles, Shorts | W |
+| own playlists: create, rename, add, remove, delete | `playlists`, `createPlaylist`, `renamePlaylist`, `addToPlaylist`, `removeFromPlaylist`, `deletePlaylist` | Playlists | W |
+| `/playlist/<id>`, `viewChunked`, `/api/v2/playlist/<id>/videos` | `playlistVideos`, `playlistQueue` | Playlist, play queue | R |
+| `/playlists`, favourite, rate, favourites | `publicPlaylists`, `setPlaylistFavourite`, `favouritePlaylists`, `ratePlaylist` | Explore, Playlist | W (rating –) |
+| `/gifs`, `/gifs/search`, `/gif/<id>`, rate, favourite | `gifs`, `searchGifs`, `gif`, `rateGif`, `setGifFavourite` | GIFs | W (rating –) |
+| `/albums/…`, `/album/<id>`, `/photo/<id>`, rate, favourite, favourites | `albums`, `album`, `photo`, `ratePhoto`, `setPhotoFavourite`, `favouritePhotos` | Photos | W (rating –) |
+| `/shorties`, `/shorties/get`, `/shorties/tag/…`, rate, favourite | `shorts`, `shortsByTag`, `rateShort`, `setShortFavourite` | Shorts | W |
+| `/front/authenticate`, `/user/logout` | `login`, `logout` | Sign-in | – |

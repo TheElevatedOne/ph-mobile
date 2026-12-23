@@ -99,8 +99,19 @@ object ChannelParser {
             videoViews = stat(doc, "video views"),
             about = about(doc, name),
             facts = doc.select(".infoPiece").mapNotNull { Text.clean(it.text())?.takeIf { t -> ':' in t && t.length < 120 } }.distinct(),
+            sections = sections(doc, path.substringBefore("/videos").substringBefore('?')),
+            // A pornstar's subscribe button has a pornstar id, so the user id comes from elsewhere on the page.
+            userId = doc.selectFirst("[data-user-id]")?.attr("data-user-id")?.toLongOrNull()
+                ?: btn?.attr("data-id")?.toLongOrNull()?.takeIf { path.startsWith("/model/") || path.startsWith("/users/") },
         )
     }
+
+    /** Sub-pages of this profile the page links to: "/gifs", "/photos", "/videos/upload"… */
+    private fun sections(doc: Document, root: String): Set<String> =
+        doc.select("a[href]").mapNotNullTo(LinkedHashSet()) { a ->
+            val href = a.attr("href").substringAfter("pornhub.com")
+            href.takeIf { it.startsWith("$root/", ignoreCase = true) }?.drop(root.length)?.substringBefore('?')?.substringBefore('#')?.trimEnd('/')?.ifEmpty { null }
+        }
 
     /** `.aboutMeSection` starts with an "About <name>" heading; channels have `.cdescriptions`. Links are left as text. */
     private fun about(doc: Document, name: String): String? {

@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """HAR analyser for the site-map. Stdlib only. Run with: python3 -I tools/har_analyze.py captures/*.har
 
+Modes (first argument): none = summary per HAR, --pages, --list, --show=REGEX (one or more entries in full), and
+--endpoints: one table over all given HARs of the site's own pages and calls (method, path with names and ids replaced,
+query keys, status codes, HARs), to compare with the "Coverage" section of docs/site-map.md.
+
 Never prints cookie/token values: header values for sensitive names are replaced by <redacted>,
 and query/form values for sensitive keys are masked.
 """
-import json, re, sys, urllib.parse
+import json, mmap, os, re, sys, urllib.parse
 from collections import OrderedDict
 
 SENSITIVE_HDR = {"cookie", "set-cookie", "authorization", "x-csrf-token", "x-xsrf-token"}
@@ -34,8 +38,44 @@ def load(path):
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+# One entry of a HAR: its request line, then the first status after it. Read straight from the file (they are large).
+ENTRY_RX = re.compile(rb'"method"\s*:\s*"(\w+)"\s*,\s*"url"\s*:\s*"([^"]*)"|"status"\s*:\s*(\d+)')
+STATIC_RX = re.compile(r"\.(js|css|png|jpe?g|gif|webp|svg|ico|woff2?|ttf|mp4|m3u8|ts|txt|map|vtt)$", re.I)
+
+def endpoint(url):
+    """(path with names and ids replaced, query keys) of a page or call of the site itself, else None."""
+    p = urllib.parse.urlsplit(url)
+    if not re.search(r"(^|\.)pornhub\.com$", p.netloc) or STATIC_RX.search(p.path):
+        return None
+    path = re.sub(r"^/(users|model|pornstar|channels)/(?!search)[^/]+", r"/\1/<name>", p.path)
+    path = re.sub(r"^/shorties/tag/.+", "/shorties/tag/<tag>", path)
+    path = re.sub(r"^/shorties/(?=\w*\d)[0-9a-z]{10,}$", "/shorties/<vkey>", path)
+    path = re.sub(r"/\d{3,}(?=/|$)", "/<id>", path)
+    keys = sorted({k for k, _ in urllib.parse.parse_qsl(p.query, keep_blank_values=True)})
+    return path, "&".join(keys)
+
+def endpoints(paths):
+    rows = {}
+    for path in paths:
+        with open(path, "rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as m:
+            row = None
+            for e in ENTRY_RX.finditer(m):
+                if e.group(1):
+                    ep = endpoint(e.group(2).decode("utf-8", "replace").replace("\\/", "/"))
+                    row = ep and rows.setdefault((ep[0], e.group(1).decode(), ep[1]), {"n": 0, "status": set(), "hars": set()})
+                    if row:
+                        row["n"] += 1
+                        row["hars"].add(os.path.basename(path).removesuffix(".har").removeprefix("www.pornhub.com").strip("-") or "www.pornhub.com")
+                elif row:
+                    row["status"].add(int(e.group(3)))
+                    row = None
+    for (path, method, keys), r in sorted(rows.items()):
+        print(f"{method:6} {','.join(map(str, sorted(r['status']))):9} {r['n']:4}x {path}{'?' + keys if keys else ''}  [{', '.join(sorted(r['hars']))[:80]}]")
+
 def main():
     args = sys.argv[1:]
+    if args and args[0] == "--endpoints":
+        return endpoints(args[1:])
     mode = "summary"
     if args and args[0].startswith("--"):
         mode, args = args[0][2:], args[1:]

@@ -66,7 +66,7 @@ internal fun PrivacyPage(settings: Settings) {
     var setting by remember { mutableStateOf<AppLock.Kind?>(null) }
     var confirmCurrent by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-    PageLabel("App lock")
+    Label("App lock")
     Text(
         if (cfg == null) "Off. Lock the app with a PIN or password; fingerprint or face unlock can sit on top of it."
         else "On (${if (cfg.kind == AppLock.Kind.PIN) "PIN" else "password"}).",
@@ -87,7 +87,7 @@ internal fun PrivacyPage(settings: Settings) {
             if (bioOk) "Asked first; \"Use ${if (cfg.kind == AppLock.Kind.PIN) "PIN" else "password"}\" goes back to the ${if (cfg.kind == AppLock.Kind.PIN) "PIN pad" else "password"}."
             else "Not set up on this phone (add a fingerprint or face in the phone's settings).",
             cfg.biometrics && bioOk, enabled = bioOk) { c.lock.update(biometrics = it) }
-        PageLabel("Lock again")
+        Label("Lock again")
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppLock.TIMEOUTS.forEach { (ms, label) ->
                 FilterChip(selected = cfg.timeoutMs == ms, onClick = { c.lock.update(timeoutMs = ms) }, label = { Text(label) })
@@ -100,10 +100,10 @@ internal fun PrivacyPage(settings: Settings) {
         scope.launch { c.settings.setBlockScreenshots(it) }
     }
 
-    PageLabel("App name and icon")
+    Label("App name and icon")
     AppNameAndIcon()
 
-    PageLabel("Site links")
+    Label("Site links")
     Text("Links to the site from other apps can open here. Android asks which app to use, or turn it on for good: Open by default → Add links → select the site's addresses.",
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     OutlinedButton(onClick = {
@@ -120,12 +120,9 @@ internal fun PrivacyPage(settings: Settings) {
 }
 
 @Composable
-private fun PageLabel(text: String) = Text(text, style = MaterialTheme.typography.bodyMedium)
-
-@Composable
 private fun PrivacyToggle(label: String, description: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
             Text(label, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

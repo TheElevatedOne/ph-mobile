@@ -15,6 +15,8 @@ import red.elevated.phmobile.extractor.model.ShortTag
 import red.elevated.phmobile.extractor.model.ShortsPage
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.StreamVariant
+import red.elevated.phmobile.extractor.model.UploaderRef
+import red.elevated.phmobile.extractor.model.VideoSummary
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -39,7 +41,10 @@ object GifListParser {
     /** `/gifs?o=…` (`#gifRecentSection`) and `/gifs/search` (`#gifsSearchResults`): `ul.gifs > li#gif<id>`. */
     fun parse(doc: Document, pageName: String, page: Int): Page<GifSummary> {
         // Profile GIF pages (desktop): `ul#moreData.gifs` (all) or `ul#fromVideosGifsSection` (from their videos).
-        val list = doc.selectFirst("ul#moreData.gifs, ul#fromVideosGifsSection, ul.gifs") ?: throw ExtractorException.ParseFailure(pageName, "ul.gifs")
+        val list = doc.selectFirst("ul#moreData.gifs, ul#fromVideosGifsSection, ul.gifs")
+            // A profile without GIFs has the site's "nothing here" box instead of a list.
+            ?: if (doc.selectFirst(".emptyIcon.gifs, .emptyBoxWrapper, .emptyBlockSpace") != null) return Page(emptyList(), page, null)
+            else throw ExtractorException.ParseFailure(pageName, "ul.gifs")
         val seen = HashSet<Long>()
         val items = list.select("li[id^=gif] > a[href^=/gif/]").mapNotNull { a -> item(a) }.filter { seen.add(it.id) }
         return Page(items, page, NumberedPagination.nextPage(doc, page))
@@ -62,6 +67,34 @@ object GifListParser {
     }
 }
 
+/**
+ * `/pornstar/<x>/clips`: clips people cut from their videos, `li.profileBoxClip` linking `/view_clip.php?viewkey=p…`.
+ * Portrait clips also name who cut them and their views; landscape ones only have a length.
+ */
+object ClipListParser {
+    fun parse(doc: Document, page: Int): Page<VideoSummary> {
+        val items = doc.select("li.profileBoxClip, li.verticalVideoBox").mapNotNull { li ->
+            val a = li.selectFirst("a[href*=view_clip.php]") ?: return@mapNotNull null
+            val key = Text.queryParam(a.attr("href"), "viewkey") ?: return@mapNotNull null
+            val img = li.selectFirst("img")
+            VideoSummary(
+                id = null,
+                viewKey = key,
+                title = Text.clean(li.selectFirst(".title a")?.text()) ?: Text.clean(img?.attr("alt")) ?: return@mapNotNull null,
+                thumbnailUrl = http(img?.attr("src")) ?: http(img?.attr("data-src")),
+                previewUrl = null,
+                durationSeconds = Text.parseDuration((li.selectFirst(".vertical-video-info .time") ?: li.selectFirst("var.duration"))?.text()),
+                views = Text.parseCount(li.selectFirst(".videoViews var, .videoViews")?.text()),
+                uploader = li.selectFirst(".usernameWrap a")?.let { u ->
+                    val path = u.attr("href").substringAfter("pornhub.com").ifEmpty { null }
+                    Text.clean(u.text())?.let { UploaderRef(it, path, VideoItemParser.uploaderType(path)) }
+                },
+            )
+        }.distinctBy { it.viewKey }
+        return Page(items, page, NumberedPagination.nextPage(doc, page))
+    }
+}
+
 object GifPageParser {
     fun parse(doc: Document, html: String): GifDetail {
         val main = doc.selectFirst(".js-mainGif[data-mp4], .gifWebMWrapper[data-mp4]")
@@ -80,7 +113,9 @@ object GifPageParser {
         }
         val creator = info?.selectFirst(".tagDetails a[href^=/users/], .tagDetails a[href^=/model/], .tagDetails a[href^=/channels/], .tagDetails a[href^=/pornstar/]")
             ?.let { VideoItemParser.parseUploader(it) }
-        val related = doc.select("#relatedBlock a.gifItem[href^=/gif/]").mapNotNull { GifListParser.item(it) }
+        // `#relatedBlock` until 2026-12; now the strip of previous and next GIFs under the clip.
+        val related = doc.select("#relatedBlock a.gifItem[href^=/gif/], #thumbSliderWrapper a.gifItem[href^=/gif/]")
+            .mapNotNull { GifListParser.item(it) }.distinctBy { it.id }.filter { it.id != id }
         return GifDetail(
             id = id,
             title = Text.clean(main.attr("data-gif-title")) ?: Text.clean(doc.selectFirst("meta[property=og:title]")?.attr("content")) ?: "",
@@ -269,6 +304,7 @@ object ShortsParser {
             uploaderAvatar = http(o["avatar"].str()),
             uploaderId = o["entityId"].str()?.toLongOrNull() ?: o["entityId"].int()?.toLong(),
             isSubscribed = o["isSubscribed"].bool() ?: false,
+            uploaderType = o["entityType"].str(),
             tags = (o["pillsData"] as? JsonArray).orEmpty().mapNotNull { p ->
                 val po = p.obj() ?: return@mapNotNull null
                 ShortTag(po["name"].str() ?: return@mapNotNull null, po["slug"].str() ?: return@mapNotNull null, po["type"].str() ?: "tag")
@@ -277,6 +313,29 @@ object ShortsParser {
             introMs = if (o["intro"].bool() == true) INTRO_MS else 0,
             durationSeconds = o["trackingTimeWatched"].obj()?.get("video_duration").int(),
         )
+    }
+
+    /** `POST /shorties/getVideo` → one Short with the feed's item shape (a `/shorties/<vkey>` link). */
+    fun single(body: String): Short? =
+        runCatching { InlineJson.json.parseToJsonElement(body).jsonObject }.getOrNull()?.let { o -> item(o) ?: o["video"].obj()?.let(::item) }
+
+    /** `POST /shorties/userProfile` → `{subscribersNumber, videoCount, entityType, videoList: [{title, imageUrl, link, duration, vkey}]}`. */
+    fun uploaderList(body: String): List<VideoSummary> {
+        val o = runCatching { InlineJson.json.parseToJsonElement(body).jsonObject }.getOrNull()
+            ?: throw ExtractorException.ParseFailure("uploader's Shorts", "JSON")
+        return (o["videoList"] as? JsonArray).orEmpty().mapNotNull { el ->
+            val v = el.obj() ?: return@mapNotNull null
+            VideoSummary(
+                id = null,
+                viewKey = v["vkey"].str() ?: return@mapNotNull null,
+                title = Text.clean(v["title"].str()) ?: "",
+                thumbnailUrl = http(v["imageUrl"].str()),
+                previewUrl = null,
+                durationSeconds = Text.parseDuration(v["duration"].str()),
+                views = null,
+                uploader = null,
+            )
+        }.distinctBy { it.viewKey }
     }
 
     /** The site player's `introTime`: the branded clip in front of each Short's stream. */

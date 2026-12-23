@@ -62,7 +62,7 @@ fun SegmentScoped(segment: Segment, section: red.elevated.phmobile.extractor.mod
 
 /**
  * A slim line above a page the chosen part of the site doesn't have, saying the straight one is shown instead
- * (e.g. Trans has only its home page and playlists; Sapphic has no Shorts, photos or GIFs).
+ * (e.g. Trans has no video, category, pornstar or channel lists; Sapphic has no Shorts).
  */
 @Composable
 fun SegmentNotice(segment: Segment, section: red.elevated.phmobile.extractor.model.SiteSection) {

@@ -296,6 +296,12 @@ private fun MainNavContent(settings: Settings) {
         if (path.startsWith("/channels/")) openChannel(path, name) else openPerformer(path, name)
     }
     val openUploader: (red.elevated.phmobile.extractor.model.UploaderRef) -> Unit = { u -> u.path?.let { openUploaderPath(it, u.name) } }
+    /** Shorts outside the feed: a link (the feed follows it) or an uploader's Shorts. */
+    val openShorts: (List<String>, Boolean) -> Unit = { keys, feed -> nav.navigate("short?keys=${enc(keys.joinToString(","))}&feed=$feed&title=Shorts") }
+    val profileNav = red.elevated.phmobile.ui.screens.ProfileNav(
+        onGif = { openGif(it.id, it.title) }, onPlaylist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}&pub=true") }, onProfile = openUploaderPath,
+        onAlbum = { openAlbum(it.id, it.title) }, onPhoto = { openPhoto(it.id) }, onShorts = { openShorts(it, false) },
+    )
 
     // Links from other apps and download notifications, once the app is past the gates (this composable only runs then).
     val context = LocalContext.current
@@ -314,6 +320,7 @@ private fun MainNavContent(settings: Settings) {
                 }
                 is PendingOpen.Link -> when (val l = p.link) {
                     is SiteLink.Video -> openVideoKey(l.viewKey, "")
+                    is SiteLink.Short -> openShorts(listOf(l.viewKey), true)
                     is SiteLink.Gif -> openGif(l.id, "GIF")
                     is SiteLink.Album -> openAlbum(l.id, "Album")
                     is SiteLink.Photo -> openPhoto(l.id)
@@ -443,11 +450,19 @@ private fun MainNavContent(settings: Settings) {
                     red.elevated.phmobile.ui.screens.AlbumsScreen(null, onAlbum = { openAlbum(it.id, it.title) })
                 } }
                 composable("t_downloads") { red.elevated.phmobile.ui.screens.DownloadsScreen() }
-                composable("t_history") { red.elevated.phmobile.ui.screens.HistoryScreen(open) }
+                composable("t_history") { red.elevated.phmobile.ui.screens.HistoryScreen(settings, open) }
                 composable("t_settings") { SettingsScreen(settings, null) { cat -> nav.navigate("settings?cat=${enc(cat)}") } }
                 composable("shorts") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.SHORTS) {
                     red.elevated.phmobile.ui.screens.ShortsScreen(onVideo = openVideoKey, onUploader = openUploaderPath)
                 } }
+                composable(
+                    "short?keys={keys}&feed={feed}&title={title}",
+                    arguments = listOf(navArgument("keys") { type = NavType.StringType }, navArgument("feed") { type = NavType.BoolType; defaultValue = false },
+                        navArgument("title") { type = NavType.StringType; defaultValue = "Shorts" }),
+                ) { e ->
+                    red.elevated.phmobile.ui.screens.ShortsScreen(onVideo = openVideoKey, onUploader = openUploaderPath,
+                        keys = e.arguments!!.getString("keys").orEmpty().split(',').filter { it.isNotEmpty() }, thenFeed = e.arguments!!.getBoolean("feed"))
+                }
                 composable(
                     "gifs?q={q}&title={title}",
                     arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }, navArgument("title") { type = NavType.StringType; defaultValue = "GIFs" }),
@@ -524,7 +539,7 @@ private fun MainNavContent(settings: Settings) {
                     red.elevated.phmobile.ui.screens.PendingChangesScreen(open)
                 }
                 composable("history?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "History" })) {
-                    red.elevated.phmobile.ui.screens.HistoryScreen(open)
+                    red.elevated.phmobile.ui.screens.HistoryScreen(settings, open)
                 }
                 composable(
                     "category?path={path}&title={title}",
@@ -533,11 +548,11 @@ private fun MainNavContent(settings: Settings) {
                 composable(
                     "performer?path={path}&title={title}",
                     arguments = listOf(navArgument("path") { type = NavType.StringType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
-                ) { e -> SegmentScoped(segment) { ChannelScreen(e.arguments!!.getString("path")!!, settings, open, performer = true, onGif = { openGif(it.id, it.title) }, onPlaylist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}&pub=true") }, onProfile = openUploaderPath) } }
+                ) { e -> SegmentScoped(segment) { ChannelScreen(e.arguments!!.getString("path")!!, settings, open, profileNav, performer = true) } }
                 composable(
                     "channel?path={path}&title={title}",
                     arguments = listOf(navArgument("path") { type = NavType.StringType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
-                ) { e -> SegmentScoped(segment) { ChannelScreen(e.arguments!!.getString("path")!!, settings, open, onGif = { openGif(it.id, it.title) }, onPlaylist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}&pub=true") }, onProfile = openUploaderPath) } }
+                ) { e -> SegmentScoped(segment) { ChannelScreen(e.arguments!!.getString("path")!!, settings, open, profileNav) } }
                 composable(
                     "playlist?id={id}&title={title}&pub={pub}",
                     arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("title") { type = NavType.StringType; defaultValue = "" },

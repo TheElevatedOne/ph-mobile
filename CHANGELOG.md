@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.3.0
+
+The first version checked page by page and button by button against the real site.
+
+- **Homemade** searches (the filter, or the word typed) leave out videos made by channels and pornstars.
+- **Shorts**: the feed no longer ends after ten; comments; a link to a Short opens in the Shorts player; subscribing to
+  a channel from a Short works; Trans has its own Shorts.
+- **Profiles**: new tabs for Shorts, Clips, Photos and what a user watched. A profile shows only the tabs it has.
+- **History** has a second tab with what the site itself remembers.
+- **Explore**: sort and filter pornstars and models, sort channels or list them from A to Z. The channel list no longer
+  ends after 36.
+- **Photos and GIFs**: Sapphic and Trans have their own; searching photos in Gay searches the gay albums; a GIF shows
+  related ones again.
+- **Playlists**: long ones load bit by bit with uploader and views, and **Play all** queues the whole playlist. The
+  queue opens at the video that is playing.
+- **Comments**: all of them, not only the first dozen.
+- **Likes**: the site answers most ratings with an error but takes them. The app now notices, instead of sending the
+  same like again and again and holding up every other change.
+- **Favorite playlists** never reached the site; now they do. Rating a playlist could take a different one off your
+  favorites on the site; that no longer happens.
+- A like, a subscription or a new playlist is no longer lost when you leave the page right after tapping.
+- **Watch later**: tapping **Saved** under a video, or its ⋮ menu, takes it off the list again.
+- Lists: length, views and verified badges that were missing on Home, in search and in subscriptions; more than one page
+  of new videos from subscriptions; an empty list says so instead of showing a blank page.
+- Shorts fill the width of the screen, start without a black flash, and keep all their buttons in landscape.
+- Tapping a video's title opens the video, not its uploader. Search opens with the keyboard. Filter and menu sheets open
+  in full.
+- The light theme uses neutral greys instead of violet ones, and the Settings pages have clearer headings.
+
 ## 1.2.0
 
 - **App name and icon**: a custom name or icon is now a real entry in the app list, not a home-screen shortcut.

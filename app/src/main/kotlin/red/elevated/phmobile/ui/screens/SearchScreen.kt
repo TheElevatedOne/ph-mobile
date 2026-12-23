@@ -44,6 +44,7 @@ import red.elevated.phmobile.container
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -75,6 +76,9 @@ fun SearchScreen(
     val filters by vm.filters.collectAsState()
     var showFilters by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    // Opened to type something: the cursor is in the field and the keyboard is up, as in YouTube.
+    val field = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (initialQuery.isNullOrBlank() && vm.submitted.value == null) field.requestFocus() }
 
     androidx.compose.runtime.LaunchedEffect(initialQuery) { if (!initialQuery.isNullOrBlank() && submitted?.first != initialQuery) vm.submit(initialQuery) }
 
@@ -97,7 +101,7 @@ fun SearchScreen(
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) { Icon(Icons.Default.Close, "Clear") } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { vm.submit(); focus.clearFocus() }),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).focusRequester(field),
             )
             // Accent-coloured while any filter differs from the defaults.
             val filtered = filters != red.elevated.phmobile.extractor.model.SearchFilters()
@@ -188,7 +192,8 @@ fun SearchScreen(
     }
 
     if (showFilters) {
-        ModalBottomSheet(onDismissRequest = { showFilters = false }) {
+        // Opens in full: every filter is visible, and one "back" closes it.
+        ModalBottomSheet(onDismissRequest = { showFilters = false }, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
             FiltersSheet(filters) { vm.applyFilters(it) }
         }
     }
@@ -228,6 +233,9 @@ private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
                 FilterChip(selected = f.production == p, onClick = { onChange(f.copy(production = p)) }, label = { Text(l) })
             }
         }
+        if (f.production == Production.HOMEMADE) {
+            Text("Without videos by channels and pornstars.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Text("Duration (minutes)", style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(Triple(null, null, "Any"), Triple(null, 10, "< 10"), Triple(10, 20, "10–20"), Triple(20, 30, "20–30"), Triple(30, null, "30+")).forEach { (min, max, l) ->
@@ -235,7 +243,5 @@ private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
                     onClick = { onChange(f.copy(minDuration = min, maxDuration = max)) }, label = { Text(l) })
             }
         }
-        Text("A quality (HD-only) filter was not seen on the site, so it is not offered.",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

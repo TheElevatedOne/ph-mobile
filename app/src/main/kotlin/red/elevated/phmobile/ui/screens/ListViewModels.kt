@@ -11,6 +11,9 @@ import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.Category
 import red.elevated.phmobile.extractor.model.Channel
+import red.elevated.phmobile.extractor.model.PerformerFilters
+import red.elevated.phmobile.extractor.model.ChannelSummary
+import red.elevated.phmobile.extractor.model.ChannelListSort
 import red.elevated.phmobile.extractor.model.ChannelSort
 import red.elevated.phmobile.extractor.model.Performer
 import red.elevated.phmobile.extractor.model.SearchFilters
@@ -99,6 +102,8 @@ class VideoListViewModel(app: Application) : SiteViewModel(app) {
             red.elevated.phmobile.extractor.model.Page(local, 1, null)
         }
     }.also { flow = it }
+    /** The account's watch history on the site. */
+    fun watched(username: String) = flow ?: videos { c.api.recentlyWatched(username, it) }.also { flow = it }
     fun playlist(id: Long) = flow ?: savedVideos("playlist_$id", perAccount = true) { c.api.playlistVideos(id, it) }.also { flow = it }
     fun watchLater() = flow ?: videos {
         try {
@@ -118,13 +123,24 @@ class BrowseViewModel(app: Application) : SiteViewModel(app) {
     private val _categories = MutableStateFlow(LoadState<List<Category>>(loading = true))
     val categories: StateFlow<LoadState<List<Category>>> = _categories.asStateFlow()
     // Directories change rarely: served from the on-device copy (DirectoryCache) while it is less than a day old.
-    val performers: Flow<PagingData<Performer>> = sitePager(c::report) { p ->
-        c.directory.get("performers_$p", red.elevated.phmobile.extractor.model.Page.serializer(Performer.serializer())) { c.api.performers(p) }
-            .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
+    val performerFilters = MutableStateFlow(PerformerFilters())
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val performers: Flow<PagingData<Performer>> = performerFilters.flatMapLatest { f ->
+        val key = if (f == PerformerFilters()) "performers" else "performers_${f.type}_${f.gender}_${f.sort}".lowercase()
+        sitePager(c::report) { p ->
+            c.directory.get("${key}_$p", red.elevated.phmobile.extractor.model.Page.serializer(Performer.serializer())) { c.api.performers(p, f) }
+                .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
+        }
     }.cachedIn(viewModelScope)
-    val channels: Flow<PagingData<red.elevated.phmobile.extractor.model.ChannelSummary>> = sitePager(c::report) { p ->
-        c.directory.get("channels_$p", red.elevated.phmobile.extractor.model.Page.serializer(red.elevated.phmobile.extractor.model.ChannelSummary.serializer())) { c.api.channels(p) }
-            .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
+    /** The channel directory's order, and the letter for A–Z. */
+    val channelSort = MutableStateFlow(ChannelListSort.POPULAR to 'a')
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val channels: Flow<PagingData<ChannelSummary>> = channelSort.flatMapLatest { (s, letter) ->
+        val key = "channels_${s.param}" + if (s == ChannelListSort.NAME) "_$letter" else ""
+        sitePager(c::report) { p ->
+            c.directory.get("${key}_$p", red.elevated.phmobile.extractor.model.Page.serializer(ChannelSummary.serializer())) { c.api.channels(p, s, letter) }
+                .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
+        }
     }.cachedIn(viewModelScope)
 
     init { loadCategories() }
@@ -168,6 +184,28 @@ class ChannelViewModel(app: Application) : SiteViewModel(app) {
         sitePager(c::report) { page -> c.api.profileUploads(path, page) }.cachedIn(viewModelScope)
     }
 
+    /** Clips cut from a pornstar's videos, for the Clips tab. */
+    val clips: Flow<PagingData<VideoSummary>> by lazy {
+        sitePager(c::report) { page -> c.api.profileClips(path, page) }.cachedIn(viewModelScope)
+    }
+
+    /** What a user watched lately. */
+    val watched: Flow<PagingData<VideoSummary>> by lazy {
+        sitePager(c::report) { page -> c.api.recentlyWatched(userName(), page) }.cachedIn(viewModelScope)
+    }
+
+    /** Public albums of a model or pornstar. */
+    val albums: Flow<PagingData<red.elevated.phmobile.extractor.model.AlbumSummary>> by lazy {
+        sitePager(c::report) { page -> c.api.profileAlbums(path, page) }.cachedIn(viewModelScope)
+    }
+
+    /** A plain user's photos are their favourite photos. */
+    val photos: Flow<PagingData<red.elevated.phmobile.extractor.model.PhotoSummary>> by lazy {
+        sitePager(c::report) { page -> c.api.favouritePhotos(userName(), page) }.cachedIn(viewModelScope)
+    }
+
+    private fun userName() = path.trimEnd('/').substringAfterLast('/').let { java.net.URLDecoder.decode(it, "UTF-8") }
+
     /** The GIFs tab of a model or pornstar. */
     val gifs: Flow<PagingData<red.elevated.phmobile.extractor.model.GifSummary>> by lazy {
         sitePager(c::report) { page -> c.api.profileGifs(path, page) }.cachedIn(viewModelScope)
@@ -178,7 +216,7 @@ class ChannelViewModel(app: Application) : SiteViewModel(app) {
 
     fun toggleSubscribe() {
         val ch = _header.value.data ?: return
-        viewModelScope.launch {
+        c.userAction {
             // Uses the button's own subscribe URLs when the page has them (channels, pornstars, models).
             runCatching { withContext(Dispatchers.IO) { c.api.setSubscribed(ch, !ch.subscribed) } }
                 .onSuccess { _header.value = LoadState(ch.copy(subscribed = !ch.subscribed)) }
