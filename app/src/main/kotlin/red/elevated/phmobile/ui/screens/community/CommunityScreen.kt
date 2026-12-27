@@ -136,7 +136,7 @@ private fun EveryonePane(header: @Composable () -> Unit) {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val set = listOf(filters.content != normal.content, filters.members != normal.members, filters.section != normal.section).count { it }
                     FiltersChip(set) { choosing = true }
-                    OrderChip(filters.newest, R.string.filters_order_top) { filters = filters.copy(newest = it) }
+                    OrderChip(filters.newest, R.string.community_filters_order_top) { filters = filters.copy(newest = it) }
                 }
             }
         }
@@ -144,11 +144,11 @@ private fun EveryonePane(header: @Composable () -> Unit) {
     if (choosing) {
         var draft by rememberSaveable(stateSaver = jsonSaver(CommunityFilters.serializer())) { mutableStateOf(filters) }
         FiltersSheet(onReset = { draft = normal.copy(newest = draft.newest) }, onDone = { filters = draft; choosing = false }) {
-            FilterChoice(stringResource(R.string.filters_content), CommunityContent.entries, draft.content, { stringResource(it.labelRes) }) { draft = draft.copy(content = it) }
-            FilterChoice(stringResource(R.string.filters_members), CommunityMembers.entries, draft.members, { stringResource(it.labelRes) }) { draft = draft.copy(members = it) }
-            FilterChoice(stringResource(R.string.filters_section), CommunitySection.entries, draft.section, { stringResource(it.labelRes) }) { draft = draft.copy(section = it) }
-            FilterChoice(stringResource(R.string.filters_order), listOf(false, true), draft.newest,
-                { stringResource(if (it) R.string.sort_newest else R.string.filters_order_top) }) { draft = draft.copy(newest = it) }
+            FilterChoice(stringResource(R.string.community_filters_content), CommunityContent.entries, draft.content, { stringResource(it.labelRes) }) { draft = draft.copy(content = it) }
+            FilterChoice(stringResource(R.string.community_filters_members), CommunityMembers.entries, draft.members, { stringResource(it.labelRes) }) { draft = draft.copy(members = it) }
+            FilterChoice(stringResource(R.string.community_filters_section), CommunitySection.entries, draft.section, { stringResource(it.labelRes) }) { draft = draft.copy(section = it) }
+            FilterChoice(stringResource(R.string.community_filters_order), listOf(false, true), draft.newest,
+                { stringResource(if (it) R.string.sort_newest else R.string.community_filters_order_top) }) { draft = draft.copy(newest = it) }
         }
     }
 }

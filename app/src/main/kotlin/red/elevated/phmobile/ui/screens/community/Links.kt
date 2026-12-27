@@ -100,14 +100,14 @@ internal fun rememberLinkOpener(): (String) -> Unit {
     outside?.let { url ->
         AlertDialog(
             onDismissRequest = { outside = null },
-            title = { Text(stringResource(R.string.link_title)) },
+            title = { Text(stringResource(R.string.community_link_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(url, fontWeight = FontWeight.Medium, maxLines = 6, overflow = TextOverflow.Ellipsis)
-                    Text(stringResource(R.string.link_text))
+                    Text(stringResource(R.string.community_link_text))
                 }
             },
-            confirmButton = { TextButton(onClick = { outside = null; openOutside(context, url) }) { Text(stringResource(R.string.link_open)) } },
+            confirmButton = { TextButton(onClick = { outside = null; openOutside(context, url) }) { Text(stringResource(R.string.community_link_open)) } },
             dismissButton = { TextButton(onClick = { outside = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }

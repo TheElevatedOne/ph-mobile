@@ -40,26 +40,26 @@
     <string name="feed_load_more">Load more</string>
 
     <!-- Filters, for "Everyone" and for the member search -->
-    <string name="filters_title">Filters</string>
+    <string name="community_filters_title">Filters</string>
     <!-- The button that opens the filters while some are set; %1$s is how many -->
-    <string name="filters_count">Filters (%1$s)</string>
-    <string name="filters_reset">Reset</string>
+    <string name="community_filters_count">Filters (%1$s)</string>
+    <string name="community_filters_reset">Reset</string>
     <!-- Closes the filters and shows the list -->
-    <string name="filters_show">Show results</string>
-    <string name="filters_order">Order</string>
+    <string name="community_filters_show">Show results</string>
+    <string name="community_filters_order">Order</string>
     <!-- Order: the site's choice of the best entries first -->
-    <string name="filters_order_top">Top</string>
+    <string name="community_filters_order_top">Top</string>
     <!-- Headline above: everything, videos, photos, playlists, posts -->
-    <string name="filters_content">What</string>
-    <string name="filters_content_all">Everything</string>
+    <string name="community_filters_content">What</string>
+    <string name="community_filters_content_all">Everything</string>
     <!-- Headline above: everyone, verified members, partners, verified models -->
-    <string name="filters_members">Who</string>
-    <string name="filters_members_verified">Verified members</string>
+    <string name="community_filters_members">Who</string>
+    <string name="community_filters_members_verified">Verified members</string>
     <!-- Studios and people who publish on the site as a business -->
-    <string name="filters_members_partners">Partners</string>
-    <string name="filters_members_models">Verified models</string>
+    <string name="community_filters_members_partners">Partners</string>
+    <string name="community_filters_members_models">Verified models</string>
     <!-- Headline above: straight, gay, trans, all -->
-    <string name="filters_section">Part of the site</string>
+    <string name="community_filters_section">Part of the site</string>
 
     <!-- One entry of the feed -->
     <!-- Below an entry; so many more in a row say the same -->
@@ -95,9 +95,9 @@
     <string name="feed_deleted">Entry deleted</string>
 
     <!-- A link in a text that leads away from the site -->
-    <string name="link_title">Open this link?</string>
-    <string name="link_text">It doesn\'t lead to the site. Be careful with links from people you don\'t know.</string>
-    <string name="link_open">Open in the browser</string>
+    <string name="community_link_title">Open this link?</string>
+    <string name="community_link_text">It doesn\'t lead to the site. Be careful with links from people you don\'t know.</string>
+    <string name="community_link_open">Open in the browser</string>
 
     <!-- Writing a post -->
     <string name="post_title_hint">Title</string>

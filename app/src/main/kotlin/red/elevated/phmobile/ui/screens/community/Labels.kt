@@ -30,7 +30,7 @@ internal val FeedSection.labelRes: Int
 @get:StringRes
 internal val CommunityContent.labelRes: Int
     get() = when (this) {
-        CommunityContent.ALL -> R.string.filters_content_all
+        CommunityContent.ALL -> R.string.community_filters_content_all
         CommunityContent.VIDEOS -> R.string.feed_videos
         CommunityContent.PHOTOS -> R.string.feed_photos
         CommunityContent.PLAYLISTS -> R.string.feed_playlists
@@ -41,9 +41,9 @@ internal val CommunityContent.labelRes: Int
 internal val CommunityMembers.labelRes: Int
     get() = when (this) {
         CommunityMembers.ALL -> R.string.community_everyone
-        CommunityMembers.VERIFIED -> R.string.filters_members_verified
-        CommunityMembers.PARTNERS -> R.string.filters_members_partners
-        CommunityMembers.MODELS -> R.string.filters_members_models
+        CommunityMembers.VERIFIED -> R.string.community_filters_members_verified
+        CommunityMembers.PARTNERS -> R.string.community_filters_members_partners
+        CommunityMembers.MODELS -> R.string.community_filters_members_models
     }
 
 @get:StringRes

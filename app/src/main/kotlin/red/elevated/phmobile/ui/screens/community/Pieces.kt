@@ -207,7 +207,7 @@ internal fun <T> TabChips(options: List<T>, value: T, modifier: Modifier = Modif
 internal fun FiltersChip(set: Int, onClick: () -> Unit) = FilterChip(
     selected = set > 0, onClick = onClick, shape = CircleShape, border = null, colors = tabChipColors(),
     leadingIcon = { Icon(Icons.Default.Tune, null) },
-    label = { Text(if (set > 0) stringResource(R.string.filters_count, formatCount(set.toLong())) else stringResource(R.string.filters_title)) },
+    label = { Text(if (set > 0) stringResource(R.string.community_filters_count, formatCount(set.toLong())) else stringResource(R.string.community_filters_title)) },
 )
 
 /** Filters from the bottom of the screen. Nothing is asked of the site before the sheet is closed. */
@@ -220,13 +220,13 @@ internal fun FiltersSheet(onReset: () -> Unit, onDone: () -> Unit, content: @Com
     ModalBottomSheet(onDismissRequest = onDone, sheetState = sheet) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row {
-                Text(stringResource(R.string.filters_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                Text(stringResource(R.string.community_filters_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).semantics { heading() })
-                TextButton(onClick = onReset) { Text(stringResource(R.string.filters_reset)) }
+                TextButton(onClick = onReset) { Text(stringResource(R.string.community_filters_reset)) }
             }
             content()
             Button(onClick = { scope.launch { sheet.hide() }.invokeOnCompletion { onDone() } }, colors = accentButtonColors(), border = accentBorder(), modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Text(stringResource(R.string.filters_show))
+                Text(stringResource(R.string.community_filters_show))
             }
         }
     }
