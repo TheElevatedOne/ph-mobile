@@ -3,7 +3,6 @@
 <resources>
     <!-- A small button that lists somebody's own pages, for example their Instagram. -->
     <string name="links_button">Links</string>
-    <string name="links_official">Official site</string>
     <string name="links_no_browser">No browser found on this phone.</string>
 
     <!-- Titles of the site's own forms. -->

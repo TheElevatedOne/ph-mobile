@@ -1,12 +1,14 @@
 package red.elevated.phmobile.ui
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.browser.customtabs.CustomTabsService
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -126,33 +128,37 @@ object Links {
 
     /**
      * Shows [url] in a browser, never in this app, which can be the phone's choice for the site's links: the browser is
-     * always named. The user's default browser comes first; without one, any browser that has tabs.
+     * always named. The user's default browser comes first; without one, any browser, if possible one that has tabs.
      */
     fun browser(context: Context, url: String): Boolean {
         val uri = Uri.parse(url)
         if (uri.scheme != "https" && uri.scheme != "http") return false
         val pm = context.packageManager
-        val default = pm.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://")), 0)?.activityInfo?.packageName
-            ?.takeIf { it != context.packageName && it != "android" } // "android" = the system's own chooser: no default set
-        val withTabs = pm.queryIntentServices(Intent(CustomTabsService.ACTION_CUSTOM_TABS_CONNECTION), 0).map { it.serviceInfo.packageName }.filter { it != context.packageName }
-        val tabs = if (default != null) CustomTabsClient.getPackageName(context, listOf(default), true) else withTabs.firstOrNull()
-        if (tabs != null && start("tab") { tab(context).apply { intent.setPackage(tabs) }.launchUrl(context, uri) }) return true
-        if (default != null && start("browser") { context.startActivity(view(uri).setPackage(default)) }) return true
-        return start("any browser") {
-            context.startActivity(view(uri).apply { selector = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER) })
+        // An address without a host is only for real browsers, not for apps that open the links of one site.
+        val web = Intent(Intent.ACTION_VIEW, Uri.fromParts("http", "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
+        val browsers = pm.queryIntentActivities(web, PackageManager.MATCH_ALL).map { it.activityInfo.packageName }.distinct() - context.packageName
+        // Without a default this is the system's own chooser, which is none of them.
+        val default = pm.resolveActivity(web, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName?.takeIf { it in browsers }
+        val tabs = CustomTabsClient.getPackageName(context, if (default != null) listOf(default) else browsers, true)
+        if (tabs != null) {
+            val tab = tab(context).intent.setPackage(tabs).setData(uri)
+            // Over the app, in its own task; only an activity can put it there.
+            if (generateSequence(context) { (it as? ContextWrapper)?.baseContext }.none { it is Activity }) tab.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (start(context, tab)) return true
+        }
+        return (listOfNotNull(default) + browsers).distinct().any { name ->
+            start(context, Intent(Intent.ACTION_VIEW, uri).setPackage(name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 
-    private fun view(uri: Uri) = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-    private fun start(what: String, block: () -> Unit): Boolean = try {
-        block()
+    private fun start(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent)
         true
     } catch (e: ActivityNotFoundException) {
-        AppLog.w("links", "no $what", e)
+        AppLog.w("links", "${intent.`package`} did not take a page", e)
         false
     } catch (e: SecurityException) {
-        AppLog.w("links", "$what refused", e)
+        AppLog.w("links", "${intent.`package`} refused a page", e)
         false
     }
 
