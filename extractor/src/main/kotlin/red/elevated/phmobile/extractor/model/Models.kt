@@ -102,6 +102,8 @@ data class Comment(
     val deleteUrl: String? = null,
     /** The user's vote in this session: 1 up, 0 down, null none. */
     val myVote: Int? = null,
+    /** What the comment hangs on, as the vote call names it (`streamAchievementsComments`); null under videos. */
+    val type: String? = null,
 ) {
     /** The copy that may be stored on disk: no token-bearing links. */
     fun withoutLinks() = copy(rateUrl = null, replyUrl = null, deleteUrl = null)
@@ -146,6 +148,10 @@ data class VideoDetail(
     val commentAddUrl: String? = null,
     /** Clips only: the full video the clip was cut from. */
     val fullVideo: LinkRef? = null,
+    /** How often each five seconds of the video were watched (the site's own heat line); empty where it shows none. */
+    val hotspots: List<Int> = emptyList(),
+    /** Set where clips may be cut from this video. */
+    val clipSource: ClipSource? = null,
 ) {
     /** A clip plays like a video, but the site's like, favourite, playlist and comment calls don't take it. */
     val isClip: Boolean get() = isClipKey(viewKey)
@@ -201,6 +207,8 @@ data class Channel(
     val sections: Set<String> = emptySet(),
     /** The site's user id behind a model, pornstar or user profile (`[data-user-id]`), which the Shorts API asks for. */
     val userId: Long? = null,
+    /** The person's own site and social pages ("Official Site", "Twitter"), with full addresses. Partner links are left out. */
+    val links: List<LinkRef> = emptyList(),
 )
 
 @Serializable
@@ -241,7 +249,7 @@ enum class PerformerType(val label: String, val param: String?) { ALL("All", nul
 @Serializable
 enum class PerformerSort(val label: String, val param: String?) {
     POPULAR("Most popular", null), TRENDING("Trending", "t"), MOST_VIEWED("Most viewed", "mv"),
-    MOST_SUBSCRIBED("Most subscribed", "ms"), MOST_VIDEOS("Most videos", "nv"), NAME("A–Z", "a"),
+    MOST_SUBSCRIBED("Most subscribed", "ms"), MOST_VIDEOS("Most videos", "nv"), NAME("A–Z", "a"), RANDOM("Random", "r"),
 }
 
 /** `/pornstars?gender=`. */
@@ -255,7 +263,44 @@ data class PerformerFilters(
     val type: PerformerType = PerformerType.ALL,
     val sort: PerformerSort = PerformerSort.POPULAR,
     val gender: PerformerGender = PerformerGender.ANY,
-)
+    /** Only for [PerformerSort.MOST_VIEWED]. */
+    val period: PerformerPeriod = PerformerPeriod.MONTH,
+    val ethnicity: PerformerEthnicity? = null,
+    val hair: PerformerHair? = null,
+    val breasts: PerformerBreasts? = null,
+    val cup: PerformerCup? = null,
+    /** Null: either. */
+    val tattoos: Boolean? = null,
+    val piercings: Boolean? = null,
+) {
+    /** How many filters narrow the list (the order doesn't). */
+    val active: Int get() = listOf(ethnicity, hair, breasts, cup, tattoos, piercings).count { it != null } +
+        (if (gender != PerformerGender.ANY) 1 else 0) + (if (type != PerformerType.ALL) 1 else 0)
+}
+
+/** `/pornstars?o=mv&t=`. (The site's menu also links `age=`, which changes nothing: tried 2026-12-27.) */
+@Serializable
+enum class PerformerPeriod(val param: String?) { WEEK("w"), MONTH(null), ALL_TIME("a") }
+
+/** `/pornstars?ethnicity=`. */
+@Serializable
+enum class PerformerEthnicity(val param: String) {
+    ASIAN("asian"), BLACK("black"), INDIAN("indian"), LATIN("latin"), MIDDLE_EASTERN("middle eastern"), WHITE("white"), MIXED("mixed"), OTHER("other"),
+}
+
+/** `/pornstars?hair=`. */
+@Serializable
+enum class PerformerHair(val param: String) {
+    BLONDE("blonde"), BRUNETTE("brunette"), BLACK("black"), RED("red"), AUBURN("auburn"), GREY("grey"), BALD("bald"), VARIOUS("various"), OTHER("other"),
+}
+
+/** `/pornstars?breasttype=`. */
+@Serializable
+enum class PerformerBreasts(val param: String) { NATURAL("natural"), FAKE("fake") }
+
+/** `/pornstars?cup=`. */
+@Serializable
+enum class PerformerCup(val label: String, val param: String) { A("A", "a"), B("B", "b"), C("C", "c"), D("D", "d"), E("E", "e"), F_AND_MORE("F–Z", "f-z") }
 
 /** Sort orders for `/video`. `param` is the `o` query value (null = site default). */
 @Serializable

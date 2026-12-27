@@ -316,7 +316,7 @@ class PornhubApiTest {
         val req = server.takeRequest()
         assertEquals("/gifs?o=tr&page=2", req.target)
         assertTrue(req.headers["Cookie"]!!.contains("platform=mobile"))
-        assertEquals(null, req.headers[red.elevated.phmobile.extractor.http.PlatformOverrideInterceptor.HEADER])
+        assertEquals(null, req.headers[red.elevated.phmobile.extractor.http.RequestOverrides.PLATFORM])
         // The site's platform cookie must not leak into the jar (it would switch every page to mobile).
         assertTrue(jar.all().none { it.name == "platform" })
         html("liked_videos.html")

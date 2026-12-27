@@ -6,6 +6,7 @@ import red.elevated.phmobile.extractor.model.AlbumSummary
 import red.elevated.phmobile.extractor.model.GifDetail
 import red.elevated.phmobile.extractor.model.GifSummary
 import red.elevated.phmobile.extractor.model.LinkRef
+import red.elevated.phmobile.extractor.model.MyClip
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.extractor.model.PhotoDetail
 import red.elevated.phmobile.extractor.model.PhotoSummary
@@ -68,30 +69,40 @@ object GifListParser {
 }
 
 /**
- * `/pornstar/<x>/clips`: clips people cut from their videos, `li.profileBoxClip` linking `/view_clip.php?viewkey=p…`.
- * Portrait clips also name who cut them and their views; landscape ones only have a length.
+ * Clips people cut from videos: `/clips` and `/myclips` (`li.verticalVideoBox`), and `/pornstar/<x>/clips`
+ * (`li.profileBoxClip`), each linking `/view_clip.php?viewkey=p…`. The person named is the one who cut it.
  */
 object ClipListParser {
-    fun parse(doc: Document, page: Int): Page<VideoSummary> {
-        val items = doc.select("li.profileBoxClip, li.verticalVideoBox").mapNotNull { li ->
-            val a = li.selectFirst("a[href*=view_clip.php]") ?: return@mapNotNull null
-            val key = Text.queryParam(a.attr("href"), "viewkey") ?: return@mapNotNull null
-            val img = li.selectFirst("img")
-            VideoSummary(
-                id = null,
-                viewKey = key,
-                title = Text.clean(li.selectFirst(".title a")?.text()) ?: Text.clean(img?.attr("alt")) ?: return@mapNotNull null,
-                thumbnailUrl = http(img?.attr("src")) ?: http(img?.attr("data-src")),
-                previewUrl = null,
-                durationSeconds = Text.parseDuration((li.selectFirst(".vertical-video-info .time") ?: li.selectFirst("var.duration"))?.text()),
-                views = Text.parseCount(li.selectFirst(".videoViews var, .videoViews")?.text()),
-                uploader = li.selectFirst(".usernameWrap a")?.let { u ->
-                    val path = u.attr("href").substringAfter("pornhub.com").ifEmpty { null }
-                    Text.clean(u.text())?.let { UploaderRef(it, path, VideoItemParser.uploaderType(path)) }
-                },
-            )
-        }.distinctBy { it.viewKey }
+    private const val ITEM = "li.verticalVideoBox, li.profileBoxClip, li.myCompilationsBoxClip"
+
+    fun parse(doc: Document, page: Int): Page<VideoSummary> =
+        Page(doc.select(ITEM).mapNotNull(::item).distinctBy { it.viewKey }, page, NumberedPagination.nextPage(doc, page))
+
+    /** The own clips: each has a `<v-clip-action-menu id token>` for deleting it. */
+    fun mine(doc: Document, page: Int): Page<MyClip> {
+        val items = doc.select(ITEM).ifEmpty { doc.select(".myClipsPage li") }.mapNotNull { li ->
+            val menu = li.selectFirst("v-clip-action-menu")
+            MyClip(item(li) ?: return@mapNotNull null, menu?.attr("id")?.ifEmpty { null }, menu?.attr("token")?.ifEmpty { null })
+        }.distinctBy { it.video.viewKey }
         return Page(items, page, NumberedPagination.nextPage(doc, page))
+    }
+
+    private fun item(li: Element): VideoSummary? {
+        val key = Text.queryParam(li.selectFirst("a[href*=view_clip.php]")?.attr("href"), "viewkey") ?: return null
+        val img = li.selectFirst("img")
+        return VideoSummary(
+            id = null,
+            viewKey = key,
+            title = Text.clean(li.selectFirst(".title a")?.text()) ?: Text.clean(img?.attr("alt")) ?: return null,
+            thumbnailUrl = http(img?.attr("src")) ?: http(img?.attr("data-src")),
+            previewUrl = http(img?.attr("data-mediabook")),
+            durationSeconds = Text.parseDuration((li.selectFirst(".vertical-video-info .time") ?: li.selectFirst("var.duration, .time"))?.text()),
+            views = Text.parseCount(li.selectFirst(".videoViews var, .videoViews")?.text()),
+            uploader = li.selectFirst(".userNameInfo a, .clippedBy a, .usernameWrap a")?.let { u ->
+                val path = u.attr("href").substringAfter("pornhub.com").ifEmpty { null }
+                Text.clean(u.text())?.let { UploaderRef(it, path, VideoItemParser.uploaderType(path)) }
+            },
+        )
     }
 }
 
@@ -122,6 +133,7 @@ object GifPageParser {
             posterUrl = http(main.attr("data-jpg")) ?: http(doc.selectFirst("meta[property=og:image]")?.attr("content")),
             mp4Url = http(main.attr("data-mp4")) ?: http(main.attr("data-fallback")),
             webmUrl = http(main.attr("data-webm")),
+            gifUrl = http(main.attr("data-gif")),
             views = Text.parseCount(info?.selectFirst(".views span")?.text()),
             ratingPercent = percent(info?.selectFirst("#js-votePercent")?.text()),
             likes = up?.attr("data-current")?.toIntOrNull(),
@@ -140,6 +152,10 @@ object GifPageParser {
 }
 
 object AlbumListParser {
+    /** The row of tags above the list (`.albumTags`, phone layout). */
+    fun tags(doc: Document): List<String> =
+        doc.select(".albumTags a[href*=search=]").mapNotNull { Text.clean(it.text()) }.distinctBy { it.lowercase() }
+
     /**
      * `/albums/…`: `li#albumphoto<id>` tiles. Mobile layout (`#albumListResults`): `img` + `a.albumInfoTitle`,
      * `.photos`, `.rating`. Desktop layout: `.photoAlbumListBlock[data-bkg]` + `.title-album`,

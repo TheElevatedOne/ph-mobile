@@ -18,7 +18,7 @@ object ProfileParsers {
         return list.children().filter { it.tagName() == "li" }.mapNotNull { li -> card(li) }.distinctBy { it.path }
     }
 
-    private fun card(li: Element): ProfileCard? {
+    internal fun card(li: Element): ProfileCard? {
         // Prefer the visible name link (usernameLink / .wtitle a / the plain text link), else any profile link.
         val a = li.selectFirst("a.usernameLink, .wtitle a, a:not(.pornStarLink):not(.userLink)[href]")
             ?.takeIf { PROFILE_PATH.containsMatchIn(it.attr("href")) }

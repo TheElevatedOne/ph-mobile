@@ -6,6 +6,7 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.FormBody
 import okhttp3.Interceptor
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -48,7 +49,7 @@ class HttpEngine(
         .addInterceptor(HeadersInterceptor(config.userAgent))
         .addInterceptor(RetryInterceptor(config.maxRetries, config.baseBackoffMs, sleeper))
         .addInterceptor(ThrottleInterceptor(config.minRequestIntervalMs, sleeper))
-        .addNetworkInterceptor(PlatformOverrideInterceptor())
+        .addNetworkInterceptor(CookieOverrideInterceptor())
         .build()
 
     suspend fun get(url: String, referer: String? = null, xhr: Boolean = false, extra: Map<String, String> = emptyMap()): FetchResult =
@@ -61,18 +62,18 @@ class HttpEngine(
         return execute(Request.Builder().url(url).post(body).apply { headers(referer, true); extra.forEach { (k, v) -> header(k, v) } }.build())
     }
 
-    suspend fun postJson(url: String, json: String, referer: String?): FetchResult =
-        execute(Request.Builder().url(url).post(json.toRequestBody(JSON)).apply { headers(referer, true) }.build())
+    suspend fun postJson(url: String, json: String, referer: String?, extra: Map<String, String> = emptyMap()): FetchResult =
+        execute(Request.Builder().url(url).post(json.toRequestBody(JSON)).apply { headers(referer, true); extra.forEach { (k, v) -> header(k, v) } }.build())
 
     suspend fun postForm(url: String, form: Map<String, String>, referer: String?): FetchResult {
         val body = FormBody.Builder().apply { form.forEach { (k, v) -> add(k, v) } }.build()
         return execute(Request.Builder().url(url).post(body).apply { headers(referer, true) }.build())
     }
 
-    /** PUT / DELETE with an optional JSON body (playlist edits). */
-    suspend fun send(method: String, url: String, json: String?, referer: String?): FetchResult {
+    /** PUT / PATCH / DELETE with an optional JSON body (playlist and clip edits). */
+    suspend fun send(method: String, url: String, json: String?, referer: String?, extra: Map<String, String> = emptyMap()): FetchResult {
         val body = json?.toRequestBody(JSON) ?: if (method == "DELETE") null else ByteArray(0).toRequestBody(null)
-        return execute(Request.Builder().url(url).method(method, body).apply { headers(referer, true) }.build())
+        return execute(Request.Builder().url(url).method(method, body).apply { headers(referer, true); extra.forEach { (k, v) -> header(k, v) } }.build())
     }
 
     suspend fun postEmpty(url: String, referer: String?, extra: Map<String, String> = emptyMap()): FetchResult =
@@ -82,7 +83,8 @@ class HttpEngine(
         if (referer != null) header("Referer", referer)
         if (xhr) {
             header("X-Requested-With", "XMLHttpRequest")
-            header("Origin", SITE_ORIGIN)
+            // The page's own address: each language of the site has one.
+            header("Origin", referer?.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}" }?.takeIf { it.startsWith("https") } ?: SITE_ORIGIN)
             header("Accept", "*/*")
         }
     }
