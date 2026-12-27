@@ -378,6 +378,7 @@ class PornhubApi private constructor(
             .add("p", filters.production.param)
             .add("min_duration", filters.minDuration?.toString())
             .add("max_duration", filters.maxDuration?.toString())
+            .add("hd", "1".takeIf { filters.hd })
             .page(page)
         return mobileList(seg(SiteSection.VIDEOS, "/video/search") + q, "search", page).homemadeIf(
             filters.production == Production.HOMEMADE || filters.production == Production.ALL && HOMEMADE.containsMatchIn(query))
