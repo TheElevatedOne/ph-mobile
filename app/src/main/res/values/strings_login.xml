@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sign-in screen and "Forgot password" (login/). "The site" is always the video site, never Google, X or Discord. -->
+<resources>
+    <string name="login_title">Sign in</string>
+    <string name="login_reason_expired">Your session expired. Sign in again to continue.</string>
+    <string name="login_reason_signed_out">You are signed out.</string>
+    <string name="login_reason_add">Add another account.</string>
+    <string name="login_reason_first">An account is required to use the app.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Saved accounts</string>
+    <string name="login_account_ready">Signed in. Tap to continue.</string>
+    <string name="login_account_ended">Session ended. Tap to sign in.</string>
+
+    <string name="login_user">Username or e-mail</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_show">Show password</string>
+    <string name="login_password_hide">Hide password</string>
+    <string name="login_remember">Remember password (encrypted on this device)</string>
+    <!-- The button that signs in with the name and password typed above it. -->
+    <string name="login_submit">Sign in</string>
+    <string name="login_cancel">Cancel</string>
+    <string name="login_forgot">Forgot password?</string>
+    <!-- Between the password form and the Google, X and Discord buttons. -->
+    <string name="login_or">or</string>
+    <!-- Button. %1$s is Google, X or Discord. -->
+    <string name="login_with">Continue with %1$s</string>
+    <string name="login_create">Create an account</string>
+    <string name="login_create_hint">The site\'s page opens in a browser tab. When your account is ready, come back and sign in here.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Signing in…</string>
+    <string name="login_step_account">Loading your account…</string>
+
+    <string name="login_error_wrong">Wrong username or password.</string>
+    <string name="login_error_too_many">Too many attempts. Try again later.</string>
+    <string name="login_error_account">You are signed in, but the site\'s account page could not be read. Try again.</string>
+    <string name="login_error_other">Sign-in failed. Try again.</string>
+    <string name="login_error_load">The site\'s sign-in page could not be loaded. Check the connection and try again.</string>
+    <!-- "Android System WebView" is the name of a system app; use its name in your language if it has one. -->
+    <string name="login_error_no_webview">This needs Android System WebView, which is switched off or missing on this phone.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Finish signing in</string>
+    <string name="login_web_form_changed">The sign-in form changed. Finish signing in below.</string>
+    <string name="login_web_captcha">The site wants a captcha. Solve it below; sign-in continues by itself.</string>
+    <string name="login_web_code">Enter the verification code below; sign-in continues by itself.</string>
+    <string name="login_web_unfinished">Sign-in did not finish on its own. Complete it below.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">Opening %1$s…</string>
+    <string name="login_provider_page">This is the page of %1$s. What you type here goes to %1$s, not to the app.</string>
+    <string name="login_provider_press">Press the %1$s button below.</string>
+    <string name="login_provider_waiting">Waiting for the site…</string>
+    <string name="login_provider_more">The site needs one more thing from you. Finish it below.</string>
+    <string name="login_refused_google">Google does not allow signing in inside an app</string>
+    <string name="login_refused">%1$s did not sign you in</string>
+    <!-- %1$s is a message from the site. -->
+    <string name="login_refused_answer">The site says: %1$s</string>
+    <!-- Keep "Forgot password" the same as the text login_forgot. -->
+    <string name="login_refused_help">This works instead: “Forgot password” gives the same account a password. Enter the e-mail address of your %1$s account there. When you have set a password, sign in here with that address and the new password.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Forgot password</string>
+    <string name="forgot_text">Enter the e-mail address of your account. The site sends a link there to set a new password.</string>
+    <string name="forgot_email">E-mail address</string>
+    <string name="forgot_continue">Continue</string>
+    <string name="forgot_loading">Loading the site\'s form…</string>
+    <string name="forgot_form">This form belongs to the site. Solve the captcha and send it.</string>
+    <string name="forgot_sending">Waiting for the site\'s answer…</string>
+    <string name="forgot_error_load">The site\'s form could not be loaded. Check the connection and try again.</string>
+    <string name="forgot_retry">Try again</string>
+    <string name="forgot_browser">Open in the browser</string>
+    <string name="forgot_answer">The site\'s answer</string>
+    <string name="forgot_answer_none">The site gave no answer that the app could read. If this address belongs to an account, the e-mail arrives in a few minutes. Look in the spam folder too.</string>
+    <string name="forgot_next">Open the link in the e-mail and set a new password. Then come back and sign in here with your e-mail address.</string>
+    <string name="forgot_done">Done</string>
+</resources>

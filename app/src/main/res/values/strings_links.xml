@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Links to other pages (ui/Links.kt) and the site's own forms inside the app (ui/web/SitePage.kt). -->
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">Links</string>
+    <string name="links_official">Official site</string>
+    <string name="links_no_browser">No browser found on this phone.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">Change password</string>
+    <string name="site_form_email">Change e-mail address</string>
+    <string name="site_form_username">Change username</string>
+    <string name="site_form_deactivate">Deactivate account</string>
+    <string name="site_page_loading">Loading the site\'s form…</string>
+    <string name="site_page_error">The site\'s page could not be loaded. Check the connection and try again.</string>
+    <!-- %1$d is a number such as 503. -->
+    <string name="site_page_error_code">The site answered with error %1$d. Try again later.</string>
+    <string name="site_page_no_webview">This needs Android System WebView, which is switched off or missing on this phone.</string>
+    <string name="site_page_retry">Try again</string>
+    <!-- %1$s is a web address such as example.com. -->
+    <string name="site_page_elsewhere">The next page is on %1$s, outside the app.</string>
+    <string name="site_page_browser">Open in the browser</string>
+    <string name="site_page_stay">Stay here</string>
+</resources>
