@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -99,12 +100,12 @@ fun CastSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.cast_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.cast_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Beside)
             notice?.let {
-                Text(it.text(LocalContext.current), color = MaterialTheme.colorScheme.error, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                Text(it.text(LocalContext.current), color = MaterialTheme.colorScheme.error, modifier = Beside.semantics { liveRegion = LiveRegionMode.Polite })
             }
             when (val c = connection) {
                 null -> Choice(cast, address, onAddress) { chosenHere = true }
@@ -113,6 +114,13 @@ fun CastSheet(
         }
     }
 }
+
+/** Everything keeps this distance to the edge; the rows of the list bring their own and can be touched up to the edge. */
+private val Beside = Modifier.padding(horizontal = 16.dp)
+/** For buttons without a border, so that their text lines up with the rest. */
+private val BesideText = Modifier.padding(horizontal = 4.dp)
+/** The part of a bar that is not filled; the theme's own colour for it cannot be seen on a dark sheet. */
+private val emptyTrack: Color @Composable get() = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
 
 // ---- nothing is connected ----
 
@@ -129,10 +137,10 @@ private fun Choice(cast: CastManager, address: String, onAddress: (String) -> Un
         return
     }
     val devices by cast.devices.collectAsState()
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Beside, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(if (devices.isEmpty()) R.string.cast_none else R.string.cast_searching), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val searching = stringResource(R.string.cast_searching)
-        LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = searching })
+        LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = searching }, trackColor = emptyTrack)
     }
     Column {
         devices.forEach { d -> key(d.id) { DeviceRow(d) { onChosen(); cast.connect(d) } } }
@@ -158,18 +166,18 @@ private fun DeviceRow(device: CastDevice, status: String? = null, trailing: @Com
 private fun AddressField(last: String, onConnect: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(last.isNotEmpty()) }
     if (!open) {
-        TextButton(onClick = { open = true }) { Text(stringResource(R.string.cast_enter_address)) }
+        TextButton(onClick = { open = true }, modifier = BesideText) { Text(stringResource(R.string.cast_enter_address)) }
         return
     }
     var text by rememberSaveable { mutableStateOf(last) }
     fun connect() { if (text.isNotBlank()) onConnect(text.trim()) }
     OutlinedTextField(
-        text, { text = it.take(200) }, modifier = Modifier.fillMaxWidth(), singleLine = true,
+        text, { text = it.take(200) }, modifier = Beside.fillMaxWidth(), singleLine = true,
         label = { Text(stringResource(R.string.cast_address)) }, supportingText = { Text(stringResource(R.string.cast_address_help)) },
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
         keyboardActions = KeyboardActions(onGo = { connect() }),
     )
-    Button(border = accentBorder(), colors = accentButtonColors(), enabled = text.isNotBlank(), onClick = ::connect) { Text(stringResource(R.string.cast_connect)) }
+    Button(border = accentBorder(), colors = accentButtonColors(), enabled = text.isNotBlank(), onClick = ::connect, modifier = Beside) { Text(stringResource(R.string.cast_connect)) }
 }
 
 /** Android 17 and later. The reason comes first, Android's own question after it. */
@@ -178,8 +186,8 @@ private fun Permission(onAllowed: () -> Unit, onPick: (() -> Unit)?) {
     val context = LocalContext.current
     var denied by rememberSaveable { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) onAllowed() else denied = true }
-    Text(stringResource(if (denied) R.string.cast_permission_denied else R.string.cast_permission_text))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(stringResource(if (denied) R.string.cast_permission_denied else R.string.cast_permission_text), Beside)
+    FlowRow(Beside, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (denied) {
             // Android does not ask a third time, so from here on only its settings help.
             Button(border = accentBorder(), colors = accentButtonColors(), onClick = {
@@ -197,8 +205,8 @@ private fun Permission(onAllowed: () -> Unit, onPick: (() -> Unit)?) {
 @Composable
 private fun Connecting(connection: CastManager.Connection, onCancel: () -> Unit) {
     DeviceRow(connection.device, stringResource(R.string.cast_connecting), trailing = { CircularProgressIndicator(Modifier.size(24.dp)) })
-    if (connection.askingThere) Text(stringResource(R.string.cast_allow_there), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-    TextButton(onClick = onCancel) { Text(stringResource(R.string.cast_cancel)) }
+    if (connection.askingThere) Text(stringResource(R.string.cast_allow_there), modifier = Beside.semantics { liveRegion = LiveRegionMode.Polite })
+    TextButton(onClick = onCancel, modifier = BesideText) { Text(stringResource(R.string.cast_cancel)) }
 }
 
 @Composable
@@ -209,9 +217,9 @@ private fun Connected(cast: CastManager, connection: CastManager.Connection) {
         connection.device, stringResource(if (lost) R.string.cast_connecting_again else R.string.cast_connected),
         trailing = if (lost) ({ CircularProgressIndicator(Modifier.size(24.dp)) }) else null,
     )
-    if (connection.askingThere) Text(stringResource(R.string.cast_allow_there), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+    if (connection.askingThere) Text(stringResource(R.string.cast_allow_there), modifier = Beside.semantics { liveRegion = LiveRegionMode.Polite })
     remote.volume?.let { volume ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { cast.setDeviceMuted(!remote.deviceMuted) }) {
                 Icon(
                     if (remote.deviceMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
@@ -219,10 +227,13 @@ private fun Connected(cast: CastManager, connection: CastManager.Connection) {
                 )
             }
             val label = stringResource(R.string.cast_volume)
-            Slider(volume.toFloat(), { cast.setVolume(it.roundToInt()) }, valueRange = 0f..100f, modifier = Modifier.weight(1f).semantics { contentDescription = label })
+            Slider(
+                volume.toFloat(), { cast.setVolume(it.roundToInt()) }, valueRange = 0f..100f, colors = SliderDefaults.colors(inactiveTrackColor = emptyTrack),
+                modifier = Modifier.weight(1f).semantics { contentDescription = label },
+            )
         }
     }
-    Button(border = accentBorder(), colors = accentButtonColors(), onClick = cast::disconnect) { Text(stringResource(R.string.cast_stop)) }
+    Button(border = accentBorder(), colors = accentButtonColors(), onClick = cast::disconnect, modifier = Beside) { Text(stringResource(R.string.cast_stop)) }
 }
 
 // ---- in the player and the settings ----
