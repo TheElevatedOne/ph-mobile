@@ -98,6 +98,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -107,15 +109,19 @@ import androidx.media3.ui.compose.ContentFrame
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.toBitmap
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.extractor.model.SeekThumbnails
 import red.elevated.phmobile.extractor.model.StreamVariant
+import red.elevated.phmobile.ui.components.AppDirection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.roundToInt
+import java.text.NumberFormat
+
 
 private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
 
@@ -289,7 +295,7 @@ fun VideoPlayer(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(if (left) Icons.Default.FastRewind else Icons.Default.FastForward, null, tint = Color.White)
-                    Text("$seekSeconds seconds", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Text(pluralStringResource(R.plurals.player_seconds, seekSeconds, seekSeconds), color = Color.White, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -299,14 +305,14 @@ fun VideoPlayer(
             val pb = context.container.playback
             Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(16.dp)) {
-                    Text("Up next in ${u.secondsLeft}", color = Color(0xFFCCCCCC), style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.player_up_next, u.secondsLeft), color = Color(0xFFCCCCCC), style = MaterialTheme.typography.labelLarge)
                     Text(u.video.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier.padding(vertical = 8.dp))
                     Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                        androidx.compose.material3.OutlinedButton(onClick = pb::cancelUpNext) { Text("Cancel", color = Color.White) }
+                        androidx.compose.material3.OutlinedButton(onClick = pb::cancelUpNext) { Text(stringResource(R.string.common_cancel), color = Color.White) }
                         androidx.compose.material3.Button(onClick = pb::playNext,
-                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text("Play now") }
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color.Black)) { Text(stringResource(R.string.player_play_now)) }
                     }
                 }
             }
@@ -323,7 +329,7 @@ fun VideoPlayer(
             ) {
                 Icon(
                     when {
-                        h.brightness -> if (h.text == "Auto") Icons.Default.BrightnessAuto else Icons.Default.BrightnessMedium
+                        h.brightness -> if (h.text == null) Icons.Default.BrightnessAuto else Icons.Default.BrightnessMedium
                         h.fraction <= 0f -> Icons.AutoMirrored.Filled.VolumeOff
                         else -> Icons.AutoMirrored.Filled.VolumeUp
                     }, null, tint = Color.White, modifier = Modifier.size(22.dp),
@@ -331,7 +337,7 @@ fun VideoPlayer(
                 Box(Modifier.weight(1f).padding(horizontal = 12.dp).height(4.dp).clip(CircleShape).background(Color(0x55FFFFFF))) {
                     Box(Modifier.fillMaxWidth(h.fraction.coerceIn(0f, 1f)).fillMaxHeight().background(Color.White))
                 }
-                Text(h.text, color = Color.White, style = MaterialTheme.typography.titleSmall)
+                Text(h.text ?: stringResource(R.string.player_auto), color = Color.White, style = MaterialTheme.typography.titleSmall)
             }
         }
 
@@ -350,7 +356,7 @@ fun VideoPlayer(
         AnimatedVisibility(controls || scrubbing != null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
                 Row(Modifier.fillMaxWidth().align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onMinimize) { Icon(Icons.Default.KeyboardArrowDown, "Minimize", tint = Color.White) }
+                    IconButton(onClick = onMinimize) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.player_minimize), tint = Color.White) }
                     // Fullscreen shows the title next to the ⌄ button, like YouTube.
                     if (fullscreen) {
                         val nowPlaying by context.container.playback.now.collectAsState()
@@ -366,7 +372,7 @@ fun VideoPlayer(
                     androidx.compose.material3.Switch(
                         checked = settings.autoplayNext,
                         onCheckedChange = { on -> autoplayScope.launch { context.container.settings.setAutoplayNext(on) } },
-                        thumbContent = { Icon(if (settings.autoplayNext) Icons.Default.PlayArrow else Icons.Default.Pause, "Autoplay", Modifier.size(14.dp)) },
+                        thumbContent = { Icon(if (settings.autoplayNext) Icons.Default.PlayArrow else Icons.Default.Pause, stringResource(R.string.player_autoplay), Modifier.size(14.dp)) },
                         colors = androidx.compose.material3.SwitchDefaults.colors(
                             checkedThumbColor = Color.White, checkedTrackColor = Color(0x99FFFFFF), checkedIconColor = Color.Black,
                             uncheckedThumbColor = Color(0xFFBBBBBB), uncheckedTrackColor = Color(0x55FFFFFF), uncheckedIconColor = Color.Black,
@@ -377,11 +383,11 @@ fun VideoPlayer(
                     // One loop button, cycled like a music player: off → playlist (in a playlist) → this video → off.
                     IconButton(onClick = { interaction = System.currentTimeMillis(); onLoop() }) {
                         val (icon, label) = when (loopMode) {
-                            red.elevated.phmobile.playback.LoopMode.VIDEO -> Icons.Default.RepeatOne to "Loop: this video"
-                            red.elevated.phmobile.playback.LoopMode.PLAYLIST -> Icons.Default.Repeat to "Loop: playlist"
-                            red.elevated.phmobile.playback.LoopMode.OFF -> Icons.Default.Repeat to "Loop: off"
+                            red.elevated.phmobile.playback.LoopMode.VIDEO -> Icons.Default.RepeatOne to R.string.player_loop_video
+                            red.elevated.phmobile.playback.LoopMode.PLAYLIST -> Icons.Default.Repeat to R.string.player_loop_playlist
+                            red.elevated.phmobile.playback.LoopMode.OFF -> Icons.Default.Repeat to R.string.player_loop_off
                         }
-                        Icon(icon, label, tint = if (loopMode == red.elevated.phmobile.playback.LoopMode.OFF) Color.White else Accent)
+                        Icon(icon, stringResource(label), tint = if (loopMode == red.elevated.phmobile.playback.LoopMode.OFF) Color.White else Accent)
                     }
                     // Speaker: mute / unmute (videos can start muted, see Settings → Playback).
                     var muted by remember { mutableStateOf(player.volume == 0f) }
@@ -392,10 +398,10 @@ fun VideoPlayer(
                     }
                     IconButton(onClick = { interaction = System.currentTimeMillis(); player.volume = if (muted) 1f else 0f }) {
                         Icon(if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                            if (muted) "Unmute" else "Mute", tint = Color.White)
+                            stringResource(if (muted) R.string.common_unmute else R.string.common_mute), tint = Color.White)
                     }
-                    IconButton(onClick = onPip) { Icon(Icons.Default.PictureInPictureAlt, "Picture in picture", tint = Color.White) }
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.Settings, "Settings", tint = Color.White) }
+                    IconButton(onClick = onPip) { Icon(Icons.Default.PictureInPictureAlt, stringResource(R.string.player_pip), tint = Color.White) }
+                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings), tint = Color.White) }
                 }
                 Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                     // In a playlist queue the left button is "previous" (like YouTube); otherwise back N seconds.
@@ -404,17 +410,17 @@ fun VideoPlayer(
                     val nowKey by pbq.now.collectAsState()
                     val inQueue = q?.videos?.indexOfFirst { it.viewKey == nowKey.viewKey }?.let { it > 0 } == true
                     if (inQueue) RoundButton(56.dp, { interaction = System.currentTimeMillis(); pbq.playPrevious() }) {
-                        Icon(Icons.Default.SkipPrevious, "Previous", tint = Color.White, modifier = Modifier.size(30.dp))
+                        Icon(Icons.Default.SkipPrevious, stringResource(R.string.player_previous), tint = Color.White, modifier = Modifier.size(30.dp))
                     } else RoundButton(56.dp, { player.seekTo((player.currentPosition - settings.doubleTapSeconds * 1000L).coerceAtLeast(0)) }) {
-                        Icon(Icons.Default.Replay10, "Back ${settings.doubleTapSeconds} s", tint = Color.White, modifier = Modifier.size(28.dp))
+                        Icon(Icons.Default.Replay10, stringResource(R.string.player_back, settings.doubleTapSeconds), tint = Color.White, modifier = Modifier.size(28.dp))
                     }
                     RoundButton(72.dp, {
                         interaction = System.currentTimeMillis()
                         if (player.isPlaying) player.pause() else { onBeforePlay(); player.play() }
                     }) {
-                        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, if (playing) "Pause" else "Play", tint = Color.White, modifier = Modifier.size(44.dp))
+                        Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.common_pause else R.string.common_play), tint = Color.White, modifier = Modifier.size(44.dp))
                     }
-                    if (onNext != null) RoundButton(56.dp, onNext) { Icon(Icons.Default.SkipNext, "Next", tint = Color.White, modifier = Modifier.size(30.dp)) }
+                    if (onNext != null) RoundButton(56.dp, onNext) { Icon(Icons.Default.SkipNext, stringResource(R.string.player_next), tint = Color.White, modifier = Modifier.size(30.dp)) }
                     else Box(Modifier.size(56.dp))
                 }
                 // Time pill + fullscreen button, above the seek line.
@@ -429,8 +435,8 @@ fun VideoPlayer(
                         modifier = Modifier.clip(CircleShape).background(Color(0x99000000)).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                     Box(Modifier.weight(1f))
-                    if (fullscreen) IconButton(onClick = onFullscreen) { Icon(Icons.Default.FullscreenExit, "Exit fullscreen", tint = Color.White, modifier = Modifier.size(28.dp)) }
-                    else RoundButton(44.dp, onFullscreen) { Icon(Icons.Default.Fullscreen, "Fullscreen", tint = Color.White) }
+                    if (fullscreen) IconButton(onClick = onFullscreen) { Icon(Icons.Default.FullscreenExit, stringResource(R.string.player_fullscreen_exit), tint = Color.White, modifier = Modifier.size(28.dp)) }
+                    else RoundButton(44.dp, onFullscreen) { Icon(Icons.Default.Fullscreen, stringResource(R.string.player_fullscreen), tint = Color.White) }
                 }
                 // Fullscreen: the video's actions under the seek bar, "More videos" on the right (YouTube's layout).
                 if (fullscreen && actions != null) Row(
@@ -450,11 +456,11 @@ fun VideoPlayer(
                     Box(Modifier.width(8.dp))
                     if (moreVideos.isNotEmpty()) Row(
                         Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x66000000))
-                            .clickable(onClickLabel = "More videos") { moreOpen = true; interaction = System.currentTimeMillis() }
+                            .clickable(onClickLabel = stringResource(R.string.player_more_videos)) { moreOpen = true; interaction = System.currentTimeMillis() }
                             .padding(start = if (narrow) 4.dp else 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (!narrow) Text("More videos", color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(end = 10.dp))
+                        if (!narrow) Text(stringResource(R.string.player_more_videos), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1, modifier = Modifier.padding(end = 10.dp))
                         coil3.compose.AsyncImage(
                             red.elevated.phmobile.ui.components.thumbModel(moreVideos[0].viewKey, moreVideos[0].thumbnailUrl), null,
                             contentScale = ContentScale.Crop,
@@ -464,8 +470,8 @@ fun VideoPlayer(
                 }
             }
         }
-        if (menuOpen) PlayerMenu(streams, quality, player.playbackParameters.speed, onQuality, onSpeed) { menuOpen = false }
-        if (moreOpen) MoreVideosPanel(moreVideos, uploaderCard, onOpen = { moreOpen = false; onOpenVideo(it) }, onClose = { moreOpen = false })
+        if (menuOpen) AppDirection { PlayerMenu(streams, quality, player.playbackParameters.speed, onQuality, onSpeed) { menuOpen = false } }
+        if (moreOpen) AppDirection { MoreVideosPanel(moreVideos, uploaderCard, onOpen = { moreOpen = false; onOpenVideo(it) }, onClose = { moreOpen = false }) }
         // Thin seek line along the bottom edge: always visible in the normal view, only with the controls in fullscreen.
         if (!fullscreen || controls || scrubbing != null) ThinSeekBar(
             progress = scrubbing ?: if (duration > 0) position.toFloat() / duration else 0f,
@@ -519,7 +525,7 @@ internal fun ThinSeekBar(progress: Float, showThumb: Boolean, onScrub: (Float) -
     }
 }
 
-private fun fmtSpeed(s: Float) = (if (s % 1f == 0f) s.toInt().toString() else s.toString()) + "×"
+internal fun fmtSpeed(s: Float) = NumberFormat.getInstance(AppLanguages.locale).format(s) + "×"
 
 /** The ⚙ sheet: Quality ›, Playback speed ›. Sub-pages replace the list. Loop lives only on the overlay button. */
 @kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -542,29 +548,32 @@ private fun PlayerMenu(
                     if (checked) Icon(Icons.Default.Check, null, tint = Accent)
                 }
                 Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
-                if (value != null) Text("$value  ›", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (value != null) {
+                    Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    // A text of its own, so that it points the other way in languages written from right to left.
+                    Text("›", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
+                }
             }
         }
         Column(Modifier.padding(bottom = 16.dp)) {
             if (page != 0) Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { page = 0 }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-                Text(if (page == 1) "Quality" else "Playback speed", style = MaterialTheme.typography.titleMedium)
+                IconButton(onClick = { page = 0 }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
+                Text(stringResource(if (page == 1) R.string.common_quality else R.string.player_speed), style = MaterialTheme.typography.titleMedium)
             }
             when (page) {
                 1 -> streams.forEach { s ->
                     Item(null, "${s.height}p" + if (s.format.name == "MP4") " (MP4)" else "", checked = s == current) { onClose(); onQuality(s) }
                 }
-                2 -> SPEEDS.forEach { sp -> Item(null, if (sp == 1f) "Normal" else fmtSpeed(sp), checked = sp == speed) { onClose(); onSpeed(sp) } }
+                2 -> SPEEDS.forEach { sp -> Item(null, if (sp == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(sp), checked = sp == speed) { onClose(); onSpeed(sp) } }
                 else -> {
-                    Item(Icons.Default.Tune, "Quality", current?.let { "${it.height}p" } ?: "Auto") { page = 1 }
-                    Item(Icons.Default.Speed, "Playback speed", if (speed == 1f) "Normal" else fmtSpeed(speed)) { page = 2 }
+                    Item(Icons.Default.Tune, stringResource(R.string.common_quality), current?.let { "${it.height}p" } ?: stringResource(R.string.player_auto)) { page = 1 }
+                    Item(Icons.Default.Speed, stringResource(R.string.player_speed), if (speed == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(speed)) { page = 2 }
                 }
             }
         }
     }
 }
 
-/** Returns the new brightness in percent. */
 /**
  * Fullscreen-only brightness, separate from the system setting (like YouTube): the bottom of the scale is
  * "Auto" (the window follows the system brightness); swiping up overrides it for the video only. The level is
@@ -582,18 +591,18 @@ internal object VideoBrightness {
     }
 }
 
-/** Returns the label for the new brightness ("Auto" or a percentage). */
-private fun adjustBrightness(context: Context, delta: Float): String {
+/** Returns the new brightness as a percentage, null for Auto. */
+private fun adjustBrightness(context: Context, delta: Float): String? {
     val activity = context as? Activity ?: return ""
     val start = if (VideoBrightness.level < 0f) {
-        if (delta <= 0f) return "Auto"
+        if (delta <= 0f) return null
         // Leaving Auto starts from the current system brightness so the picture doesn't jump.
         runCatching { android.provider.Settings.System.getInt(context.contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS) / 255f }.getOrDefault(0.5f)
     } else VideoBrightness.level
     val next = start + delta
     VideoBrightness.level = if (next <= 0.02f) -1f else next.coerceAtMost(1f)
     VideoBrightness.apply(activity, fullscreen = true)
-    return if (VideoBrightness.level < 0f) "Auto" else "${(VideoBrightness.level * 100).roundToInt()}%"
+    return if (VideoBrightness.level < 0f) null else NumberFormat.getPercentInstance(AppLanguages.locale).format(VideoBrightness.level)
 }
 
 /**
@@ -651,8 +660,8 @@ private fun SeekThumbnail(t: SeekThumbnails, seconds: Long, modifier: Modifier) 
     }
 }
 
-/** The volume / brightness pill: [fraction] fills the bar, [text] is the value on the right. */
-private data class GestureHud(val brightness: Boolean, val fraction: Float, val text: String)
+/** The volume / brightness pill: [fraction] fills the bar, [text] is the value on the right (null: automatic brightness). */
+private data class GestureHud(val brightness: Boolean, val fraction: Float, val text: String?)
 
 /**
  * Fullscreen "More videos": the picture dims, the title and a close button on top, the uploader card, then a
@@ -677,7 +686,7 @@ private fun MoreVideosPanel(
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(now.title, color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            IconButton(onClick = onClose) { Icon(Icons.Default.Close, "Close", tint = Color.White) }
+            IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.common_close), tint = Color.White) }
         }
         if (uploaderCard != null) Box(
             Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp))
