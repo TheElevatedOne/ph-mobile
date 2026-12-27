@@ -21,6 +21,7 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override var segment: Segment
         get() = own.segment
         set(v) { own.segment = v; out.segment = v }
+    override val personalized: Boolean? get() = own.personalized
     override val detectedCountry: String? get() = out.detectedCountry ?: own.detectedCountry
 
     override fun resetSession() { own.resetSession(); out.resetSession(); mine = emptySet() }

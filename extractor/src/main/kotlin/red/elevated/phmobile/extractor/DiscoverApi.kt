@@ -28,6 +28,9 @@ interface DiscoverApi {
     /** Any video: its view key. */
     suspend fun randomVideo(): String = unsupported("Random video")
 
+    /** The same, as the last page of recommendations said; null before there was one. */
+    val personalized: Boolean? get() = null
+
     /** Whether the site picks recommendations by what the account watched. */
     suspend fun personalizedRecommendations(): Boolean = unsupported("Recommendations")
     suspend fun setPersonalizedRecommendations(on: Boolean): Unit = unsupported("Recommendations")
@@ -39,6 +42,7 @@ interface DiscoverApi {
 
 internal class SiteDiscover(private val core: SiteCore) : DiscoverApi {
     override val detectedCountry: String? get() = core.detectedCountry
+    override val personalized: Boolean? get() = core.personalized
 
     override suspend fun hottest(country: String?, page: Int): HottestList {
         val path = core.segment.effective(SiteSection.VIDEOS).prefix + "/video" + Query().add("o", "ht").add("cc", country).page(page)
@@ -68,11 +72,12 @@ internal class SiteDiscover(private val core: SiteCore) : DiscoverApi {
     override suspend fun personalizedRecommendations(): Boolean {
         val doc = core.fetchDoc("/recommended", "recommended").first
         val switch = doc.selectFirst("#recommendSwitch") ?: throw ExtractorException.ParseFailure("recommended", "#recommendSwitch")
-        return switch.hasAttr("checked")
+        return switch.hasAttr("checked").also { core.personalized = it }
     }
 
     override suspend fun setPersonalizedRecommendations(on: Boolean) {
         core.checked(core.http.get("${core.base}/recommended/toggle_recommendations?hide_recommendations=" + (if (on) 0 else 1), "${core.base}/recommended", xhr = true))
+        core.personalized = on
     }
 
     override suspend fun setNotInterested(videoId: Long, notInterested: Boolean) {

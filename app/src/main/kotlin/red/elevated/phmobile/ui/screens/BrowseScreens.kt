@@ -46,9 +46,7 @@ import androidx.compose.foundation.layout.width
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.extractor.model.ChannelListSort
-import red.elevated.phmobile.extractor.model.PerformerGender
 import red.elevated.phmobile.extractor.model.PerformerSort
-import red.elevated.phmobile.extractor.model.PerformerType
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.layout.size
@@ -84,10 +82,11 @@ import red.elevated.phmobile.ui.labelRes
 /** How long a partly watched video stays in "Continue watching" after it was last opened. */
 private const val CONTINUE_WATCHING_MS = 24 * 60 * 60 * 1000L
 
+/** null = recommendations. */
 private val HOME_TABS = listOf<Pair<BrowseSort?, Int>>(
     null to R.string.sort_all,
     BrowseSort.FEATURED to R.string.nav_home,
-    BrowseSort.HOTTEST to R.string.sort_trending,
+    BrowseSort.HOTTEST to R.string.sort_hottest,
     BrowseSort.MOST_VIEWED to R.string.sort_most_viewed,
     BrowseSort.TOP_RATED to R.string.sort_top_rated,
     BrowseSort.NEWEST to R.string.sort_newest,
@@ -120,9 +119,19 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                 )
             }
         }
-        val items = vm.feed(HOME_TABS[tab].first).collectAsLazyPagingItems()
+        val c = androidx.compose.ui.platform.LocalContext.current.container
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val sort = HOME_TABS[tab].first
+        val personal by vm.personal.collectAsState()
+        var newest by rememberSaveable { mutableStateOf(false) }
+        val detected by vm.country.collectAsState()
+        val items = when (sort) {
+            null -> vm.recommended(newest)
+            BrowseSort.HOTTEST -> vm.hottest(settings.hottestCountry)
+            else -> vm.feed(sort)
+        }.collectAsLazyPagingItems()
         // "Continue watching": partly watched videos from local history, only on the default tab.
-        val history by androidx.compose.ui.platform.LocalContext.current.container.library.history.collectAsState()
+        val history by c.library.history.collectAsState()
         // A video leaves the row 24 hours after it was last opened; it stays in the watch history.
         var now by remember { mutableStateOf(System.currentTimeMillis()) }
         LaunchedEffect(Unit) {
@@ -137,9 +146,16 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                     it.durationMs > 0 && it.positionMs > 10_000 && it.positionMs < it.durationMs * 0.95
             }.take(15)
         }
-        VideoGrid(items, settings, onOpen, header = if (tab == 0 && unfinished.isNotEmpty()) {
-            {
-                Column(Modifier.padding(bottom = 8.dp)) {
+        VideoGrid(items, settings, onOpen, header = when (sort) {
+            BrowseSort.HOTTEST -> ({
+                Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)) {
+                    CountryChip(settings.hottestCountry.ifEmpty { detected ?: c.api.detectedCountry }, settings.hottestCountry) { picked -> scope.launch { c.settings.setHottestCountry(picked) } }
+                }
+            })
+            null -> ({
+                Column(Modifier.padding(bottom = if (unfinished.isEmpty()) 0.dp else 8.dp)) {
+                    RecommendationChips(personal, newest, onPersonal = { on -> vm.setPersonal(on) { items.refresh() } }, onNewest = { newest = it })
+                    if (unfinished.isNotEmpty()) {
                     Text(stringResource(R.string.home_continue), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                     androidx.compose.foundation.lazy.LazyRow(
@@ -158,16 +174,18 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                             }
                         }
                     }
+                    }
                 }
-            }
-        } else null)
+            })
+            else -> null
+        })
     }
 }
 
 /** Explore's sections. Each is also available as its own bottom-bar button (see NavDest). */
 enum class ExploreSection(@StringRes val label: Int) {
     CATEGORIES(R.string.nav_categories), PERFORMERS(R.string.explore_performers), CHANNELS(R.string.nav_channels),
-    PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
+    PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos), MORE(R.string.explore_more),
 }
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -220,9 +238,11 @@ fun ExplorePane(
         ExploreSection.CHANNELS -> red.elevated.phmobile.extractor.model.SiteSection.CHANNELS
         ExploreSection.GIFS -> red.elevated.phmobile.extractor.model.SiteSection.GIFS
         ExploreSection.PHOTOS -> red.elevated.phmobile.extractor.model.SiteSection.PHOTOS
+        // These lists are the same in every part of the site.
+        ExploreSection.MORE -> null
     }
     Column(Modifier.fillMaxSize()) {
-        red.elevated.phmobile.ui.SegmentNotice(segment, site)
+        if (site != null) red.elevated.phmobile.ui.SegmentNotice(segment, site)
         Box(Modifier.weight(1f)) { ExplorePaneContent(section, onCategory, onPerformer, onChannel, onFilter, onGif, onAlbum, onPlaylist) }
     }
 }
@@ -245,6 +265,7 @@ private fun ExplorePaneContent(
         ExploreSection.CHANNELS -> ChannelsPane(onChannel)
         ExploreSection.GIFS -> GifsScreen(null, onGif)
         ExploreSection.PHOTOS -> AlbumsScreen(null, onAlbum)
+        ExploreSection.MORE -> MoreListsPane(onCategory)
     }
 }
 
@@ -284,8 +305,7 @@ fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceChip(PerformerSort.entries, filters.sort, PerformerSort.POPULAR, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(sort = it) }
-                ChoiceChip(PerformerType.entries, filters.type, PerformerType.ALL, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(type = it) }
-                ChoiceChip(PerformerGender.entries, filters.gender, PerformerGender.ANY, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(gender = it) }
+                PerformerFilterChip(filters) { vm.performerFilters.value = it }
             }
         }
         (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->

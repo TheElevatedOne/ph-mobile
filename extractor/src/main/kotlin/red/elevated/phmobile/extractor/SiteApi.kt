@@ -339,8 +339,12 @@ class PornhubApi private constructor(
         else if (segment == Segment.TRANS) mobileList(segment.homePath + Query().page(page), "home", page)
         else mobileList(seg(SiteSection.HOME, "/video?page=$page"), "home", page)
 
-    override suspend fun recommended(page: Int, newest: Boolean) =
-        list(seg(SiteSection.VIDEOS, "/recommended") + Query().add("o", if (newest) "time" else null).page(page), "recommended", page)
+    override suspend fun recommended(page: Int, newest: Boolean): Page<VideoSummary> {
+        val doc = fetchDoc(seg(SiteSection.VIDEOS, "/recommended") + Query().add("o", if (newest) "time" else null).page(page), "recommended").first
+        core.personalized = doc.selectFirst("#recommendSwitch")?.hasAttr("checked")
+        // Switched off for the account, the page has no list at all.
+        return if (core.personalized == false) Page(emptyList(), page, null) else VideoListParser.parse(doc, "recommended", page)
+    }
 
     override suspend fun channels(page: Int, sort: ChannelListSort, letter: Char): Page<ChannelSummary> {
         val q = Query().add("o", sort.param).add("l", (if (letter == '#') "number" else "$letter").takeIf { sort == ChannelListSort.NAME }).page(page)
@@ -374,6 +378,7 @@ class PornhubApi private constructor(
             .add("p", filters.production.param)
             .add("min_duration", filters.minDuration?.toString())
             .add("max_duration", filters.maxDuration?.toString())
+            .add("hd", "1".takeIf { filters.hd })
             .page(page)
         return mobileList(seg(SiteSection.VIDEOS, "/video/search") + q, "search", page).homemadeIf(
             filters.production == Production.HOMEMADE || filters.production == Production.ALL && HOMEMADE.containsMatchIn(query))

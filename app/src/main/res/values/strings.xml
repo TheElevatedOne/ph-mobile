@@ -85,6 +85,11 @@
     <string name="common_subscribe">Subscribe</string>
     <string name="common_subscribed">Subscribed</string>
     <string name="common_undo">Undo</string>
+    <string name="common_yes">Yes</string>
+    <string name="common_no">No</string>
+    <string name="common_other">Other</string>
+    <!-- Read aloud for the tick beside the chosen entry of a list. -->
+    <string name="common_selected">Selected</string>
     <string name="common_unmute">Unmute</string>
     <string name="common_unsubscribed">Unsubscribed</string>
     <!-- Message after a tap on the like or dislike button. -->
@@ -117,6 +122,9 @@
     <string name="sort_longest">Longest</string>
     <string name="sort_most_popular">Most popular</string>
     <string name="sort_most_recent">Most recent</string>
+    <string name="sort_most_relevant">Most relevant</string>
+    <!-- Home: what is watched most in a country right now. -->
+    <string name="sort_hottest">Hottest</string>
     <string name="sort_most_subscribed">Most subscribed</string>
     <string name="sort_most_videos">Most videos</string>
     <string name="sort_most_viewed">Most viewed</string>
@@ -274,6 +282,10 @@
     <string name="search_hint">Search videos</string>
     <string name="search_filters">Filters</string>
     <string name="search_filters_active">Filters (active)</string>
+    <!-- %1$d: how many filters are set. -->
+    <string name="filters_count">Filters (%1$d)</string>
+    <string name="filters_reset">Reset</string>
+    <string name="filters_apply">Apply</string>
     <!-- Read aloud for the arrow that puts a suggestion into the search field. -->
     <string name="search_use">Use this search</string>
     <string name="search_recent">Recent searches</string>
@@ -288,6 +300,76 @@
     <string name="search_production_homemade_about">Without videos by channels and pornstars.</string>
     <string name="search_duration">Duration (minutes)</string>
     <string name="search_duration_any">Any</string>
+    <string name="search_quality">Quality</string>
+    <string name="search_quality_hd">HD only</string>
+    <!-- What other people look for, shown before anything is typed. -->
+    <string name="trending_searches">Trending searches</string>
+    <string name="trending_people">Trending pornstars</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Hottest videos in</string>
+    <string name="country_here">Where I am</string>
+    <string name="country_world">Worldwide</string>
+    <string name="country_find">Find a country</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">For you</string>
+    <string name="recommend_personal_about">Picked by what your account watched</string>
+    <string name="recommend_general">For everyone</string>
+    <string name="recommend_general_about">Not based on what you watched. Changes the setting of your account</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Not interested</string>
+    <string name="card_not_interested_done">You won\'t get this video recommended</string>
+    <string name="not_interested_empty">Videos you mark as "Not interested" in their ⋮ menu are listed here, so that you can take it back.</string>
+    <string name="not_interested_about">The site doesn\'t recommend these videos to you.</string>
+    <string name="not_interested_undo">Show it again</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">More</string>
+    <string name="list_community_about">Posts, members, messages and contests</string>
+    <string name="list_clips_about">Short cuts that members made from videos</string>
+    <string name="list_random">Random video</string>
+    <string name="list_random_about">Opens any video of the site</string>
+    <string name="list_random_looking">Looking for one…</string>
+    <string name="list_women">Popular with women</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Virtual reality</string>
+    <!-- Videos that steer a connected toy. -->
+    <string name="list_interactive">Interactive</string>
+    <!-- Videos whose picture is described by a voice, for people who can\'t see it. -->
+    <string name="list_described">With audio description</string>
+    <string name="list_spoken">By spoken language</string>
+    <!-- Title of a list; %1$s is a language: "Spoken in Czech". -->
+    <string name="list_spoken_in">Spoken in %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Type</string>
+    <string name="performer_gender">Gender</string>
+    <string name="performer_period">Most viewed in</string>
+    <string name="performer_ethnicity">Ethnicity</string>
+    <string name="performer_hair">Hair</string>
+    <string name="performer_breasts">Breasts</string>
+    <string name="performer_natural">Natural</string>
+    <string name="performer_fake">Enhanced</string>
+    <string name="performer_cup">Cup size</string>
+    <string name="performer_tattoos">Tattoos</string>
+    <string name="performer_piercings">Piercings</string>
+    <string name="ethnicity_asian">Asian</string>
+    <string name="ethnicity_black">Black</string>
+    <string name="ethnicity_indian">Indian</string>
+    <string name="ethnicity_latin">Latin</string>
+    <string name="ethnicity_middle_eastern">Middle Eastern</string>
+    <string name="ethnicity_white">White</string>
+    <string name="ethnicity_mixed">Mixed</string>
+    <string name="hair_blonde">Blonde</string>
+    <string name="hair_brunette">Brunette</string>
+    <string name="hair_black">Black</string>
+    <string name="hair_red">Red</string>
+    <string name="hair_auburn">Auburn</string>
+    <string name="hair_grey">Grey</string>
+    <string name="hair_bald">Bald</string>
+    <string name="hair_various">Changing</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">Tap once to include (up to %1$d, all must apply), again to exclude (up to 10), a third time to clear.</string>

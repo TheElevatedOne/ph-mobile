@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import red.elevated.phmobile.login.LoginScreen
 import red.elevated.phmobile.playback.SheetState
 import red.elevated.phmobile.ui.components.PrivateModeButton
+import red.elevated.phmobile.ui.web.SiteForm
 import red.elevated.phmobile.ui.screens.clips.clipPages
 import red.elevated.phmobile.ui.screens.clips.clipTitle
 import red.elevated.phmobile.ui.screens.community.communityPages
@@ -217,18 +218,11 @@ private fun pageTitle(route: String?, arguments: Bundle?): Int? = when (route) {
     "pending" -> R.string.title_pending
     "history" -> R.string.nav_history
     "subscriptions" -> R.string.title_subscriptions
+    "notinterested" -> R.string.card_not_interested
+    "sitepage" -> SiteForm.entries.firstOrNull { it.name == arguments?.getString("form") }?.title
     "list" -> arguments?.getString("kind")?.let { ListKind.valueOf(it).title }
     null -> null
     else -> communityTitle(route) ?: clipTitle(route)
-}
-
-/** Hands a link to the default browser (not back to this app, which also handles the site's links). */
-private fun openInBrowser(context: android.content.Context, url: String) {
-    val i = android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url)).apply {
-        selector = android.content.Intent.makeMainSelectorActivity(android.content.Intent.ACTION_MAIN, android.content.Intent.CATEGORY_APP_BROWSER)
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { context.startActivity(i) }.onFailure { red.elevated.phmobile.data.AppLog.w("links", "no browser", it) }
 }
 
 /**
@@ -358,9 +352,10 @@ private fun MainNavContent(settings: Settings) {
                     nav.navigate("downloads") { launchSingleTop = true }
                     p.playId?.let { id -> c.downloads.refreshNow().firstOrNull { it.meta.id == id && it.complete }?.let(pb::openDownload) }
                 }
+                PendingOpen.Subscriptions -> nav.navigate("subscriptions") { launchSingleTop = true }
                 is PendingOpen.Unsupported -> {
                     val r = snackbar.showSnackbar(context.getString(R.string.main_link_unsupported), actionLabel = context.getString(R.string.main_link_browser), duration = androidx.compose.material3.SnackbarDuration.Long)
-                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) openInBrowser(context, p.url)
+                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) Links.browser(context, p.url)
                 }
                 is PendingOpen.Link -> when (val l = p.link) {
                     is SiteLink.Video -> openVideoKey(l.viewKey, "")
@@ -453,7 +448,7 @@ private fun MainNavContent(settings: Settings) {
                                     if (d.route == "library") {
                                         val user by c.accounts.active.collectAsState()
                                         Box(Modifier.then(if (selected && !material) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier).padding(if (material) 0.dp else 2.dp)) {
-                                            red.elevated.phmobile.ui.components.InitialAvatar(user ?: stringResource(R.string.nav_you), if (material) 24.dp else 28.dp)
+                                            red.elevated.phmobile.ui.components.AccountPicture(user ?: stringResource(R.string.nav_you), if (material) 24.dp else 28.dp)
                                         }
                                     } else {
                                         // Two-tone icons: white + the accent colour; unselected ones are dimmed.
@@ -614,8 +609,15 @@ private fun MainNavContent(settings: Settings) {
                 composable("favplaylists") {
                     red.elevated.phmobile.ui.screens.FavouritePlaylistsScreen(c.accounts.active.collectAsState().value.orEmpty(), openPublicPlaylist)
                 }
+                composable("notinterested") { red.elevated.phmobile.ui.screens.NotInterestedScreen(open) }
                 communityPages(settings)
                 clipPages(settings)
+                // The site's own forms (password, e-mail, …) and pages the app has no screen for, signed in with the active account.
+                composable("sitepage?form={form}&url={url}&title={title}", arguments = listOf("form", "url", "title").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } }) { e ->
+                    val form = SiteForm.entries.firstOrNull { it.name == e.arguments?.getString("form") }
+                    if (form != null) red.elevated.phmobile.ui.web.SitePage(form, onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                    else red.elevated.phmobile.ui.web.SitePage(e.arguments?.getString("url").orEmpty(), onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                }
                 composable(
                     "list?kind={kind}",
                     arguments = listOf(navArgument("kind") { type = NavType.StringType }),

@@ -32,6 +32,13 @@
         <intent><action android:name="com.gau.go.launcherex.theme" /></intent>
         <intent><action android:name="com.fede.launcher.THEME_ICONPACK" /></intent>
         <intent><action android:name="com.dlto.atom.launcher.THEME" /></intent>
+        <!-- Browsers, for links that open in a tab over the app (ui/Links.kt). -->
+        <intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
     </queries>
 
     <application

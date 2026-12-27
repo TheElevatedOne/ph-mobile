@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
@@ -48,11 +49,11 @@ fun PrivateModeButton() {
 
 /** The switch for it, in "You" and in Settings → Privacy. */
 @Composable
-fun PrivateModeSwitch(modifier: Modifier = Modifier, about: Boolean = true) {
+fun PrivateModeSwitch(modifier: Modifier = Modifier, about: Boolean = true, inset: Dp = 0.dp) {
     val c = LocalContext.current.container
     val on by c.privateMode.on.collectAsState()
     Row(
-        modifier.fillMaxWidth().clickable(role = Role.Switch) { c.setPrivateMode(!on) }.padding(vertical = 8.dp),
+        modifier.fillMaxWidth().clickable(role = Role.Switch) { c.setPrivateMode(!on) }.padding(horizontal = inset, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(painterResource(R.drawable.ic_mask), null, Modifier.padding(end = 16.dp).size(24.dp), tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)

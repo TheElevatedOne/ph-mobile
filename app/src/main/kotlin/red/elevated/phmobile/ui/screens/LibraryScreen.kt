@@ -26,7 +26,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.ThumbDownOffAlt
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.WatchLater
@@ -68,7 +71,9 @@ import coil3.compose.AsyncImage
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.ui.components.ErrorBox
+import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.InitialAvatar
+import red.elevated.phmobile.ui.components.PrivateModeSwitch
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.formatDuration
@@ -92,6 +97,7 @@ fun LibraryScreen(
     onPending: () -> Unit = {},
 ) {
     val c = LocalContext.current.container
+    val nav = LocalAppNav.current
     val active by c.accounts.active.collectAsState()
     val history by c.library.history.collectAsState()
     val downloads by c.downloads.items.collectAsState()
@@ -123,6 +129,8 @@ fun LibraryScreen(
                 HeaderPill(Icons.Default.Settings, stringResource(R.string.common_settings), onSettings)
             }
         }
+
+        item { PrivateModeSwitch(Modifier.padding(top = 8.dp), about = false, inset = 16.dp) }
 
         // Changes made in the app that the site hasn't confirmed yet (SyncQueue).
         item {
@@ -203,6 +211,9 @@ fun LibraryScreen(
         item { LibraryRow(Icons.Default.Subscriptions, stringResource(R.string.title_subscriptions), onSubscriptions) }
         item { LibraryRow(Icons.Default.PhotoLibrary, stringResource(R.string.title_favorite_photos), onFavouritePhotos) }
         item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, stringResource(R.string.title_favorite_playlists), onFavouritePlaylists) }
+        item { LibraryRow(Icons.Default.Forum, stringResource(R.string.nav_community)) { nav.page("community") } }
+        item { LibraryRow(Icons.Default.ContentCut, stringResource(R.string.nav_clips)) { nav.page("clips") } }
+        item { LibraryRow(Icons.Default.ThumbDownOffAlt, stringResource(R.string.card_not_interested)) { nav.page("notinterested") } }
 
         item {
             LibraryRow(Icons.Default.Download, if (downloads.isEmpty()) stringResource(R.string.nav_downloads) else stringResource(R.string.library_downloads_count, downloads.size), onDownloads)

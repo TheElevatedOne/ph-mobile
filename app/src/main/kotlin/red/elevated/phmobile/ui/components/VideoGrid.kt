@@ -84,6 +84,7 @@ import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.PreviewMode
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.model.VideoSummary
 import kotlinx.coroutines.delay
@@ -302,6 +303,15 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.card_save_to_playlist)) }, onClick = { menu = false; saving = true })
                         DropdownMenuItem(text = { Text(stringResource(R.string.common_download)) }, onClick = { menu = false; c.playback.download(video) })
                     }
+                    video.id?.takeIf { !video.isClip }?.let { id ->
+                        DropdownMenuItem(text = { Text(stringResource(R.string.card_not_interested)) }, onClick = { menu = false; notInterested(c, context, id, video.viewKey) })
+                    }
+                    video.uploader?.let { u ->
+                        DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
+                            menu = false
+                            context.hideRules.add(u)?.let { rule -> c.playback.undoable(context.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
+                        })
+                    }
                     DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.card_copy_link)) }, onClick = {
                         menu = false
@@ -317,6 +327,18 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
 }
 
 /** Library/channel-list row: rounded 16:9 thumbnail on the left, title and meta on the right. */
+/** Takes the video out of every list at once and tells the site not to recommend it; Undo takes both back. */
+private fun notInterested(c: red.elevated.phmobile.AppContainer, context: android.content.Context, id: Long, viewKey: String) {
+    if (!c.mayChange()) return
+    fun failed(e: Throwable) { c.notInterested.value -= viewKey; c.report(e); c.playback.message(context.errorText(e)) }
+    c.notInterested.value += viewKey
+    c.userAction { runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.setNotInterested(id, true) } }.onFailure(::failed) }
+    c.playback.undoable(context.getString(R.string.card_not_interested_done)) {
+        c.api.setNotInterested(id, false)
+        c.notInterested.value -= viewKey
+    }
+}
+
 @Composable
 fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
     Row(modifier.fillMaxWidth().clickable { onOpen(video) }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
