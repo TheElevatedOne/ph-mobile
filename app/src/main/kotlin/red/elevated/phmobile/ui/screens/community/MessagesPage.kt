@@ -103,8 +103,8 @@ internal fun MessagesPage() {
             items(shown, key = { it.key }) { ConversationRow(it, inbox) { nav.page(chatRoute(it)) } }
             val error = state.error
             when {
-                error != null -> item(key = "error") { ErrorBox(error) { if (state.conversations.isEmpty()) inbox.refresh() else inbox.more() } }
-                state.loading && !state.refreshing -> item(key = "loading") { LoadingBox() }
+                error != null -> item(key = "error") { ErrorBox(error, onRetry = inbox::retry) }
+                state.loading && !state.refreshing && (shown.isEmpty() || state.more) -> item(key = "loading") { LoadingBox() }
                 ready && shown.size == askedWith -> item(key = "more") {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { OutlinedButton(onClick = inbox::more) { Text(stringResource(R.string.feed_load_more)) } }
                 }
@@ -203,7 +203,7 @@ internal fun RequestsPage() {
     LaunchedEffect(inbox) { inbox.loadRequests() }
     val asking = state.asking
     val error = state.askingError
-    PullToRefreshBox(isRefreshing = false, onRefresh = inbox::loadRequests, modifier = Modifier.fillMaxSize()) {
+    PullToRefreshBox(isRefreshing = state.askingBusy && asking != null, onRefresh = inbox::loadRequests, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when {
                 asking == null && error != null -> item { ErrorBox(error) { inbox.loadRequests() } }

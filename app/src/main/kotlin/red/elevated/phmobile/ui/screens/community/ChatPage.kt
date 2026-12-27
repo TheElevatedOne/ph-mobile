@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.ChatMessage
 import red.elevated.phmobile.extractor.model.ChatThread
@@ -83,6 +84,9 @@ import java.time.ZoneId
 internal fun chatRoute(of: Conversation) = "community_chat?with=" + Uri.encode(json.encodeToString(Conversation.serializer(), of.copy(lastMessage = "")))
 
 internal fun Conversation.profile() = ProfileCard(name, profilePath.orEmpty(), imageUrl, verified)
+
+/** The name of the conversation's text field, for [rememberDraft]. */
+internal val Conversation.draft: String get() = "chat/$key"
 
 /** All messages once, oldest first; what the site sends now is newer than what is there. */
 internal fun mergeMessages(old: List<ChatMessage>, new: List<ChatMessage>): List<ChatMessage> = (old + new).associateBy { it.id }.values.sortedBy { it.id }
@@ -117,6 +121,7 @@ internal data class ChatState(
     val canReply: Boolean = false,
     val loaded: Boolean = false,
     val loadingOlder: Boolean = false,
+    val olderError: Throwable? = null,
     val sending: Boolean = false,
     /** The text that just arrived at the site, until the page has emptied its field. */
     val sent: String? = null,
@@ -136,7 +141,7 @@ internal class ChatViewModel(app: Application) : SiteViewModel(app) {
         if (!_state.value.loaded) _state.update { it.copy(error = null) }
         viewModelScope.launch {
             try {
-                val t = c.api.chat(with)
+                val t = offMain { c.api.chat(with) }
                 _state.update {
                     it.copy(messages = mergeMessages(it.messages, t.messages), hasOlder = if (it.loaded) it.hasOlder else t.hasOlder, canReply = t.canReply, loaded = true, error = null)
                 }
@@ -156,18 +161,17 @@ internal class ChatViewModel(app: Application) : SiteViewModel(app) {
 
     fun older(with: Conversation) {
         if (_state.value.loadingOlder) return
-        _state.update { it.copy(loadingOlder = true) }
+        _state.update { it.copy(loadingOlder = true, olderError = null) }
         viewModelScope.launch {
             try {
-                val t = c.api.olderMessages(thread(with))
+                val t = offMain { c.api.olderMessages(thread(with)) }
                 // Nothing older came: that was all, whatever the answer says.
                 _state.update { it.copy(messages = mergeMessages(t.messages, it.messages), hasOlder = t.hasOlder && t.messages.size > it.messages.size, loadingOlder = false) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 c.report(e)
-                c.playback.message(context.errorText(e))
-                _state.update { it.copy(hasOlder = false, loadingOlder = false) }
+                _state.update { it.copy(loadingOlder = false, olderError = e) }
             }
         }
     }
@@ -181,6 +185,7 @@ internal class ChatViewModel(app: Application) : SiteViewModel(app) {
             try {
                 val answer = c.api.sendMessage(thread(with), t)
                 _state.update { it.copy(messages = mergeMessages(it.messages, answer), sending = false, sent = t) }
+                forgetDraft(c, with.draft, t)
                 inbox.wrote(with, t)
                 if (answer.none { it.mine }) refresh(with)
             } catch (e: CancellationException) {
@@ -283,6 +288,7 @@ private fun Messages(state: ChatState, onOlder: () -> Unit) {
     val context = LocalContext.current
     val zone = remember { ZoneId.systemDefault() }
     val lines = remember(state.messages) { chatLines(state.messages, zone) }
+    val settings = rememberSettings()
     val list = rememberLazyListState()
     val newest = state.messages.lastOrNull()
     // A new message moves the list along when one is at its end, and always when it is an own one.
@@ -293,21 +299,22 @@ private fun Messages(state: ChatState, onOlder: () -> Unit) {
             if (newest.mine || list.firstVisibleItemIndex <= 2) list.animateScrollToItem(0)
         }
     }
-    LoadMore(list, state.messages.size, enabled = state.hasOlder && !state.loadingOlder, more = onOlder)
+    LoadMore(list, state.messages.size, enabled = state.hasOlder && !state.loadingOlder && state.olderError == null, more = onOlder)
     LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp), reverseLayout = true) {
         items(lines, key = { it.key }, contentType = { it is ChatLine.Day }) { line ->
             when (line) {
                 is ChatLine.Day -> Text(remember(line, context) { dayName(context, line.day, zone) }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp))
-                is ChatLine.Message -> Bubble(line.message, line.opens)
+                is ChatLine.Message -> Bubble(line.message, line.opens, settings)
             }
         }
         if (state.loadingOlder) item(key = "older") { LoadingBox() }
+        state.olderError?.let { e -> item(key = "error") { ErrorBox(e, onRetry = onOlder) } }
     }
 }
 
 @Composable
-private fun Bubble(m: ChatMessage, opens: Boolean) {
+private fun Bubble(m: ChatMessage, opens: Boolean, settings: Settings) {
     val context = LocalContext.current
     val nav = LocalAppNav.current
     val colors = MaterialTheme.colorScheme
@@ -317,7 +324,7 @@ private fun Bubble(m: ChatMessage, opens: Boolean) {
         horizontalArrangement = if (m.mine) Arrangement.End else Arrangement.Start) {
         Column(Modifier.widthIn(max = 480.dp), horizontalAlignment = if (m.mine) Alignment.End else Alignment.Start) {
             val video = m.video
-            if (video != null) VideoCard(video, rememberSettings(), nav.video, Modifier.widthIn(max = 320.dp).clip(ThumbShape))
+            if (video != null) VideoCard(video, settings, nav.video, Modifier.widthIn(max = 320.dp).clip(ThumbShape))
             val text = m.text
             if (!text.isNullOrBlank()) Surface(
                 color = if (m.mine) colors.primaryContainer else colors.surfaceContainerHigh, contentColor = if (m.mine && isMaterialStyle) colors.onPrimaryContainer else colors.onSurface,

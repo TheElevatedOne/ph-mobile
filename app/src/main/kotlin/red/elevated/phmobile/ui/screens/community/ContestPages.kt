@@ -2,6 +2,7 @@ package red.elevated.phmobile.ui.screens.community
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -83,7 +84,7 @@ internal abstract class OnceViewModel<T>(app: Application) : SiteViewModel(app) 
         _state.value = LoadState(loading = true)
         viewModelScope.launch {
             _state.value = try {
-                LoadState(fetch())
+                LoadState(offMain { fetch() })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -235,7 +236,7 @@ private fun Winner(of: HallOfFamer, onClick: () -> Unit) = Row(
 
 /** A number as the site writes it ("209M"), and what it counts. */
 @Composable
-private fun Number(value: String?, @androidx.annotation.StringRes label: Int) {
+private fun Number(value: String?, @StringRes label: Int) {
     if (value == null) return
     Column {
         Text(value, style = MaterialTheme.typography.titleSmall)

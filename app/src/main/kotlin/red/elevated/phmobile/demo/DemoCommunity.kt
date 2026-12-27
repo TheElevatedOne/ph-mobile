@@ -36,11 +36,14 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /** Demo data for the community. What one does is kept until the app is closed: posts, votes, comments, messages. */
 internal class DemoCommunity(private val data: DemoData) : CommunityApi {
-    private val me = ProfileCard("demo", "/users/demo", null)
+    private val me = ProfileCard("demo_user", "/users/demo_user", null)
 
     // ---- Feeds ----
 
-    private val written = CopyOnWriteArrayList<FeedItem>()
+    /** The user's own entries, newest first. One is there from the start, so that it can be deleted. */
+    private val written = CopyOnWriteArrayList(listOf(
+        FeedItem(FeedItemKind.POST, "stream_posts_users", "899999", me, "", "3 hours ago", "/users/demo_user/stream/899999", "First snow\n\nIt snowed all night, and the harbor is white this morning.", votes = 4, commentUrl = "/demo", removeUrl = "/demo"),
+    ))
     private val changed = ConcurrentHashMap<String, FeedItem>()
     private val removed = ConcurrentHashMap.newKeySet<String>()
 
@@ -145,14 +148,14 @@ internal class DemoCommunity(private val data: DemoData) : CommunityApi {
         data.slow()
         refuse("$title $text")
         val id = "${900_000 + written.size}"
-        written.add(0, FeedItem(FeedItemKind.POST, "stream_posts_users", id, me, "", "just now", "/users/demo/stream/$id", "$title\n\n$text", votes = 0, commentUrl = "/demo", removeUrl = "/demo"))
+        written.add(0, FeedItem(FeedItemKind.POST, "stream_posts_users", id, me, "", "just now", "/users/demo_user/stream/$id", "$title\n\n$text", votes = 0, commentUrl = "/demo", removeUrl = "/demo"))
     }
 
     override suspend fun shareToStream(username: String, videoId: Long, caption: String) {
         data.slow()
         val id = "${900_000 + written.size}"
         val video = data.video((videoId - 1000).toInt().coerceAtLeast(0))
-        written.add(0, FeedItem(FeedItemKind.VIDEOS, "stream_posts_videos", id, me, "shared a video", "just now", "/users/demo/stream/$id", caption.ifBlank { null }, listOf(video), votes = 0, commentUrl = "/demo", removeUrl = "/demo"))
+        written.add(0, FeedItem(FeedItemKind.VIDEOS, "stream_posts_videos", id, me, "shared a video", "just now", "/users/demo_user/stream/$id", caption.ifBlank { null }, listOf(video), votes = 0, commentUrl = "/demo", removeUrl = "/demo"))
     }
 
     override suspend fun deleteFeedItem(item: FeedItem) { data.slow(); removed += id(item) }
@@ -271,7 +274,7 @@ internal class DemoCommunity(private val data: DemoData) : CommunityApi {
         listOf(
             "Member 2 subscribed to you" to "/users/member1",
             "Member 7 sent you a message" to "/chat/index",
-            "Member 5 commented on your entry" to "/users/demo/stream/1",
+            "Member 5 commented on your entry" to "/users/demo_user/stream/1",
             "Demo Studio uploaded a new video" to "/view_video.php?viewkey=demo5",
             "Model Two uploaded a new album" to "/album/7003",
             "Member 9 likes your playlist" to "/playlist/2",

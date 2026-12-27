@@ -25,7 +25,7 @@ fun NavGraphBuilder.communityPages(settings: Settings) {
     composable("community_chat?with={with}", arguments = listOf(navArgument("with") { defaultValue = "" })) { entry ->
         val with = remember(entry) { entry.argument("with", Conversation.serializer()) } ?: return@composable
         // Outside of what starts anew when privacy mode is switched: typed text stays.
-        val draft = rememberDraft("chat/${with.key}")
+        val draft = rememberDraft(with.draft)
         SegmentScoped(segment) { ChatPage(with, draft) }
     }
     composable("community_notifications") { SegmentScoped(segment) { NotificationsPage() } }

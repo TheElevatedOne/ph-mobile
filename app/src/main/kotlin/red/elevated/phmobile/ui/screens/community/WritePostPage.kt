@@ -50,6 +50,10 @@ import red.elevated.phmobile.ui.theme.accentButtonColors
 /** What the site takes for a title. */
 private const val TITLE_LENGTH = 200
 
+/** Names of the two fields, for [rememberDraft]. */
+private const val TITLE = "post/title"
+private const val TEXT = "post/text"
+
 internal data class PostState(
     /** On whose stream the post will stand; null until it is known. */
     val name: String? = null,
@@ -81,6 +85,8 @@ internal class PostViewModel(app: Application) : SiteViewModel(app) {
         c.userAction {
             try {
                 c.api.writePost(_state.value.name ?: c.api.currentUser().username, title.trim(), text.trim())
+                forgetDraft(c, TITLE, title.trim())
+                forgetDraft(c, TEXT, text.trim())
                 _state.update { it.copy(sending = false, sent = true) }
                 c.playback.message(context.getString(R.string.post_sent))
             } catch (e: CancellationException) {
@@ -100,8 +106,8 @@ internal fun WritePostPage() {
     val nav = LocalAppNav.current
     val vm: PostViewModel = viewModel()
     val state by vm.state.collectAsState()
-    val title = rememberDraft("post/title")
-    val text = rememberDraft("post/text")
+    val title = rememberDraft(TITLE)
+    val text = rememberDraft(TEXT)
     LaunchedEffect(state.sent) {
         if (!state.sent) return@LaunchedEffect
         title.text = ""

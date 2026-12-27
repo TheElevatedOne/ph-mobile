@@ -31,9 +31,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import red.elevated.phmobile.R
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.FeedItem
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.ui.components.EmptyBox
@@ -50,8 +49,8 @@ internal abstract class FeedViewModel(app: Application) : SiteViewModel(app) {
 
     /** The feed [key], loaded when it is first asked for and kept from then on. */
     protected fun feed(key: Any, fetch: suspend (page: Int) -> Page<FeedItem>): LoadedFeed = feeds.getOrPut(key) {
-        val list = FeedList(viewModelScope, c::report) { page ->
-            withContext(Dispatchers.IO) { fetch(page) }.also { p -> c.avatars.putAll(p.items.map { it.author.path to it.author.imageUrl }) }
+        val list = FeedList(viewModelScope, c::report, { c.playback.message(context.errorText(it)) }) { page ->
+            offMain { fetch(page) }.also { p -> c.avatars.putAll(p.items.map { it.author.path to it.author.imageUrl }) }
         }
         LoadedFeed(list, FeedActions(c, context, list))
     }
@@ -95,7 +94,7 @@ internal fun FeedColumn(feed: LoadedFeed, @StringRes empty: Int, modifier: Modif
         }
     }
     LoadMore(scroll, state.rows.size, enabled = state.more && !state.ask && !state.loading && state.error == null, more = list::more)
-    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = list::refresh, modifier = modifier.fillMaxSize()) {
+    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = list::refresh, modifier = modifier.fillMaxSize().keyboardPadding()) {
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (header != null) item(key = "header", contentType = "header") { header() }
             items(lines, key = { it.key }, contentType = { (it as? FeedLine.Entry)?.entry?.item?.kind ?: "fold" }) { line ->

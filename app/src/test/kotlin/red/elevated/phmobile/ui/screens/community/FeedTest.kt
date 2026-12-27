@@ -54,8 +54,9 @@ class FeedTest {
 
     private val scope = CoroutineScope(Dispatchers.Unconfined)
     private var reported = 0
+    private var told = 0
 
-    private fun list(fetch: (Int) -> Page<FeedItem>) = FeedList(scope, { reported++ }) { fetch(it) }
+    private fun list(fetch: (Int) -> Page<FeedItem>) = FeedList(scope, { reported++ }, { told++ }) { fetch(it) }
 
     @Test fun pagesAreAddedUntilTheLast() {
         val l = list { p -> Page(listOf(post("$p", "ann$p", "text $p")), p, if (p < 3) p + 1 else null) }
@@ -89,12 +90,16 @@ class FeedTest {
         l.retry()
         assertNull(l.state.value.error)
         assertEquals(listOf(1, 2, 2), asked)
+        assertEquals(0, told)
+        // What was there stays when it can't be loaded again, and goes on where it was.
         broken = true
         l.refresh()
-        assertEquals("What was there stays when it can't be loaded again.", 2, l.state.value.rows.size)
+        assertEquals(1, told)
+        assertNull(l.state.value.error)
+        assertEquals(2, l.state.value.rows.size)
         broken = false
-        l.retry()
-        assertEquals(listOf(1, 2, 2, 1, 1), asked)
+        l.more()
+        assertEquals(listOf(1, 2, 2, 1, 3), asked)
     }
 
     @Test fun anEntryChangesWhereItIs() {

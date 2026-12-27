@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import red.elevated.phmobile.R
 import red.elevated.phmobile.data.AccountKey
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.SiteNotification
 import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.EmptyBox
@@ -79,11 +80,13 @@ internal class NotificationsViewModel(app: Application) : SiteViewModel(app) {
     private val _state = MutableStateFlow(NotificationsState())
     val state: StateFlow<NotificationsState> = _state.asStateFlow()
     private var busy = false
+    private var failed = 0
 
     init { load(0) }
 
     fun refresh() = load(0)
     fun more() { if (_state.value.more) load(_state.value.items.size) }
+    fun retry() = load(failed)
 
     private fun load(offset: Int) {
         if (busy) return
@@ -91,7 +94,7 @@ internal class NotificationsViewModel(app: Application) : SiteViewModel(app) {
         _state.update { it.copy(loading = true, refreshing = offset == 0 && it.items.isNotEmpty(), error = null) }
         viewModelScope.launch {
             try {
-                val page = c.api.notifications(offset)
+                val page = offMain { c.api.notifications(offset) }
                 val old = if (offset == 0) emptyList() else _state.value.items
                 val items = (old + page).distinct()
                 _state.value = NotificationsState(items, if (before == null) emptySet() else items.mapTo(HashSet()) { it.mark } - before, loading = false, more = items.size > old.size && page.size >= PAGE)
@@ -100,7 +103,10 @@ internal class NotificationsViewModel(app: Application) : SiteViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 c.report(e)
-                _state.update { it.copy(loading = false, refreshing = false, error = e) }
+                failed = offset
+                val again = offset == 0 && _state.value.items.isNotEmpty()
+                if (again) c.playback.message(context.errorText(e))
+                _state.update { it.copy(loading = false, refreshing = false, error = e.takeIf { !again }) }
             } finally {
                 busy = false
             }
@@ -137,7 +143,7 @@ internal fun NotificationsPage() {
             }
             val error = state.error
             when {
-                error != null -> item(key = "error") { ErrorBox(error) { if (state.items.isEmpty()) vm.refresh() else vm.more() } }
+                error != null -> item(key = "error") { ErrorBox(error, onRetry = vm::retry) }
                 state.loading && !state.refreshing -> item(key = "loading") { LoadingBox() }
                 state.items.isEmpty() -> item(key = "empty") { EmptyBox(stringResource(R.string.notes_empty)) }
             }

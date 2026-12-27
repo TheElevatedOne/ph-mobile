@@ -29,6 +29,7 @@ internal data class InboxState(
     val loading: Boolean = false,
     val refreshing: Boolean = false,
     val error: Throwable? = null,
+    val askingBusy: Boolean = false,
     val askingError: Throwable? = null,
     /** Conversations that were deleted or whose person was blocked: their pages close. */
     val gone: Set<String> = emptySet(),
@@ -59,23 +60,25 @@ internal class InboxStore(private val c: AppContainer, private val context: Cont
     private val _state = MutableStateFlow(InboxState())
     val state: StateFlow<InboxState> = _state.asStateFlow()
     private var loadedAt: Long? = null
-    private var asked = false
+    private var failed = 0
 
     /** Loads the inbox unless that was done less than [ms] ago. */
     fun refreshAfter(ms: Long) {
         val at = loadedAt
-        if (at == null || SystemClock.elapsedRealtime() - at > ms) refresh()
+        if (at == null || SystemClock.elapsedRealtime() - at > ms) load(0, quiet = true)
     }
 
     fun refresh() = load(0)
     fun more() { if (_state.value.more) load(_state.value.conversations.size) }
+    fun retry() = load(failed)
 
-    private fun load(offset: Int) {
+    /** [quiet]: nobody asked for it, so the list doesn't show it and a failure isn't worth a message. */
+    private fun load(offset: Int, quiet: Boolean = false) {
         if (_state.value.loading) return
-        _state.update { it.copy(loading = true, refreshing = offset == 0 && it.conversations.isNotEmpty(), error = null) }
+        _state.update { it.copy(loading = true, refreshing = !quiet && offset == 0 && it.conversations.isNotEmpty(), error = null) }
         c.userAction {
             try {
-                val i = c.api.inbox(offset)
+                val i = offMain { c.api.inbox(offset) }
                 if (offset == 0) loadedAt = SystemClock.elapsedRealtime()
                 val first = offset == 0
                 _state.update { s ->
@@ -88,26 +91,27 @@ internal class InboxStore(private val c: AppContainer, private val context: Cont
                 throw e
             } catch (e: Exception) {
                 c.report(e)
-                _state.update { it.copy(loading = false, refreshing = false, error = e) }
+                failed = offset
+                // The old list stays when it can't be loaded again.
+                val again = offset == 0 && _state.value.conversations.isNotEmpty()
+                if (again && !quiet) c.playback.message(context.errorText(e))
+                _state.update { it.copy(loading = false, refreshing = false, error = e.takeIf { !again }) }
             }
         }
     }
 
     fun loadRequests() {
-        if (asked) return
-        asked = true
-        _state.update { it.copy(askingError = null) }
+        if (_state.value.askingBusy) return
+        _state.update { it.copy(askingBusy = true, askingError = null) }
         c.userAction {
             try {
-                val list = c.api.messageRequests()
-                _state.update { it.copy(asking = list, requests = list.size) }
+                val list = offMain { c.api.messageRequests() }.distinctBy { it.key }
+                _state.update { it.copy(asking = list, requests = list.size, askingBusy = false) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 c.report(e)
-                _state.update { it.copy(askingError = e) }
-            } finally {
-                asked = false
+                _state.update { it.copy(askingBusy = false, askingError = e) }
             }
         }
     }

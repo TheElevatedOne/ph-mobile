@@ -52,19 +52,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
+import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
@@ -76,6 +80,9 @@ import red.elevated.phmobile.ui.theme.accentBorder
 import red.elevated.phmobile.ui.theme.accentButtonColors
 import red.elevated.phmobile.ui.theme.tabChipColors
 import kotlin.math.roundToInt
+
+/** Asks the site: reading its pages takes too long for the main thread. */
+internal suspend fun <T> offMain(ask: suspend () -> T): T = withContext(Dispatchers.IO) { ask() }
 
 internal val json = Json { ignoreUnknownKeys = true }
 
@@ -104,10 +111,12 @@ internal fun rememberSettings(): Settings {
 }
 
 /**
- * Texts that were typed but not sent. Going back and coming again brings them back; they are forgotten when the app ends.
+ * Texts that were typed but not sent, for each account. Going back and coming again brings them back; they are forgotten
+ * when the app ends.
  */
 private object Drafts {
     val texts = HashMap<String, String>()
+    fun key(c: AppContainer, name: String) = "${c.accounts.active.value}/$name"
 }
 
 @Stable
@@ -119,36 +128,49 @@ internal class Draft(private val key: String, private val state: MutableState<St
     fun keep() { if (state.value.isEmpty()) Drafts.texts.remove(key) else Drafts.texts[key] = state.value }
 }
 
-/** What is typed into a field of the page [name], for this account. */
+/** What is typed into the field [name], for this account. */
 @Composable
 internal fun rememberDraft(name: String): Draft {
-    val key = "${LocalContext.current.container.accounts.active.value}/$name"
+    val key = Drafts.key(LocalContext.current.container, name)
     val state = rememberSaveable(key) { mutableStateOf(Drafts.texts[key].orEmpty()) }
     return remember(key, state) { Draft(key, state).also { it.keep() } }
 }
 
-/** Loads the next page when the end of the list comes near. [size] is how much there is now: every page asks once. */
+/** [text] has arrived. The page with the field empties it itself, but it may have been left meanwhile. */
+internal fun forgetDraft(c: AppContainer, name: String, text: String) {
+    val key = Drafts.key(c, name)
+    if (Drafts.texts[key]?.trim() == text) Drafts.texts.remove(key)
+}
+
+/**
+ * Loads the next page when the end of the list comes near. [size] is how much there is now: every page asks once, and not
+ * before the list has been laid out with it.
+ */
 @Composable
 internal fun LoadMore(list: LazyListState, size: Int, enabled: Boolean, more: () -> Unit) {
     val current by rememberUpdatedState(more)
     LaunchedEffect(list, size, enabled) {
         if (!enabled) return@LaunchedEffect
-        snapshotFlow { list.layoutInfo.run { (visibleItemsInfo.lastOrNull()?.index ?: -1) >= totalItemsCount - 4 } }.first { it }
+        snapshotFlow { list.layoutInfo.run { totalItemsCount >= size && (visibleItemsInfo.lastOrNull()?.index ?: -1) >= totalItemsCount - 4 } }.first { it }
         current()
     }
 }
 
 /**
  * Room for the keyboard on a page that ends above the bottom bar: only as much as the keyboard covers of the page itself.
+ * Read while laying out, so that nothing is composed again while the keyboard moves.
  */
 @Composable
 internal fun Modifier.keyboardPadding(): Modifier {
-    val density = LocalDensity.current
-    val window = LocalWindowInfo.current.containerSize.height
-    val keyboard = WindowInsets.ime.getBottom(density)
+    val keyboard = WindowInsets.ime
+    val window = LocalWindowInfo.current
     var below by remember { mutableIntStateOf(0) }
-    return onGloballyPositioned { below = (window - it.boundsInWindow().bottom).roundToInt().coerceAtLeast(0) }
-        .padding(bottom = with(density) { (keyboard - below).coerceAtLeast(0).toDp() })
+    return onGloballyPositioned { below = (window.containerSize.height - it.boundsInWindow().bottom).roundToInt().coerceAtLeast(0) }
+        .layout { content, constraints ->
+            val room = (keyboard.getBottom(this) - below).coerceAtLeast(0)
+            val placed = content.measure(constraints.offset(vertical = -room))
+            layout(placed.width, placed.height + room) { placed.place(0, 0) }
+        }
 }
 
 /** A chip that opens a menu with [options]; it looks selected while another than [default] is chosen. */

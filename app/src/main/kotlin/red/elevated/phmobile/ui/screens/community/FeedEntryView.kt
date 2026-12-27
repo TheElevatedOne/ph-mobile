@@ -290,10 +290,9 @@ private fun CommentField(e: FeedEntry, onSend: (String) -> Unit) {
         Text(stringResource(R.string.error_private_mode), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         return
     }
-    val draft = rememberDraft("comment/${e.key}")
-    // It arrived when it stands on top of the comments; until then the text stays in the field.
-    val newest = e.item.comments.firstOrNull()?.takeIf { it.justPosted() }
-    LaunchedEffect(newest?.id) { if (newest != null && newest.message.trim() == draft.text.trim()) draft.text = "" }
+    val draft = rememberDraft(e.draft)
+    // Until it has arrived the text stays in the field.
+    LaunchedEffect(e.sent) { if (e.sent != null && draft.text.trim() == e.sent) draft.text = "" }
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             draft.text, { draft.text = it.take(500) }, Modifier.weight(1f), enabled = !e.sending, maxLines = 4, textStyle = MaterialTheme.typography.bodyMedium,

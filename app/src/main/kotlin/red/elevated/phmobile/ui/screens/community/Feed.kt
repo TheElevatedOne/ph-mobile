@@ -25,7 +25,12 @@ data class FeedEntry(
     val myVote: Int? = null,
     /** A comment is on its way. */
     val sending: Boolean = false,
+    /** The comment that arrived last, as it was typed: its field can be emptied. */
+    val sent: String? = null,
 )
+
+/** The name of the field for a comment on it, for [rememberDraft]. */
+internal val FeedEntry.draft: String get() = "comment/$key"
 
 /** Entries in a row in which one person says the same thing: the first of them, and the others. */
 data class FeedRow(val first: FeedEntry, val same: List<FeedEntry> = emptyList())
@@ -78,10 +83,14 @@ private fun plainWords(text: String): String? = text.lowercase().filter { it.isL
 internal fun FeedItem.videosByRemark(): List<Pair<String?, List<VideoSummary>>> =
     videos.groupBy { v -> remarks[v.viewKey]?.let(::plainWords) }.values.map { l -> remarks[l.first().viewKey] to l }
 
-/** A feed as far as it is loaded. Votes, comments and deletions change its entries where they are. Main thread only. */
+/**
+ * A feed as far as it is loaded. Votes, comments and deletions change its entries where they are. [tell] says that the list
+ * couldn't be loaded anew; the old one stays then. Main thread only.
+ */
 internal class FeedList(
     private val scope: CoroutineScope,
     private val report: (Throwable) -> Unit,
+    private val tell: (Throwable) -> Unit,
     private val fetch: suspend (page: Int) -> Page<FeedItem>,
 ) {
     private var entries = emptyList<FeedEntry>()
@@ -111,9 +120,10 @@ internal class FeedList(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                failed = page
                 report(e)
-                _state.update { it.copy(loading = false, refreshing = false, error = e) }
+                val again = page == 1 && entries.isNotEmpty()
+                if (again) tell(e) else failed = page
+                _state.update { it.copy(loading = false, refreshing = false, error = e.takeIf { !again }) }
             }
         }
     }
@@ -164,7 +174,8 @@ internal class FeedActions(private val c: AppContainer, private val context: Con
         list.change(e.key) { it.copy(sending = true) }
         act(e.key, { it.copy(sending = false) }) {
             val posted = c.api.commentOnFeedItem(e.item, t)
-            list.change(e.key) { it.copy(item = it.item.copy(comments = listOf(posted) + it.item.comments), sending = false) }
+            forgetDraft(c, e.draft, t)
+            list.change(e.key) { it.copy(item = it.item.copy(comments = listOf(posted) + it.item.comments), sending = false, sent = t) }
             c.playback.message(context.getString(R.string.player_comment_posted))
         }
     }
