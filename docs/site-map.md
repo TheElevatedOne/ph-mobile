@@ -488,8 +488,8 @@ its header): **R** read, **W** changed and undone again, – only against captur
 * 15 languages, each with its own host: `www` (en), `de fr it pt es pl nl fil ar ro`, `rt` (ru), `jp` (ja), `cz` (cs), `cn` (zh).
   Paths are the same everywhere and the login counts on all of them. Titles, categories, dates and labels are translated,
   so nothing may be read by its words. Numbers are written the same way.
-* Without a login everything public works: lists, search, video pages with their streams, GIFs, photos, Shorts, clips. Video
-  pages come without comments.
+* Without a login everything public works: lists, search, video pages with their streams and comments, GIFs, photos, Shorts,
+  clips.
 
 ### Lists
 
