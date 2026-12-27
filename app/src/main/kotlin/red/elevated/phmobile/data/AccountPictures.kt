@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.util.Base64
 
 /** How an account looks in the app: its [picture], or the initials on [color] (null = the first colour, from the name). */
@@ -87,15 +88,18 @@ class AccountPictures(filesDir: File) {
         dir.mkdirs()
         val file = File(dir, key + PICTURE)
         val old = _looks.value[key]
-        if (picture == null) file.delete() else {
-            val tmp = File(dir, "$key.tmp")
-            tmp.writeBytes(picture)
-            tmp.renameTo(file)
-        }
+        if (picture == null) file.delete() else write(file, picture)
         val next = if (color == null && picture == null) _looks.value - key
         else _looks.value + (key to AccountLook(color, file.takeIf { picture != null }, (old?.version ?: 0) + 1))
-        if (color != old?.color) colorsFile.writeText(json.encodeToString(next.mapNotNull { (k, v) -> v.color?.let { k to it } }.toMap()))
+        if (color != old?.color) write(colorsFile, json.encodeToString(next.mapNotNull { (k, v) -> v.color?.let { k to it } }.toMap()).toByteArray())
         _looks.value = next
+    }
+
+    /** Under another name first: if the app ends in the middle, the old file is still whole. */
+    private fun write(file: File, bytes: ByteArray) {
+        val tmp = File(dir, file.name + ".tmp")
+        tmp.writeBytes(bytes)
+        if (!tmp.renameTo(file)) throw IOException("${file.name} not replaced")
     }
 
     @Serializable

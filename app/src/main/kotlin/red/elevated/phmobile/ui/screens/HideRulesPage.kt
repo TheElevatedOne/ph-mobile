@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -56,6 +57,7 @@ private enum class KindTexts(val kind: HideRule.Kind, @param:StringRes val label
 @Composable
 internal fun HideRulesPage() {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val rules = context.hideRules
     val state by rules.state.collectAsState()
@@ -97,7 +99,7 @@ internal fun HideRulesPage() {
                 fun remove() {
                     val index = state.rules.indexOf(rule)
                     rules.remove(rule)
-                    c.playback.undoable(context.getString(R.string.hide_removed, rule.text)) { rules.restore(rule, index) }
+                    c.playback.undoable(resources.getString(R.string.hide_removed, rule.text)) { rules.restore(rule, index) }
                 }
                 InputChip(
                     selected = false, onClick = ::remove, label = { Text(rule.text) },

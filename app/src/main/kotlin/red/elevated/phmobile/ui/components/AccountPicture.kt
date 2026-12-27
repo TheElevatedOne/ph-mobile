@@ -148,14 +148,14 @@ fun AccountPictureSheet(username: String, onDismiss: () -> Unit, siteImage: Stri
     val scope = rememberCoroutineScope()
     var crop by remember { mutableStateOf<Bitmap?>(null) }
     var ownColor by remember { mutableStateOf(false) }
-    val failed = stringResource(R.string.account_picture_error)
+    var failed by remember { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { crop = openPicture(context, uri) ?: null.also { c.playback.message(failed) } }
+        if (uri != null) scope.launch { crop = openPicture(context, uri); failed = crop == null }
     }
     // Written even if the sheet is closed right after the tap.
     fun save(block: AccountPictures.() -> Unit) = c.userAction { withContext(Dispatchers.IO) { runCatching { pictures.block() }.onFailure { AppLog.w("account", "picture not saved", it) } } }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -167,6 +167,7 @@ fun AccountPictureSheet(username: String, onDismiss: () -> Unit, siteImage: Stri
                 onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
                 border = accentBorder(), colors = accentButtonColors(), modifier = Modifier.fillMaxWidth(),
             ) { Text(stringResource(if (look.picture == null) R.string.account_picture_choose else R.string.account_picture_replace)) }
+            if (failed) Text(stringResource(R.string.account_picture_error), color = MaterialTheme.colorScheme.error)
             if (look.picture != null) OutlinedButton(onClick = { save { remove(username) } }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.account_picture_remove)) }
 
             Text(stringResource(R.string.account_picture_color), style = MaterialTheme.typography.titleSmall, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
