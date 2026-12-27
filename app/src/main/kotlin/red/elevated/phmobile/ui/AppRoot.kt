@@ -612,10 +612,11 @@ private fun MainNavContent(settings: Settings) {
                 composable("notinterested") { red.elevated.phmobile.ui.screens.NotInterestedScreen(open) }
                 communityPages(settings)
                 clipPages(settings)
-                // The site's own forms (password, e-mail, …), signed in with the active account.
-                composable("sitepage?form={form}", arguments = listOf(navArgument("form") { type = NavType.StringType })) { e ->
-                    val form = SiteForm.entries.firstOrNull { it.name == e.arguments?.getString("form") } ?: return@composable
-                    red.elevated.phmobile.ui.web.SitePage(form, onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                // The site's own forms (password, e-mail, …) and pages the app has no screen for, signed in with the active account.
+                composable("sitepage?form={form}&url={url}&title={title}", arguments = listOf("form", "url", "title").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } }) { e ->
+                    val form = SiteForm.entries.firstOrNull { it.name == e.arguments?.getString("form") }
+                    if (form != null) red.elevated.phmobile.ui.web.SitePage(form, onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                    else red.elevated.phmobile.ui.web.SitePage(e.arguments?.getString("url").orEmpty(), onDone = { nav.popBackStack() }, origin = c.api.language.origin)
                 }
                 composable(
                     "list?kind={kind}",
