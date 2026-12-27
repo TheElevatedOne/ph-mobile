@@ -53,6 +53,11 @@ icons['nav_photos']=(line(W,"M8,3.6 H17.6 a2.8,2.8 0 0 1 2.8,2.8 V16",2.0)
     +line(W,rrect(3.6,7.2,13.2,13.2,2.6),2.1)
     +fill(O,circle(12.6,11.3,1.5))
     +solid(W,"M6.2,18.2 L9.4,14.4 L11.8,16.8 L13.3,15.4 L14.6,18.2 Z",1.3))
+# Clips: scissors, white blades crossing above two orange rings.
+icons['nav_clips']=(line(W,"M6.2,3.6 L15.1,15.6 M17.8,3.6 L8.9,15.6",2.2)+line(O,circle(7.1,18.1,2.7),2.1)+line(O,circle(16.9,18.1,2.7),2.1))
+# Community: two members, the one in front white, the one behind orange.
+icons['nav_community']=(line(O,"M15.2,5.4 a3.2,3.2 0 0 1 0,6.2 M17.4,14.6 a5.2,5.2 0 0 1 3.4,4.8",2.2)
+    +fill(W,circle(9.2,8.4,3.5))+solid(W,"M3,19.8 a6.2,5.6 0 0 1 12.4,0 Z",1.6))
 # Downloads: rounded orange arrow, rounded white tray, both centred on x=12.
 icons['nav_downloads']=(line(O,"M12,3.6 V14.2 M7.6,10 L12,14.4 L16.4,10",2.4)
     +line(W,"M4.6,15.6 V18.4 a2,2 0 0 0 2,2 H17.4 a2,2 0 0 0 2,-2 V15.6",2.3))

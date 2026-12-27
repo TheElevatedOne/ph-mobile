@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import red.elevated.phmobile.R
 import red.elevated.phmobile.extractor.ExtractorException
+import red.elevated.phmobile.extractor.Refusal
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -18,6 +19,7 @@ enum class Problem(@StringRes val text: Int) {
     RATE_LIMITED(R.string.error_rate_limited),
     SESSION_EXPIRED(R.string.error_session_expired),
     NOT_SIGNED_IN(R.string.error_not_signed_in),
+    PRIVATE_MODE(R.string.error_private_mode),
     REGION(R.string.error_region),
     REGION_VIDEO(R.string.error_region_video),
     REGION_AGE_CHECK(R.string.error_region_age_check),
@@ -53,6 +55,15 @@ enum class Problem(@StringRes val text: Int) {
     TITLE_SHORT(R.string.error_title_short),
     TITLE_CHARACTERS(R.string.error_title_characters),
     TAGS(R.string.error_tags),
+    CANNOT_WRITE_TO_MEMBER(R.string.error_cannot_write),
+    BANNED_WORDS(R.string.error_banned_words),
+    BAD_CHARACTERS(R.string.error_bad_characters),
+    TEXT_LONG(R.string.error_text_long),
+    CLIP_EXISTS(R.string.error_clip_exists),
+    ACCOUNT_SETTING(R.string.error_account_setting),
+    MESSAGE_REQUEST(R.string.error_message_request),
+    MUTE(R.string.error_mute),
+    NOT_INTERESTED(R.string.error_not_interested),
 
     DOWNLOAD_LINK_EXPIRED(R.string.error_download_link_expired),
     DOWNLOAD_NO_LINK(R.string.error_download_no_link),
@@ -91,6 +102,10 @@ enum class Problem(@StringRes val text: Int) {
             "Title must be at least 3 characters" to TITLE_SHORT,
             "Title must not contain < or >" to TITLE_CHARACTERS,
             "At least 2 tags of 3–20 characters" to TAGS,
+            "Settings failed" to ACCOUNT_SETTING,
+            "Request failed" to MESSAGE_REQUEST,
+            "Mute failed" to MUTE,
+            "Not interested failed" to NOT_INTERESTED,
         )
     }
 }
@@ -130,6 +145,14 @@ fun errorCode(e: Throwable): String = when (e) {
     is ExtractorException.Unsupported -> code(Problem.NOT_SUPPORTED)
     is ExtractorException.Http -> code(Problem.HTTP, e.code.toString())
     is ExtractorException.Network -> networkCode(e) ?: otherCause(e)
+    is ExtractorException.Refused -> code(when (e.reason) {
+        Refusal.CANNOT_WRITE_TO_MEMBER -> Problem.CANNOT_WRITE_TO_MEMBER
+        Refusal.BANNED_WORDS -> Problem.BANNED_WORDS
+        Refusal.BAD_CHARACTERS -> Problem.BAD_CHARACTERS
+        Refusal.TOO_LONG -> Problem.TEXT_LONG
+        Refusal.OTHER -> Problem.REFUSED
+    })
+    is ExtractorException.DuplicateClip -> code(Problem.CLIP_EXISTS, e.title.orEmpty())
     is ExtractorException.ActionFailed -> said(e.message) ?: code(Problem.REFUSED)
     else -> networkCode(e) ?: said(e.message) ?: e.javaClass.simpleName
 }

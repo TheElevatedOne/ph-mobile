@@ -234,10 +234,12 @@ class PlaybackController(private val context: Context, private val c: AppContain
         loadJob?.cancel()
         _now.value = _now.value.copy(loading = true, error = null)
         loadJob = scope.launch {
+            val private = c.privateMode.on.value
             runCatching { c.api.video(viewKey) }
                 .onSuccess { d ->
                     c.avatars.put(d.uploader?.path, d.uploaderAvatar)
-                    c.sync.remember(d)
+                    // A page loaded without the account can't change anything on it.
+                    if (!private) c.sync.remember(d)
                     // Local state wins over the page: changes may still be queued for the site.
                     val local = d.copy(isFavourite = c.sync.isFavourite(d.viewKey, d.isFavourite))
                     withContext(Dispatchers.Main) {
@@ -250,12 +252,12 @@ class PlaybackController(private val context: Context, private val c: AppContain
                         )
                         if (q != null) prepare(q, startPosition, autoplay) else _messages.tryEmit(context.getString(R.string.player_no_stream))
                     }
-                    if (settings.saveHistory) {
+                    if (settings.saveHistory && !private) {
                         c.library.recordWatch(d.toSummary())
                         captureFrame(d)
                     }
                     // Kept for offline use; stream links expire, so they are not stored.
-                    withContext(Dispatchers.IO) {
+                    if (!private) withContext(Dispatchers.IO) {
                         c.savedPages.put("video_${red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)}_${d.viewKey}", red.elevated.phmobile.extractor.model.VideoDetail.serializer(), d.copy(streams = emptyList(), commentAddUrl = null, comments = d.comments.map { it.withoutLinks() }))
                     }
                 }
@@ -442,7 +444,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     fun savePosition() {
         val key = _now.value.viewKey ?: return
-        if (_now.value.isLocal) return
+        if (_now.value.isLocal || c.privateMode.on.value) return
         val dur = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
         c.library.savePosition(key, player.currentPosition, dur)
     }
@@ -463,6 +465,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     // limits never block or interrupt the user.
 
     fun toggleFavourite() {
+        if (!c.mayChange()) return
         val d = _now.value.detail ?: return
         val fav = !d.isFavourite
         c.sync.setFavourite(d.toSummary(), fav)
@@ -471,6 +474,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     }
 
     fun setWatchLater(add: Boolean) {
+        if (!c.mayChange()) return
         val d = _now.value.detail ?: return
         c.sync.setWatchLater(d.toSummary(), add)
         _now.value = _now.value.copy(inWatchLater = add)
@@ -479,6 +483,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     /** Tapping the active vote again removes it, like on the site. Counts update locally. */
     fun rate(like: Boolean) {
+        if (!c.mayChange()) return
         val n = _now.value
         val d = n.detail ?: return
         val before = n.voted
@@ -491,6 +496,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     }
 
     fun toggleSubscribe() {
+        if (!c.mayChange()) return
         val n = _now.value
         val d = n.detail ?: return
         val sub = d.subscription ?: return
@@ -545,6 +551,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     /** Up/down vote; the same vote again takes it back. Updated on screen right away. */
     fun rateComment(comment: Comment, like: Boolean) {
+        if (!c.mayChange()) return
         val vote = if (like) 1 else 0
         val undo = comment.myVote == vote
         val delta = (if (comment.myVote == 1) -1 else 0) + (if (!undo && like) 1 else 0)
@@ -565,6 +572,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     }
 
     fun addToPlaylist(id: Long) {
+        if (!c.mayChange()) return
         val d = _now.value.detail ?: return
         c.sync.addToPlaylist(d.toSummary(), id)
         _messages.tryEmit(context.getString(R.string.player_playlist_saved))

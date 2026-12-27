@@ -102,6 +102,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import red.elevated.phmobile.login.LoginScreen
 import red.elevated.phmobile.playback.SheetState
+import red.elevated.phmobile.ui.components.PrivateModeButton
+import red.elevated.phmobile.ui.screens.clips.clipPages
+import red.elevated.phmobile.ui.screens.clips.clipTitle
+import red.elevated.phmobile.ui.screens.community.communityPages
+import red.elevated.phmobile.ui.screens.community.communityTitle
 import red.elevated.phmobile.ui.screens.BrowseScreen
 import red.elevated.phmobile.ui.screens.ChannelScreen
 import red.elevated.phmobile.ui.screens.HomeScreen
@@ -145,6 +150,8 @@ val NAV_DESTS = listOf(
     NavDest("channels", "t_channels", R.string.nav_channels, R.drawable.nav_channels),
     NavDest("gifs", "t_gifs", R.string.nav_gifs, R.drawable.nav_gifs),
     NavDest("photos", "t_photos", R.string.nav_photos, R.drawable.nav_photos),
+    NavDest("clips", "clips", R.string.nav_clips, R.drawable.nav_clips),
+    NavDest("community", "community", R.string.nav_community, R.drawable.nav_community),
     NavDest("downloads", "t_downloads", R.string.nav_downloads, R.drawable.nav_downloads),
     NavDest("history", "t_history", R.string.nav_history, R.drawable.nav_history),
     NavDest("playlists", "t_playlists", R.string.nav_playlists, R.drawable.nav_playlists),
@@ -211,7 +218,8 @@ private fun pageTitle(route: String?, arguments: Bundle?): Int? = when (route) {
     "history" -> R.string.nav_history
     "subscriptions" -> R.string.title_subscriptions
     "list" -> arguments?.getString("kind")?.let { ListKind.valueOf(it).title }
-    else -> null
+    null -> null
+    else -> communityTitle(route) ?: clipTitle(route)
 }
 
 /** Hands a link to the default browser (not back to this app, which also handles the site's links). */
@@ -231,7 +239,10 @@ private fun openInBrowser(context: android.content.Context, url: String) {
 private fun MainNav(settings: Settings) {
     val c = LocalContext.current.container
     val segment = settings.siteSegment
-    remember(segment) { c.api.segment = segment; segment }
+    remember(segment) { c.setSegment(segment); segment }
+    val shownLanguage by red.elevated.phmobile.data.AppLanguages.shown.collectAsState()
+    val siteLanguage = red.elevated.phmobile.data.siteLanguage(settings, shownLanguage)
+    remember(siteLanguage) { c.setSiteLanguage(siteLanguage); siteLanguage }
     LaunchedEffect(Unit) { c.playlistMarks.retryPending() }
     // Another account: a fresh app (lists, history and view models of the old account don't carry over).
     val account by c.accounts.active.collectAsState()
@@ -265,7 +276,7 @@ private fun SegmentSwitch(current: red.elevated.phmobile.extractor.model.Segment
                     trailingIcon = { if (s == current) Icon(Icons.Default.Check, null) },
                     onClick = {
                         open = false
-                        if (s != current) { c.api.segment = s; scope.launch { c.settings.setSegment(s.name) } }
+                        if (s != current) { c.setSegment(s); scope.launch { c.settings.setSegment(s.name) } }
                     },
                 )
             }
@@ -331,6 +342,12 @@ private fun MainNavContent(settings: Settings) {
         onAlbum = { openAlbum(it.id, it.title) }, onPhoto = { openPhoto(it.id) }, onShorts = { openShorts(it, false) },
     )
 
+    val appNav = AppNav(
+        video = open, videoKey = openVideoKey, profile = openUploaderPath, category = openCategory, search = openSearch, gif = openGif, album = openAlbum, photo = openPhoto,
+        playlist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}&pub=true") }, shorts = openShorts,
+        page = { r -> nav.navigate(r) { launchSingleTop = true } }, back = { nav.popBackStack() },
+    )
+
     // Links from other apps and download notifications, once the app is past the gates (this composable only runs then).
     LaunchedEffect(Unit) {
         c.pendingOpen.collect { p ->
@@ -368,7 +385,7 @@ private fun MainNavContent(settings: Settings) {
     LaunchedEffect(route) { topScroll.state.heightOffset = 0f }
     // Tapping the avatar or name under any video card opens the uploader (minimizing the video page first).
     val cardUploader: (red.elevated.phmobile.extractor.model.UploaderRef) -> Unit = remember(nav) { { u -> pb.minimize(); openUploader(u) } }
-    androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader) {
+    androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader, LocalAppNav provides appNav) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
             modifier = if (isTop) Modifier.nestedScroll(topScroll.nestedScrollConnection) else Modifier,
@@ -379,6 +396,7 @@ private fun MainNavContent(settings: Settings) {
                     isTop -> TopAppBar(
                         title = { Wordmark() },
                         actions = {
+                            PrivateModeButton()
                             SegmentSwitch(settings.siteSegment)
                             IconButton(onClick = { nav.navigate("search?q=") }) { Icon(Icons.Default.Search, stringResource(R.string.common_search)) }
                             if (route == "library") IconButton(onClick = { nav.navigate("settings") }) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings)) }
@@ -393,6 +411,7 @@ private fun MainNavContent(settings: Settings) {
                         title = { Text(title.orEmpty(), maxLines = 1) },
                         navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                         actions = {
+                            PrivateModeButton()
                             // Category pages: filter with this category included (plus up to one more, and excludes).
                             if (route == "category") {
                                 val cid = entry?.arguments?.getString("path")?.let { Uri.parse("https://x" + it).getQueryParameter("c") }
@@ -595,6 +614,8 @@ private fun MainNavContent(settings: Settings) {
                 composable("favplaylists") {
                     red.elevated.phmobile.ui.screens.FavouritePlaylistsScreen(c.accounts.active.collectAsState().value.orEmpty(), openPublicPlaylist)
                 }
+                communityPages(settings)
+                clipPages(settings)
                 composable(
                     "list?kind={kind}",
                     arguments = listOf(navArgument("kind") { type = NavType.StringType }),

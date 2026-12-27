@@ -60,6 +60,7 @@ val PerformerSort.labelRes: Int
         PerformerSort.MOST_SUBSCRIBED -> R.string.sort_most_subscribed
         PerformerSort.MOST_VIDEOS -> R.string.sort_most_videos
         PerformerSort.NAME -> R.string.sort_name
+        PerformerSort.RANDOM -> R.string.sort_random
     }
 
 @get:StringRes

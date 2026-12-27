@@ -105,6 +105,12 @@ data class Settings(
     val photoColumns: Int = 3,
     /** Language of the titles and categories from the site: one of its codes ([SITE_LANGUAGES]), empty = the app's. Read it with [siteLanguage]. */
     val siteLanguage: String = "",
+    /** The player offers TVs and other devices to play on. Off until the user confirmed it (Settings → Stream to a device). */
+    val streaming: Boolean = false,
+    /** A notification when somebody the account follows has a new video. */
+    val newVideoNotices: Boolean = false,
+    /** Whose "hottest videos" Home shows: a country code of the site, empty = where the site sees the phone. */
+    val hottestCountry: String = "",
 )
 
 class SettingsRepository(private val context: Context) {
@@ -150,6 +156,9 @@ class SettingsRepository(private val context: Context) {
         val RAISE_SEEK = booleanPreferencesKey("raise_seek_bar")
         val SEGMENT = stringPreferencesKey("segment")
         val SITE_LANGUAGE = stringPreferencesKey("site_language")
+        val STREAMING = booleanPreferencesKey("streaming")
+        val NEW_VIDEOS = booleanPreferencesKey("new_video_notices")
+        val HOTTEST = stringPreferencesKey("hottest_country")
     }
 
     private val listSer = ListSerializer(String.serializer())
@@ -196,6 +205,9 @@ class SettingsRepository(private val context: Context) {
             saveHistory = p[K.HISTORY_ON] ?: d.saveHistory,
             photoColumns = p[K.PHOTO_COLS] ?: d.photoColumns,
             siteLanguage = p[K.SITE_LANGUAGE] ?: d.siteLanguage,
+            streaming = p[K.STREAMING] ?: d.streaming,
+            newVideoNotices = p[K.NEW_VIDEOS] ?: d.newVideoNotices,
+            hottestCountry = p[K.HOTTEST] ?: d.hottestCountry,
             bottomTabs = p[K.TABS]?.split(',')?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: d.bottomTabs,
         )
     }
@@ -290,6 +302,9 @@ class SettingsRepository(private val context: Context) {
     suspend fun setRaiseSeekBar(v: Boolean) = edit { it[K.RAISE_SEEK] = v }
     suspend fun setSegment(v: String) = edit { it[K.SEGMENT] = v }
     suspend fun setSiteLanguage(v: String) = edit { it[K.SITE_LANGUAGE] = v }
+    suspend fun setStreaming(v: Boolean) = edit { it[K.STREAMING] = v }
+    suspend fun setNewVideoNotices(v: Boolean) = edit { it[K.NEW_VIDEOS] = v }
+    suspend fun setHottestCountry(v: String) = edit { it[K.HOTTEST] = v }
     suspend fun setLoop(v: Boolean) = edit { it[K.LOOP] = v }
     suspend fun setResumePlayback(v: Boolean) = edit { it[K.RESUME] = v }
     suspend fun setBackgroundPlayback(v: Boolean) = edit { it[K.BACKGROUND] = v }

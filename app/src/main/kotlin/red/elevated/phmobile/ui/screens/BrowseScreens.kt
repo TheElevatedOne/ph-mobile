@@ -410,6 +410,7 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
     val pendingAdded = local.pending.filter { it.type == addType && it.video.viewKey !in loadedKeys }.map { it.video }.reversed()
 
     fun removeLocally(v: VideoSummary, label: String, doIt: () -> Unit, undo: () -> Unit) {
+        if (!c.mayChange()) return
         doIt()
         hidden = hidden + v.viewKey
         c.playback.undoable(label) {

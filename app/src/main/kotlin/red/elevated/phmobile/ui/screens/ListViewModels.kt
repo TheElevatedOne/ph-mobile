@@ -251,7 +251,7 @@ class SearchViewModel(app: Application) : SiteViewModel(app) {
         val text = q.trim().ifEmpty { return }
         query.value = text
         _submitted.value = text to filters.value
-        viewModelScope.launch { c.settings.addSearch(owner, text) }
+        if (!c.privateMode.on.value) viewModelScope.launch { c.settings.addSearch(owner, text) }
     }
 
     fun applyFilters(f: SearchFilters) {

@@ -150,6 +150,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                         enabled = v.id != null,
                         onClick = {
                             menu = false
+                            if (!c.mayChange()) return@DropdownMenuItem
                             // Local-first: hidden at once, removal queued for the site; Undo queues the re-add.
                             c.sync.removeFromPlaylist(v, id)
                             hidden = hidden + v.viewKey

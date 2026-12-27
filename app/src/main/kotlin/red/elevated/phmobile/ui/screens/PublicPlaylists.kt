@@ -91,6 +91,8 @@ class PlaylistMarks(
     private val filesDir: File,
     private val scope: kotlinx.coroutines.CoroutineScope,
     private val account: () -> String?,
+    /** False (and says why) while privacy mode is on. */
+    private val mayChange: () -> Boolean,
     private val api: () -> red.elevated.phmobile.extractor.SiteApi,
 ) {
     @Serializable
@@ -147,12 +149,14 @@ class PlaylistMarks(
     }
 
     fun setFavourite(card: PlaylistCard?, id: Long, favourite: Boolean, onError: (Throwable) -> Unit = {}) {
+        if (!mayChange()) return
         update(id) { it.copy(favourite = favourite, card = card ?: it.card, pending = true) }
         send(id, onError) { api().setPlaylistFavourite(id, favourite) }
     }
 
     /** Same vote again = take it back locally (the site has no "unrate"). */
     fun vote(id: Long, like: Boolean, onError: (Throwable) -> Unit = {}) {
+        if (!mayChange()) return
         val v = if (like) 1 else 0
         if (_marks.value[id]?.vote == v) { update(id) { it.copy(vote = null) }; return }
         update(id) { it.copy(vote = v, pending = true) }
@@ -179,7 +183,7 @@ class PlaylistMarks(
             runCatching {
                 api().setPlaylistFavourite(id, m.favourite)
                 m.vote?.let { api().ratePlaylist(id, it == 1) }
-            }.onSuccess { update(id) { it.copy(pending = false) } }
+            }.onSuccess { update(id) { it.copy(pending = false) } }.onFailure { if (it is red.elevated.phmobile.data.ProblemException) return@launch }
             kotlinx.coroutines.delay(1_500)
         }
     }

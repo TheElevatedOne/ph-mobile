@@ -52,6 +52,7 @@ import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.privacy.AppLock
 import red.elevated.phmobile.privacy.Disguise
 import red.elevated.phmobile.privacy.biometricsAvailable
+import red.elevated.phmobile.ui.components.PrivateModeSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,6 +68,8 @@ internal fun PrivacyPage(settings: Settings) {
     // Setting / changing / removing the lock: what the dialog is for, after the current secret was checked.
     var setting by remember { mutableStateOf<AppLock.Kind?>(null) }
     var confirmCurrent by remember { mutableStateOf<(() -> Unit)?>(null) }
+
+    PrivateModeSwitch()
 
     val pin = cfg?.kind == AppLock.Kind.PIN
     Label(stringResource(R.string.privacy_lock))

@@ -69,6 +69,8 @@ sealed interface SyncStatus {
     data class Offline(val queued: Int) : SyncStatus
     data class SignedOut(val queued: Int) : SyncStatus
     data class SessionExpired(val queued: Int) : SyncStatus
+    /** Privacy mode: what was waiting goes on waiting. */
+    data class Private(val queued: Int) : SyncStatus
 }
 
 /**
@@ -86,6 +88,8 @@ class SyncQueue(
     private val scope: CoroutineScope,
     private val api: () -> SiteApi,
     private val account: () -> String?,
+    /** Privacy mode is on: nothing is taken in and nothing is sent. */
+    private val private: () -> Boolean = { false },
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val mutex = Mutex()
@@ -201,6 +205,9 @@ class SyncQueue(
         }
     }
 
+    /** Privacy mode was switched: stops what is being sent, or goes on with what waited. */
+    fun onPrivateMode() = restart()
+
     fun clearPending() = scope.launch { update { it.copy(pending = emptyList()) } }
 
     // ---- queue management (pending-changes screen) ----
@@ -232,6 +239,7 @@ class SyncQueue(
     fun replace(state: LocalState) = scope.launch { update { state }; wake.value++ }
 
     private fun enqueue(type: PendingAction.Type, video: VideoSummary, playlistId: Long? = null, local: (LocalState) -> LocalState) {
+        if (private()) return // the pages say so themselves (AppContainer.mayChange)
         scope.launch {
             update { s ->
                 // A newer opposite action cancels the older one that hasn't been sent yet.
@@ -253,6 +261,13 @@ class SyncQueue(
             var backoff = 15_000L
             while (true) {
                 val st = _state.value
+                if (private()) {
+                    val waiting = st.pending.count { !it.localOnly }
+                    _status.value = if (waiting > 0) SyncStatus.Private(waiting) else null
+                    val w = wake.value
+                    while (wake.value == w) delay(500)
+                    continue
+                }
                 // The account whose queue this is. A change is only ever sent while that account is signed in, so a
                 // switch can't send one account's subscribe / like / favourite with another account's session.
                 val owner = loadedFor

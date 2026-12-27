@@ -14,12 +14,17 @@ import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.KeystoreCipher
 import red.elevated.phmobile.data.LocalLibrary
 import red.elevated.phmobile.data.SettingsRepository
+import red.elevated.phmobile.data.siteLanguage
+import red.elevated.phmobile.data.siteSegment
 import red.elevated.phmobile.preview.PreviewPlayerManager
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.PornhubApi
 import red.elevated.phmobile.extractor.SiteApi
+import red.elevated.phmobile.extractor.SiteConfig
 import red.elevated.phmobile.extractor.http.HttpConfig
 import red.elevated.phmobile.extractor.http.HttpEngine
+import red.elevated.phmobile.extractor.http.InMemoryCookieJar
+import red.elevated.phmobile.extractor.model.SiteLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -61,7 +66,7 @@ class AppContainer(private val context: Context) {
     /** Offline-first favourites / Watch later / likes / playlists / subscriptions with a background sync queue. */
     val sync by lazy {
         // Demo mode counts as an account so the queue can be exercised against the demo API.
-        red.elevated.phmobile.data.SyncQueue(context.filesDir, appScope, { api }, { accounts.active.value ?: demoApi?.let { "demo" } }).also { q ->
+        red.elevated.phmobile.data.SyncQueue(context.filesDir, appScope, { api }, { accounts.active.value ?: demoApi?.let { "demo" } }, { privateMode.on.value }).also { q ->
             appScope.launch { accounts.active.collect { q.load() } }
         }
     }
@@ -72,8 +77,45 @@ class AppContainer(private val context: Context) {
         baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.HttpLogger).build(),
     )
     private val realApi: SiteApi = PornhubApi(http)
+    /** The site without the account: another engine with cookies of its own that never holds a login. */
+    private val signedOutApi: SiteApi = PornhubApi(
+        HttpEngine(InMemoryCookieJar(), http.config, baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.HttpLogger).build()),
+        SiteConfig(requireLogin = false),
+    )
+    /** Privacy mode (Settings → Privacy and "You"). */
+    val privateMode = red.elevated.phmobile.privacy.PrivateMode(context)
+    private val privateApi: SiteApi = red.elevated.phmobile.privacy.PrivacySiteApi(signedOutApi, realApi) { accounts.active.value }
     @Volatile private var demoApi: SiteApi? = null
-    val api: SiteApi get() = demoApi ?: realApi
+    @Volatile private var demoPrivateApi: SiteApi? = null
+    val api: SiteApi get() = if (privateMode.on.value) demoPrivateApi ?: privateApi else demoApi ?: realApi
+
+    /** Every way to the site at once: which part of it and which language lists come in. */
+    private fun allApis() = listOfNotNull(privateApi, demoApi)
+
+    fun setSegment(segment: red.elevated.phmobile.extractor.model.Segment) = allApis().forEach { it.segment = segment }
+
+    /** Titles, categories and dates come in this language; saved lists are kept apart by it. */
+    fun setSiteLanguage(code: String) {
+        val l = SiteLanguage.forTag(code)
+        allApis().forEach { if (it.language != l) it.language = l }
+        _siteLanguage.value = l
+    }
+    private val _siteLanguage = MutableStateFlow(SiteLanguage.ENGLISH)
+    val siteLanguage: StateFlow<SiteLanguage> = _siteLanguage.asStateFlow()
+
+    /** False while privacy mode keeps the account as it is; the user is told. */
+    fun mayChange(): Boolean {
+        if (!privateMode.on.value) return true
+        playback.message(context.getString(red.elevated.phmobile.R.string.error_private_mode))
+        return false
+    }
+
+    /** Turns privacy mode on or off. What is playing goes on, but is not written down any more. */
+    fun setPrivateMode(on: Boolean) {
+        if (privateMode.on.value == on) return
+        privateMode.set(on)
+        sync.onPrivateMode()
+    }
 
     /**
      * Offline demo data (screenshots, UI testing). Debuggable builds only; the real site is never contacted
@@ -81,7 +123,9 @@ class AppContainer(private val context: Context) {
      */
     fun enableDemo() {
         if (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE == 0) return
-        demoApi = red.elevated.phmobile.demo.DemoSiteApi(context)
+        demoApi = red.elevated.phmobile.demo.DemoSiteApi(context).also { d ->
+            demoPrivateApi = red.elevated.phmobile.privacy.PrivacySiteApi(d, d) { accounts.active.value ?: "demo" }
+        }
         _loginReason.value = null
         sync.load()
     }
@@ -123,15 +167,13 @@ class AppContainer(private val context: Context) {
     init {
         DebugHooks.importSession(context, accounts)
         // Page tokens belong to the session they came from: never reuse one after an account switch.
-        appScope.launch { accounts.active.collect { realApi.resetSession() } }
+        appScope.launch { accounts.active.collect { privateApi.resetSession() } }
         // Search history used to be shared by all accounts: it goes to the account signed in now, once.
         appScope.launch { settings.migrateSearches(red.elevated.phmobile.data.AccountKey.of(accounts.active.value)) }
         // Straight / Gay / Sapphic / Trans (Settings.segment) decides which part of the site lists come from.
         appScope.launch {
-            settings.settings.collect { s ->
-                val seg = runCatching { red.elevated.phmobile.extractor.model.Segment.valueOf(s.segment) }.getOrDefault(red.elevated.phmobile.extractor.model.Segment.STRAIGHT)
-                realApi.segment = seg
-            }
+            kotlinx.coroutines.flow.combine(settings.settings, AppLanguages.shown) { s, l -> s.siteSegment to siteLanguage(s, l) }
+                .collect { (segment, language) -> setSegment(segment); setSiteLanguage(language) }
         }
         // Avatars for uploaders seen on cards: from their channel / performer page.
         avatars.setFetcher { path ->
@@ -142,7 +184,8 @@ class AppContainer(private val context: Context) {
 
     /** Categories / pornstar / channel directories kept on the device (see DirectoryCache). */
     val directory = red.elevated.phmobile.data.DirectoryCache(context.filesDir) {
-        realApi.segment.takeIf { it != red.elevated.phmobile.extractor.model.Segment.STRAIGHT }?.name?.lowercase()?.plus("_") ?: ""
+        (realApi.language.takeIf { it != SiteLanguage.ENGLISH }?.code?.plus("_") ?: "") +
+            (realApi.segment.takeIf { it != red.elevated.phmobile.extractor.model.Segment.STRAIGHT }?.name?.lowercase()?.plus("_") ?: "")
     }
 
     /**
@@ -177,7 +220,7 @@ class AppContainer(private val context: Context) {
     val downloads by lazy { red.elevated.phmobile.data.DownloadRepository(context, appScope, accounts.active) }
 
     /** Every video page opened once (without its expiring stream links), so it can be shown again offline. */
-    val savedPages = red.elevated.phmobile.data.DirectoryCache(File(context.filesDir, "saved")).also {
+    val savedPages = red.elevated.phmobile.data.DirectoryCache(File(context.filesDir, "saved")) { realApi.language.takeIf { it != SiteLanguage.ENGLISH }?.code?.plus("_") ?: "" }.also {
         // Older versions kept one offline copy of Recommended / Subscriptions / own playlists and of every video
         // page (with that account's like / favourite / subscribe state) for all accounts. Those are now kept per
         // account; drop the shared ones.
@@ -189,7 +232,7 @@ class AppContainer(private val context: Context) {
 
     /** Likes / dislikes / favourites of other people's playlists, kept on the device. */
     val playlistMarks by lazy {
-        red.elevated.phmobile.ui.screens.PlaylistMarks(context.filesDir, appScope, { accounts.active.value }) { api }.also { m ->
+        red.elevated.phmobile.ui.screens.PlaylistMarks(context.filesDir, appScope, { accounts.active.value }, ::mayChange) { api }.also { m ->
             appScope.launch { accounts.active.collect { m.onAccount(it) } }
         }
     }
@@ -267,6 +310,7 @@ class AppContainer(private val context: Context) {
         library.wipeAll()
         settings.wipe()
         lock.disable()
+        setPrivateMode(false)
         red.elevated.phmobile.privacy.CustomDisguise.clear(context)
         red.elevated.phmobile.privacy.Disguise.apply(context, red.elevated.phmobile.privacy.Disguise.NONE)
         red.elevated.phmobile.privacy.HelperApp.remove(context)

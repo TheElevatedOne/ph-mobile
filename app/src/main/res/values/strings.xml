@@ -25,6 +25,8 @@
     <string name="nav_channels">Channels</string>
     <string name="nav_gifs">GIFs</string>
     <string name="nav_photos">Photos</string>
+    <string name="nav_clips">Clips</string>
+    <string name="nav_community">Community</string>
     <string name="nav_downloads">Downloads</string>
     <string name="nav_history">History</string>
     <string name="nav_playlists">Playlists</string>
@@ -119,6 +121,7 @@
     <string name="sort_most_videos">Most videos</string>
     <string name="sort_most_viewed">Most viewed</string>
     <string name="sort_name">A–Z</string>
+    <string name="sort_random">Random</string>
     <string name="sort_newest">Newest</string>
     <string name="sort_popular">Popular</string>
     <string name="sort_relevance">Relevance</string>
@@ -166,6 +169,7 @@
     <string name="error_rate_limited">The site is rate limiting us. Wait a minute and retry.</string>
     <string name="error_session_expired">Your session expired. Please sign in again.</string>
     <string name="error_not_signed_in">Please sign in.</string>
+    <string name="error_private_mode">Privacy mode is on, so nothing on your account is changed. Turn it off for this.</string>
     <string name="error_region">Unavailable in your region</string>
     <string name="error_region_video">This video is not available in your country</string>
     <string name="error_region_age_check">This region requires the site\'s own age verification</string>
@@ -201,6 +205,16 @@
     <string name="error_title_short">Title must be at least 3 characters</string>
     <string name="error_title_characters">Title must not contain &lt; or ></string>
     <string name="error_tags">At least 2 tags of 3–20 characters</string>
+    <string name="error_cannot_write">You can\'t write to this member.</string>
+    <string name="error_banned_words">The text contains words the site doesn\'t allow.</string>
+    <string name="error_bad_characters">The text contains characters the site doesn\'t allow.</string>
+    <string name="error_text_long">The text is too long.</string>
+    <!-- %1$s: the title of the clip -->
+    <string name="error_clip_exists">There already is a clip of this part: %1$s</string>
+    <string name="error_account_setting">The site didn\'t save this setting.</string>
+    <string name="error_message_request">The site didn\'t take this answer.</string>
+    <string name="error_mute">The notices could not be switched.</string>
+    <string name="error_not_interested">The site didn\'t take this.</string>
     <!-- %1$s: a number such as 403. -->
     <string name="error_download_link_expired">The download link expired (HTTP %1$s). Open the video and download it again.</string>
     <string name="error_download_no_link">No stream URL (the signed link may have expired)</string>
@@ -569,6 +583,10 @@
         <item quantity="one">Offline, %1$d change queued</item>
         <item quantity="other">Offline, %1$d changes queued</item>
     </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d change waits until privacy mode is off.</item>
+        <item quantity="other">%1$d changes wait until privacy mode is off.</item>
+    </plurals>
     <plurals name="sync_status_signed_out">
         <item quantity="one">Signed out, %1$d change waiting</item>
         <item quantity="other">Signed out, %1$d changes waiting</item>
@@ -640,18 +658,26 @@
     <!-- Settings: the list of pages (title, what the page holds) -->
     <string name="settings_accounts_title">Accounts</string>
     <string name="settings_accounts_summary">Switch, add or sign out</string>
+    <string name="settings_site_title">Account on the site</string>
+    <string name="settings_site_summary">E-mails, who sees what, sign-ins, blocked members</string>
     <string name="settings_appearance_title">Appearance</string>
     <string name="settings_appearance_summary">Style, theme, accent colour</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_summary">The app\'s texts, titles and categories from the site</string>
     <string name="settings_privacy_title">Privacy</string>
     <string name="settings_privacy_summary">App lock, app name and icon, site links</string>
+    <string name="settings_hidden_title">Hidden videos</string>
+    <string name="settings_hidden_summary">Words, tags and uploaders you don\'t want to see</string>
+    <string name="settings_notices_title">Notifications</string>
+    <string name="settings_notices_summary">New videos from your subscriptions</string>
     <string name="settings_bar_title">Bottom bar</string>
     <string name="settings_bar_summary">Choose and order up to 5 buttons</string>
     <string name="settings_quality_title">Video quality</string>
     <string name="settings_quality_summary">Wi-Fi and mobile data</string>
     <string name="settings_playback_title">Playback</string>
     <string name="settings_playback_summary">Background, PiP, autoplay, speed</string>
+    <string name="settings_streaming_title">Stream to a device</string>
+    <string name="settings_streaming_summary">Play on a TV in the same network</string>
     <string name="settings_gestures_title">Gestures</string>
     <string name="settings_gestures_summary">Double-tap, swipes, hold for speed</string>
     <string name="settings_layout_title">Layout</string>
@@ -874,6 +900,14 @@
     <string name="about_libraries_jsoup" translatable="false">jsoup — MIT</string>
 
     <!-- Settings: Privacy -->
+    <!-- Privacy mode: the site is asked without the account, and the phone keeps nothing. -->
+    <string name="private_title">Privacy mode</string>
+    <string name="private_on">Privacy mode is on</string>
+    <string name="private_about">The site gets asked without your account, so it can\'t log what you watch or search for. The app keeps no history, positions or searches either. Likes, favorites, playlists, subscriptions, comments and messages stay as they are until you turn it off. You remain signed in and can still open your own lists.</string>
+    <string name="private_short_on">Nothing is logged, nothing on your account changes</string>
+    <string name="private_short_off">Watch without leaving anything behind</string>
+    <string name="private_stay">Keep it on</string>
+    <string name="private_turn_off">Turn off</string>
     <string name="privacy_lock">App lock</string>
     <string name="privacy_lock_off">Off. Lock the app with a PIN or password; fingerprint or face unlock can sit on top of it.</string>
     <string name="privacy_lock_on_pin">On (PIN).</string>

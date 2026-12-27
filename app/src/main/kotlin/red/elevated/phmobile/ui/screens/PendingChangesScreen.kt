@@ -133,6 +133,7 @@ internal fun SyncStatus.text(): String = when (this) {
     }
     is SyncStatus.Syncing -> pluralStringResource(R.plurals.sync_status_syncing, queued, queued)
     is SyncStatus.Waiting -> pluralStringResource(R.plurals.sync_status_waiting, queued, seconds, queued)
+    is SyncStatus.Private -> pluralStringResource(R.plurals.sync_status_private, queued, queued)
     is SyncStatus.Offline -> pluralStringResource(R.plurals.sync_status_offline, queued, queued)
     is SyncStatus.SignedOut -> pluralStringResource(R.plurals.sync_status_signed_out, queued, queued)
     is SyncStatus.SessionExpired -> pluralStringResource(R.plurals.sync_status_expired, queued, queued)

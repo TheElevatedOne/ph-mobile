@@ -90,6 +90,10 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (page == null) SettingsPage.entries.forEach { p -> CategoryRow(p.icon, stringResource(p.title), stringResource(p.summary)) { onPage(p) } }
         if (page == SettingsPage.LANGUAGE) LanguagePage(settings)
+        if (page == SettingsPage.SITE_ACCOUNT) SiteAccountPage(settings)
+        if (page == SettingsPage.HIDDEN) HiddenVideosPage(settings)
+        if (page == SettingsPage.NOTIFICATIONS) NotificationsPage(settings)
+        if (page == SettingsPage.STREAMING) StreamingPage(settings)
         if (page == SettingsPage.ACCOUNTS) {
             accounts.forEach { acc ->
                 Row(

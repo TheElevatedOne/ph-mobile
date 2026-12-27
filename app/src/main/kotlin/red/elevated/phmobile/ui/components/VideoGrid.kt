@@ -292,6 +292,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         val saved = c.sync.inWatchLater(video.viewKey)
                         DropdownMenuItem(text = { Text(stringResource(if (saved) R.string.card_watch_later_remove else R.string.card_watch_later_save)) }, onClick = {
                             menu = false
+                            if (!c.mayChange()) return@DropdownMenuItem
                             // Local-first: saved at once, synced to the site in the background.
                             c.sync.setWatchLater(video, !saved)
                             c.playback.message(context.getString(if (saved) R.string.card_watch_later_removed else R.string.card_watch_later_saved))

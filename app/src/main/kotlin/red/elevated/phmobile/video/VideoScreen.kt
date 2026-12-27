@@ -761,7 +761,7 @@ fun SaveToPlaylistFlow(video: red.elevated.phmobile.extractor.model.VideoSummary
         playlists = playlists,
         onDismiss = onDone,
         // Local-first: queued for the site (SyncQueue), confirmed at once.
-        onAdd = { id -> onDone(); c.sync.addToPlaylist(video, id); c.playback.message(context.getString(R.string.player_playlist_saved)) },
+        onAdd = { id -> onDone(); if (c.mayChange()) { c.sync.addToPlaylist(video, id); c.playback.message(context.getString(R.string.player_playlist_saved)) } },
         // Creating a playlist needs the new playlist's id back, so it stays a direct request.
         onCreate = { t, tags, desc, priv ->
             onDone()
@@ -771,7 +771,7 @@ fun SaveToPlaylistFlow(video: red.elevated.phmobile.extractor.model.VideoSummary
                     .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
             }
         },
-        onWatchLater = { onDone(); c.sync.setWatchLater(video, true); c.playback.message(context.getString(R.string.card_watch_later_saved)) },
+        onWatchLater = { onDone(); if (c.mayChange()) { c.sync.setWatchLater(video, true); c.playback.message(context.getString(R.string.card_watch_later_saved)) } },
     )
 }
 
