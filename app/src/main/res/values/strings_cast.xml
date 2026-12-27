@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Streaming the open video to a Chromecast or a TV. "Device" is the word for all of them. -->
+<resources>
+    <!-- Settings, Playback -->
+    <string name="cast_title">Stream to a device</string>
+    <string name="cast_setting_text">Show the video on a Chromecast or TV in your Wi-Fi. Adds a button to the player.</string>
+    <string name="cast_confirm_title">Are you sure?</string>
+    <string name="cast_confirm_text">The video then plays on a screen that other people may see and hear.\n\nThe list shows every device in the network, so a wrong one is quickly picked: another room, or a neighbour\'s TV in a shared network.</string>
+    <string name="cast_confirm_yes">Turn on</string>
+    <!-- Also ends an attempt to connect -->
+    <string name="cast_cancel">Cancel</string>
+    <string name="cast_send_title">Show the title on the device</string>
+    <!-- %1$s is the neutral word below (cast_neutral_title) -->
+    <string name="cast_send_title_text">Off: the device only shows \"%1$s\".</string>
+    <!-- Shown on the TV instead of the title; it must not tell what kind of video it is. -->
+    <string name="cast_neutral_title">Video</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">Looking for devices…</string>
+    <string name="cast_none">No device found yet. It has to be switched on and in the same Wi-Fi as the phone.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">DLNA TV</string>
+    <!-- A line under a device: kind and model, for example "Chromecast · Google TV Streamer" -->
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">Connecting…</string>
+    <string name="cast_connecting_again">Connection lost, connecting again…</string>
+    <string name="cast_allow_there">Look at the TV: it may ask whether the phone is allowed.</string>
+    <string name="cast_connected">Connected</string>
+    <!-- Over the picture in the player. %1$s = name of the device -->
+    <string name="cast_playing_on">Playing on %1$s</string>
+    <string name="cast_stop">Stop streaming</string>
+    <string name="cast_volume">Volume of the device</string>
+    <string name="cast_mute">Mute the device</string>
+    <string name="cast_unmute">Turn the device\'s sound on</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">Enter an address</string>
+    <string name="cast_address">Address of the device</string>
+    <string name="cast_address_help">For example 192.168.1.20. The device shows it in its network settings.</string>
+    <string name="cast_connect">Connect</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">To find a TV and send it the video, the app needs access to devices in your network. Android asks for it under \"Nearby devices\". It is only used while you stream.</string>
+    <string name="cast_permission_allow">Allow access</string>
+    <string name="cast_permission_denied">Without this access the app cannot look for devices itself. You can allow it in Android\'s settings for this app, or pick a Chromecast from Android\'s own list.</string>
+    <string name="cast_permission_settings">Open settings</string>
+    <string name="cast_permission_pick">Pick from Android\'s list</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s does not answer. Is it switched on and in the same Wi-Fi?</string>
+    <string name="cast_problem_no_receiver">%1$s answered, but did not start its video player. Try again, or restart the device.</string>
+    <string name="cast_problem_not_allowed">%1$s did not allow the connection.</string>
+    <string name="cast_problem_no_picture">%1$s only plays sound.</string>
+    <string name="cast_problem_cannot_play">%1$s could not play this video.</string>
+    <string name="cast_problem_no_file">%1$s only plays MP4 files, and the site has none for this video.</string>
+    <!-- Android 17, see cast_permission_text -->
+    <string name="cast_problem_no_access">%1$s has to get this video from the phone. Allow the app access to devices in your network for that.</string>
+    <string name="cast_problem_lost">The connection to %1$s was lost.</string>
+    <string name="cast_problem_stopped_there">Streaming was stopped on %1$s.</string>
+    <string name="cast_problem_taken_over">Another phone plays something on %1$s now.</string>
+    <!-- %1$s = what was typed in -->
+    <string name="cast_problem_bad_address">\"%1$s\" is not an address. It looks like this: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">There is no Chromecast or DLNA TV at %1$s.</string>
+    <!-- Takes the place of the name when there is none -->
+    <string name="cast_the_device">The device</string>
+</resources>
