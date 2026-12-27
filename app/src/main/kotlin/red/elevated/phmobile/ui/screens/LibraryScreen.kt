@@ -69,6 +69,7 @@ import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
+import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.theme.Accent
@@ -161,10 +162,10 @@ fun LibraryScreen(
                                     Icon(Icons.Default.Close, stringResource(R.string.common_remove), tint = Color.White)
                                 }
                             }
-                            if (h.durationMs > 0) LinearProgressIndicator(
+                            if (h.durationMs > 0) LeftToRight { LinearProgressIndicator(
                                 progress = { (h.positionMs.toFloat() / h.durationMs).coerceIn(0f, 1f) },
                                 modifier = Modifier.fillMaxWidth(), color = Accent, trackColor = Color(0x33FFFFFF),
-                            )
+                            ) }
                             Text(h.video.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
                         }
                     }

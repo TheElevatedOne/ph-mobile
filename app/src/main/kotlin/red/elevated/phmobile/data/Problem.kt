@@ -107,9 +107,14 @@ fun Context.errorText(e: Throwable): String = errorText(errorCode(e))
  * versions before 2.0 stored.
  */
 fun Context.errorText(code: String): String {
-    val (name, detail) = CODE.matchEntire(code)?.destructured ?: return code
-    val problem = Problem.entries.firstOrNull { it.name == name } ?: return code
+    val (problem, detail) = readErrorCode(code) ?: return code
     return getString(problem.text, detail)
+}
+
+/** What [errorCode] made: the problem and its detail (empty for none); null for words. */
+internal fun readErrorCode(code: String): Pair<Problem, String>? {
+    val (name, detail) = CODE.matchEntire(code)?.destructured ?: return null
+    return Problem.entries.firstOrNull { it.name == name }?.let { it to detail }
 }
 
 /** An error in a form that can be stored and put into words later, when the app may be in another language. */
