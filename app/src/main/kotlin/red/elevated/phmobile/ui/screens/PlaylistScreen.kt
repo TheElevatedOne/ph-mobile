@@ -44,15 +44,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.ui.components.VideoGrid
-import red.elevated.phmobile.ui.components.errorMessage
 import red.elevated.phmobile.ui.theme.ThumbShape
 import red.elevated.phmobile.extractor.model.VideoSummary
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +69,8 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (VideoSummary) -> Unit, publicPlaylist: Boolean = false, onDeleted: () -> Unit) {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     val scope = rememberCoroutineScope()
     val vm: VideoListViewModel = viewModel(key = "PLAYLIST:$id")
     val items = vm.playlist(id).collectAsLazyPagingItems()
@@ -82,7 +86,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
         c.userAction {
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onSuccess { c.playback.message(done); after() }
-                .onFailure { c.playback.message(errorMessage(it)) }
+                .onFailure { c.playback.message(context.errorText(it)) }
         }
     }
 
@@ -114,7 +118,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                         if (cover != null) AsyncImage(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
                     Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
-                    Text("Playlist · ${items.itemCount}${if (items.loadState.append.endOfPaginationReached) "" else "+"} videos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(pluralStringResource(R.plurals.playlist_count, items.itemCount, "${items.itemCount}${if (items.loadState.append.endOfPaginationReached) "" else "+"}"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     // Someone else's playlist: like / dislike / favorite it.
                     if (publicPlaylist) PlaylistActions(id, title)
                     Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -125,13 +129,13 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                             modifier = Modifier.weight(1f),
                         ) {
                             Icon(Icons.Default.PlayArrow, null)
-                            Text("Play all", fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.playlist_play_all), fontWeight = FontWeight.SemiBold)
                         }
                         FilledTonalIconButton(onClick = { play(null, shuffle = true) }, enabled = items.itemCount > 0, shape = CircleShape) {
-                            Icon(Icons.Default.Shuffle, "Shuffle")
+                            Icon(Icons.Default.Shuffle, stringResource(R.string.playlist_shuffle))
                         }
-                        if (!publicPlaylist) FilledTonalIconButton(onClick = { renaming = true }, shape = CircleShape) { Icon(Icons.Default.Edit, "Rename") }
-                        if (!publicPlaylist) FilledTonalIconButton(onClick = { deleting = true }, shape = CircleShape) { Icon(Icons.Default.Delete, "Delete playlist") }
+                        if (!publicPlaylist) FilledTonalIconButton(onClick = { renaming = true }, shape = CircleShape) { Icon(Icons.Default.Edit, stringResource(R.string.playlist_rename)) }
+                        if (!publicPlaylist) FilledTonalIconButton(onClick = { deleting = true }, shape = CircleShape) { Icon(Icons.Default.Delete, stringResource(R.string.playlist_delete)) }
                     }
                 }
             }
@@ -139,17 +143,18 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
         rowTrailing = { v ->
             var menu by remember { mutableStateOf(false) }
             Box {
-                IconButton(onClick = { menu = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, "More") }
+                IconButton(onClick = { menu = true }, modifier = Modifier.size(36.dp)) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     DropdownMenuItem(
-                        text = { Text("Remove from playlist") },
+                        text = { Text(stringResource(R.string.playlist_remove)) },
                         enabled = v.id != null,
                         onClick = {
                             menu = false
+                            if (!c.mayChange()) return@DropdownMenuItem
                             // Local-first: hidden at once, removal queued for the site; Undo queues the re-add.
                             c.sync.removeFromPlaylist(v, id)
                             hidden = hidden + v.viewKey
-                            c.playback.undoable("Removed from playlist") {
+                            c.playback.undoable(context.getString(R.string.playlist_removed)) {
                                 withContext(Dispatchers.Main) { c.sync.addToPlaylist(v, id); hidden = hidden - v.viewKey }
                             }
                         },
@@ -163,25 +168,25 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
         var text by remember { mutableStateOf(title) }
         AlertDialog(
             onDismissRequest = { renaming = false },
-            title = { Text("Rename playlist") },
-            text = { OutlinedTextField(text, { text = it.take(35) }, singleLine = true, label = { Text("Title") }) },
+            title = { Text(stringResource(R.string.playlist_rename_title)) },
+            text = { OutlinedTextField(text, { text = it.take(35) }, singleLine = true, label = { Text(stringResource(R.string.playlist_title)) }) },
             confirmButton = {
                 TextButton(enabled = text.trim().length >= 3 && text.none { it == '<' || it == '>' }, onClick = {
                     renaming = false
                     val t = text.trim()
-                    run("Playlist renamed", { c.api.renamePlaylist(id, t) }) { title = t }
-                }) { Text("Save") }
+                    run(context.getString(R.string.playlist_renamed), { c.api.renamePlaylist(id, t) }) { title = t }
+                }) { Text(stringResource(R.string.common_save)) }
             },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
     if (deleting) {
         AlertDialog(
             onDismissRequest = { deleting = false },
-            title = { Text("Delete playlist?") },
-            text = { Text("\"$title\" will be deleted from your account.") },
-            confirmButton = { TextButton(onClick = { deleting = false; run("Playlist deleted", { c.api.deletePlaylist(id) }, onDeleted) }) { Text("Delete") } },
-            dismissButton = { TextButton(onClick = { deleting = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.playlist_delete_title)) },
+            text = { Text(stringResource(R.string.playlist_delete_text, title)) },
+            confirmButton = { TextButton(onClick = { deleting = false; run(context.getString(R.string.playlist_deleted), { c.api.deletePlaylist(id) }, onDeleted) }) { Text(stringResource(R.string.common_delete)) } },
+            dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }

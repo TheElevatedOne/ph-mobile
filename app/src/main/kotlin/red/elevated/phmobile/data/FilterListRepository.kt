@@ -13,7 +13,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 
-data class FilterStatus(val rules: Int = 0, val updatedAt: Long = 0, val updating: Boolean = false, val error: String? = null)
+data class FilterStatus(val rules: Int = 0, val updatedAt: Long = 0, val updating: Boolean = false, /** Lists the last update could not download. */ val failed: Int = 0)
 
 /**
  * uBlock Origin's default filter lists, downloaded at runtime (not bundled) and refreshed weekly.
@@ -36,7 +36,7 @@ class FilterListRepository(dir: File, private val client: OkHttpClient, private 
 
     fun update() = scope.launch(Dispatchers.IO) {
         mutex.withLock {
-            _status.value = _status.value.copy(updating = true, error = null)
+            _status.value = _status.value.copy(updating = true, failed = 0)
             var failed = 0
             for ((name, url) in LISTS) {
                 runCatching {
@@ -51,10 +51,7 @@ class FilterListRepository(dir: File, private val client: OkHttpClient, private 
                 }.onFailure { failed++ }
             }
             loadCached()
-            _status.value = _status.value.copy(
-                updating = false,
-                error = if (failed > 0) "$failed of ${LISTS.size} lists could not be downloaded" else null,
-            )
+            _status.value = _status.value.copy(updating = false, failed = failed)
         }
     }
 

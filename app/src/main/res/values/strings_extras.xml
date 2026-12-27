@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sleep timer, hidden videos and the notification about new videos. -->
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_off">Off</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="sleep_end">End of this video</string>
+    <!-- %1$s is a time such as 12:34. -->
+    <string name="sleep_left">%1$s left</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Add %1$d minute</item>
+        <item quantity="other">Add %1$d minutes</item>
+    </plurals>
+    <string name="sleep_stopped">The sleep timer paused the video.</string>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_title">Hidden videos</string>
+    <string name="hide_subtitle">By word, tag or uploader</string>
+    <string name="hide_intro">Videos that match are left out of every list. This stays on your phone; the site is not told.</string>
+    <string name="hide_switch">Hide matching videos</string>
+    <string name="hide_kind_word">Word</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Uploader</string>
+    <!-- Headings of the lists of what is hidden. -->
+    <string name="hide_words">Words in the title</string>
+    <string name="hide_tags">Tags</string>
+    <string name="hide_uploaders">Uploaders</string>
+    <string name="hide_field_word">Word or words in the title</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Name of the channel, model or user</string>
+    <string name="hide_hint_word">Only whole words count. With * at the end, longer words count too: snow* also hides “snowman”.</string>
+    <string name="hide_hint_tag">Lists do not say which tags a video has. From now on the app remembers the tags of the videos you open. For all others it looks for the tag in the title.</string>
+    <string name="hide_hint_uploader">The whole name, as it stands below the video.</string>
+    <string name="hide_add">Hide</string>
+    <string name="hide_empty">Nothing is hidden yet.</string>
+    <!-- Menu of a video. %1$s is the name of whoever uploaded it. -->
+    <string name="hide_menu_uploader">Hide videos from %1$s</string>
+    <!-- Read out by TalkBack for the remove button. %1$s is the word, tag or name. -->
+    <string name="hide_remove">Show “%1$s” again</string>
+    <!-- Messages at the bottom of the screen, next to an Undo button. %1$s is the word, tag or name. -->
+    <string name="hide_added">Hidden: %1$s</string>
+    <string name="hide_removed">No longer hidden: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">New videos</string>
+    <string name="new_videos_switch">Tell me about new videos</string>
+    <string name="new_videos_switch_hint">A notification when channels or models you follow have new videos. The app asks the site every few hours, while the phone is online.</string>
+    <string name="new_videos_names">Show names</string>
+    <string name="new_videos_names_hint">Off: the notification only says how many there are.</string>
+    <!-- With an app lock set, names never show. -->
+    <string name="new_videos_names_locked">With the app lock on, the notification never shows names.</string>
+    <string name="new_videos_every">How often</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Every %1$d hour</item>
+        <item quantity="other">Every %1$d hours</item>
+    </plurals>
+    <string name="new_videos_off">Notifications are switched off for this app.</string>
+    <string name="new_videos_settings">Notification settings</string>
+    <!-- Name of the notification channel in the phone's settings. -->
+    <string name="new_videos_channel">New videos</string>
+    <!-- The notification itself. It is neutral on purpose: it must not say what kind of videos. -->
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d new video</item>
+        <item quantity="other">%1$d new videos</item>
+    </plurals>
+    <!-- Used when everything on the first page is new, so that there may be more behind it. -->
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d or more new videos</item>
+        <item quantity="other">%1$d or more new videos</item>
+    </plurals>
+    <!-- %1$s is one name or several with commas between them. -->
+    <string name="new_videos_from">From %1$s</string>
+    <!-- The same when there are more names than fit. %2$d is the number of names left out. -->
+    <plurals name="new_videos_from_more">
+        <item quantity="one">From %1$s and %2$d other</item>
+        <item quantity="other">From %1$s and %2$d others</item>
+    </plurals>
+</resources>

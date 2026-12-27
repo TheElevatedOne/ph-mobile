@@ -1,5 +1,9 @@
 package red.elevated.phmobile.demo
 
+import red.elevated.phmobile.extractor.AccountSettingsApi
+import red.elevated.phmobile.extractor.ClipsApi
+import red.elevated.phmobile.extractor.CommunityApi
+import red.elevated.phmobile.extractor.DiscoverApi
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.SiteApi
 import red.elevated.phmobile.extractor.model.BrowseFilters
@@ -29,38 +33,17 @@ import kotlinx.coroutines.delay
  * Offline demo data for screenshots and UI testing (debug builds only, enabled with `--ez demo true`).
  * Neutral titles, abstract gradient thumbnails and a test-pattern video; the real site is never contacted.
  */
-class DemoSiteApi(private val context: android.content.Context) : SiteApi {
-    private val words = listOf("Sunset", "Ocean", "City lights", "Mountain", "Studio", "Neon", "Morning", "Forest", "Desert", "Rain", "Aurora", "Harbor")
-    private val channels = listOf("Demo Studio", "Sample Channel", "Test Pictures", "Placeholder Media", "Example Films")
-    private val models = listOf("Model One", "Model Two", "Model Three", "Model Four")
+class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, CommunityApi by DemoCommunity(data), ClipsApi by DemoClips(data),
+    AccountSettingsApi by DemoAccount(data), DiscoverApi by DemoDiscover(data) {
+    constructor(context: android.content.Context) : this(DemoData(context))
 
-    /** Coil resolves android.resource URIs by numeric id. The images exist only in the debug source set. */
-    @android.annotation.SuppressLint("DiscouragedApi")
-    private fun thumb(i: Int): String {
-        val id = context.resources.getIdentifier("demo_thumb_${(i % 12) + 1}", "drawable", context.packageName)
-        return "android.resource://${context.packageName}/$id"
-    }
-
-    private fun video(i: Int, seed: Int = 0): VideoSummary {
-        val n = i + seed * 37
-        val channel = n % 3 != 0
-        val name = if (channel) channels[n % channels.size] else models[n % models.size]
-        return VideoSummary(
-            id = 1000L + n,
-            viewKey = "demo$n",
-            title = "${words[n % words.size]} — sample video #${n + 1}",
-            thumbnailUrl = thumb(n),
-            previewUrl = null,
-            durationSeconds = 60 + (n * 97) % 1800,
-            views = (n * 7919L % 2_000_000) + 1200,
-            uploader = UploaderRef(name, if (channel) "/channels/demo$n" else "/model/demo$n", if (channel) UploaderType.CHANNEL else UploaderType.MODEL, verified = n % 2 == 0),
-        )
-    }
-
-    private fun page(seed: Int, page: Int): Page<VideoSummary> =
-        Page((0 until 20).map { video((page - 1) * 20 + it, seed) }, page, if (page < 5) page + 1 else null)
-
-    private suspend fun slow() = delay(250)
+    private val words get() = data.words
+    private val channels get() = data.channels
+    private val models get() = data.models
+    private fun thumb(i: Int) = data.thumb(i)
+    private fun video(i: Int, seed: Int = 0) = data.video(i, seed)
+    private fun page(seed: Int, page: Int) = data.page(seed, page)
+    private suspend fun slow() = data.slow()
 
     override var segment: red.elevated.phmobile.extractor.model.Segment = red.elevated.phmobile.extractor.model.Segment.STRAIGHT
 
@@ -84,7 +67,7 @@ class DemoSiteApi(private val context: android.content.Context) : SiteApi {
 
     override suspend fun setPlaylistFavourite(playlistId: Long, favourite: Boolean) = slow().let { true }
     override suspend fun ratePlaylist(playlistId: Long, like: Boolean) = slow().let { true }
-    override suspend fun recommended(page: Int) = slow().let { page(2, page) }
+    override suspend fun recommended(page: Int, newest: Boolean) = slow().let { page(if (newest) 12 else 2, page) }
     override suspend fun channels(page: Int, sort: red.elevated.phmobile.extractor.model.ChannelListSort, letter: Char) = Page(
         (0 until 24).map {
             val byName = sort == red.elevated.phmobile.extractor.model.ChannelListSort.NAME
@@ -226,12 +209,13 @@ class DemoSiteApi(private val context: android.content.Context) : SiteApi {
         RateResult((gif.likes ?: 0) + if (like) 1 else 0, (gif.dislikes ?: 0) + if (like) 0 else 1, "Success!")
     override suspend fun setGifFavourite(gif: red.elevated.phmobile.extractor.model.GifDetail, favourite: Boolean) = favourite
 
-    override suspend fun albums(query: String?, sort: red.elevated.phmobile.extractor.model.AlbumSort, page: Int) = Page(
+    override suspend fun albums(query: String?, sort: red.elevated.phmobile.extractor.model.AlbumSort, page: Int, segments: Set<red.elevated.phmobile.extractor.model.PhotoSegment>) = Page(
         (0 until 18).map { i ->
-            val n = (page - 1) * 18 + i + sort.ordinal * 3 + (query?.length ?: 0)
+            val n = (page - 1) * 18 + i + sort.ordinal * 3 + (query?.length ?: 0) + segments.sumOf { it.ordinal }
             red.elevated.phmobile.extractor.model.AlbumSummary(7000L + n, "${words[n % words.size]} album", thumb(n), 3 + n % 20, 80 + n % 20)
         }, page, if (page < 3) page + 1 else null,
     ).also { delay(300) }
+    override suspend fun albumTags() = words.map { it.lowercase() }
     private fun photoItem(album: Long, i: Int) = red.elevated.phmobile.extractor.model.PhotoSummary(album * 100 + i, thumb(i + album.toInt()), 90, 400L + i)
     override suspend fun album(id: Long, page: Int): red.elevated.phmobile.extractor.model.Album {
         delay(300)

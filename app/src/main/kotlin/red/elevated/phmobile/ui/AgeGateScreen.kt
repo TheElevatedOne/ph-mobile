@@ -14,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import red.elevated.phmobile.R
 
 /** The app's own one-time 18+ confirmation, shown before the first login only. */
 @Composable
@@ -26,19 +28,18 @@ fun AgeGateScreen(onConfirm: () -> Unit, onLeave: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Wordmark()
-            Text("Adults only", style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text(stringResource(R.string.age_title), style = MaterialTheme.typography.headlineMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Text(
-                "This app shows sexually explicit material. Continue only if you are at least 18 years old " +
-                    "(or the age of majority where you live) and viewing it is legal for you.",
+                stringResource(R.string.age_text),
                 style = MaterialTheme.typography.bodyLarge,
             )
             Text(
-                "You will only be asked once on this device.",
+                stringResource(R.string.age_once),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = onConfirm, modifier = Modifier.fillMaxWidth()) { Text("I am 18 or older — continue") }
-            OutlinedButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) { Text("Leave") }
+            Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = onConfirm, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.age_confirm)) }
+            OutlinedButton(onClick = onLeave, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.age_leave)) }
         }
     }
 }

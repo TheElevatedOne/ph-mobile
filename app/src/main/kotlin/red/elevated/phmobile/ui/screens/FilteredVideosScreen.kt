@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
@@ -39,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
+import red.elevated.phmobile.R
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.sitePager
 import red.elevated.phmobile.ui.components.VideoGrid
@@ -64,7 +66,7 @@ class FilteredVideosViewModel(app: Application) : SiteViewModel(app) {
     private var initialised = false
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val videos: Flow<PagingData<VideoSummary>> = _filters.flatMapLatest { f -> sitePager(c::report) { c.api.browse(f, it) } }.cachedIn(viewModelScope)
+    val videos: Flow<PagingData<VideoSummary>> = _filters.flatMapLatest { f -> sitePager(c::report) { c.api.browse(f, it) } }.cachedIn(viewModelScope).withoutHidden()
 
     fun init(includeIds: List<Int>) {
         if (initialised) return
@@ -97,7 +99,7 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
     VideoGrid(items, settings, onOpen, header = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                AssistChip(onClick = { picking = true }, label = { Text("Categories") }, leadingIcon = { Icon(Icons.Default.Tune, null) })
+                AssistChip(onClick = { picking = true }, label = { Text(stringResource(R.string.nav_categories)) }, leadingIcon = { Icon(Icons.Default.Tune, null) })
                 f.include.forEach { cat ->
                     FilterChip(selected = true, onClick = { vm.set(f.copy(include = f.include - cat)) }, label = { Text("+ ${cat.name}") }, shape = CircleShape)
                 }
@@ -106,10 +108,10 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
                 }
             }
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(BrowseSort.FEATURED to "Featured", BrowseSort.MOST_VIEWED to "Most viewed", BrowseSort.TOP_RATED to "Top rated",
-                    BrowseSort.NEWEST to "Newest", BrowseSort.LONGEST to "Longest").forEach { (s, l) ->
+                listOf(BrowseSort.FEATURED to R.string.sort_featured, BrowseSort.MOST_VIEWED to R.string.sort_most_viewed, BrowseSort.TOP_RATED to R.string.sort_top_rated,
+                    BrowseSort.NEWEST to R.string.sort_newest, BrowseSort.LONGEST to R.string.sort_longest).forEach { (s, l) ->
                     FilterChip(
-                        selected = f.sort == s, onClick = { vm.set(f.copy(sort = s)) }, label = { Text(l) }, border = null,
+                        selected = f.sort == s, onClick = { vm.set(f.copy(sort = s)) }, label = { Text(stringResource(l)) }, border = null,
                         colors = red.elevated.phmobile.ui.theme.tabChipColors(),
                     )
                 }
@@ -121,10 +123,10 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         var query by remember { mutableStateOf("") }
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Filter by category", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Tap once to include (up to ${red.elevated.phmobile.extractor.MAX_INCLUDE}, all must apply), again to exclude (up to 10), a third time to clear.",
+            Text(stringResource(R.string.main_filter_by_category), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.filter_about, red.elevated.phmobile.extractor.MAX_INCLUDE),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text("Find a category") }, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text(stringResource(R.string.filter_find)) }, modifier = Modifier.fillMaxWidth())
             val list = cats
             if (list == null) red.elevated.phmobile.ui.components.LoadingBox()
             else FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -151,8 +153,8 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { vm.set(f.copy(include = emptyList(), exclude = emptyList())) }) { Text("Clear") }
-                TextButton(onClick = { picking = false }) { Text("Show videos") }
+                TextButton(onClick = { vm.set(f.copy(include = emptyList(), exclude = emptyList())) }) { Text(stringResource(R.string.common_clear)) }
+                TextButton(onClick = { picking = false }) { Text(stringResource(R.string.filter_show)) }
             }
         }
     }

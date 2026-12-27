@@ -41,6 +41,12 @@ internal object Text {
         return q.split('&').firstOrNull { it.substringBefore('=') == name }?.substringAfter('=', "")
     }
 
+    /** Since 2026-12 the site dates many videos to 1970: "56 years ago", "Před 56 lety", "منذ 56 سنة". No video is that old. */
+    fun isBogusAge(s: String): Boolean = Regex("""(?<!\d)[5-9]\d(?!\d)""").find(s)?.let { m ->
+        val now = java.time.Year.now().value - 1970
+        m.value.toInt() in now - 1..now + 1
+    } == true && !s.any { it == ':' }
+
     fun clean(s: String?): String? = s?.replace(Regex("\\s+"), " ")?.trim()?.ifEmpty { null }
 }
 

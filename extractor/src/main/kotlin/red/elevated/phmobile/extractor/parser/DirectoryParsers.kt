@@ -95,15 +95,24 @@ object ChannelParser {
             subscription = SubscriptionParser.parse(btn),
             avatarUrl = doc.selectFirst("img#getAvatar")?.absUrl("src")?.ifEmpty { null },
             coverUrl = doc.selectFirst("img#coverPictureDefault")?.absUrl("src")?.ifEmpty { null },
-            subscriberCount = stat(doc, "subscribers"),
-            videoViews = stat(doc, "video views"),
+            subscriberCount = subscribers(doc),
+            videoViews = views(doc),
             about = about(doc, name),
             facts = doc.select(".infoPiece").mapNotNull { Text.clean(it.text())?.takeIf { t -> ':' in t && t.length < 120 } }.distinct(),
+            // (sic) The "More of Me" button beside them leads to a partner's shop.
+            links = doc.select("a.js-ckeckExternalSource[href^=http]").mapNotNull { a -> Text.clean(a.text())?.let { red.elevated.phmobile.extractor.model.LinkRef(it, a.attr("href")) } }
+                .filter { ownLink(it.path) }.distinctBy { it.path },
             sections = sections(doc, path.substringBefore("/videos").substringBefore('?')),
             // A pornstar's subscribe button has a pornstar id, so the user id comes from elsewhere on the page.
             userId = doc.selectFirst("[data-user-id]")?.attr("data-user-id")?.toLongOrNull()
                 ?: btn?.attr("data-id")?.toLongOrNull()?.takeIf { path.startsWith("/model/") || path.startsWith("/users/") },
         )
+    }
+
+    /** Addresses that only count clicks for somebody are not the person's own. */
+    private fun ownLink(url: String): Boolean {
+        val host = url.substringAfter("://").substringBefore('/').substringBefore('?').lowercase()
+        return !host.startsWith("track.") && !host.startsWith("landing.")
     }
 
     /** Sub-pages of this profile the page links to: "/gifs", "/photos", "/videos/upload"… */
@@ -123,19 +132,19 @@ object ChannelParser {
     }
 
     /**
-     * Exact counts. Channels: `#stats .info` = `602,206,754 <br><span>VIDEO VIEWS</span>`;
-     * pornstars/models: `.infoBox[data-title="Subscribers: 1,334,022"]`.
+     * Exact counts, found by place: the labels come in the site's language. Channels: `#stats .info` =
+     * `602,206,754 <br><span>VIDEO VIEWS</span>`, then subscribers, videos and rank; pornstars and models:
+     * `.infoBox.videoViews[data-title="Video views: 4,307,283,350"]`, and the other titled box is the subscribers.
      */
-    private fun stat(doc: Document, label: String): Long? {
-        doc.select("#stats .info").firstOrNull { it.selectFirst("span")?.text().equals(label, true) }
-            ?.ownText()?.filter(Char::isDigit)?.toLongOrNull()?.let { return it }
-        doc.select(".infoBox[data-title]").firstOrNull { it.attr("data-title").startsWith(label, true) }
-            ?.attr("data-title")?.substringAfter(':')?.filter(Char::isDigit)?.toLongOrNull()?.let { return it }
-        // User profiles: `.subViewsInfoContainer a[href$=/subscribers] .number`.
-        if (label.equals("subscribers", true)) return doc.selectFirst(".subViewsInfoContainer a[href$=/subscribers] .number")
-            ?.text()?.filter(Char::isDigit)?.toLongOrNull()
-        return null
-    }
+    private fun views(doc: Document): Long? = digits(doc.selectFirst("#stats .info")?.ownText()) ?: titled(doc.selectFirst(".infoBox.videoViews[data-title]"))
+
+    private fun subscribers(doc: Document): Long? = digits(doc.select("#stats .info").getOrNull(1)?.ownText())
+        ?: titled(doc.selectFirst(".infoBox[data-title]:not(.videoViews)"))
+        // User profiles.
+        ?: digits(doc.selectFirst(".subViewsInfoContainer a[href$=/subscribers] .number")?.text())
+
+    private fun titled(e: org.jsoup.nodes.Element?) = digits(e?.attr("data-title")?.substringAfterLast(':'))
+    private fun digits(s: String?) = s?.filter(Char::isDigit)?.toLongOrNull()
 }
 
 /** `button[data-subscribe-url]` on channel and video pages. */

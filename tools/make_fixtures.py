@@ -128,11 +128,11 @@ TARGETS = {
         ("model_achievements.html", r"/model/[^/]+/achievements$", None),
     ],
     "14-other-user-pages.har": [
-        ("user_profile.html", r"/users/stuie43$", None),
-        ("user_playlists.html", r"/users/stuie43/playlists$", None),
-        ("user_subscriptions.html", r"/users/stuie43/subscriptions$", None),
-        ("user_pornstar_subscriptions.html", r"/users/stuie43/pornstar_subscriptions$", None),
-        ("user_channel_subscriptions.html", r"/users/stuie43/channel_subscriptions$", None),
+        ("user_profile.html", r"/users/[^/]+$", None),
+        ("user_playlists.html", r"/users/[^/]+/playlists$", None),
+        ("user_subscriptions.html", r"/users/[^/]+/subscriptions$", None),
+        ("user_pornstar_subscriptions.html", r"/users/[^/]+/pornstar_subscriptions$", None),
+        ("user_channel_subscriptions.html", r"/users/[^/]+/channel_subscriptions$", None),
     ],
     "15-comments.har": [
         ("video_comments.html", r"/view_video\.php\?viewkey=\w+$", None),

@@ -26,7 +26,7 @@ data class PendingAction(
     val video: VideoSummary,
     val playlistId: Long? = null,
     val attempts: Int = 0,
-    val lastError: String? = null,
+    val lastError: String? = null, // an errorCode(); words in versions before 2.0
     /** The user chose to keep this change in the app only: it stays listed (and applied locally) but is never sent. */
     val localOnly: Boolean = false,
 ) {
@@ -60,6 +60,19 @@ data class LocalState(
     val favouritesResent: Boolean = false,
 )
 
+/** What the queue's worker is doing. The words for it are in ui/screens/PendingChangesScreen.kt. [queued] = changes not sent yet. */
+sealed interface SyncStatus {
+    /** [byUser], or the site asked to wait [minutes], or unknown (neither). */
+    data class Paused(val byUser: Boolean, val minutes: Int?) : SyncStatus
+    data class Syncing(val queued: Int) : SyncStatus
+    data class Waiting(val seconds: Long, val queued: Int) : SyncStatus
+    data class Offline(val queued: Int) : SyncStatus
+    data class SignedOut(val queued: Int) : SyncStatus
+    data class SessionExpired(val queued: Int) : SyncStatus
+    /** Privacy mode: what was waiting goes on waiting. */
+    data class Private(val queued: Int) : SyncStatus
+}
+
 /**
  * Offline-first actions: favourites, Watch later, likes, playlist adds/removes and subscriptions change local
  * state at once (the UI reads it), and a background worker replays them on the site one by one.
@@ -75,15 +88,17 @@ class SyncQueue(
     private val scope: CoroutineScope,
     private val api: () -> SiteApi,
     private val account: () -> String?,
+    /** Privacy mode is on: nothing is taken in and nothing is sent. */
+    private val private: () -> Boolean = { false },
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val mutex = Mutex()
     private val _state = MutableStateFlow(LocalState())
     val state: StateFlow<LocalState> = _state.asStateFlow()
 
-    /** Human-readable status of the worker ("Waiting 60 s (site rate limit)" …), null when idle. */
-    private val _status = MutableStateFlow<String?>(null)
-    val status: StateFlow<String?> = _status.asStateFlow()
+    /** What the worker is doing, null when idle. */
+    private val _status = MutableStateFlow<SyncStatus?>(null)
+    val status: StateFlow<SyncStatus?> = _status.asStateFlow()
 
     /** Fresh video pages seen by the app, so the worker can reuse their tokens instead of refetching. */
     private val details = LinkedHashMap<String, Pair<VideoDetail, Long>>()
@@ -190,6 +205,9 @@ class SyncQueue(
         }
     }
 
+    /** Privacy mode was switched: stops what is being sent, or goes on with what waited. */
+    fun onPrivateMode() = restart()
+
     fun clearPending() = scope.launch { update { it.copy(pending = emptyList()) } }
 
     // ---- queue management (pending-changes screen) ----
@@ -200,7 +218,7 @@ class SyncQueue(
         restart()
     }
 
-    fun pause() = scope.launch { update { it.copy(paused = true, pausedReason = "you paused it") }; restart() }
+    fun pause() = scope.launch { update { it.copy(paused = true, pausedReason = PAUSED_BY_USER) }; restart() }
 
     /** Keeps one change in the app only (never sent), or puts it back in the queue. */
     fun setLocalOnly(id: Long, localOnly: Boolean) = scope.launch {
@@ -221,6 +239,7 @@ class SyncQueue(
     fun replace(state: LocalState) = scope.launch { update { state }; wake.value++ }
 
     private fun enqueue(type: PendingAction.Type, video: VideoSummary, playlistId: Long? = null, local: (LocalState) -> LocalState) {
+        if (private()) return // the pages say so themselves (AppContainer.mayChange)
         scope.launch {
             update { s ->
                 // A newer opposite action cancels the older one that hasn't been sent yet.
@@ -242,6 +261,13 @@ class SyncQueue(
             var backoff = 15_000L
             while (true) {
                 val st = _state.value
+                if (private()) {
+                    val waiting = st.pending.count { !it.localOnly }
+                    _status.value = if (waiting > 0) SyncStatus.Private(waiting) else null
+                    val w = wake.value
+                    while (wake.value == w) delay(500)
+                    continue
+                }
                 // The account whose queue this is. A change is only ever sent while that account is signed in, so a
                 // switch can't send one account's subscribe / like / favourite with another account's session.
                 val owner = loadedFor
@@ -253,7 +279,7 @@ class SyncQueue(
                 }
                 if (next == null || account() == null) {
                     _status.value = when {
-                        st.paused && st.pending.any { !it.localOnly } -> "Sync paused: ${st.pausedReason ?: "paused"}. Changes stay in the app until you tap Sync now."
+                        st.paused && st.pending.any { !it.localOnly } -> pausedStatus(st.pausedReason)
                         else -> null
                     }
                     val w = wake.value
@@ -261,7 +287,7 @@ class SyncQueue(
                     continue
                 }
                 val queued = st.pending.count { !it.localOnly }
-                _status.value = "Syncing $queued change(s)…"
+                _status.value = SyncStatus.Syncing(queued)
                 try {
                     run(next, owner!!)
                     if (account() == owner) update { s -> s.copy(pending = s.pending.filter { it.id != next.id }) }
@@ -277,18 +303,18 @@ class SyncQueue(
                         continue
                     }
                     AppLog.w("sync", "rate limited, waiting ${wait / 1000} s")
-                    _status.value = "Waiting ${wait / 1000} s (site rate limit), $queued change(s) queued"
+                    _status.value = SyncStatus.Waiting(wait / 1000, queued)
                     delay(wait)
                     backoff = (backoff * 2).coerceAtMost(600_000)
                 } catch (e: ExtractorException.Network) {
-                    _status.value = "Offline, $queued change(s) queued"
+                    _status.value = SyncStatus.Offline(queued)
                     delay(backoff)
                     backoff = (backoff * 2).coerceAtMost(600_000)
                 } catch (e: ExtractorException.NotLoggedIn) {
-                    _status.value = "Signed out, $queued change(s) waiting"
+                    _status.value = SyncStatus.SignedOut(queued)
                     delay(60_000)
                 } catch (e: ExtractorException.SessionExpired) {
-                    _status.value = "Session expired, $queued change(s) waiting"
+                    _status.value = SyncStatus.SessionExpired(queued)
                     delay(60_000)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
@@ -297,7 +323,7 @@ class SyncQueue(
                     update { s ->
                         s.copy(pending = s.pending.mapNotNull { p ->
                             if (p.id != next.id) p else if (p.attempts + 1 >= MAX_ATTEMPTS) null
-                            else p.copy(attempts = p.attempts + 1, lastError = e.message?.take(200))
+                            else p.copy(attempts = p.attempts + 1, lastError = errorCode(e).take(200))
                         })
                     }
                     delay(5_000)
@@ -336,13 +362,21 @@ class SyncQueue(
             PendingAction.Type.PLAYLIST_REMOVE -> api.removeFromPlaylist(a.playlistId!!, v.id ?: detail(v.viewKey).id)
             PendingAction.Type.SUBSCRIBE, PendingAction.Type.UNSUBSCRIBE -> {
                 val d = detail(v.viewKey)
-                val sub = d.subscription ?: throw ExtractorException.ActionFailed("No subscribe button on the video page")
+                val sub = d.subscription ?: throw ProblemException(Problem.NO_SUBSCRIBE_BUTTON)
                 api.setSubscribed(sub, a.type == PendingAction.Type.SUBSCRIBE, "/view_video.php?viewkey=${d.viewKey}")
             }
         }
     }
 
+    /** Reads [LocalState.pausedReason]: [PAUSED_BY_USER] or "the site asked to wait 12 min". Stored, so both stay as they are. */
+    private fun pausedStatus(reason: String?) = SyncStatus.Paused(
+        byUser = reason == PAUSED_BY_USER,
+        minutes = reason?.takeIf { it != PAUSED_BY_USER }?.filter { it.isDigit() }?.toIntOrNull(),
+    )
+
     companion object {
+        private const val PAUSED_BY_USER = "you paused it"
+
         /** A site wait longer than this pauses syncing until the user resumes it. */
         const val AUTO_PAUSE_SECONDS = 300
         private const val MAX_ATTEMPTS = 3

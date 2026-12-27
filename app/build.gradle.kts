@@ -64,6 +64,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    androidResources {
+        // The list for Android's own "App languages" page (13+): res/resources.properties names the language of values/,
+        // the others are the values-* folders.
+        generateLocaleConfig = true
+        // Only these: Android chooses the language among all that the APK has texts for, and the libraries have 80 more.
+        // tl is the older code for Filipino, which AndroidX uses.
+        localeFilters += listOf("en", "de", "fr", "it", "pt", "es", "ru", "pl", "ja", "nl", "fil", "tl", "ar", "ro", "cs", "zh-rCN", "sk")
+    }
+
     buildFeatures {
         compose = true
     }
@@ -85,6 +94,8 @@ dependencies {
     implementation(libs.androidx.paging.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.webkit)
+    // Links to other sites open in a browser tab over the app (ui/Links.kt).
+    implementation(libs.androidx.browser)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 

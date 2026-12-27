@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Domino mask: privacy mode. One colour, tinted where it is used. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M12,8.6 C9.6,6.6 6.2,5.9 2.4,6.6 C1.8,6.7 1.5,7.2 1.6,7.8 C2,13.6 4.3,17.4 7.6,17.4 C9.6,17.4 10.6,15.4 12,15.4 C13.4,15.4 14.4,17.4 16.4,17.4 C19.7,17.4 22,13.6 22.4,7.8 C22.5,7.2 22.2,6.7 21.6,6.6 C17.8,5.9 14.4,6.6 12,8.6 Z M4.9,11 C6.6,9.8 9,10.2 10.2,12.2 C8.6,13.6 5.9,13.2 4.9,11 Z M19.1,11 C17.4,9.8 15,10.2 13.8,12.2 C15.4,13.6 18.1,13.2 19.1,11 Z" />
+</vector>

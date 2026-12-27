@@ -30,4 +30,12 @@ sealed class ExtractorException(message: String, cause: Throwable? = null) : Exc
 
     /** A write action returned a failure payload. */
     class ActionFailed(message: String) : ExtractorException(message)
+
+    /** The site has a code for why it didn't take a text. */
+    class Refused(val reason: Refusal) : ExtractorException("Refused by the site: $reason")
+
+    /** The same part of the video was cut before; [path] is that clip's page. */
+    class DuplicateClip(val title: String?, val path: String?) : ExtractorException("This clip exists already")
 }
+
+enum class Refusal { CANNOT_WRITE_TO_MEMBER, BANNED_WORDS, BAD_CHARACTERS, TOO_LONG, OTHER }

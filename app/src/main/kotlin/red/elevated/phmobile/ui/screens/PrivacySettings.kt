@@ -41,15 +41,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.privacy.AppLock
 import red.elevated.phmobile.privacy.Disguise
 import red.elevated.phmobile.privacy.biometricsAvailable
+import red.elevated.phmobile.ui.components.PrivateModeSwitch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,45 +69,54 @@ internal fun PrivacyPage(settings: Settings) {
     var setting by remember { mutableStateOf<AppLock.Kind?>(null) }
     var confirmCurrent by remember { mutableStateOf<(() -> Unit)?>(null) }
 
-    Label("App lock")
+    PrivateModeSwitch()
+
+    val pin = cfg?.kind == AppLock.Kind.PIN
+    Label(stringResource(R.string.privacy_lock))
     Text(
-        if (cfg == null) "Off. Lock the app with a PIN or password; fingerprint or face unlock can sit on top of it."
-        else "On (${if (cfg.kind == AppLock.Kind.PIN) "PIN" else "password"}).",
+        if (cfg == null) stringResource(R.string.privacy_lock_off)
+        else stringResource(if (pin) R.string.privacy_lock_on_pin else R.string.privacy_lock_on_password),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (cfg == null) {
-            OutlinedButton(onClick = { setting = AppLock.Kind.PIN }) { Text("Set PIN") }
-            OutlinedButton(onClick = { setting = AppLock.Kind.PASSWORD }) { Text("Set password") }
+            OutlinedButton(onClick = { setting = AppLock.Kind.PIN }) { Text(stringResource(R.string.privacy_set_pin)) }
+            OutlinedButton(onClick = { setting = AppLock.Kind.PASSWORD }) { Text(stringResource(R.string.privacy_set_password)) }
         } else {
-            OutlinedButton(onClick = { confirmCurrent = { setting = cfg.kind } }) { Text("Change") }
-            OutlinedButton(onClick = { confirmCurrent = { c.lock.disable() } }) { Text("Turn off") }
+            OutlinedButton(onClick = { confirmCurrent = { setting = cfg.kind } }) { Text(stringResource(R.string.privacy_change)) }
+            OutlinedButton(onClick = { confirmCurrent = { c.lock.disable() } }) { Text(stringResource(R.string.privacy_turn_off)) }
         }
     }
     if (cfg != null) {
         val bioOk = remember { biometricsAvailable(context) }
-        PrivacyToggle("Fingerprint or face unlock",
-            if (bioOk) "Asked first; \"Use ${if (cfg.kind == AppLock.Kind.PIN) "PIN" else "password"}\" goes back to the ${if (cfg.kind == AppLock.Kind.PIN) "PIN pad" else "password"}."
-            else "Not set up on this phone (add a fingerprint or face in the phone's settings).",
+        PrivacyToggle(stringResource(R.string.privacy_biometrics),
+            if (bioOk) stringResource(if (pin) R.string.privacy_biometrics_pin else R.string.privacy_biometrics_password)
+            else stringResource(R.string.privacy_biometrics_missing),
             cfg.biometrics && bioOk, enabled = bioOk) { c.lock.update(biometrics = it) }
-        Label("Lock again")
+        Label(stringResource(R.string.privacy_lock_again))
         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppLock.TIMEOUTS.forEach { (ms, label) ->
+            AppLock.TIMEOUTS.forEach { ms ->
+                val minutes = (ms / 60_000).toInt()
+                val label = when {
+                    ms < 0 -> stringResource(R.string.privacy_lock_start)
+                    minutes == 0 -> stringResource(R.string.privacy_lock_leaving)
+                    else -> pluralStringResource(R.plurals.privacy_lock_minutes, minutes, minutes)
+                }
                 FilterChip(selected = cfg.timeoutMs == ms, onClick = { c.lock.update(timeoutMs = ms) }, label = { Text(label) })
             }
         }
-        Text("While locked, the video pauses and the app's card in recent apps is blank. Download notifications don't show titles or thumbnails while a lock is set.",
+        Text(stringResource(R.string.privacy_lock_about),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    PrivacyToggle("Block screenshots", "No screenshots or screen recording of the app, and a blank card in recent apps.", settings.blockScreenshots) {
+    PrivacyToggle(stringResource(R.string.privacy_screenshots), stringResource(R.string.privacy_screenshots_about), settings.blockScreenshots) {
         scope.launch { c.settings.setBlockScreenshots(it) }
     }
 
-    Label("App name and icon")
+    Label(stringResource(R.string.disguise_title))
     AppNameAndIcon()
 
-    Label("Site links")
-    Text("Links to the site from other apps can open here. Android asks which app to use, or turn it on for good: Open by default → Add links → select the site's addresses.",
+    Label(stringResource(R.string.privacy_links))
+    Text(stringResource(R.string.privacy_links_about),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     OutlinedButton(onClick = {
         val pkg = Uri.parse("package:" + context.packageName)
@@ -113,7 +125,7 @@ internal fun PrivacyPage(settings: Settings) {
         runCatching { context.startActivity(i) }.onFailure {
             runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) }
         }
-    }) { Text("Open by default…") }
+    }) { Text(stringResource(R.string.privacy_links_open)) }
 
     setting?.let { kind -> SetSecretDialog(kind, cfg?.biometrics ?: biometricsAvailable(context), cfg?.timeoutMs ?: AppLock.LEAVE_GRACE_MS) { setting = null } }
     confirmCurrent?.let { then -> CheckSecretDialog(onDismiss = { confirmCurrent = null }) { confirmCurrent = null; then() } }
@@ -130,31 +142,35 @@ private fun PrivacyToggle(label: String, description: String, checked: Boolean, 
     }
 }
 
+/** The digits of a typed PIN as 0–9, the ones the lock screen's own pad gives: keyboards can write them in another script (٠–٩). */
+private fun pinDigits(typed: String) = typed.mapNotNull { it.digitToIntOrNull() }.joinToString("").take(12)
+
 /** New PIN (4–12 digits) or password (6+ characters), typed twice, with the forgotten-PIN warning. */
 @Composable
 private fun SetSecretDialog(kind: AppLock.Kind, biometrics: Boolean, timeoutMs: Long, onDone: () -> Unit) {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     val scope = rememberCoroutineScope()
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     val pin = kind == AppLock.Kind.PIN
     val valid = if (pin) first.length in 4..12 && first.all(Char::isDigit) else first.length >= 6
-    val word = if (pin) "PIN" else "password"
+
     AlertDialog(
         onDismissRequest = onDone,
-        title = { Text("Set a $word") },
+        title = { Text(stringResource(if (pin) R.string.privacy_set_pin_title else R.string.privacy_set_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(first, { first = if (pin) it.filter(Char::isDigit).take(12) else it }, singleLine = true,
-                    label = { Text(if (pin) "PIN (4–12 digits)" else "Password (6+ characters)") },
+                OutlinedTextField(first, { first = if (pin) pinDigits(it) else it }, singleLine = true,
+                    label = { Text(stringResource(if (pin) R.string.privacy_pin_label else R.string.privacy_password_label)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = if (pin) KeyboardType.NumberPassword else KeyboardType.Password, autoCorrectEnabled = false))
-                OutlinedTextField(second, { second = if (pin) it.filter(Char::isDigit).take(12) else it }, singleLine = true,
-                    label = { Text("Type it again") }, isError = second.isNotEmpty() && second != first,
+                OutlinedTextField(second, { second = if (pin) pinDigits(it) else it }, singleLine = true,
+                    label = { Text(stringResource(R.string.privacy_type_again)) }, isError = second.isNotEmpty() && second != first,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = if (pin) KeyboardType.NumberPassword else KeyboardType.Password, autoCorrectEnabled = false))
-                Text("If you forget it, the only way back in is clearing the app's data (phone Settings → Apps → this app → Storage). That removes accounts, history, settings and the downloads list. Export a backup first if you want to keep them.",
+                Text(stringResource(R.string.privacy_forget_warning),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }
         },
@@ -164,19 +180,20 @@ private fun SetSecretDialog(kind: AppLock.Kind, biometrics: Boolean, timeoutMs: 
                 val secret = first.toCharArray(); first = ""; second = ""
                 scope.launch {
                     withContext(Dispatchers.Default) { c.lock.set(kind, secret, biometrics, timeoutMs) }
-                    c.playback.message("App lock on")
+                    c.playback.message(context.getString(R.string.privacy_lock_on))
                     onDone()
                 }
-            }) { Text("Set $word") }
+            }) { Text(stringResource(if (pin) R.string.privacy_set_pin else R.string.privacy_set_password)) }
         },
-        dismissButton = { TextButton(onClick = onDone) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
 /** Asks for the current PIN / password before the lock is changed or removed. */
 @Composable
 private fun CheckSecretDialog(onDismiss: () -> Unit, onOk: () -> Unit) {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     val scope = rememberCoroutineScope()
     val cfg = c.lock.config.collectAsState().value ?: run { onOk(); return }
     val pin = cfg.kind == AppLock.Kind.PIN
@@ -185,9 +202,9 @@ private fun CheckSecretDialog(onDismiss: () -> Unit, onOk: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Current ${if (pin) "PIN" else "password"}") },
+        title = { Text(stringResource(if (pin) R.string.privacy_current_pin else R.string.privacy_current_password)) },
         text = {
-            OutlinedTextField(text, { text = it; error = null }, singleLine = true, isError = error != null,
+            OutlinedTextField(text, { text = if (pin) pinDigits(it) else it; error = null }, singleLine = true, isError = error != null,
                 supportingText = { error?.let { Text(it) } },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = if (pin) KeyboardType.NumberPassword else KeyboardType.Password, autoCorrectEnabled = false))
@@ -201,12 +218,12 @@ private fun CheckSecretDialog(onDismiss: () -> Unit, onOk: () -> Unit) {
                     busy = false
                     when (r) {
                         AppLock.Result.Ok -> onOk()
-                        is AppLock.Result.Wrong -> error = "Wrong ${if (pin) "PIN" else "password"}"
-                        is AppLock.Result.Blocked -> error = "Too many wrong tries. Wait a little."
+                        is AppLock.Result.Wrong -> error = context.getString(if (pin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
+                        is AppLock.Result.Blocked -> error = context.getString(R.string.privacy_wait)
                     }
                 }
-            }) { Text("Continue") }
+            }) { Text(stringResource(R.string.privacy_continue)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }

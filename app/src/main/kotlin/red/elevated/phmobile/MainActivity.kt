@@ -2,6 +2,7 @@ package red.elevated.phmobile
 
 import android.app.PictureInPictureParams
 import android.content.ComponentName
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -19,6 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.playback.PlaybackService
 import red.elevated.phmobile.playback.SheetState
 import red.elevated.phmobile.ui.AppRoot
@@ -78,14 +80,24 @@ class MainActivity : ComponentActivity() {
     private val pipListener = Consumer<PictureInPictureModeChangedInfo> { pip.onModeChanged(it.isInPictureInPictureMode) }
     private var controller: ListenableFuture<MediaController>? = null
 
+    /** Android 10–12: the app's own language. A change of it restarts the activity, which then comes through here again. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        AppLanguages.override(newBase)?.let(::applyOverrideConfiguration)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        AppLanguages.refresh(applicationContext)
+        // A restarted activity can keep its window, and with it the direction of the language it had before.
+        window.decorView.layoutDirection = resources.configuration.layoutDirection
+        lifecycleScope.launch { AppLanguages.changes.collect { recreate() } }
         pip = PipController(this)
         addOnPictureInPictureModeChangedListener(pipListener)
         val c = container
         if (intent?.getBooleanExtra("demo", false) == true) c.enableDemo()
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) { handleIntent(intent); red.elevated.phmobile.ui.web.WebCookies.cleanUp(applicationContext) }
         red.elevated.phmobile.privacy.Disguise.applyTaskDescription(this)
         val pb = c.playback
 
@@ -163,6 +175,7 @@ class MainActivity : ComponentActivity() {
             }
             red.elevated.phmobile.data.DownloadNotifications.ACTION_OPEN_DOWNLOADS ->
                 c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Downloads(intent.getStringExtra(red.elevated.phmobile.data.DownloadNotifications.EXTRA_PLAY))
+            red.elevated.phmobile.data.NewVideos.ACTION_OPEN -> c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Subscriptions
         }
     }
 

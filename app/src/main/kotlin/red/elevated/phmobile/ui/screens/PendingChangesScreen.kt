@@ -27,10 +27,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.PendingAction
 import red.elevated.phmobile.data.SyncQueue
+import red.elevated.phmobile.data.SyncStatus
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.VideoRow
 import red.elevated.phmobile.ui.theme.Accent
@@ -42,7 +47,8 @@ import red.elevated.phmobile.extractor.model.VideoSummary
  */
 @Composable
 fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
-    val sync = LocalContext.current.container.sync
+    val context = LocalContext.current
+    val sync = context.container.sync
     val state by sync.state.collectAsState()
     val status by sync.status.collectAsState()
     val queued = state.pending.count { !it.localOnly }
@@ -56,27 +62,26 @@ fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
             ) {
                 Text(
                     when {
-                        state.paused -> "Sync paused"
-                        state.pending.isEmpty() -> "Everything is in sync"
-                        queued == 0 -> "Nothing to send"
-                        else -> "$queued change(s) waiting to sync"
+                        state.paused -> stringResource(R.string.sync_paused)
+                        state.pending.isEmpty() -> stringResource(R.string.sync_done)
+                        queued == 0 -> stringResource(R.string.sync_nothing_to_send)
+                        else -> pluralStringResource(R.plurals.library_pending_waiting, queued, queued)
                     },
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    status ?: if (state.paused) "Changes stay in the app until you tap Sync now."
-                    else "Changes apply in the app at once and are sent to the site in the background. " +
-                        "If the site asks to wait more than ${SyncQueue.AUTO_PAUSE_SECONDS / 60} minutes, syncing pauses until you resume it.",
+                    status?.text() ?: if (state.paused) stringResource(R.string.sync_status_stay)
+                    else (SyncQueue.AUTO_PAUSE_SECONDS / 60).let { pluralStringResource(R.plurals.sync_about, it, it) },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = { sync.syncNow() }, enabled = queued > 0 || state.paused) { Text("Sync now") }
-                    if (!state.paused) OutlinedButton(onClick = { sync.pause() }) { Text("Pause") }
-                    if (queued > 0) TextButton(onClick = { sync.setAllLocalOnly() }) { Text("Keep all in app") }
+                    Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = { sync.syncNow() }, enabled = queued > 0 || state.paused) { Text(stringResource(R.string.sync_now)) }
+                    if (!state.paused) OutlinedButton(onClick = { sync.pause() }) { Text(stringResource(R.string.common_pause)) }
+                    if (queued > 0) TextButton(onClick = { sync.setAllLocalOnly() }) { Text(stringResource(R.string.sync_keep_all)) }
                 }
             }
         }
-        if (state.pending.isEmpty()) item { EmptyBox("No changes waiting. Likes, favorites, Watch later, playlist and subscription changes show up here until the site has them.") }
+        if (state.pending.isEmpty()) item { EmptyBox(stringResource(R.string.sync_empty)) }
         items(state.pending.asReversed(), key = { it.id }) { a ->
             Column(Modifier.padding(top = 6.dp)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -84,17 +89,17 @@ fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
                         Text(label(a), style = MaterialTheme.typography.labelLarge, color = if (a.localOnly) MaterialTheme.colorScheme.onSurfaceVariant else Accent)
                         Text(
                             when {
-                                a.localOnly -> "Kept in the app only, not sent to the site"
-                                a.lastError != null -> "Failed ${a.attempts}× (${a.lastError}), retrying"
-                                state.paused -> "Waiting (sync paused)"
-                                else -> "Waiting to sync"
+                                a.localOnly -> stringResource(R.string.sync_change_local)
+                                a.lastError != null -> stringResource(R.string.sync_change_failed, a.attempts, context.errorText(a.lastError))
+                                state.paused -> stringResource(R.string.sync_change_paused)
+                                else -> stringResource(R.string.sync_change_waiting)
                             },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { sync.setLocalOnly(a.id, !a.localOnly) }) {
-                        if (a.localOnly) Icon(Icons.Default.CloudUpload, "Sync this change")
-                        else Icon(Icons.Default.CloudOff, "Keep in the app only")
+                        if (a.localOnly) Icon(Icons.Default.CloudUpload, stringResource(R.string.sync_change_send))
+                        else Icon(Icons.Default.CloudOff, stringResource(R.string.sync_change_keep))
                     }
                 }
                 VideoRow(a.video, onOpen)
@@ -103,16 +108,33 @@ fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
     }
 }
 
+@Composable
 private fun label(a: PendingAction): String = when (a.type) {
-    PendingAction.Type.FAV_ADD -> "Add to Favorites"
-    PendingAction.Type.FAV_REMOVE -> "Remove from Favorites"
-    PendingAction.Type.WATCH_LATER_ADD -> "Save to Watch later"
-    PendingAction.Type.WATCH_LATER_REMOVE -> "Remove from Watch later"
-    PendingAction.Type.LIKE -> "Like"
-    PendingAction.Type.DISLIKE -> "Dislike"
-    PendingAction.Type.UNLIKE -> "Remove like"
-    PendingAction.Type.PLAYLIST_ADD -> "Add to playlist"
-    PendingAction.Type.PLAYLIST_REMOVE -> "Remove from playlist"
-    PendingAction.Type.SUBSCRIBE -> "Subscribe to ${a.video.uploader?.name ?: "channel"}"
-    PendingAction.Type.UNSUBSCRIBE -> "Unsubscribe from ${a.video.uploader?.name ?: "channel"}"
+    PendingAction.Type.FAV_ADD -> stringResource(R.string.sync_action_favorite)
+    PendingAction.Type.FAV_REMOVE -> stringResource(R.string.card_favorites_remove)
+    PendingAction.Type.WATCH_LATER_ADD -> stringResource(R.string.card_watch_later_save)
+    PendingAction.Type.WATCH_LATER_REMOVE -> stringResource(R.string.card_watch_later_remove)
+    PendingAction.Type.LIKE -> stringResource(R.string.common_like)
+    PendingAction.Type.DISLIKE -> stringResource(R.string.common_dislike)
+    PendingAction.Type.UNLIKE -> stringResource(R.string.sync_action_unlike)
+    PendingAction.Type.PLAYLIST_ADD -> stringResource(R.string.sync_action_playlist)
+    PendingAction.Type.PLAYLIST_REMOVE -> stringResource(R.string.playlist_remove)
+    PendingAction.Type.SUBSCRIBE -> a.video.uploader?.let { stringResource(R.string.sync_action_subscribe, it.name) } ?: stringResource(R.string.sync_action_subscribe_channel)
+    PendingAction.Type.UNSUBSCRIBE -> a.video.uploader?.let { stringResource(R.string.sync_action_unsubscribe, it.name) } ?: stringResource(R.string.sync_action_unsubscribe_channel)
+}
+
+/** The queue's state in words, here and on the You page. */
+@Composable
+internal fun SyncStatus.text(): String = when (this) {
+    is SyncStatus.Paused -> when {
+        byUser -> stringResource(R.string.sync_status_paused_by_you)
+        minutes != null -> stringResource(R.string.sync_status_paused_by_site, minutes)
+        else -> stringResource(R.string.sync_status_paused)
+    }
+    is SyncStatus.Syncing -> pluralStringResource(R.plurals.sync_status_syncing, queued, queued)
+    is SyncStatus.Waiting -> pluralStringResource(R.plurals.sync_status_waiting, queued, seconds, queued)
+    is SyncStatus.Private -> pluralStringResource(R.plurals.sync_status_private, queued, queued)
+    is SyncStatus.Offline -> pluralStringResource(R.plurals.sync_status_offline, queued, queued)
+    is SyncStatus.SignedOut -> pluralStringResource(R.plurals.sync_status_signed_out, queued, queued)
+    is SyncStatus.SessionExpired -> pluralStringResource(R.plurals.sync_status_expired, queued, queued)
 }

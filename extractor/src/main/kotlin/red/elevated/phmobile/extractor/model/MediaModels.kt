@@ -43,6 +43,8 @@ data class GifDetail(
     val voteUrl: String?,
     val favouriteUrl: String?,
     val related: List<GifSummary>,
+    /** The real `.gif` file; much larger than [mp4Url]. */
+    val gifUrl: String? = null,
 )
 
 // ---- Photos (`/albums`, `/album/<id>`, `/photo/<id>`) ----
@@ -60,6 +62,22 @@ data class AlbumSummary(
 
 @Serializable
 enum class AlbumSort(val param: String?) { FEATURED(null), MOST_RECENT("mr"), MOST_VIEWED("mv"), TOP_RATED("tr") }
+
+/** Kinds of photo albums; any of them can be shown together (`/albums/female-gay-straight`). */
+@Serializable
+enum class PhotoSegment(internal val slug: String) {
+    SOLO_FEMALE("female"), STRAIGHT("straight"), SAPPHIC("lesbian"), SOLO_MALE("male"), GAY("gay"), TRANS("transgender"), MISC("misc"), UNCATEGORIZED("uncategorized");
+
+    companion object {
+        /** What a part of the site starts with, as its own menu links it. */
+        fun defaults(segment: Segment): Set<PhotoSegment> = when (segment) {
+            Segment.STRAIGHT -> setOf(SOLO_FEMALE, STRAIGHT)
+            Segment.GAY -> setOf(GAY)
+            Segment.SAPPHIC -> setOf(SOLO_FEMALE, SAPPHIC)
+            Segment.TRANS -> setOf(SOLO_FEMALE, STRAIGHT, TRANS)
+        }
+    }
+}
 
 /** A photo tile in an album or a favourites list. */
 @Serializable

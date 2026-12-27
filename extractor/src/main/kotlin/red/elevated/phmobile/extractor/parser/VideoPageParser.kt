@@ -2,6 +2,7 @@ package red.elevated.phmobile.extractor.parser
 
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.filter.ContentFilter
+import red.elevated.phmobile.extractor.model.ClipSource
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.LinkRef
 import red.elevated.phmobile.extractor.model.SeekThumbnails
@@ -19,6 +20,7 @@ object VideoPageParser {
     private val FLASHVARS = Regex("""var\s+flashvars_(\d+)\s*=""")
     private val RATINGS = Regex("""WIDGET_RATINGS_LIKE_FAV\s*=""")
     private val VIDEO_SHOW = Regex("""VIDEO_SHOW\s*=""")
+    private val CLIPS_DATA = Regex("""CLIPS_DATA\s*=""")
 
     fun parse(doc: Document, html: String): VideoDetail {
         val idMatch = FLASHVARS.find(html) ?: throw ExtractorException.ParseFailure(PAGE, "var flashvars_<id>")
@@ -66,7 +68,7 @@ object VideoPageParser {
             views = Text.parseCount(doc.selectFirst(".ratingInfo .views .count")?.text()),
             likes = ratings?.get("currentUp").int(),
             dislikes = ratings?.get("currentDown").int(),
-            addedText = Text.clean(doc.selectFirst(".ratingInfo .videoInfo")?.text()),
+            addedText = Text.clean(doc.selectFirst(".ratingInfo .videoInfo")?.text())?.takeUnless(Text::isBogusAge),
             uploadDate = ldJson?.get("uploadDate").str(),
             thumbnailUrl = flash["image_url"].str(),
             uploader = parseUploader(doc),
@@ -94,6 +96,22 @@ object VideoPageParser {
             progressiveSource = (flash["mediaDefinitions"] as? JsonArray)?.firstNotNullOfOrNull { el ->
                 (el as? JsonObject)?.takeIf { it["format"].str() == "mp4" }?.get("videoUrl").str()
             },
+            hotspots = (flash["hotspots"] as? JsonArray).orEmpty().mapNotNull { it.int() },
+            clipSource = if (clipKey == null) clipSource(html) else null,
+        )
+    }
+
+    /** `CLIPS_DATA`: only there where the uploader lets others cut clips from the video. */
+    private fun clipSource(html: String): ClipSource? {
+        val o = InlineJson.extract(html, CLIPS_DATA).obj() ?: return null
+        if (o["showClipEditor"].bool() == false) return null
+        return ClipSource(
+            videoId = o["videoId"].long() ?: return null,
+            title = o["videoTitle"].str().orEmpty(),
+            durationSeconds = o["videoDuration"].int() ?: return null,
+            isVertical = o["isVertical"].bool() ?: false,
+            introSeconds = o["phIntroLength"].double()?.takeIf { o["bypassPhIntro"].bool() == true } ?: 0.0,
+            token = o["token"].str() ?: return null,
         )
     }
 

@@ -1,6 +1,8 @@
 package red.elevated.phmobile.ui
 
 import android.net.Uri
+import android.os.Bundle
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
@@ -31,16 +33,12 @@ import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material.icons.filled.Subscriptions
-import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.material.icons.filled.Gif
 import androidx.compose.material.icons.outlined.Gif
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -93,12 +91,23 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import red.elevated.phmobile.LocalPip
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.data.siteSegment
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import red.elevated.phmobile.login.LoginScreen
 import red.elevated.phmobile.playback.SheetState
+import red.elevated.phmobile.ui.components.PrivateModeButton
+import red.elevated.phmobile.ui.web.SiteForm
+import red.elevated.phmobile.ui.screens.clips.clipPages
+import red.elevated.phmobile.ui.screens.clips.clipTitle
+import red.elevated.phmobile.ui.screens.community.communityPages
+import red.elevated.phmobile.ui.screens.community.communityTitle
 import red.elevated.phmobile.ui.screens.BrowseScreen
 import red.elevated.phmobile.ui.screens.ChannelScreen
 import red.elevated.phmobile.ui.screens.HomeScreen
@@ -113,6 +122,7 @@ import red.elevated.phmobile.video.VideoNav
 import red.elevated.phmobile.video.VideoPage
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.extractor.SiteLink
+import red.elevated.phmobile.ui.screens.SettingsPage
 import kotlinx.coroutines.launch
 
 /** Gate order: 18+ confirmation (once) → login (whenever there is no session) → app. */
@@ -129,23 +139,25 @@ fun AppRoot(settings: Settings, onLeave: () -> Unit) {
 }
 
 /** A bottom-bar destination. [icon]: two-tone drawable (white + orange), 0 = the You avatar. */
-data class NavDest(val id: String, val route: String, val label: String, @androidx.annotation.DrawableRes val icon: Int)
+data class NavDest(val id: String, val route: String, @StringRes val label: Int, @androidx.annotation.DrawableRes val icon: Int)
 
 /** Everything that can be a bottom-bar button (Settings → Bottom bar). Ids are what Settings.bottomTabs stores. */
 val NAV_DESTS = listOf(
-    NavDest("home", "home", "Home", red.elevated.phmobile.R.drawable.nav_home),
-    NavDest("shorts", "shorts", "Shorts", red.elevated.phmobile.R.drawable.nav_shorts),
-    NavDest("browse", "browse", "Explore", red.elevated.phmobile.R.drawable.nav_explore),
-    NavDest("categories", "t_categories", "Categories", red.elevated.phmobile.R.drawable.nav_categories),
-    NavDest("pornstars", "t_pornstars", "Pornstars", red.elevated.phmobile.R.drawable.nav_pornstars),
-    NavDest("channels", "t_channels", "Channels", red.elevated.phmobile.R.drawable.nav_channels),
-    NavDest("gifs", "t_gifs", "GIFs", red.elevated.phmobile.R.drawable.nav_gifs),
-    NavDest("photos", "t_photos", "Photos", red.elevated.phmobile.R.drawable.nav_photos),
-    NavDest("downloads", "t_downloads", "Downloads", red.elevated.phmobile.R.drawable.nav_downloads),
-    NavDest("history", "t_history", "History", red.elevated.phmobile.R.drawable.nav_history),
-    NavDest("playlists", "t_playlists", "Playlists", red.elevated.phmobile.R.drawable.nav_playlists),
-    NavDest("settings", "t_settings", "Settings", red.elevated.phmobile.R.drawable.nav_settings),
-    NavDest("library", "library", "You", 0),
+    NavDest("home", "home", R.string.nav_home, R.drawable.nav_home),
+    NavDest("shorts", "shorts", R.string.nav_shorts, R.drawable.nav_shorts),
+    NavDest("browse", "browse", R.string.nav_explore, R.drawable.nav_explore),
+    NavDest("categories", "t_categories", R.string.nav_categories, R.drawable.nav_categories),
+    NavDest("pornstars", "t_pornstars", R.string.nav_pornstars, R.drawable.nav_pornstars),
+    NavDest("channels", "t_channels", R.string.nav_channels, R.drawable.nav_channels),
+    NavDest("gifs", "t_gifs", R.string.nav_gifs, R.drawable.nav_gifs),
+    NavDest("photos", "t_photos", R.string.nav_photos, R.drawable.nav_photos),
+    NavDest("clips", "clips", R.string.nav_clips, R.drawable.nav_clips),
+    NavDest("community", "community", R.string.nav_community, R.drawable.nav_community),
+    NavDest("downloads", "t_downloads", R.string.nav_downloads, R.drawable.nav_downloads),
+    NavDest("history", "t_history", R.string.nav_history, R.drawable.nav_history),
+    NavDest("playlists", "t_playlists", R.string.nav_playlists, R.drawable.nav_playlists),
+    NavDest("settings", "t_settings", R.string.nav_settings, R.drawable.nav_settings),
+    NavDest("library", "library", R.string.nav_you, 0),
 )
 
 /**
@@ -173,7 +185,7 @@ fun NavIcon(d: NavDest, modifier: Modifier = Modifier, dimmed: Boolean = false) 
     }
     val accent = Accent
     val filter = remember(white, accent) { navIconFilter(white, accent) }
-    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(d.icon), d.label,
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(d.icon), stringResource(d.label),
         modifier.size(if (material) 24.dp else 28.dp).graphicsLayer(alpha = if (dimmed && !material) 0.55f else 1f), colorFilter = filter)
 }
 
@@ -187,13 +199,30 @@ fun bottomTabs(ids: List<String>, segment: red.elevated.phmobile.extractor.model
 
 private fun enc(s: String) = Uri.encode(s)
 
-/** Hands a link to the default browser (not back to this app, which also handles the site's links). */
-private fun openInBrowser(context: android.content.Context, url: String) {
-    val i = android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse(url)).apply {
-        selector = android.content.Intent.makeMainSelectorActivity(android.content.Intent.ACTION_MAIN, android.content.Intent.CATEGORY_APP_BROWSER)
-        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    runCatching { context.startActivity(i) }.onFailure { red.elevated.phmobile.data.AppLog.w("links", "no browser", it) }
+/** The title of the app's own pages; null for pages whose name comes from the site. */
+@StringRes
+private fun pageTitle(route: String?, arguments: Bundle?): Int? = when (route) {
+    "short" -> R.string.nav_shorts
+    "gifs" -> R.string.nav_gifs
+    "gif" -> R.string.title_gif
+    "albums" -> R.string.nav_photos
+    "album" -> R.string.title_album
+    "photo" -> R.string.title_photo
+    "favphotos" -> R.string.title_favorite_photos
+    "filtered" -> R.string.title_filter_videos
+    "settings" -> SettingsPage.of(arguments?.getString("cat"))?.title ?: R.string.nav_settings
+    "playlist" -> R.string.title_playlist
+    "playlists", "pubplaylists" -> R.string.nav_playlists
+    "favplaylists" -> R.string.title_favorite_playlists
+    "downloads" -> R.string.nav_downloads
+    "pending" -> R.string.title_pending
+    "history" -> R.string.nav_history
+    "subscriptions" -> R.string.title_subscriptions
+    "notinterested" -> R.string.card_not_interested
+    "sitepage" -> SiteForm.entries.firstOrNull { it.name == arguments?.getString("form") }?.title
+    "list" -> arguments?.getString("kind")?.let { ListKind.valueOf(it).title }
+    null -> null
+    else -> communityTitle(route) ?: clipTitle(route)
 }
 
 /**
@@ -204,7 +233,10 @@ private fun openInBrowser(context: android.content.Context, url: String) {
 private fun MainNav(settings: Settings) {
     val c = LocalContext.current.container
     val segment = settings.siteSegment
-    remember(segment) { c.api.segment = segment; segment }
+    remember(segment) { c.setSegment(segment); segment }
+    val shownLanguage by red.elevated.phmobile.data.AppLanguages.shown.collectAsState()
+    val siteLanguage = red.elevated.phmobile.data.siteLanguage(settings, shownLanguage)
+    remember(siteLanguage) { c.setSiteLanguage(siteLanguage); siteLanguage }
     LaunchedEffect(Unit) { c.playlistMarks.retryPending() }
     // Another account: a fresh app (lists, history and view models of the old account don't carry over).
     val account by c.accounts.active.collectAsState()
@@ -228,17 +260,17 @@ private fun SegmentSwitch(current: red.elevated.phmobile.extractor.model.Segment
     val filter = navIconFilter(if (light) Color(0xFF1A1A1A) else Color.White, Accent)
     Box {
         IconButton(onClick = { open = true }) {
-            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(segmentIcon(current)), "Showing: ${current.label}. Change", Modifier.size(24.dp), colorFilter = filter)
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(segmentIcon(current)), stringResource(R.string.main_segment, stringResource(current.labelRes)), Modifier.size(24.dp), colorFilter = filter)
         }
         androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             red.elevated.phmobile.extractor.model.Segment.entries.forEach { s ->
                 androidx.compose.material3.DropdownMenuItem(
-                    text = { Text(s.label, fontWeight = if (s == current) FontWeight.Bold else null) },
+                    text = { Text(stringResource(s.labelRes), fontWeight = if (s == current) FontWeight.Bold else null) },
                     leadingIcon = { androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(segmentIcon(s)), null, Modifier.size(24.dp), colorFilter = filter) },
                     trailingIcon = { if (s == current) Icon(Icons.Default.Check, null) },
                     onClick = {
                         open = false
-                        if (s != current) { c.api.segment = s; scope.launch { c.settings.setSegment(s.name) } }
+                        if (s != current) { c.setSegment(s); scope.launch { c.settings.setSegment(s.name) } }
                     },
                 )
             }
@@ -260,16 +292,17 @@ private fun MainNavContent(settings: Settings) {
     val segment = settings.siteSegment
     val tabs = bottomTabs(settings.bottomTabs, segment)
     val isTop = NAV_DESTS.any { it.route == route }
-    val title = entry?.arguments?.getString("title")
+    val title = entry?.arguments?.getString("title")?.ifBlank { null } ?: pageTitle(route, entry?.arguments)?.let { stringResource(it) }
     val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
     LaunchedEffect(Unit) { pb.messages.collect { snackbar.showSnackbar(it) } }
     LaunchedEffect(Unit) { c.warmDirectory() }
     LaunchedEffect(Unit) {
         pb.undoables.collect { u ->
-            val r = snackbar.showSnackbar(u.text, actionLabel = "Undo", duration = androidx.compose.material3.SnackbarDuration.Short)
+            val r = snackbar.showSnackbar(u.text, actionLabel = context.getString(R.string.common_undo), duration = androidx.compose.material3.SnackbarDuration.Short)
             if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) {
                 runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { u.undo() } }
-                    .onFailure { pb.message(red.elevated.phmobile.ui.components.errorMessage(it)) }
+                    .onFailure { pb.message(context.errorText(it)) }
             }
         }
     }
@@ -285,9 +318,9 @@ private fun MainNavContent(settings: Settings) {
     val openPerformer: (String, String) -> Unit = { p, t -> nav.navigate("performer?path=${enc(p)}&title=${enc(t)}") }
     val openChannel: (String, String) -> Unit = { p, t -> nav.navigate("channel?path=${enc(p)}&title=${enc(t)}") }
     val openSearch: (String) -> Unit = { q -> nav.navigate("search?q=${enc(q)}") { launchSingleTop = true } }
-    val openGif: (Long, String) -> Unit = { id, t -> nav.navigate("gif?id=$id&title=${enc(t.ifBlank { "GIF" })}") }
-    val openAlbum: (Long, String) -> Unit = { id, t -> nav.navigate("album?id=$id&title=${enc(t.ifBlank { "Album" })}") }
-    val openPhoto: (Long) -> Unit = { id -> nav.navigate("photo?id=$id&title=Photo") }
+    val openGif: (Long, String) -> Unit = { id, t -> nav.navigate("gif?id=$id&title=${enc(t)}") }
+    val openAlbum: (Long, String) -> Unit = { id, t -> nav.navigate("album?id=$id&title=${enc(t)}") }
+    val openPhoto: (Long) -> Unit = { id -> nav.navigate("photo?id=$id") }
     val openPublicPlaylist: (red.elevated.phmobile.extractor.model.PlaylistCard) -> Unit = { p -> nav.navigate("playlist?id=${p.id}&title=${enc(p.title)}&pub=true") }
     // GIF sources and Shorts are ordinary videos: they open in the normal video page.
     val openVideoKey: (String, String) -> Unit = { key, t -> pb.open(key, VideoSummary(null, key, t, null, null, null, null, null)) }
@@ -297,35 +330,41 @@ private fun MainNavContent(settings: Settings) {
     }
     val openUploader: (red.elevated.phmobile.extractor.model.UploaderRef) -> Unit = { u -> u.path?.let { openUploaderPath(it, u.name) } }
     /** Shorts outside the feed: a link (the feed follows it) or an uploader's Shorts. */
-    val openShorts: (List<String>, Boolean) -> Unit = { keys, feed -> nav.navigate("short?keys=${enc(keys.joinToString(","))}&feed=$feed&title=Shorts") }
+    val openShorts: (List<String>, Boolean) -> Unit = { keys, feed -> nav.navigate("short?keys=${enc(keys.joinToString(","))}&feed=$feed") }
     val profileNav = red.elevated.phmobile.ui.screens.ProfileNav(
         onGif = { openGif(it.id, it.title) }, onPlaylist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}&pub=true") }, onProfile = openUploaderPath,
         onAlbum = { openAlbum(it.id, it.title) }, onPhoto = { openPhoto(it.id) }, onShorts = { openShorts(it, false) },
     )
 
+    val appNav = AppNav(
+        video = open, videoKey = openVideoKey, profile = openUploaderPath, category = openCategory, search = openSearch, gif = openGif, album = openAlbum, photo = openPhoto,
+        playlist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}&pub=true") }, shorts = openShorts,
+        page = { r -> nav.navigate(r) { launchSingleTop = true } }, back = { nav.popBackStack() },
+    )
+
     // Links from other apps and download notifications, once the app is past the gates (this composable only runs then).
-    val context = LocalContext.current
     LaunchedEffect(Unit) {
         c.pendingOpen.collect { p ->
             p ?: return@collect
             c.pendingOpen.value = null
             when (p) {
                 is PendingOpen.Downloads -> {
-                    nav.navigate("downloads?title=Downloads") { launchSingleTop = true }
+                    nav.navigate("downloads") { launchSingleTop = true }
                     p.playId?.let { id -> c.downloads.refreshNow().firstOrNull { it.meta.id == id && it.complete }?.let(pb::openDownload) }
                 }
+                PendingOpen.Subscriptions -> nav.navigate("subscriptions") { launchSingleTop = true }
                 is PendingOpen.Unsupported -> {
-                    val r = snackbar.showSnackbar("This link can't be shown in the app", actionLabel = "Browser", duration = androidx.compose.material3.SnackbarDuration.Long)
-                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) openInBrowser(context, p.url)
+                    val r = snackbar.showSnackbar(context.getString(R.string.main_link_unsupported), actionLabel = context.getString(R.string.main_link_browser), duration = androidx.compose.material3.SnackbarDuration.Long)
+                    if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) Links.browser(context, p.url)
                 }
                 is PendingOpen.Link -> when (val l = p.link) {
                     is SiteLink.Video -> openVideoKey(l.viewKey, "")
                     is SiteLink.Short -> openShorts(listOf(l.viewKey), true)
-                    is SiteLink.Gif -> openGif(l.id, "GIF")
-                    is SiteLink.Album -> openAlbum(l.id, "Album")
+                    is SiteLink.Gif -> openGif(l.id, "")
+                    is SiteLink.Album -> openAlbum(l.id, "")
                     is SiteLink.Photo -> openPhoto(l.id)
                     is SiteLink.Uploader -> openUploaderPath(l.path, l.name)
-                    is SiteLink.Playlist -> nav.navigate("playlist?id=${l.id}&title=Playlist&pub=true")
+                    is SiteLink.Playlist -> nav.navigate("playlist?id=${l.id}&pub=true")
                     is SiteLink.Category -> openCategory(l.path, l.name)
                     is SiteLink.Search -> openSearch(l.query)
                     is SiteLink.GifSearch -> nav.navigate("gifs?q=${enc(l.query)}&title=${enc(l.query)}")
@@ -341,7 +380,7 @@ private fun MainNavContent(settings: Settings) {
     LaunchedEffect(route) { topScroll.state.heightOffset = 0f }
     // Tapping the avatar or name under any video card opens the uploader (minimizing the video page first).
     val cardUploader: (red.elevated.phmobile.extractor.model.UploaderRef) -> Unit = remember(nav) { { u -> pb.minimize(); openUploader(u) } }
-    androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader) {
+    androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader, LocalAppNav provides appNav) {
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
             modifier = if (isTop) Modifier.nestedScroll(topScroll.nestedScrollConnection) else Modifier,
@@ -352,9 +391,10 @@ private fun MainNavContent(settings: Settings) {
                     isTop -> TopAppBar(
                         title = { Wordmark() },
                         actions = {
+                            PrivateModeButton()
                             SegmentSwitch(settings.siteSegment)
-                            IconButton(onClick = { nav.navigate("search?q=") }) { Icon(Icons.Default.Search, "Search") }
-                            if (route == "library") IconButton(onClick = { nav.navigate("settings") }) { Icon(Icons.Default.Settings, "Settings") }
+                            IconButton(onClick = { nav.navigate("search?q=") }) { Icon(Icons.Default.Search, stringResource(R.string.common_search)) }
+                            if (route == "library") IconButton(onClick = { nav.navigate("settings") }) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings)) }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
                             containerColor = MaterialTheme.colorScheme.background,
@@ -363,17 +403,18 @@ private fun MainNavContent(settings: Settings) {
                         scrollBehavior = topScroll,
                     )
                     else -> TopAppBar(
-                        title = { Text(if (route == "settings") entry?.arguments?.getString("cat") ?: "Settings" else title.orEmpty(), maxLines = 1) },
-                        navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } },
+                        title = { Text(title.orEmpty(), maxLines = 1) },
+                        navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                         actions = {
+                            PrivateModeButton()
                             // Category pages: filter with this category included (plus up to one more, and excludes).
                             if (route == "category") {
                                 val cid = entry?.arguments?.getString("path")?.let { Uri.parse("https://x" + it).getQueryParameter("c") }
-                                IconButton(onClick = { nav.navigate("filtered?inc=${cid.orEmpty()}&title=${enc("Filter videos")}") }) {
-                                    Icon(Icons.Default.Tune, "Filter by category")
+                                IconButton(onClick = { nav.navigate("filtered?inc=${cid.orEmpty()}") }) {
+                                    Icon(Icons.Default.Tune, stringResource(R.string.main_filter_by_category))
                                 }
                             }
-                            if (route != "settings") IconButton(onClick = { nav.navigate("search?q=") }) { Icon(Icons.Default.Search, "Search") }
+                            if (route != "settings") IconButton(onClick = { nav.navigate("search?q=") }) { Icon(Icons.Default.Search, stringResource(R.string.common_search)) }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background,
                             scrolledContainerColor = if (red.elevated.phmobile.ui.theme.isMaterialStyle) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background),
@@ -401,13 +442,13 @@ private fun MainNavContent(settings: Settings) {
                                     // Long-press shows the button's name, like YouTube's bottom bar.
                                     TooltipBox(
                                         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-                                        tooltip = { PlainTooltip { Text(d.label) } },
+                                        tooltip = { PlainTooltip { Text(stringResource(d.label)) } },
                                         state = rememberTooltipState(),
                                     ) {
                                     if (d.route == "library") {
                                         val user by c.accounts.active.collectAsState()
                                         Box(Modifier.then(if (selected && !material) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier).padding(if (material) 0.dp else 2.dp)) {
-                                            red.elevated.phmobile.ui.components.InitialAvatar(user ?: "You", if (material) 24.dp else 28.dp)
+                                            red.elevated.phmobile.ui.components.AccountPicture(user ?: stringResource(R.string.nav_you), if (material) 24.dp else 28.dp)
                                         }
                                     } else {
                                         // Two-tone icons: white + the accent colour; unselected ones are dimmed.
@@ -415,7 +456,7 @@ private fun MainNavContent(settings: Settings) {
                                     }
                                     }
                                 },
-                                label = if (material) ({ Text(d.label, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }) else null,
+                                label = if (material) ({ Text(stringResource(d.label), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }) else null,
                                 alwaysShowLabel = material,
                                 colors = if (material) NavigationBarItemDefaults.colors() else NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.onSurface,
@@ -430,19 +471,20 @@ private fun MainNavContent(settings: Settings) {
             // While the video page covers the app, its own host (below) shows the messages instead.
             snackbarHost = { if (sheet != SheetState.EXPANDED) SnackbarHost(snackbar) },
         ) { pad ->
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             NavHost(nav, startDestination = "home", modifier = Modifier.padding(pad),
-                enterTransition = { red.elevated.phmobile.ui.theme.Motion.pageEnter },
-                exitTransition = { red.elevated.phmobile.ui.theme.Motion.pageExit },
-                popEnterTransition = { red.elevated.phmobile.ui.theme.Motion.pagePopEnter },
-                popExitTransition = { red.elevated.phmobile.ui.theme.Motion.pagePopExit },
+                enterTransition = { red.elevated.phmobile.ui.theme.Motion.pageEnter(rtl) },
+                exitTransition = { red.elevated.phmobile.ui.theme.Motion.pageExit(rtl) },
+                popEnterTransition = { red.elevated.phmobile.ui.theme.Motion.pagePopEnter(rtl) },
+                popExitTransition = { red.elevated.phmobile.ui.theme.Motion.pagePopExit(rtl) },
             ) {
                 composable("home") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.HOME) { HomeScreen(settings, open, onExplore = { nav.navigateTop("browse") }) } }
                 composable("browse") { SegmentScoped(segment) {
-                    BrowseScreen(openCategory, openPerformer, openChannel, onFilter = { nav.navigate("filtered?inc=&title=${enc("Filter videos")}") },
+                    BrowseScreen(openCategory, openPerformer, openChannel, onFilter = { nav.navigate("filtered?inc=") },
                         onGif = { openGif(it.id, it.title) }, onAlbum = { openAlbum(it.id, it.title) }, onPlaylist = openPublicPlaylist)
                 } }
                 // Explore's sections and other pages as bottom-bar destinations of their own.
-                composable("t_categories") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.CATEGORIES) { red.elevated.phmobile.ui.screens.CategoriesPane(openCategory) { nav.navigate("filtered?inc=&title=${enc("Filter videos")}") } } }
+                composable("t_categories") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.CATEGORIES) { red.elevated.phmobile.ui.screens.CategoriesPane(openCategory) { nav.navigate("filtered?inc=") } } }
                 composable("t_pornstars") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PORNSTARS) { red.elevated.phmobile.ui.screens.PerformersPane(openPerformer) } }
                 composable("t_channels") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.CHANNELS) { red.elevated.phmobile.ui.screens.ChannelsPane(openChannel) } }
                 composable("t_gifs") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.GIFS) { red.elevated.phmobile.ui.screens.GifsScreen(null, onGif = { openGif(it.id, it.title) }) } }
@@ -451,53 +493,49 @@ private fun MainNavContent(settings: Settings) {
                 } }
                 composable("t_downloads") { red.elevated.phmobile.ui.screens.DownloadsScreen() }
                 composable("t_history") { red.elevated.phmobile.ui.screens.HistoryScreen(settings, open) }
-                composable("t_settings") { SettingsScreen(settings, null) { cat -> nav.navigate("settings?cat=${enc(cat)}") } }
+                composable("t_settings") { SettingsScreen(settings, null) { page -> nav.navigate("settings?cat=${page.name}") } }
                 composable("shorts") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.SHORTS) {
                     red.elevated.phmobile.ui.screens.ShortsScreen(onVideo = openVideoKey, onUploader = openUploaderPath)
                 } }
                 composable(
-                    "short?keys={keys}&feed={feed}&title={title}",
-                    arguments = listOf(navArgument("keys") { type = NavType.StringType }, navArgument("feed") { type = NavType.BoolType; defaultValue = false },
-                        navArgument("title") { type = NavType.StringType; defaultValue = "Shorts" }),
+                    "short?keys={keys}&feed={feed}",
+                    arguments = listOf(navArgument("keys") { type = NavType.StringType }, navArgument("feed") { type = NavType.BoolType; defaultValue = false }),
                 ) { e ->
                     red.elevated.phmobile.ui.screens.ShortsScreen(onVideo = openVideoKey, onUploader = openUploaderPath,
                         keys = e.arguments!!.getString("keys").orEmpty().split(',').filter { it.isNotEmpty() }, thenFeed = e.arguments!!.getBoolean("feed"))
                 }
                 composable(
                     "gifs?q={q}&title={title}",
-                    arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }, navArgument("title") { type = NavType.StringType; defaultValue = "GIFs" }),
+                    arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
                 ) { e -> SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.GIFS) { red.elevated.phmobile.ui.screens.GifsScreen(e.arguments?.getString("q"), onGif = { openGif(it.id, it.title) }) } }
                 composable(
                     "gif?id={id}&title={title}",
-                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "GIF" }),
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
                 ) { e ->
                     red.elevated.phmobile.ui.screens.GifScreen(e.arguments!!.getLong("id"), onGif = { openGif(it.id, it.title) },
                         onSearch = { q -> nav.navigate("gifs?q=${enc(q)}&title=${enc(q)}") }, onVideo = openVideoKey, onUploader = openUploader)
                 }
                 composable(
                     "albums?q={q}&title={title}",
-                    arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }, navArgument("title") { type = NavType.StringType; defaultValue = "Photos" }),
+                    arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
                 ) { e -> SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PHOTOS) { red.elevated.phmobile.ui.screens.AlbumsScreen(e.arguments?.getString("q"), onAlbum = { openAlbum(it.id, it.title) }) } }
                 composable(
                     "album?id={id}&title={title}",
-                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "Album" }),
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
                 ) { e ->
                     red.elevated.phmobile.ui.screens.AlbumScreen(e.arguments!!.getLong("id"), onPhoto = { openPhoto(it.id) },
                         onSearch = { q -> nav.navigate("albums?q=${enc(q)}&title=${enc(q)}") }, onUploader = openUploader)
                 }
                 composable(
-                    "photo?id={id}&title={title}",
-                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "Photo" }),
+                    "photo?id={id}",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
                 ) { e -> red.elevated.phmobile.ui.screens.PhotoScreen(e.arguments!!.getLong("id"), onAlbum = { id, t -> openAlbum(id, t) }, onUploader = openUploader) }
-                composable("favphotos?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Favorite photos" })) {
+                composable("favphotos") {
                     red.elevated.phmobile.ui.screens.FavouritePhotosScreen(c.accounts.active.collectAsState().value.orEmpty(), onPhoto = { openPhoto(it.id) })
                 }
                 composable(
-                    "filtered?inc={inc}&title={title}",
-                    arguments = listOf(
-                        navArgument("inc") { type = NavType.StringType; defaultValue = "" },
-                        navArgument("title") { type = NavType.StringType; defaultValue = "Filter videos" },
-                    ),
+                    "filtered?inc={inc}",
+                    arguments = listOf(navArgument("inc") { type = NavType.StringType; defaultValue = "" }),
                 ) { e -> SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.VIDEOS) {
                     val inc = e.arguments?.getString("inc").orEmpty().split(',').mapNotNull { it.toIntOrNull() }
                     red.elevated.phmobile.ui.screens.FilteredVideosScreen(settings, inc, open)
@@ -509,36 +547,36 @@ private fun MainNavContent(settings: Settings) {
                 composable("library") {
                     LibraryScreen(settings, open,
                         onPlaylist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}") },
-                        onList = { kind, t -> nav.navigate("list?kind=${kind.name}&title=${enc(t)}") },
-                        onHistory = { nav.navigate("history?title=History") },
-                        onPlaylists = { nav.navigate("playlists?title=Playlists") },
+                        onList = { kind -> nav.navigate("list?kind=${kind.name}") },
+                        onHistory = { nav.navigate("history") },
+                        onPlaylists = { nav.navigate("playlists") },
                         onSettings = { nav.navigate("settings") },
-                        onDownloads = { nav.navigate("downloads?title=Downloads") },
-                        onPending = { nav.navigate("pending?title=${enc("Pending changes")}") },
-                        onFavouritePhotos = { nav.navigate("favphotos?title=${enc("Favorite photos")}") },
-                        onFavouritePlaylists = { nav.navigate("favplaylists?title=${enc("Favorite playlists")}") },
-                        onSubscriptions = { nav.navigate("subscriptions?title=Subscriptions") })
+                        onDownloads = { nav.navigate("downloads") },
+                        onPending = { nav.navigate("pending") },
+                        onFavouritePhotos = { nav.navigate("favphotos") },
+                        onFavouritePlaylists = { nav.navigate("favplaylists") },
+                        onSubscriptions = { nav.navigate("subscriptions") })
                 }
                 composable(
                     "settings?cat={cat}",
                     arguments = listOf(navArgument("cat") { type = NavType.StringType; nullable = true; defaultValue = null }),
                 ) { e ->
                     // Each settings category is its own destination, so Back / ← return to the Settings list.
-                    SettingsScreen(settings, e.arguments?.getString("cat")) { cat -> nav.navigate("settings?cat=${enc(cat)}") }
+                    SettingsScreen(settings, SettingsPage.of(e.arguments?.getString("cat"))) { page -> nav.navigate("settings?cat=${page.name}") }
                 }
-                composable("playlists?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Playlists" })) {
+                composable("playlists") {
                     red.elevated.phmobile.ui.screens.PlaylistsScreen(
                         onPlaylist = { id, t -> nav.navigate("playlist?id=$id&title=${enc(t)}") },
-                        onList = { kind, t -> nav.navigate("list?kind=${kind.name}&title=${enc(t)}") },
+                        onList = { kind -> nav.navigate("list?kind=${kind.name}") },
                     )
                 }
-                composable("downloads?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Downloads" })) {
+                composable("downloads") {
                     red.elevated.phmobile.ui.screens.DownloadsScreen()
                 }
-                composable("pending?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Pending changes" })) {
+                composable("pending") {
                     red.elevated.phmobile.ui.screens.PendingChangesScreen(open)
                 }
-                composable("history?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "History" })) {
+                composable("history") {
                     red.elevated.phmobile.ui.screens.HistoryScreen(settings, open)
                 }
                 composable(
@@ -558,22 +596,31 @@ private fun MainNavContent(settings: Settings) {
                     arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("title") { type = NavType.StringType; defaultValue = "" },
                         navArgument("pub") { type = NavType.BoolType; defaultValue = false }),
                 ) { e ->
-                    PlaylistScreen(e.arguments!!.getString("id")!!.toLong(), e.arguments!!.getString("title").orEmpty(), settings, open,
+                    PlaylistScreen(e.arguments!!.getString("id")!!.toLong(), e.arguments!!.getString("title").orEmpty().ifBlank { stringResource(R.string.title_playlist) }, settings, open,
                         publicPlaylist = e.arguments!!.getBoolean("pub")) { nav.popBackStack() }
                 }
-                composable("subscriptions?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Subscriptions" })) {
+                composable("subscriptions") {
                     red.elevated.phmobile.ui.screens.SubscriptionsScreen(settings, open, openUploaderPath)
                 }
                 composable("t_playlists") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS) { red.elevated.phmobile.ui.screens.PublicPlaylistsScreen(openPublicPlaylist) } }
-                composable("pubplaylists?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Playlists" })) { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS) {
+                composable("pubplaylists") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS) {
                     red.elevated.phmobile.ui.screens.PublicPlaylistsScreen(openPublicPlaylist)
                 } }
-                composable("favplaylists?title={title}", arguments = listOf(navArgument("title") { type = NavType.StringType; defaultValue = "Favorite playlists" })) {
+                composable("favplaylists") {
                     red.elevated.phmobile.ui.screens.FavouritePlaylistsScreen(c.accounts.active.collectAsState().value.orEmpty(), openPublicPlaylist)
                 }
+                composable("notinterested") { red.elevated.phmobile.ui.screens.NotInterestedScreen(open) }
+                communityPages(settings)
+                clipPages(settings)
+                // The site's own forms (password, e-mail, …) and pages the app has no screen for, signed in with the active account.
+                composable("sitepage?form={form}&url={url}&title={title}", arguments = listOf("form", "url", "title").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } }) { e ->
+                    val form = SiteForm.entries.firstOrNull { it.name == e.arguments?.getString("form") }
+                    if (form != null) red.elevated.phmobile.ui.web.SitePage(form, onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                    else red.elevated.phmobile.ui.web.SitePage(e.arguments?.getString("url").orEmpty(), onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                }
                 composable(
-                    "list?kind={kind}&title={title}",
-                    arguments = listOf(navArgument("kind") { type = NavType.StringType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
+                    "list?kind={kind}",
+                    arguments = listOf(navArgument("kind") { type = NavType.StringType }),
                 ) { e ->
                     val kind = ListKind.valueOf(e.arguments!!.getString("kind")!!)
                     val arg = if (kind == ListKind.FAVORITES) c.accounts.active.collectAsState().value.orEmpty() else ""
@@ -632,7 +679,8 @@ internal fun Wordmark(tile: androidx.compose.ui.unit.Dp = 30.dp) {
     val textHeight = cap * (1484f / 1409f)
     val textWidth = cap * (6278f / 1409f)
     val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
-    Row(Modifier.semantics(mergeDescendants = true) { contentDescription = "PH Mobile" }, verticalAlignment = Alignment.Bottom) {
+    val name = stringResource(R.string.app_client_name)
+    Row(Modifier.semantics(mergeDescendants = true) { contentDescription = name }, verticalAlignment = Alignment.Bottom) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(red.elevated.phmobile.R.drawable.ph_logo), null, Modifier.size(tile))
         androidx.compose.foundation.Image(
             androidx.compose.ui.res.painterResource(red.elevated.phmobile.R.drawable.wordmark_mobile), null,

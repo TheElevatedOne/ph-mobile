@@ -78,7 +78,7 @@ open class InMemoryCookieJar(private val clock: () -> Long = System::currentTime
 internal class DefaultingCookieJar(private val delegate: SessionCookieJar) : CookieJar by delegate {
     /**
      * `platform` is never taken from the site: a page fetched with the mobile markup (see
-     * [PlatformOverrideInterceptor]) must not switch every later page to it.
+     * [CookieOverrideInterceptor]) must not switch every later page to it.
      */
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) =
         delegate.saveFromResponse(url, cookies.filter { it.name != "platform" })
@@ -96,24 +96,34 @@ internal class DefaultingCookieJar(private val delegate: SessionCookieJar) : Coo
     }
 }
 
+/** Headers that only mark a request for [CookieOverrideInterceptor]; they are never sent. */
+internal object RequestOverrides {
+    /** `mobile` or `pc`: which of its two layouts the site answers with. */
+    const val PLATFORM = "X-Phm-Platform"
+
+    /** Two-letter code: the country the "hottest" lists are for, instead of the one the site sees the phone in. */
+    const val COUNTRY = "X-Phm-Country"
+}
+
 /**
- * GIF, photo and Shorts pages are parsed from the site's mobile markup (the captures that cover them were made
- * with `platform=mobile`; there is no desktop capture of the GIF pages). A request carrying [HEADER] gets its
- * `platform` cookie rewritten to that value here, after the cookie jar has filled the Cookie header; the marker
- * header itself is never sent. Must be a network interceptor (the Cookie header doesn't exist before that).
+ * Most lists are read from the site's phone layout, and a hottest list can be another country's. The site keeps both in a
+ * cookie. For a request carrying one of [RequestOverrides] that cookie gets the value here, for this request alone, after the
+ * jar has filled the Cookie header. Must be a network interceptor (the Cookie header doesn't exist before that).
  */
-internal class PlatformOverrideInterceptor : okhttp3.Interceptor {
+internal class CookieOverrideInterceptor : okhttp3.Interceptor {
     override fun intercept(chain: okhttp3.Interceptor.Chain): okhttp3.Response {
         val req = chain.request()
-        val platform = req.header(HEADER) ?: return chain.proceed(req)
-        val cookie = req.header("Cookie").orEmpty()
-        val rewritten = if (Regex("""(^|;\s*)platform=""").containsMatchIn(cookie)) {
-            cookie.replace(Regex("""(^|;\s*)platform=[^;]*"""), "$1platform=$platform")
-        } else listOf(cookie, "platform=$platform").filter { it.isNotEmpty() }.joinToString("; ")
-        return chain.proceed(req.newBuilder().removeHeader(HEADER).header("Cookie", rewritten).build())
+        val platform = req.header(RequestOverrides.PLATFORM)
+        val country = req.header(RequestOverrides.COUNTRY)
+        if (platform == null && country == null) return chain.proceed(req)
+        var cookie = req.header("Cookie").orEmpty()
+        if (platform != null) cookie = cookie.with("platform", platform)
+        if (country != null) cookie = cookie.with("overwriteCCVal", country)
+        return chain.proceed(
+            req.newBuilder().removeHeader(RequestOverrides.PLATFORM).removeHeader(RequestOverrides.COUNTRY).header("Cookie", cookie).build(),
+        )
     }
 
-    companion object {
-        const val HEADER = "X-Phm-Platform"
-    }
+    private fun String.with(name: String, value: String): String =
+        (split(';').map { it.trim() }.filter { it.isNotEmpty() && it.substringBefore('=') != name } + "$name=$value").joinToString("; ")
 }

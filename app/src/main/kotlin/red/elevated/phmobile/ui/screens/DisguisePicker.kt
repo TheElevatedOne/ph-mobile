@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import red.elevated.phmobile.R
 import red.elevated.phmobile.privacy.CustomDisguise
 import red.elevated.phmobile.privacy.Disguise
 import red.elevated.phmobile.privacy.HelperApp
@@ -84,7 +85,7 @@ internal fun AppNameAndIcon() {
     var preset by remember { mutableStateOf<Disguise?>(if (saved?.icon == null) Disguise.current(context) else null) }
     var bitmap by remember { mutableStateOf<CustomDisguise.Picture?>(saved?.icon) }
     var name by remember { mutableStateOf(saved?.name ?: context.getString(Disguise.current(context).label)) }
-    var status by remember { mutableStateOf<String?>(null) }
+    var status by remember { mutableStateOf<Int?>(null) } // a string resource
     var showPacks by remember { mutableStateOf(false) }
     val packs = produceState<List<CustomDisguise.IconPack>?>(null) { value = withContext(Dispatchers.IO) { CustomDisguise.iconPacks(context) } }.value
 
@@ -94,7 +95,7 @@ internal fun AppNameAndIcon() {
     val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) scope.launch {
             val bmp = withContext(Dispatchers.IO) { runCatching { CustomDisguise.imageBitmap(context, uri) }.getOrNull() }
-            if (bmp == null) status = "That image couldn't be opened." else { bitmap = CustomDisguise.Picture(bmp, true); preset = null; edited() }
+            if (bmp == null) status = R.string.disguise_image_unreadable else { bitmap = CustomDisguise.Picture(bmp, true); preset = null; edited() }
         }
     }
 
@@ -106,13 +107,13 @@ internal fun AppNameAndIcon() {
         if (helper is HelperApp.Status.Done || helper is HelperApp.Status.Removed) (context as? Activity)?.let(Disguise::applyTaskDescription)
     }
 
-    Text("Show the app under another name and icon. Tap a built-in icon, or use one from an icon pack or your own image, then type any name.",
+    Text(stringResource(R.string.disguise_about),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconPreview(preset, bitmap, 64)
         OutlinedTextField(name, { name = it.take(40); edited() }, Modifier.weight(1f).padding(start = 16.dp),
-            label = { Text("App name") }, singleLine = true)
+            label = { Text(stringResource(R.string.disguise_name)) }, singleLine = true)
     }
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -137,24 +138,24 @@ internal fun AppNameAndIcon() {
 
     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(onClick = { showPacks = true }, enabled = !packs.isNullOrEmpty()) {
-            Icon(Icons.Default.Apps, null, Modifier.size(18.dp)); Text("Icon pack", Modifier.padding(start = 8.dp))
+            Icon(Icons.Default.Apps, null, Modifier.size(18.dp)); Text(stringResource(R.string.disguise_icon_pack), Modifier.padding(start = 8.dp))
         }
         OutlinedButton(onClick = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
-            Icon(Icons.Default.Image, null, Modifier.size(18.dp)); Text("Image", Modifier.padding(start = 8.dp))
+            Icon(Icons.Default.Image, null, Modifier.size(18.dp)); Text(stringResource(R.string.disguise_image), Modifier.padding(start = 8.dp))
         }
     }
     if (packs != null && packs.isEmpty()) {
-        Text("No icon packs installed.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.disguise_icon_packs_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     if (needsHelper) {
-        Text("Android can't rename an installed app. So your name and icon go on a small helper app that opens this one, and this app's own entry leaves the app list. Android asks you to allow the install.",
+        Text(stringResource(R.string.disguise_helper_about),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
     }
 
     Button(
         onClick = {
-            if (trimmed.isEmpty()) { status = "Type a name first."; return@Button }
+            if (trimmed.isEmpty()) { status = R.string.disguise_name_missing; return@Button }
             edited()
             if (!needsHelper) {
                 CustomDisguise.clear(context)
@@ -162,9 +163,9 @@ internal fun AppNameAndIcon() {
                 (context as? Activity)?.let(Disguise::applyTaskDescription)
                 status = if (HelperApp.installed(context)) {
                     HelperApp.remove(context)
-                    "Done. Confirm removing the old entry."
+                    R.string.disguise_done_confirm
                 } else {
-                    "Done. Some launchers take a moment to update. A home-screen icon of the app may disappear; add it again from the app list."
+                    R.string.disguise_done
                 }
                 return@Button
             }
@@ -178,14 +179,14 @@ internal fun AppNameAndIcon() {
         },
         enabled = (preset != null || bitmap != null) && helper != HelperApp.Status.Working,
         modifier = Modifier.padding(top = 12.dp),
-    ) { Text("Apply") }
+    ) { Text(stringResource(R.string.disguise_apply)) }
     val message = when (val h = helper) {
-        HelperApp.Status.Idle -> status
-        HelperApp.Status.Working -> "Making the app entry…"
-        HelperApp.Status.Confirm -> "Confirm it in Android's dialog. If Android asks, allow this app to install apps, then go back."
-        is HelperApp.Status.Done -> "Done. \"${h.name}\" is in the app list and opens this app; this app's own entry is gone. To undo, pick a built-in icon with its own name, or uninstall \"${h.name}\"."
-        HelperApp.Status.Removed -> "Done. The old entry is removed."
-        is HelperApp.Status.Failed -> h.message
+        HelperApp.Status.Idle -> status?.let { stringResource(it) }
+        HelperApp.Status.Working -> stringResource(R.string.disguise_working)
+        HelperApp.Status.Confirm -> stringResource(R.string.disguise_confirm)
+        is HelperApp.Status.Done -> stringResource(R.string.disguise_done_helper, h.name)
+        HelperApp.Status.Removed -> stringResource(R.string.disguise_done_removed)
+        is HelperApp.Status.Failed -> stringResource(h.text, h.detail.orEmpty())
     }
     message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
 
@@ -200,10 +201,10 @@ internal fun AppNameAndIcon() {
 private fun IconPreview(preset: Disguise?, bitmap: CustomDisguise.Picture?, sizeDp: Int) {
     when {
         // A whole icon layer: round like the built-in ones, showing the middle that launchers show.
-        bitmap != null && bitmap.adaptive -> Image(remember(bitmap) { bitmap.visible().asImageBitmap() }, "Icon", Modifier.size(sizeDp.dp).clip(CircleShape))
-        bitmap != null -> Image(bitmap.bitmap.asImageBitmap(), "Icon", Modifier.size(sizeDp.dp).clip(RoundedCornerShape(12.dp)))
+        bitmap != null && bitmap.adaptive -> Image(remember(bitmap) { bitmap.visible().asImageBitmap() }, stringResource(R.string.disguise_icon), Modifier.size(sizeDp.dp).clip(CircleShape))
+        bitmap != null -> Image(bitmap.bitmap.asImageBitmap(), stringResource(R.string.disguise_icon), Modifier.size(sizeDp.dp).clip(RoundedCornerShape(12.dp)))
         preset != null -> Box(Modifier.size(sizeDp.dp).clip(CircleShape).background(Color(preset.background))) {
-            Image(painterResource(preset.foreground), "Icon", Modifier.fillMaxSize())
+            Image(painterResource(preset.foreground), stringResource(R.string.disguise_icon), Modifier.fillMaxSize())
         }
         else -> Box(Modifier.size(sizeDp.dp))
     }
@@ -221,9 +222,9 @@ private fun IconPackDialog(packs: List<CustomDisguise.IconPack>, onDismiss: () -
             Column(Modifier.fillMaxSize().padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton({ if (pack != null && packs.size > 1) pack = null else onDismiss() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back))
                     }
-                    Text(pack?.label ?: "Icon packs", style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(pack?.label ?: stringResource(R.string.disguise_icon_packs), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 val p = pack
                 if (p == null) {
@@ -244,10 +245,10 @@ private fun IconPackDialog(packs: List<CustomDisguise.IconPack>, onDismiss: () -
                     val all = produceState<List<String>?>(null, p.pkg) {
                         value = withContext(Dispatchers.IO) { runCatching { CustomDisguise.packIcons(context, p.pkg) }.getOrDefault(emptyList()) }
                     }.value
-                    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search icons") }, singleLine = true)
+                    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.disguise_icon_search)) }, singleLine = true)
                     when {
                         all == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                        all.isEmpty() -> Text("This pack doesn't list its icons.", Modifier.padding(16.dp))
+                        all.isEmpty() -> Text(stringResource(R.string.disguise_icon_pack_empty), Modifier.padding(16.dp))
                         else -> {
                             val q = query.trim().lowercase().replace(' ', '_')
                             val shown = remember(all, q) { if (q.isEmpty()) all else all.filter { q in it.lowercase() } }

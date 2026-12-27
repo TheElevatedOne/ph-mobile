@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import kotlin.math.PI
 import kotlin.math.sin
+import red.elevated.phmobile.R
 
 private val IntroOrange = Color(0xFFFF9000)
 private val EaseOut = CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -76,7 +78,7 @@ fun IntroAnimation(onDone: () -> Unit) {
         Modifier.fillMaxSize()
             .graphicsLayer { alpha = 1f - seg((time.value / SLOW), LENGTH - FADE, LENGTH) }
             .background(Color.Black)
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = "Skip intro") { onDone() },
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClickLabel = stringResource(R.string.intro_skip)) { onDone() },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             val t = (time.value / SLOW)

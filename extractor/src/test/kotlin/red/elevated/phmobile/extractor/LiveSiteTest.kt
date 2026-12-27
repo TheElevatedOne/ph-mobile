@@ -15,7 +15,7 @@ import java.io.File
 /**
  * Checks against the real site with a real account. Never runs by itself or in CI: it needs
  * `-PliveCookies=<file>` (tab-separated name, value, domain, path, expiry, secure, httpOnly) and
- * `-PliveStep=session|read|write`. `write` changes the account, one thing at a time, and takes each change back at
+ * `-PliveStep=session|read|new|out|write`. `new` reads the community, settings and clips, `out` goes without the login (privacy mode). `write` changes the account, one thing at a time, and takes each change back at
  * once (it only touches things that are not liked, saved or subscribed to yet, and posts nothing public).
  * Requests go one at a time with the app's own spacing. It prints counts and which fields
  * were found, never titles, names or cookie values. `-PliveDump=<dir>` keeps the pages for a closer look
@@ -54,7 +54,7 @@ class LiveSiteTest {
     }
 
     private fun <T> check(name: String, describe: (T) -> String, block: suspend () -> T): T? {
-        if (step == "read" && only != null && name != "current user" && !only.containsMatchIn(name)) return null
+        if (step != "write" && only != null && name != "current user" && !only.containsMatchIn(name)) return null
         label = name
         val start = System.nanoTime()
         return runCatching { runBlocking { block() } }.onSuccess {
@@ -177,6 +177,85 @@ class LiveSiteTest {
         println("requests: $requests, failed: $problems")
     }
 
+    /** Clips, community, messages, settings and discovery: reading only. */
+    @Test fun new() {
+        assumeTrue(step == "new")
+        val me = check<CurrentUser>("current user", { "signed in" }) { api.currentUser() } ?: return
+        fun clips(p: Page<VideoSummary>) = videos(p)
+        check("clips", ::clips) { api.clips() }?.items?.firstOrNull()?.let { c -> check<VideoDetail>("clip", { "streams=${it.streams.size}, full=${it.fullVideo != null}" }) { api.video(c.viewKey) } }
+        check("clips most viewed 2", ::clips) { api.clips(ClipSort.MOST_VIEWED, page = 2) }
+        check<Page<*>>("my clips", { "${it.items.size}" }) { api.myClips() }
+        check<HottestList>("hottest here", { "${it.country}: ${videos(it.videos)}" }) { api.hottest() }
+        check<HottestList>("hottest jp 2", { "${it.country}: ${videos(it.videos)}" }) { api.hottest("jp", 2) }
+        check<Trending>("trending", { "${it.searches.size} searches, ${it.performers.size} people" }) { api.trending() }
+        check<String>("random video", { "key of ${it.length}" }) { api.randomVideo() }
+        check<Boolean>("personalized", { "$it" }) { api.personalizedRecommendations() }
+        check("recommended newest", ::videos) { api.recommended(1, newest = true) }
+        check<List<*>>("not interested", { "${it.size}" }) { api.notInterestedVideos() }
+        SpecialList.entries.forEach { l -> check("list ${l.path}", ::videos) { api.categoryVideos(l.path) } }
+        check("spoken Czech", ::videos) { api.categoryVideos(SpokenLanguage.CZECH.path) }
+        check<Page<Performer>>("pornstars, red hair", { "${it.items.size}, next=${it.nextPage}" }) { api.performers(1, PerformerFilters(hair = PerformerHair.RED, tattoos = true)) }
+        check<List<String>>("album tags", { "${it.size}" }) { api.albumTags() }
+        check<Page<AlbumSummary>>("albums gay+male", { "${it.items.size}, next=${it.nextPage}" }) { api.albums(null, AlbumSort.TOP_RATED, 1, setOf(PhotoSegment.GAY, PhotoSegment.SOLO_MALE)) }
+        fun feed(p: Page<FeedItem>) = "${p.items.size}, next=${p.nextPage}, " + p.items.groupingBy { it.kind }.eachCount()
+        check("feed", ::feed) { api.feed() }
+        check("feed posts 2", ::feed) { api.feed(FeedSection.POSTS, 2) }
+        check("community", ::feed) { api.community() }?.items?.firstOrNull()?.author?.path?.let { p -> check("member feed", ::feed) { api.memberFeed(p) } }
+        check("community albums 2", ::feed) { api.community(CommunityFilters(content = CommunityContent.PHOTOS), 2) }
+        check<Page<ProfileCard>>("members", { "${it.items.size}, next=${it.nextPage}" }) { api.searchMembers(MemberFilters(name = "anna")) }
+        MemberList.entries.forEach { l -> check<Page<ProfileCard>>("members ${l.path.substringAfterLast('/')}", { "${it.items.size}, next=${it.nextPage}" }) { api.memberList(l) } }
+        check<Inbox>("inbox", { "${it.conversations.size}, more=${it.hasMore}, requests=${it.requests}" }) { api.inbox() }
+            ?.conversations?.firstOrNull()?.let { c -> check<ChatThread>("chat", { "${it.messages.size} messages, older=${it.hasOlder}, can write=${it.canReply}" }) { api.chat(c) } }
+        check<List<*>>("message requests", { "${it.size}" }) { api.messageRequests() }
+        check<List<*>>("notifications", { "${it.size}" }) { api.notifications() }
+        check<AccountSettings>("account settings", { "${it.emails.size} emails, ${it.privacy.size} privacy, ${it.sessions.size} sessions, ${it.blocked.size} blocked" }) { api.accountSettings() }
+        check<List<Contest>>("contests", { "${it.size}" }) { api.contests() }?.firstOrNull()?.let { c -> check<Page<ContestEntry>>("contest entries", { "${it.items.size}, next=${it.nextPage}" }) { api.contestEntries(c) } }
+        check<HallOfFame>("hall of fame", { "${it.people.size} people, ${it.videos.size} videos" }) { api.hallOfFame() }
+        check<Page<StreamItem>>("own stream", { "" }) { Page(api.profileStream(me.profilePath), 1, null) }
+        for (l in listOf(SiteLanguage.CZECH, SiteLanguage.ARABIC, SiteLanguage.JAPANESE)) {
+            api.language = l
+            check("${l.code} home", ::videos) { api.home() }?.items?.firstOrNull()?.let { v -> check<VideoDetail>("${l.code} video", { "streams=${it.streams.size}, tags=${it.tags.size}, cats=${it.categories.size}, add=${it.commentAddUrl != null}" }) { api.video(v.viewKey) } }
+            check<List<Category>>("${l.code} categories", { c -> "${c.size}, count=${c.count { it.videoCount != null }}" }) { api.categories() }
+            check("${l.code} search", ::videos) { api.search("massage") }
+            check<Page<Performer>>("${l.code} pornstars", { "${it.items.size}, next=${it.nextPage}" }) { api.performers() }
+        }
+        println("requests: $requests, failed: $problems")
+    }
+
+    /** What privacy mode asks for: the same client without a login. */
+    @Test fun out() {
+        assumeTrue(step == "out")
+        val base = OkHttpClient.Builder().addInterceptor { c -> c.proceed(c.request()).also { r -> requests++; if (r.code != 200) println("     ${r.code} ${r.request.url.encodedPath} ${r.header("Server")}") } }.build()
+        val ua = System.getProperty("liveUserAgent").orEmpty().ifEmpty { HttpConfig.DEFAULT_USER_AGENT }
+        api = PornhubApi(HttpEngine(InMemoryCookieJar(), HttpConfig(userAgent = ua, maxRetries = 0), base), SiteConfig(requireLogin = false))
+        val home = check("home", ::videos) { api.home() }
+        check("home 2", ::videos) { api.home(2) }
+        home?.items?.firstOrNull()?.let { v -> check<VideoDetail>("video", { "streams=${it.streams.map { s -> s.height }}, comments=${it.comments.size}, related=${it.related.size}" }) { api.video(v.viewKey) }
+            ?.let { d ->
+                check<List<StreamVariant>>("MP4 streams", { l -> "${l.map { it.height }}" }) { api.progressiveStreams(d) }
+            } }
+        check<HottestList>("hottest here", { "${it.country}: ${videos(it.videos)}" }) { api.hottest() }
+        check("browse", ::videos) { api.browse(BrowseFilters(sort = BrowseSort.MOST_VIEWED)) }
+        // A video everybody has seen has comments, a new one may have none.
+        check("most viewed ever", ::videos) { api.browse(BrowseFilters(sort = BrowseSort.MOST_VIEWED, period = Period.ALL)) }?.items?.firstOrNull()?.let { v ->
+            check<VideoDetail>("old video", { "comments=${it.comments.size}/${it.commentCount}" }) { api.video(v.viewKey) }
+                ?.let { d -> check<List<Comment>>("comments", { l -> "${l.size}" }) { api.comments(d, true) } }
+        }
+        check("search", ::videos) { api.search("massage") }
+        check<List<Category>>("categories", { "${it.size}" }) { api.categories() }
+        check("category", ::videos) { api.categoryVideos("/categories/teen") }
+        check<Page<Performer>>("pornstars", { "${it.items.size}, next=${it.nextPage}" }) { api.performers() }
+            ?.items?.firstOrNull()?.let { p -> check<Channel>("pornstar", { "videos=${it.videos?.items?.size}" }) { api.performer(p.path) } }
+        check<Page<ChannelSummary>>("channels", { "${it.items.size}, next=${it.nextPage}" }) { api.channels() }?.items?.firstOrNull()?.let { c -> check<Channel>("channel", { "videos=${it.videos?.items?.size}" }) { api.channel(c.path) } }
+        check<Page<PlaylistCard>>("playlists", { "${it.items.size}, next=${it.nextPage}" }) { api.publicPlaylists(PlaylistSort.DEFAULT, PlaylistPeriod.MONTH) }?.items?.firstOrNull()?.let { l -> check("playlist", ::videos) { api.playlistVideos(l.id) } }
+        check<Page<GifSummary>>("GIFs", { "${it.items.size}, next=${it.nextPage}" }) { api.gifs() }?.items?.firstOrNull()?.let { g -> check<GifDetail>("GIF", { "mp4=${it.mp4Url != null}" }) { api.gif(g.id) } }
+        check<Page<AlbumSummary>>("albums", { "${it.items.size}, next=${it.nextPage}" }) { api.albums() }?.items?.firstOrNull()?.let { a -> check<Album>("album", { "${it.photos.items.size}" }) { api.album(a.id) } }
+        check<ShortsPage>("Shorts", { "${it.items.size}, streams=${it.items.count { i -> i.streams.isNotEmpty() }}" }) { api.shorts() }?.let { f -> check<ShortsPage>("Shorts 2", { "${it.items.size}" }) { api.shorts(f.offset, f.seed) } }
+        check("clips", ::videos) { api.clips() }
+        for (seg in listOf(Segment.GAY, Segment.SAPPHIC, Segment.TRANS)) { api.segment = seg; check("${seg.label} home", ::videos) { api.home() }; check("${seg.label} home 2", ::videos) { api.home(2) }; check("${seg.label} search", ::videos) { api.search("massage") } }
+        println("requests: $requests, failed: $problems")
+    }
+
     // ---- Writes ----
 
     /** Turns something on, sees that the site shows it, turns it off again and sees that it is gone. */
@@ -208,6 +287,17 @@ class LiveSiteTest {
         val video = check<VideoDetail>("video page", { "token=${it.actionToken != null}" }) { api.video(free[0].viewKey) } ?: return
         val second = check<VideoDetail>("second video page", { "token=${it.actionToken != null}" }) { api.video(free[1].viewKey) } ?: return
         fun List<VideoSummary>.has(v: VideoDetail) = any { it.viewKey == v.viewKey }
+
+        toggle("not interested", { api.notInterestedVideos().any { it.id == video.id } }, { api.setNotInterested(video.id, true) }, { api.setNotInterested(video.id, false) })
+        // On before: switched off and on again.
+        if (check("personalized recommendations: before", { v: Boolean -> "$v" }) { api.personalizedRecommendations() } == true) {
+            toggle("general recommendations", { !api.personalizedRecommendations() }, { api.setPersonalizedRecommendations(false) }, { api.setPersonalizedRecommendations(true) })
+        }
+        suspend fun mail() = api.accountSettings().let { a -> a to a.emails.first { it.key == "gif_comment" } }
+        val mailOn = check("setting: before", { v: Boolean -> "$v" }) { mail().second.on }
+        if (mailOn != null) {
+            toggle("setting", { mail().second.on != mailOn }, { mail().let { (a, x) -> api.saveAccountSetting(a, x, "${!mailOn}") } }, { mail().let { (a, x) -> api.saveAccountSetting(a, x, "$mailOn") } })
+        }
 
         toggle("like", { api.likedVideos().items.has(video) }, { api.rate(video, true) }, { api.removeLike(video.id) })
         toggle("favourite", { api.favorites(me).items.has(video) }, { check(api.setFavourite(video, true)) }, { check(!api.setFavourite(video, false)) })

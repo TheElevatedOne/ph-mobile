@@ -10,4 +10,6 @@ sealed interface PendingOpen {
     data class Unsupported(val url: String) : PendingOpen
     /** From a download notification; [playId] = the finished download to play. */
     data class Downloads(val playId: String?) : PendingOpen
+    /** From the notification about new videos of subscriptions. */
+    data object Subscriptions : PendingOpen
 }

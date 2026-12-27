@@ -1,6 +1,1093 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Pornhub</string>
-    <!-- Launcher names for disguise mode (Settings → Privacy). -->
+    <!-- Names that stay the same in every language -->
+    <string name="app_name" translatable="false">Pornhub</string>
+    <string name="app_client_name" translatable="false">PH Mobile</string>
+
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">en</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">Adults only</string>
+    <string name="age_text">This app shows sexually explicit material. Continue only if you are at least 18 years old (or the age of majority where you live) and viewing it is legal for you.</string>
+    <string name="age_once">You will only be asked once on this device.</string>
+    <string name="age_confirm">I am 18 or older — continue</string>
+    <string name="age_leave">Leave</string>
+    <!-- Read aloud: tapping the opening animation ends it. -->
+    <string name="intro_skip">Skip intro</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">Explore</string>
+    <string name="nav_categories">Categories</string>
+    <string name="nav_pornstars">Pornstars</string>
+    <string name="nav_channels">Channels</string>
+    <string name="nav_gifs">GIFs</string>
+    <string name="nav_photos">Photos</string>
+    <string name="nav_clips">Clips</string>
+    <string name="nav_community">Community</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_history">History</string>
+    <string name="nav_playlists">Playlists</string>
+    <string name="nav_settings">Settings</string>
+    <!-- The user's own page: account, lists, history. Also stands for the name while nobody is signed in. -->
+    <string name="nav_you">You</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">Album</string>
+    <string name="title_favorite_photos">Favorite photos</string>
+    <string name="title_favorite_playlists">Favorite playlists</string>
+    <string name="title_favorites">Favorites</string>
+    <string name="title_filter_videos">Filter videos</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">Liked videos</string>
+    <string name="title_pending">Pending changes</string>
+    <string name="title_photo">Photo</string>
+    <string name="title_playlist">Playlist</string>
+    <string name="title_subscriptions">Subscriptions</string>
+    <string name="title_watch_later">Watch later</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">Filter by category</string>
+    <string name="main_link_unsupported">This link can\'t be shown in the app</string>
+    <!-- Button next to the text above: opens the link in the browser. -->
+    <string name="main_link_browser">Browser</string>
+    <!-- Read aloud for the button that changes the part of the site. %1$s: Straight, Gay, Sapphic or Trans. -->
+    <string name="main_segment">Showing: %1$s. Change</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_clear">Clear</string>
+    <string name="common_close">Close</string>
+    <string name="common_comments">Comments</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_download">Download</string>
+    <string name="common_more">More</string>
+    <string name="common_dislike">Dislike</string>
+    <!-- Button of a Short or a clip: opens the video it was cut from. -->
+    <string name="common_full_video">Full video</string>
+    <string name="common_like">Like</string>
+    <string name="common_mute">Mute</string>
+    <string name="common_nothing_here">Nothing here.</string>
+    <string name="common_pause">Pause</string>
+    <string name="common_play">Play</string>
+    <!-- The word "quality" above a list such as 1080p, 720p. -->
+    <string name="common_quality">Quality</string>
+    <string name="common_remove">Remove</string>
+    <string name="common_resume">Resume</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_save">Save</string>
+    <string name="common_search">Search</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_share">Share</string>
+    <string name="common_subscribe">Subscribe</string>
+    <string name="common_subscribed">Subscribed</string>
+    <string name="common_undo">Undo</string>
+    <string name="common_yes">Yes</string>
+    <string name="common_no">No</string>
+    <string name="common_other">Other</string>
+    <!-- Read aloud for the tick beside the chosen entry of a list. -->
+    <string name="common_selected">Selected</string>
+    <string name="common_unmute">Unmute</string>
+    <string name="common_unsubscribed">Unsubscribed</string>
+    <!-- Message after a tap on the like or dislike button. -->
+    <string name="common_liked_done">Liked</string>
+    <string name="common_disliked_done">Disliked</string>
+    <!-- %1$s: a number, shortened if it is large ("950", "1.2K", "3.4M"). The same for the texts below. -->
+    <plurals name="common_views">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s views</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="one">%1$s video</item>
+        <item quantity="other">%1$s videos</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="one">%1$s subscriber</item>
+        <item quantity="other">%1$s subscribers</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="one">%1$s favorite</item>
+        <item quantity="other">%1$s favorites</item>
+    </plurals>
+    <!-- How many percent of the votes are likes. -->
+    <string name="common_liked">%1$d%% liked</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">All</string>
+    <string name="sort_featured">Featured</string>
+    <string name="sort_latest">Latest</string>
+    <string name="sort_longest">Longest</string>
+    <string name="sort_most_popular">Most popular</string>
+    <string name="sort_most_recent">Most recent</string>
+    <string name="sort_most_relevant">Most relevant</string>
+    <!-- Home: what is watched most in a country right now. -->
+    <string name="sort_hottest">Hottest</string>
+    <string name="sort_most_subscribed">Most subscribed</string>
+    <string name="sort_most_videos">Most videos</string>
+    <string name="sort_most_viewed">Most viewed</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_random">Random</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_popular">Popular</string>
+    <string name="sort_relevance">Relevance</string>
+    <string name="sort_top_rated">Top rated</string>
+    <string name="sort_trending">Trending</string>
+    <string name="period_all">All time</string>
+    <string name="period_today">Today</string>
+    <string name="period_week">This week</string>
+    <string name="period_month">This month</string>
+    <string name="period_year">This year</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">Straight</string>
+    <string name="segment_gay">Gay</string>
+    <string name="segment_sapphic">Sapphic</string>
+    <string name="segment_trans">Trans</string>
+    <string name="segment_missing_sapphic_shorts">No sapphic Shorts on the site · showing Straight</string>
+    <string name="segment_missing_trans_videos">No trans videos on the site · showing Straight</string>
+    <string name="segment_missing_trans_categories">No trans categories on the site · showing Straight</string>
+    <string name="segment_missing_trans_pornstars">No trans pornstars on the site · showing Straight</string>
+    <string name="segment_missing_trans_channels">No trans channels on the site · showing Straight</string>
+    <string name="segment_missing">The site has no such page for this part · showing Straight</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">Everyone</string>
+    <string name="performers_pornstars">Pornstars</string>
+    <string name="performers_amateurs">Amateurs</string>
+    <string name="gender_any">Any gender</string>
+    <string name="gender_women">Women</string>
+    <string name="gender_men">Men</string>
+    <string name="gender_trans_women">Trans women</string>
+    <string name="gender_trans_men">Trans men</string>
+    <string name="subscriptions_users">Users</string>
+    <string name="subscriptions_pornstars">Pornstars</string>
+    <string name="subscriptions_channels">Channels</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <!-- %1$s: a size, "1.2 MB". -->
+    <string name="size_per_second">%1$s/s</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">The site is rate limiting us. Wait a minute and retry.</string>
+    <string name="error_session_expired">Your session expired. Please sign in again.</string>
+    <string name="error_not_signed_in">Please sign in.</string>
+    <string name="error_private_mode">Privacy mode is on, so nothing on your account is changed. Turn it off for this.</string>
+    <string name="error_region">Unavailable in your region</string>
+    <string name="error_region_video">This video is not available in your country</string>
+    <string name="error_region_age_check">This region requires the site\'s own age verification</string>
+    <string name="error_not_found">This page no longer exists.</string>
+    <string name="error_paid">This is paid content and is hidden in this app.</string>
+    <!-- %1$s: the page the app could not read, in English ("video page"). -->
+    <string name="error_site_changed">The site changed (%1$s). The app needs an update.</string>
+    <string name="error_not_supported">This is not supported yet.</string>
+    <string name="error_refused">The site refused the action.</string>
+    <!-- %1$s: a number such as 503. -->
+    <string name="error_http">The site answered HTTP %1$s.</string>
+    <string name="error_network_timeout">Network error (timed out). Pull down or retry.</string>
+    <string name="error_network_offline">Network error (no DNS / offline). Pull down or retry.</string>
+    <string name="error_network_refused">Network error (could not connect). Pull down or retry.</string>
+    <!-- %1$s: technical details in English. -->
+    <string name="error_network_tls">Network error (TLS: %1$s). Pull down or retry.</string>
+    <string name="error_network_other">Network error (%1$s). Pull down or retry.</string>
+    <string name="error_rating">Rating failed</string>
+    <string name="error_favorite">Favorite failed</string>
+    <string name="error_watch_later_save">Could not save to Watch later</string>
+    <string name="error_watch_later_remove">Remove from Watch later failed</string>
+    <string name="error_like_remove">Remove like failed</string>
+    <string name="error_subscription">Subscription failed</string>
+    <string name="error_no_subscribe_button">No subscribe button on the video page</string>
+    <string name="error_comment">Comment failed</string>
+    <string name="error_comment_vote">Comment vote failed</string>
+    <string name="error_comment_delete">Delete comment failed</string>
+    <string name="error_playlist_create">Playlist could not be created</string>
+    <string name="error_playlist_rename">Rename failed</string>
+    <string name="error_playlist_delete">Delete playlist failed</string>
+    <string name="error_playlist_remove">Remove from playlist failed</string>
+    <string name="error_playlist_not_yours">Only your own playlists can be edited</string>
+    <string name="error_title_short">Title must be at least 3 characters</string>
+    <string name="error_title_characters">Title must not contain &lt; or ></string>
+    <string name="error_tags">At least 2 tags of 3–20 characters</string>
+    <string name="error_cannot_write">You can\'t write to this member.</string>
+    <string name="error_banned_words">The text contains words the site doesn\'t allow.</string>
+    <string name="error_bad_characters">The text contains characters the site doesn\'t allow.</string>
+    <string name="error_text_long">The text is too long.</string>
+    <!-- %1$s: the title of the clip -->
+    <string name="error_clip_exists">There already is a clip of this part: %1$s</string>
+    <string name="error_account_setting">The site didn\'t save this setting.</string>
+    <string name="error_message_request">The site didn\'t take this answer.</string>
+    <string name="error_mute">The notices could not be switched.</string>
+    <string name="error_not_interested">The site didn\'t take this.</string>
+    <!-- %1$s: a number such as 403. -->
+    <string name="error_download_link_expired">The download link expired (HTTP %1$s). Open the video and download it again.</string>
+    <string name="error_download_no_link">No stream URL (the signed link may have expired)</string>
+    <string name="error_download_resume">Could not resume; starting again</string>
+    <string name="error_download_cut_off">Connection closed early</string>
+    <string name="error_download_folder">The download folder is no longer accessible</string>
+    <string name="error_download_create">Could not create the file in the download folder</string>
+    <string name="error_download_write">Could not write to the download folder</string>
+    <string name="error_backup_write">Could not write the backup file</string>
+    <string name="error_backup_read">Could not read the file</string>
+    <string name="error_backup_not_ours">This is not a backup made by this app</string>
+    <string name="error_backup_password">Wrong password for the accounts in this backup</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">Save to Watch later</string>
+    <string name="card_watch_later_saved">Saved to Watch later</string>
+    <string name="card_watch_later_remove">Remove from Watch later</string>
+    <string name="card_watch_later_removed">Removed from Watch later</string>
+    <string name="card_favorites_add">Add to Favorites</string>
+    <string name="card_favorites_added">Added to Favorites</string>
+    <string name="card_favorites_remove">Remove from Favorites</string>
+    <string name="card_favorites_removed">Removed from Favorites</string>
+    <string name="card_liked_remove">Remove from Liked videos</string>
+    <string name="card_liked_removed">Removed from Liked videos</string>
+    <string name="card_save_to_playlist">Save to playlist</string>
+    <string name="card_copy_link">Copy link</string>
+    <string name="card_link_copied">Link copied</string>
+    <string name="card_verified">Verified</string>
+    <string name="card_professional">Professional studio or pornstar</string>
+    <!-- Title of Android's share sheet. -->
+    <string name="card_share_video">Share video</string>
+    <!-- Above videos that were added in the app and are not on the site's list yet. -->
+    <string name="card_added_in_app">Added in the app · syncing</string>
+
+    <!-- Home and Explore -->
+    <!-- Row of videos that were not watched to the end. -->
+    <string name="home_continue">Continue watching</string>
+    <string name="explore_performers">Pornstars &amp; models</string>
+    <string name="explore_filter">Filter videos by categories</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">Videos</string>
+    <string name="profile_uploads">Uploads</string>
+    <string name="profile_clips">Clips</string>
+    <string name="profile_watched">Watched</string>
+    <string name="profile_activity">Activity</string>
+    <string name="profile_achievements">Achievements</string>
+    <string name="profile_about">About</string>
+    <string name="profile_no_gifs">No GIFs.</string>
+    <string name="profile_no_shorts">No Shorts.</string>
+    <string name="profile_no_photos">No photos.</string>
+    <string name="profile_no_playlists">No public playlists.</string>
+    <string name="profile_no_activity">No activity.</string>
+    <string name="profile_no_achievements">No achievements.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Search videos</string>
+    <string name="search_filters">Filters</string>
+    <string name="search_filters_active">Filters (active)</string>
+    <!-- %1$d: how many filters are set. -->
+    <string name="filters_count">Filters (%1$d)</string>
+    <string name="filters_reset">Reset</string>
+    <string name="filters_apply">Apply</string>
+    <!-- Read aloud for the arrow that puts a suggestion into the search field. -->
+    <string name="search_use">Use this search</string>
+    <string name="search_recent">Recent searches</string>
+    <string name="search_removed">Removed \"%1$s\"</string>
+    <string name="search_filters_title">Search filters</string>
+    <string name="search_sort">Sort</string>
+    <string name="search_date">Date</string>
+    <string name="search_production">Production</string>
+    <string name="search_production_all">All</string>
+    <string name="search_production_professional">Professional</string>
+    <string name="search_production_homemade">Homemade</string>
+    <string name="search_production_homemade_about">Without videos by channels and pornstars.</string>
+    <string name="search_duration">Duration (minutes)</string>
+    <string name="search_duration_any">Any</string>
+    <string name="search_quality">Quality</string>
+    <string name="search_quality_hd">HD only</string>
+    <!-- What other people look for, shown before anything is typed. -->
+    <string name="trending_searches">Trending searches</string>
+    <string name="trending_people">Trending pornstars</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Hottest videos in</string>
+    <string name="country_here">Where I am</string>
+    <string name="country_world">Worldwide</string>
+    <string name="country_find">Find a country</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">For you</string>
+    <string name="recommend_personal_about">Picked by what your account watched</string>
+    <string name="recommend_general">For everyone</string>
+    <string name="recommend_general_about">Not based on what you watched. Changes the setting of your account</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Not interested</string>
+    <string name="card_not_interested_done">You won\'t get this video recommended</string>
+    <string name="not_interested_empty">Videos you mark as "Not interested" in their ⋮ menu are listed here, so that you can take it back.</string>
+    <string name="not_interested_about">The site doesn\'t recommend these videos to you.</string>
+    <string name="not_interested_undo">Show it again</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">More</string>
+    <string name="list_community_about">Posts, members, messages and contests</string>
+    <string name="list_clips_about">Short cuts that members made from videos</string>
+    <string name="list_random">Random video</string>
+    <string name="list_random_about">Opens any video of the site</string>
+    <string name="list_random_looking">Looking for one…</string>
+    <string name="list_women">Popular with women</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Virtual reality</string>
+    <!-- Videos that steer a connected toy. -->
+    <string name="list_interactive">Interactive</string>
+    <!-- Videos whose picture is described by a voice, for people who can\'t see it. -->
+    <string name="list_described">With audio description</string>
+    <string name="list_spoken">By spoken language</string>
+    <!-- Title of a list; %1$s is a language: "Spoken in Czech". -->
+    <string name="list_spoken_in">Spoken in %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Type</string>
+    <string name="performer_gender">Gender</string>
+    <string name="performer_period">Most viewed in</string>
+    <string name="performer_ethnicity">Ethnicity</string>
+    <string name="performer_hair">Hair</string>
+    <string name="performer_breasts">Breasts</string>
+    <string name="performer_natural">Natural</string>
+    <string name="performer_fake">Enhanced</string>
+    <string name="performer_cup">Cup size</string>
+    <string name="performer_tattoos">Tattoos</string>
+    <string name="performer_piercings">Piercings</string>
+    <string name="ethnicity_asian">Asian</string>
+    <string name="ethnicity_black">Black</string>
+    <string name="ethnicity_indian">Indian</string>
+    <string name="ethnicity_latin">Latin</string>
+    <string name="ethnicity_middle_eastern">Middle Eastern</string>
+    <string name="ethnicity_white">White</string>
+    <string name="ethnicity_mixed">Mixed</string>
+    <string name="hair_blonde">Blonde</string>
+    <string name="hair_brunette">Brunette</string>
+    <string name="hair_black">Black</string>
+    <string name="hair_red">Red</string>
+    <string name="hair_auburn">Auburn</string>
+    <string name="hair_grey">Grey</string>
+    <string name="hair_bald">Bald</string>
+    <string name="hair_various">Changing</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">Tap once to include (up to %1$d, all must apply), again to exclude (up to 10), a third time to clear.</string>
+    <string name="filter_find">Find a category</string>
+    <string name="filter_show">Show videos</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">Search GIFs</string>
+    <string name="gifs_empty">No GIFs found.</string>
+    <!-- Above the title of the video a GIF was made from. -->
+    <string name="gifs_from_video">From the video</string>
+    <!-- %1$s: a time such as 16:25. -->
+    <string name="gifs_from_video_at">From the video at %1$s</string>
+    <string name="gifs_related">Related GIFs</string>
+    <string name="gifs_favorite_added">Added to favorite GIFs</string>
+    <string name="gifs_favorite_removed">Removed from favorite GIFs</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">Search photos</string>
+    <string name="photos_no_albums">No albums found.</string>
+    <string name="photos_album_empty">This album has no photos.</string>
+    <string name="photos_favorites_empty">No favorite photos yet.</string>
+    <!-- Button of a photo or GIF, before and after it was added. -->
+    <string name="photos_favorite_add">Add to favorites</string>
+    <string name="photos_favorite">Favorite</string>
+    <string name="photos_favorite_added">Added to favorite photos</string>
+    <string name="photos_favorite_removed">Removed from favorite photos</string>
+    <string name="photos_favorite_remove">Remove from favorites</string>
+    <string name="photos_previous">Previous photo</string>
+    <string name="photos_next">Next photo</string>
+    <!-- %1$s: the album's title. -->
+    <string name="photos_album">Album: %1$s</string>
+    <string name="photos_select_hint">Long-press to select</string>
+    <string name="photos_select_clear">Clear selection</string>
+    <plurals name="photos_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <!-- Read aloud for the mark on a selected photo. -->
+    <string name="photos_selected_mark">Selected</string>
+    <string name="photos_columns_list">One per row (list)</string>
+    <plurals name="photos_columns">
+        <item quantity="one">%1$d per row</item>
+        <item quantity="other">%1$d per row</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="one">Added %1$d to favorites</item>
+        <item quantity="other">Added %1$d to favorites</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="one">Removed %1$d from favorites</item>
+        <item quantity="other">Removed %1$d from favorites</item>
+    </plurals>
+    <!-- %1$d: how many were added, %2$d: how many were not, %3$s: why. -->
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="one">Added %1$d to favorites; %2$d failed: %3$s</item>
+        <item quantity="other">Added %1$d to favorites; %2$d failed: %3$s</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="one">Removed %1$d from favorites; %2$d failed: %3$s</item>
+        <item quantity="other">Removed %1$d from favorites; %2$d failed: %3$s</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">No Shorts here.</string>
+    <string name="shorts_empty_tag">No Shorts tagged \"%1$s\".</string>
+    <string name="shorts_paused">Paused</string>
+    <!-- Read aloud for the # button. -->
+    <string name="shorts_find_tag">Find Shorts by tag</string>
+    <string name="shorts_search">Tag or category, e.g. blonde</string>
+    <string name="shorts_search_close">Close search</string>
+    <string name="shorts_all">Back to all Shorts</string>
+    <string name="shorts_favorite">Favorite</string>
+    <!-- Read aloud for the button "Full video": opens the Short as a normal video. -->
+    <string name="shorts_open_video">Open as a video</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">No playable stream</string>
+    <string name="player_offline">Offline: showing the saved page</string>
+    <!-- %1$s: the technical name of the error, in English. -->
+    <string name="player_error">Playback error: %1$s</string>
+    <string name="player_unplayable">This video can\'t be played right now</string>
+    <string name="player_comment_posted">Comment posted</string>
+    <string name="player_reply_posted">Reply posted</string>
+    <string name="player_comment_deleted">Comment deleted</string>
+    <string name="player_playlist_saved">Saved to playlist</string>
+    <!-- %1$s: the name of the new playlist. -->
+    <string name="player_playlist_created">Created \"%1$s\" with this video</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">Minimize</string>
+    <string name="player_autoplay">Autoplay</string>
+    <string name="player_loop_video">Loop: this video</string>
+    <string name="player_loop_playlist">Loop: playlist</string>
+    <string name="player_loop_off">Loop: off</string>
+    <string name="player_pip">Picture in picture</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <!-- %1$d: seconds. -->
+    <string name="player_back">Back %1$d s</string>
+    <string name="player_fullscreen">Fullscreen</string>
+    <string name="player_fullscreen_exit">Exit fullscreen</string>
+    <string name="player_more_videos">More videos</string>
+    <string name="player_speed">Playback speed</string>
+    <string name="player_speed_normal">Normal</string>
+    <!-- Quality or brightness that is chosen automatically. -->
+    <string name="player_auto">Auto</string>
+    <!-- Shown after a double tap that jumped back or ahead. -->
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <!-- Over a video that ended. %1$d: seconds until the next one starts; its title is below. -->
+    <string name="player_up_next">Up next in %1$d</string>
+    <string name="player_play_now">Play now</string>
+
+    <!-- Video page -->
+    <!-- Read aloud: what a tap on the small player does. -->
+    <string name="video_open">Open the video</string>
+    <!-- End of the line under the title: a tap opens the description. -->
+    <string name="video_more">…more</string>
+    <!-- Button: the video is in Watch later. -->
+    <string name="video_saved">Saved</string>
+    <string name="video_downloaded_copy">Downloaded copy</string>
+    <string name="video_description">Description</string>
+    <!-- Under a number. -->
+    <string name="video_likes">Likes</string>
+    <string name="video_views">Views</string>
+    <string name="video_rating">%1$d%% of ratings are likes</string>
+    <string name="video_tags">Tags</string>
+    <string name="video_collapse">Collapse</string>
+    <string name="video_expand">Expand</string>
+    <!-- The playlist being played: number of this video / number of all. -->
+    <string name="video_queue">Playlist · %1$d / %2$d</string>
+    <!-- %3$s: title of the next video. -->
+    <string name="video_queue_next">Playlist · %1$d / %2$d · Next: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">Top</string>
+    <string name="comments_empty">No comments yet.</string>
+    <!-- %1$s: the name of the comment's author. -->
+    <string name="comments_replying">Replying to @%1$s</string>
+    <string name="comments_reply_hint">Add a reply…</string>
+    <string name="comments_hint">Add a comment…</string>
+    <string name="comments_send">Send</string>
+    <string name="comments_like">Like comment</string>
+    <string name="comments_dislike">Dislike comment</string>
+    <string name="comments_reply">Reply</string>
+    <string name="comments_delete">Delete comment</string>
+    <!-- Name and time of a comment the user has just posted: "@You · now". -->
+    <string name="comments_you">You</string>
+    <string name="comments_now">now</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <!-- Shown as "@account" below the name while nobody is signed in. -->
+    <string name="library_account">account</string>
+    <string name="library_accounts">Accounts</string>
+    <!-- Read aloud for the check mark next to the account in use. -->
+    <string name="library_account_active">Active</string>
+    <string name="library_switch_account">Switch account</string>
+    <string name="library_add_account">Add account</string>
+    <plurals name="library_pending_paused">
+        <item quantity="one">Sync paused · %1$d change kept in the app</item>
+        <item quantity="other">Sync paused · %1$d changes kept in the app</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="one">%1$d change kept in the app only</item>
+        <item quantity="other">%1$d changes kept in the app only</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="one">%1$d change waiting to sync</item>
+        <item quantity="other">%1$d changes waiting to sync</item>
+    </plurals>
+    <string name="library_pending_tap">Tap to see them.</string>
+    <string name="library_view_all">View all</string>
+    <string name="library_history_empty">Nothing watched on this phone yet.</string>
+    <string name="library_downloads_count">Downloads · %1$d</string>
+    <string name="library_pending_count">Pending changes · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">Private</string>
+    <string name="playlist_private_playlist">Private · Playlist</string>
+    <string name="playlist_public_playlist">Public · Playlist</string>
+    <string name="playlist_view_full">View full playlist</string>
+    <!-- %1$s: a number, with a + after it while more is loading ("25+"). -->
+    <plurals name="playlist_count">
+        <item quantity="one">Playlist · %1$s video</item>
+        <item quantity="other">Playlist · %1$s videos</item>
+    </plurals>
+    <string name="playlist_play_all">Play all</string>
+    <string name="playlist_shuffle">Shuffle</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_rename_title">Rename playlist</string>
+    <string name="playlist_renamed">Playlist renamed</string>
+    <string name="playlist_title">Title</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_delete_title">Delete playlist?</string>
+    <!-- %1$s: the playlist's title. -->
+    <string name="playlist_delete_text">\"%1$s\" will be deleted from your account.</string>
+    <string name="playlist_deleted">Playlist deleted</string>
+    <string name="playlist_remove">Remove from playlist</string>
+    <string name="playlist_removed">Removed from playlist</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">No playlists here.</string>
+    <string name="playlists_favorites_empty">No favorite playlists yet.</string>
+    <string name="playlists_favorites_none_saved">No favorite playlists saved on this device yet.</string>
+    <!-- %1$s: why it did not reach the site. -->
+    <string name="playlist_sent_later">Saved here; it will be sent to the site later (%1$s)</string>
+    <string name="playlist_like">Like playlist</string>
+    <string name="playlist_dislike">Dislike playlist</string>
+    <!-- Button: add this playlist to the favorites. -->
+    <string name="playlist_favorite">Favorite</string>
+    <!-- The same button after it was added. -->
+    <string name="playlist_favorited">Favorited</string>
+    <string name="playlist_favorite_added">Added to favorite playlists</string>
+    <string name="playlist_favorite_removed">Removed from favorite playlists</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">New playlist</string>
+    <string name="playlist_none">No playlists yet.</string>
+    <string name="playlist_new_title">Title (3+ characters)</string>
+    <string name="playlist_new_tags">Tags, comma separated (2+, 3–20 chars)</string>
+    <string name="playlist_new_description">Description</string>
+    <string name="playlist_new_private">Private</string>
+    <string name="playlist_create">Create</string>
+    <!-- %1$s: the name of the new playlist. -->
+    <string name="playlist_created">Created \"%1$s\"</string>
+
+    <!-- History page -->
+    <string name="history_device">This device</string>
+    <string name="history_site">On the site</string>
+    <string name="history_signed_out">Sign in to see the videos you watched on the site.</string>
+    <string name="history_empty">Videos you watch show up here.</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d video · stored on this device</item>
+        <item quantity="other">%1$d videos · stored on this device</item>
+    </plurals>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_remove">Remove from history</string>
+    <string name="history_removed">Removed from history</string>
+    <string name="history_clear_all">Clear all</string>
+    <string name="history_clear_title">Clear watch history?</string>
+    <string name="history_clear_text">This removes the history and resume positions stored in the app.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">Subscribe to a model, pornstar or channel to see them here.</string>
+    <!-- %1$d: how many the user follows. -->
+    <string name="subscriptions_count">Subscribed (%1$d)</string>
+    <string name="subscriptions_new">New videos</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">Sync paused</string>
+    <string name="sync_done">Everything is in sync</string>
+    <string name="sync_nothing_to_send">Nothing to send</string>
+    <plurals name="sync_about">
+        <item quantity="one">Changes apply in the app at once and are sent to the site in the background. If the site asks to wait more than %1$d minute, syncing pauses until you resume it.</item>
+        <item quantity="other">Changes apply in the app at once and are sent to the site in the background. If the site asks to wait more than %1$d minutes, syncing pauses until you resume it.</item>
+    </plurals>
+    <!-- Button. Also named in the texts below. -->
+    <string name="sync_now">Sync now</string>
+    <string name="sync_keep_all">Keep all in app</string>
+    <string name="sync_empty">No changes waiting. Likes, favorites, Watch later, playlist and subscription changes show up here until the site has them.</string>
+    <string name="sync_change_local">Kept in the app only, not sent to the site</string>
+    <!-- %1$d: how often, %2$s: why. -->
+    <string name="sync_change_failed">Failed %1$d× (%2$s), retrying</string>
+    <string name="sync_change_paused">Waiting (sync paused)</string>
+    <string name="sync_change_waiting">Waiting to sync</string>
+    <string name="sync_change_send">Sync this change</string>
+    <string name="sync_change_keep">Keep in the app only</string>
+    <string name="sync_action_favorite">Add to Favorites</string>
+    <string name="sync_action_unlike">Remove like</string>
+    <string name="sync_action_playlist">Add to playlist</string>
+    <!-- %1$s: the name of a channel or performer. -->
+    <string name="sync_action_subscribe">Subscribe to %1$s</string>
+    <string name="sync_action_subscribe_channel">Subscribe to channel</string>
+    <string name="sync_action_unsubscribe">Unsubscribe from %1$s</string>
+    <string name="sync_action_unsubscribe_channel">Unsubscribe from channel</string>
+    <string name="sync_status_stay">Changes stay in the app until you tap Sync now.</string>
+    <string name="sync_status_paused">Sync paused. Changes stay in the app until you tap Sync now.</string>
+    <string name="sync_status_paused_by_you">Sync paused: you paused it. Changes stay in the app until you tap Sync now.</string>
+    <string name="sync_status_paused_by_site">Sync paused: the site asked to wait %1$d min. Changes stay in the app until you tap Sync now.</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="one">Syncing %1$d change…</item>
+        <item quantity="other">Syncing %1$d changes…</item>
+    </plurals>
+    <!-- %1$d: seconds, %2$d: changes. -->
+    <plurals name="sync_status_waiting">
+        <item quantity="one">Waiting %1$d s (site rate limit), %2$d change queued</item>
+        <item quantity="other">Waiting %1$d s (site rate limit), %2$d changes queued</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="one">Offline, %1$d change queued</item>
+        <item quantity="other">Offline, %1$d changes queued</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d change waits until privacy mode is off.</item>
+        <item quantity="other">%1$d changes wait until privacy mode is off.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="one">Signed out, %1$d change waiting</item>
+        <item quantity="other">Signed out, %1$d changes waiting</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="one">Session expired, %1$d change waiting</item>
+        <item quantity="other">Session expired, %1$d changes waiting</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_empty">Use \"Download\" on a video to keep it offline.</string>
+    <!-- %2$s: a size ("120 MB"), %3$s: the name of a folder. -->
+    <plurals name="downloads_summary">
+        <item quantity="one">%1$d video · %2$s in app storage · new downloads go to: %3$s</item>
+        <item quantity="other">%1$d videos · %2$s in app storage · new downloads go to: %3$s</item>
+    </plurals>
+    <!-- Instead of the size, for a file in a folder the user picked. -->
+    <string name="downloads_in_your_folder">in your folder</string>
+    <string name="downloads_failed">Download failed</string>
+    <!-- %1$s: why. -->
+    <string name="downloads_failed_reason">Download failed: %1$s</string>
+    <string name="downloads_paused">Paused</string>
+    <string name="downloads_waiting">Waiting…</string>
+    <string name="downloads_metadata">Writing metadata…</string>
+    <string name="downloads_running">Downloading…</string>
+    <string name="downloads_running_percent">Downloading %1$d%%</string>
+    <string name="downloads_open_with">Open with…</string>
+    <string name="downloads_share_file">Share file</string>
+    <string name="downloads_cancel">Cancel download</string>
+    <string name="downloads_delete">Delete from downloads</string>
+    <string name="downloads_delete_title">Delete download?</string>
+    <!-- Names of the notification kinds in Android's settings. -->
+    <string name="downloads_channel_running">Downloads in progress</string>
+    <string name="downloads_channel_done">Finished downloads</string>
+    <!-- Notification title instead of the video's name while the app lock is on. -->
+    <string name="downloads_notification_video">Video</string>
+    <!-- On the lock screen: a download is running. A noun. -->
+    <string name="downloads_notification_public">Download</string>
+    <string name="downloads_notification_starting">Starting…</string>
+    <!-- %1$d: percent, %2$s of %3$s: sizes, %4$s: speed. -->
+    <string name="downloads_notification_progress">%1$d%% · %2$s of %3$s · %4$s</string>
+    <string name="downloads_notification_done">Downloaded · tap to play</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">This video has no downloadable file.</string>
+    <string name="download_file_name">File name</string>
+    <string name="download_metadata_about">Title, channel, tags, pornstars, upload date, the video\'s URL and ID, in the MP4.</string>
+    <string name="download_container">Container: MP4 (the site\'s own file, copied without re-encoding).</string>
+    <!-- Title above the folder. -->
+    <string name="download_save_to">Save to</string>
+    <string name="download_choose">Choose…</string>
+    <string name="download_app_storage">App storage</string>
+    <string name="download_folder_app">App storage (removed with the app)</string>
+    <!-- %1$s: the folder's name. -->
+    <string name="download_folder_named">Folder: %1$s</string>
+    <string name="download_folder_chosen">Chosen folder</string>
+    <!-- %1$s: the quality, "720p". -->
+    <string name="download_started">Downloading %1$s…</string>
+    <string name="download_started_quiet">Downloading %1$s… Progress is on the Downloads page (notifications are off).</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">Custom colour</string>
+    <string name="color_lightness">Lightness</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">Use colour</string>
+    <!-- Read aloud for the wheel. -->
+    <string name="color_wheel">Colour wheel: hue and saturation</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">Accounts</string>
+    <string name="settings_accounts_summary">Switch, add or sign out</string>
+    <string name="settings_site_title">Account on the site</string>
+    <string name="settings_site_summary">E-mails, who sees what, sign-ins, blocked members</string>
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="settings_appearance_summary">Style, theme, accent colour</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_summary">The app\'s texts, titles and categories from the site</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_summary">App lock, app name and icon, site links</string>
+    <string name="settings_hidden_title">Hidden videos</string>
+    <string name="settings_hidden_summary">Words, tags and uploaders you don\'t want to see</string>
+    <string name="settings_notices_title">Notifications</string>
+    <string name="settings_notices_summary">New videos from your subscriptions</string>
+    <string name="settings_bar_title">Bottom bar</string>
+    <string name="settings_bar_summary">Choose and order up to 5 buttons</string>
+    <string name="settings_quality_title">Video quality</string>
+    <string name="settings_quality_summary">Wi-Fi and mobile data</string>
+    <string name="settings_playback_title">Playback</string>
+    <string name="settings_playback_summary">Background, PiP, autoplay, speed</string>
+    <string name="settings_streaming_title">Stream to a device</string>
+    <string name="settings_streaming_summary">Play on a TV in the same network</string>
+    <string name="settings_gestures_title">Gestures</string>
+    <string name="settings_gestures_summary">Double-tap, swipes, hold for speed</string>
+    <string name="settings_layout_title">Layout</string>
+    <string name="settings_layout_summary">Comments, related videos, seek thumbnails</string>
+    <string name="settings_previews_title">Thumbnail previews</string>
+    <string name="settings_previews_summary">Hold-to-preview, autoplay on scroll</string>
+    <string name="settings_ads_title">Ad blocking</string>
+    <string name="settings_ads_summary">uBlock Origin filter lists</string>
+    <string name="settings_downloads_title">Downloads</string>
+    <string name="settings_downloads_summary">Folder, file names, metadata</string>
+    <string name="settings_history_title">History &amp; data</string>
+    <string name="settings_history_summary">Watch and search history, reset</string>
+    <string name="settings_backup_title">Backup &amp; restore</string>
+    <string name="settings_backup_summary">Export or import settings, history, accounts</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_about_summary">Version, filter lists and licences</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">Active</string>
+    <string name="settings_accounts_switch">Tap to switch</string>
+    <string name="settings_accounts_signed_out">Signed out — tap to sign in</string>
+    <string name="settings_accounts_forget_password">Forget password</string>
+    <string name="settings_accounts_log_out">Log out</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">Style</string>
+    <string name="settings_style_default">Default</string>
+    <string name="settings_style_material" translatable="false">Material You</string>
+    <string name="settings_style_material_about">Material 3: tinted surfaces, a labelled bottom bar, colours that follow your wallpaper or accent.</string>
+    <string name="settings_style_default_about">The app\'s own look. Material You switches to Android\'s Material 3 design.</string>
+    <string name="settings_wallpaper">Use wallpaper colours</string>
+    <string name="settings_wallpaper_about">Off: the colours are built from the accent colour below.</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_amoled">AMOLED black</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_dark_grey">Dark grey</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_accent">Accent colour</string>
+    <string name="settings_accent_wallpaper">Accent colour (used when wallpaper colours are off)</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Red</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_green">Green</string>
+    <string name="color_yellow">Yellow</string>
+    <!-- The user's own colour. -->
+    <string name="color_custom">Custom</string>
+    <!-- %1$s: the name of a colour. Read aloud. -->
+    <string name="color_selected">%1$s (selected)</string>
+    <string name="settings_outline">Outline accent controls</string>
+    <string name="settings_outline_about">A thin outline around buttons, switches and the seek bar handle, so a very dark accent (black, dark grey) stays visible.</string>
+    <string name="settings_colors">Custom colours</string>
+    <string name="settings_colors_number">Custom colour %1$d</string>
+    <string name="settings_colors_edit">Edit colour</string>
+    <plurals name="settings_colors_about">
+        <item quantity="one">Each new colour is added next to the others; the last %1$d is kept.</item>
+        <item quantity="other">Each new colour is added next to the others; the last %1$d are kept.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">Language of the app</string>
+    <!-- The first choice of the list below the title above. -->
+    <string name="language_phone">Same as the phone</string>
+    <string name="language_site">Titles and categories from the site</string>
+    <!-- The first choice of the list below the title above. -->
+    <string name="language_same">Same as the app</string>
+    <!-- %1$s: the name of a language in that language ("Čeština"). -->
+    <string name="language_site_other">The site does not have this language. It is shown in: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">Up to 5 buttons, in this order. \"You\" always stays (it holds your account and Settings).</string>
+    <string name="settings_bar_chosen">On the bar</string>
+    <string name="settings_bar_add">Add</string>
+    <!-- %1$s: the name of a button, "Shorts". Read aloud for the arrows and the cross next to it. -->
+    <string name="settings_bar_move_left">Move %1$s left</string>
+    <string name="settings_bar_move_right">Move %1$s right</string>
+    <string name="settings_bar_remove">Remove %1$s</string>
+    <string name="settings_bar_full">The bar is full. Remove a button to add another.</string>
+    <!-- The names of the four buttons, as on the bar. -->
+    <string name="settings_bar_reset">Reset to Home, Shorts, Explore, You</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">On Wi-Fi</string>
+    <string name="settings_quality_mobile">On mobile data</string>
+    <string name="settings_quality_highest">Highest</string>
+    <string name="settings_quality_site">Site default</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">Background playback</string>
+    <string name="settings_background_about">Keep playing with the screen off or the app in the background (media notification).</string>
+    <string name="settings_pip">Picture-in-picture on leave</string>
+    <string name="settings_pip_about">Shrink a playing video into a floating window when you leave the app.</string>
+    <string name="settings_autoplay">Autoplay next video</string>
+    <string name="settings_autoplay_about">Play the first related video when one ends.</string>
+    <string name="settings_mute">Mute videos by default</string>
+    <string name="settings_mute_about">Every video starts muted; tap the speaker in the player to unmute.</string>
+    <string name="settings_resume">Resume where you left off</string>
+    <string name="settings_speed">Remember playback speed</string>
+    <string name="settings_speed_about">Use the last speed you picked for every video.</string>
+    <string name="settings_rotate">Fullscreen when rotated</string>
+    <string name="settings_rotate_about">Turning the phone sideways opens horizontal videos fullscreen.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">Raise seek bar above gesture area</string>
+    <string name="settings_raise_seek_about">For Shorts and fullscreen videos: lifts the seek bar out of the strip where the phone\'s home / back swipes run, if taps there don\'t reach it.</string>
+    <string name="settings_double_tap">Double-tap to seek</string>
+    <!-- A number of seconds, short. -->
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_swipe_brightness">Swipe for brightness</string>
+    <string name="settings_swipe_brightness_about">In fullscreen: vertical swipe on the left third of the screen.</string>
+    <string name="settings_swipe_volume">Swipe for volume</string>
+    <string name="settings_swipe_volume_about">In fullscreen: vertical swipe on the right third of the screen.</string>
+    <string name="settings_hold_speed">Hold for fast playback</string>
+    <string name="settings_hold_speed_about">Press and hold the player to play faster until you let go.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">Intro animation</string>
+    <string name="settings_intro_about">Play the opening animation when the app starts. Tap it to skip.</string>
+    <string name="settings_seek_thumbnails">Seek bar thumbnails</string>
+    <string name="settings_seek_thumbnails_about">Show a frame preview while dragging the seek bar.</string>
+    <string name="settings_hide_comments">Hide comments</string>
+    <string name="settings_hide_related">Hide related videos</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">Hold to preview</string>
+    <string name="settings_previews_scroll">Autoplay on scroll</string>
+    <string name="settings_previews_off">Off</string>
+    <string name="settings_previews_wifi">Previews on Wi-Fi only</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">Pages are parsed, not displayed, so the site\'s ads never load. Ad slots, Premium and external (cam, affiliate) links are dropped. The sign-in page, the only place the real site is shown, uses uBlock Origin\'s default filter lists.</string>
+    <string name="settings_ads_updating">Updating filter lists…</string>
+    <string name="settings_ads_missing">Filter lists not downloaded yet</string>
+    <!-- %1$s: a number, %2$s: a date. -->
+    <plurals name="settings_ads_rules">
+        <item quantity="one">%1$s rule, updated %2$s</item>
+        <item quantity="other">%1$s rules, updated %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="one">%1$d of %2$d lists could not be downloaded</item>
+        <item quantity="other">%1$d of %2$d lists could not be downloaded</item>
+    </plurals>
+    <string name="settings_ads_update">Update filter lists</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">Download folder</string>
+    <string name="settings_folder_about">Pick any folder (e.g. Download/Pornhub) so other apps and your file manager can see the videos. The app only gets access to that folder.</string>
+    <string name="settings_folder_choose">Choose folder…</string>
+    <string name="settings_folder_app">Use app storage</string>
+    <string name="settings_folder_find">Find videos already in the folder</string>
+    <string name="settings_folder_finding">Looking…</string>
+    <string name="settings_folder_find_about">Videos downloaded there before (also by an earlier install of the app) are added back to Downloads.</string>
+    <string name="settings_folder_none_found">No new videos found in the folder</string>
+    <plurals name="settings_folder_found">
+        <item quantity="one">Added %1$d video from the folder to Downloads</item>
+        <item quantity="other">Added %1$d videos from the folder to Downloads</item>
+    </plurals>
+    <string name="settings_folder_app_about">App storage is removed when the app is uninstalled. To keep downloads across reinstalls, pick a folder.</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_on">Download progress shows in a notification with Pause and Cancel.</string>
+    <string name="settings_notifications_off">Notifications are off, so download progress only shows on the Downloads page.</string>
+    <string name="settings_notifications_open">Notification settings…</string>
+    <string name="settings_names">File names</string>
+    <string name="settings_names_keep">Keep spaces</string>
+    <string name="settings_names_underscores">Spaces → _</string>
+    <string name="settings_names_dashes">Spaces → -</string>
+    <string name="settings_metadata">Write metadata</string>
+    <string name="settings_metadata_about">Title, channel, tags, pornstars, upload date, URL and video ID inside the MP4 (no re-encoding).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">Keep watch history</string>
+    <string name="settings_history_clear">Clear watch history</string>
+    <string name="settings_searches_clear">Clear search history</string>
+    <string name="settings_reset">Reset app</string>
+    <string name="settings_reset_about">Reset removes all accounts, history and settings, including the 18+ confirmation.</string>
+    <string name="settings_reset_title">Reset app?</string>
+    <string name="settings_reset_text">All accounts, saved passwords, history and settings will be deleted.</string>
+    <string name="settings_reset_confirm">Reset</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">Export</string>
+    <string name="backup_export_about">Saves settings, watch and search history, local favorites / Watch later / likes, changes still waiting to sync and remembered avatars to a file you choose.</string>
+    <string name="backup_accounts">Include accounts</string>
+    <string name="backup_accounts_about">Login sessions (and remembered passwords), encrypted with the password below. Anyone with the file and the password can use the accounts.</string>
+    <string name="backup_password_new">Backup password (8+ characters)</string>
+    <string name="backup_export_button">Export…</string>
+    <string name="backup_saved">Backup saved</string>
+    <!-- %1$s: why. -->
+    <string name="backup_failed">Backup failed: %1$s</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_import_about">Merges a backup into this app: settings are replaced, history and accounts are merged.</string>
+    <string name="backup_import_button">Import…</string>
+    <string name="backup_unreadable">Can\'t read that file: %1$s</string>
+    <string name="backup_restore_title">Restore accounts?</string>
+    <string name="backup_restore_text">This backup contains accounts. Enter its password to restore them too, or skip them.</string>
+    <string name="backup_password">Backup password</string>
+    <string name="backup_restore_all">Restore all</string>
+    <string name="backup_restore_skip">Skip accounts</string>
+    <string name="backup_restored">Backup restored</string>
+    <string name="backup_restore_failed">Restore failed: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">Unofficial client for personal use. Not affiliated with or endorsed by the site.</string>
+    <string name="about_filters">Ad blocking filter lists (downloaded at runtime, not bundled)</string>
+    <string name="about_filters_ublock" translatable="false">uBlock Origin filters, privacy, badware, quick fixes — GPL-3.0 (github.com/uBlockOrigin/uAssets)</string>
+    <string name="about_filters_easylist">EasyList and EasyPrivacy — GPL-3.0 or CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">Peter Lowe\'s ad server list — see pgl.yoyo.org for its terms</string>
+    <string name="about_diagnostics">Diagnostics</string>
+    <string name="about_log_about">The app keeps a small log (no tokens, cookies, passwords or e-mail addresses) to find freezes and errors.</string>
+    <string name="about_log_view">View log</string>
+    <string name="about_log_share">Share log</string>
+    <string name="about_log_title">App log</string>
+    <string name="about_log_empty">Empty.</string>
+    <string name="about_libraries">Libraries</string>
+    <string name="about_libraries_google" translatable="false">AndroidX, Jetpack Compose, Media3 — Apache-2.0</string>
+    <string name="about_libraries_square" translatable="false">OkHttp, Coil, kotlinx.serialization, kotlinx.coroutines — Apache-2.0</string>
+    <string name="about_libraries_jsoup" translatable="false">jsoup — MIT</string>
+
+    <!-- Settings: Privacy -->
+    <!-- Privacy mode: the site is asked without the account, and the phone keeps nothing. -->
+    <string name="private_title">Privacy mode</string>
+    <string name="private_on">Privacy mode is on</string>
+    <string name="private_about">The site gets asked without your account, so it can\'t log what you watch or search for. The app keeps no history, positions or searches either. Likes, favorites, playlists, subscriptions, comments and messages stay as they are until you turn it off. You remain signed in and can still open your own lists.</string>
+    <string name="private_short_on">Nothing is logged, nothing on your account changes</string>
+    <string name="private_short_off">Watch without leaving anything behind</string>
+    <string name="private_stay">Keep it on</string>
+    <string name="private_turn_off">Turn off</string>
+    <string name="privacy_lock">App lock</string>
+    <string name="privacy_lock_off">Off. Lock the app with a PIN or password; fingerprint or face unlock can sit on top of it.</string>
+    <string name="privacy_lock_on_pin">On (PIN).</string>
+    <string name="privacy_lock_on_password">On (password).</string>
+    <string name="privacy_set_pin">Set PIN</string>
+    <string name="privacy_set_password">Set password</string>
+    <string name="privacy_change">Change</string>
+    <string name="privacy_turn_off">Turn off</string>
+    <string name="privacy_biometrics">Fingerprint or face unlock</string>
+    <!-- "Use PIN" and "Use password" are the button lock_use_pin / lock_use_password. -->
+    <string name="privacy_biometrics_pin">Asked first; \"Use PIN\" goes back to the PIN pad.</string>
+    <string name="privacy_biometrics_password">Asked first; \"Use password\" goes back to the password.</string>
+    <string name="privacy_biometrics_missing">Not set up on this phone (add a fingerprint or face in the phone\'s settings).</string>
+    <!-- Title above the four times below. -->
+    <string name="privacy_lock_again">Lock again</string>
+    <string name="privacy_lock_leaving">When leaving the app</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="one">After %1$d minute</item>
+        <item quantity="other">After %1$d minutes</item>
+    </plurals>
+    <string name="privacy_lock_start">Only when the app starts</string>
+    <string name="privacy_lock_about">While locked, the video pauses and the app\'s card in recent apps is blank. Download notifications don\'t show titles or thumbnails while a lock is set.</string>
+    <string name="privacy_screenshots">Block screenshots</string>
+    <string name="privacy_screenshots_about">No screenshots or screen recording of the app, and a blank card in recent apps.</string>
+    <string name="privacy_links">Site links</string>
+    <!-- "Open by default", "Add links": names in Android's settings. -->
+    <string name="privacy_links_about">Links to the site from other apps can open here. Android asks which app to use, or turn it on for good: Open by default → Add links → select the site\'s addresses.</string>
+    <string name="privacy_links_open">Open by default…</string>
+    <string name="privacy_set_pin_title">Set a PIN</string>
+    <string name="privacy_set_password_title">Set a password</string>
+    <string name="privacy_pin_label">PIN (4–12 digits)</string>
+    <string name="privacy_password_label">Password (6+ characters)</string>
+    <string name="privacy_type_again">Type it again</string>
+    <string name="privacy_forget_warning">If you forget it, the only way back in is clearing the app\'s data (phone Settings → Apps → this app → Storage). That removes accounts, history, settings and the downloads list. Export a backup first if you want to keep them.</string>
+    <string name="privacy_lock_on">App lock on</string>
+    <string name="privacy_current_pin">Current PIN</string>
+    <string name="privacy_current_password">Current password</string>
+    <string name="privacy_wait">Too many wrong tries. Wait a little.</string>
+    <string name="privacy_continue">Continue</string>
+
+    <!-- Lock screen -->
+    <!-- Title of Android's fingerprint dialog. %1$s: the name the app has in the app list. -->
+    <string name="lock_title">Unlock %1$s</string>
+    <string name="lock_use_pin">Use PIN</string>
+    <string name="lock_use_password">Use password</string>
+    <string name="lock_enter_pin">Enter your PIN</string>
+    <string name="lock_enter_password">Enter your password</string>
+    <string name="lock_wrong_pin">Wrong PIN</string>
+    <string name="lock_wrong_password">Wrong password</string>
+    <!-- %1$d: tries left before the app makes the user wait. -->
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="one">Wrong PIN · %1$d try before a wait</item>
+        <item quantity="other">Wrong PIN · %1$d tries before a wait</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="one">Wrong password · %1$d try before a wait</item>
+        <item quantity="other">Wrong password · %1$d tries before a wait</item>
+    </plurals>
+    <string name="lock_blocked">Too many wrong tries</string>
+    <string name="lock_wait_seconds">Try again in %1$d s</string>
+    <string name="lock_wait_minutes">Try again in %1$d min %2$d s</string>
+    <string name="lock_checking">Checking…</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_use_biometrics">Use fingerprint or face</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">App name and icon</string>
+    <string name="disguise_about">Show the app under another name and icon. Tap a built-in icon, or use one from an icon pack or your own image, then type any name.</string>
+    <string name="disguise_name">App name</string>
+    <string name="disguise_icon">Icon</string>
+    <string name="disguise_icon_pack">Icon pack</string>
+    <string name="disguise_icon_packs">Icon packs</string>
+    <string name="disguise_icon_packs_none">No icon packs installed.</string>
+    <string name="disguise_icon_pack_empty">This pack doesn\'t list its icons.</string>
+    <string name="disguise_icon_search">Search icons</string>
+    <string name="disguise_image">Image</string>
+    <string name="disguise_image_unreadable">That image couldn\'t be opened.</string>
+    <string name="disguise_helper_about">Android can\'t rename an installed app. So your name and icon go on a small helper app that opens this one, and this app\'s own entry leaves the app list. Android asks you to allow the install.</string>
+    <string name="disguise_name_missing">Type a name first.</string>
+    <string name="disguise_apply">Apply</string>
+    <string name="disguise_done">Done. Some launchers take a moment to update. A home-screen icon of the app may disappear; add it again from the app list.</string>
+    <string name="disguise_done_confirm">Done. Confirm removing the old entry.</string>
+    <!-- %1$s: the name the user typed. -->
+    <string name="disguise_done_helper">Done. \"%1$s\" is in the app list and opens this app; this app\'s own entry is gone. To undo, pick a built-in icon with its own name, or uninstall \"%1$s\".</string>
+    <string name="disguise_done_removed">Done. The old entry is removed.</string>
+    <string name="disguise_working">Making the app entry…</string>
+    <string name="disguise_confirm">Confirm it in Android\'s dialog. If Android asks, allow this app to install apps, then go back.</string>
+    <!-- %1$s: a technical name in English. -->
+    <string name="disguise_failed">Couldn\'t make the app entry (%1$s).</string>
+    <string name="disguise_not_installed">Not installed, so nothing changed.</string>
+    <string name="disguise_kept">The old entry was kept.</string>
+    <string name="disguise_refused">Android refused.</string>
+    <!-- %1$s: Android's own words. -->
+    <string name="disguise_refused_reason">Android refused: %1$s</string>
+    <string name="disguise_refused_question">Android refused: its question couldn\'t be shown</string>
+    <!-- On a home-screen shortcut that no longer works. -->
+    <string name="disguise_shortcut_removed">Removed. Remove this shortcut from the home screen.</string>
+    <!-- Names for the app in the app list, in place of its own. -->
     <string name="disguise_calculator">Calculator</string>
     <string name="disguise_camera">Camera</string>
     <string name="disguise_gallery">Gallery</string>

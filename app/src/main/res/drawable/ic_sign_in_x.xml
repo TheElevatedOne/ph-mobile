@@ -1,0 +1,6 @@
+<!-- The mark on "Continue with X"; takes the button's text colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M18.9,1.15h3.68l-8.04,9.19L24,22.85h-7.41l-5.8,-7.58 -6.64,7.58H0.47l8.6,-9.83L0,1.15h7.59l5.24,6.93zM17.61,20.64h2.04L6.49,3.24H4.3z" />
+</vector>
