@@ -10,11 +10,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,12 +26,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -80,6 +84,10 @@ private class SitePageState(private val container: AppContainer, private val con
     private val account = container.accounts.active.value
     private var cookies: Map<String, String> = emptyMap()
     private var failed = false
+    /** The site sent us to its sign-in page: the session it was given is over. */
+    private var signedOut = false
+    /** The WebView's cookie store holds this account's session. */
+    private var open = false
     private var job: Job? = null
 
     private val rules = WebGuard({ container.filters.engine.value })
@@ -95,7 +103,8 @@ private class SitePageState(private val container: AppContainer, private val con
             if (failed) return
             keepCookies()
             val path = Uri.parse(url).path.orEmpty()
-            if (path.isEmpty() || path == "/" || path.startsWith("/login")) { _step.value = Step.Done; return }
+            signedOut = path.startsWith("/login")
+            if (signedOut || path.isEmpty() || path == "/") { _step.value = Step.Done; return }
             job?.cancel()
             job = scope.launch {
                 // The form is put together by a script after the page has loaded.
@@ -108,6 +117,12 @@ private class SitePageState(private val container: AppContainer, private val con
             failed = true
             job?.cancel()
             _step.value = Step.Failed(code)
+        }
+
+        override fun onGone(view: WebView) {
+            _view.value = null
+            view.destroySoon()
+            onFailed(view, "", null)
         }
 
         override fun onRefused(view: WebView, url: Uri) {
@@ -123,6 +138,7 @@ private class SitePageState(private val container: AppContainer, private val con
             return
         }
         WebCookies.begin(context, container.accounts.cookieJar.all())
+        open = true
         cookies = WebCookies.read()
         v.webChromeClient = WebChromeClient() // the site's "are you sure?" boxes
         _view.value = v
@@ -155,16 +171,16 @@ private class SitePageState(private val container: AppContainer, private val con
 
     fun close() {
         job?.cancel()
-        val v = _view.value ?: return
-        _view.value = null
+        if (!open) return
+        open = false
         val signedIn = SessionCookieJar.LOGIN_COOKIE in cookies
         keepCookies()
-        v.stopLoading()
-        v.clearCache(true)
-        android.os.Handler(android.os.Looper.getMainLooper()).post { v.destroy() }
+        _view.value?.let { it.clearCache(true); it.destroySoon() }
+        _view.value = null
         WebCookies.end(context)
         // The site ended the session: a deactivated account, or one that was signed out there.
-        if (signedIn && container.accounts.active.value == account && !container.accounts.cookieJar.hasLoginCookie()) container.report(ExtractorException.SessionExpired())
+        val over = signedOut || (signedIn && !container.accounts.cookieJar.hasLoginCookie())
+        if (over && container.accounts.active.value == account) container.report(ExtractorException.SessionExpired())
     }
 
     private companion object {
@@ -194,18 +210,26 @@ fun SitePage(form: SiteForm, onDone: () -> Unit, modifier: Modifier = Modifier, 
     LaunchedEffect(step) { if (step == SitePageState.Step.Done) done() }
     BackHandler(enabled = view?.canGoBack() == true && step != SitePageState.Step.Loading) { if (!page.back()) done() }
 
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        view?.let { v ->
-            AndroidView(factory = { v }, modifier = Modifier.fillMaxSize().alpha(if (step == SitePageState.Step.Shown) 1f else 0f))
-        }
-        when (val s = step) {
-            SitePageState.Step.Loading, SitePageState.Step.Done -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                CircularProgressIndicator()
-                Text(stringResource(R.string.site_page_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(modifier.fillMaxSize()) {
+        view?.let { v -> key(v) { AndroidView(factory = { v }, modifier = Modifier.fillMaxSize().imePadding()) } }
+        // Over the page, not instead of it: it loads underneath, and nobody can tap on what isn't ready.
+        if (step != SitePageState.Step.Shown) Surface(Modifier.fillMaxSize()) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) {
+                when (val s = step) {
+                    is SitePageState.Step.Failed -> {
+                        Text(if (s.code == null) stringResource(R.string.site_page_error) else stringResource(R.string.site_page_error_code, s.code), textAlign = TextAlign.Center)
+                        OutlinedButton(onClick = page::retry) { Text(stringResource(R.string.site_page_retry)) }
+                    }
+                    SitePageState.Step.NoWebView -> Text(stringResource(R.string.site_page_no_webview), textAlign = TextAlign.Center)
+                    else -> {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.site_page_loading), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
-            SitePageState.Step.NoWebView -> Problem(stringResource(R.string.site_page_no_webview), null)
-            is SitePageState.Step.Failed -> Problem(if (s.code == null) stringResource(R.string.site_page_error) else stringResource(R.string.site_page_error_code, s.code), page::retry)
-            SitePageState.Step.Shown -> Unit
         }
     }
     elsewhere?.let { link ->
@@ -215,13 +239,5 @@ fun SitePage(form: SiteForm, onDone: () -> Unit, modifier: Modifier = Modifier, 
             confirmButton = { TextButton(onClick = { page.elsewhere.value = null; Links.browser(context, link.toString()) }) { Text(stringResource(R.string.site_page_browser)) } },
             dismissButton = { TextButton(onClick = { page.elsewhere.value = null }) { Text(stringResource(R.string.site_page_stay)) } },
         )
-    }
-}
-
-@Composable
-private fun Problem(text: String, onRetry: (() -> Unit)?) {
-    Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(text, textAlign = TextAlign.Center)
-        if (onRetry != null) OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.site_page_retry)) }
     }
 }

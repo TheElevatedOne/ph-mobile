@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -64,6 +65,7 @@ import red.elevated.phmobile.ui.web.SITE_CHROME
 import red.elevated.phmobile.ui.web.SiteWebClient
 import red.elevated.phmobile.ui.web.WebCookies
 import red.elevated.phmobile.ui.web.WebGuard
+import red.elevated.phmobile.ui.web.destroySoon
 import red.elevated.phmobile.ui.web.run
 import red.elevated.phmobile.ui.web.siteWebView
 
@@ -171,10 +173,8 @@ class ForgotPassword(private val container: AppContainer, private val context: C
         job?.cancel()
         val v = _view.value ?: return
         _view.value = null
-        v.stopLoading()
         v.clearCache(true)
-        // Not right away: most calls that end up here come from the WebView itself, or from the screen that still holds it.
-        android.os.Handler(android.os.Looper.getMainLooper()).post { v.destroy() }
+        v.destroySoon()
         WebCookies.end(context)
     }
 
@@ -267,7 +267,9 @@ fun ForgotPasswordDialog(email: String, onDismiss: () -> Unit) {
                         }
                         // Tall enough for the captcha's picture puzzle, or as tall as a small screen allows. It loads unseen.
                         Box(Modifier.weight(1f, fill = false)) {
-                            view?.let { v -> AndroidView(factory = { v }, modifier = Modifier.fillMaxWidth().height(if (form != null) 560.dp else 1.dp).alpha(if (form != null) 1f else 0f)) }
+                            view?.let { v ->
+                                key(v) { AndroidView(factory = { v }, modifier = Modifier.fillMaxWidth().height(if (form != null) 560.dp else 1.dp).alpha(if (form != null) 1f else 0f)) }
+                            }
                         }
                         Buttons { TextButton(onClick = onDismiss) { Text(stringResource(R.string.login_cancel)) } }
                     }

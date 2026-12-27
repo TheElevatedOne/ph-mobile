@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceError
@@ -17,6 +19,7 @@ import androidx.webkit.WebViewFeature
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import org.json.JSONTokener
 import red.elevated.phmobile.AppContainer
@@ -56,13 +59,21 @@ fun siteWebView(context: Context, guard: WebGuard, client: SiteWebClient): WebVi
     null
 }
 
+/** Destroys it once its present call is over: most of what ends a WebView comes from one of its own calls, or from the screen that still holds it. */
+fun WebView.destroySoon() {
+    stopLoading()
+    Handler(Looper.getMainLooper()).post { destroy() }
+}
+
 /** The site's header, menus, banners and footer around what a phone page is about. The app has its own. */
 const val SITE_CHROME = "#cookieBanner, #backgroundLayer, #jsMobileMenuBackground, #mobileHeader, #searchSection, .bottomNav, .eudsaLink, " +
     "#leftMenu, #rightMenu, #welcomeVideoMsg, .js-mainFooter, .pwa-banner, v-flag-modal, #popsByTrafficJunky, #header, .footerContentWrapper"
 
-/** Runs [js] on the page and returns its result as text ("null" when it has none). */
+/** Runs [js] on the page and returns its result as text ("null" when it has none, or when the page doesn't answer any more). */
 suspend fun WebView.run(js: String): String = withContext(Dispatchers.Main.immediate) {
-    val raw = suspendCancellableCoroutine { cont -> evaluateJavascript(js) { if (cont.isActive) cont.resume(it ?: "null") } }
+    val raw = withTimeoutOrNull(5_000) {
+        suspendCancellableCoroutine { cont -> evaluateJavascript(js) { if (cont.isActive) cont.resume(it ?: "null") } }
+    } ?: "null"
     // WebView hands results over as JSON, so a text comes with quotes.
     if (raw.startsWith("\"")) runCatching { JSONTokener(raw).nextValue() as String }.getOrDefault(raw) else raw
 }
@@ -82,6 +93,8 @@ open class SiteWebClient(
     protected open fun onLoaded(view: WebView, url: String) = Unit
     /** The page at [url] did not arrive. [code]: the error the server answered with, null when there was no answer. */
     protected open fun onFailed(view: WebView, url: String, code: Int?) = Unit
+    /** The page's process ended. [view] is of no use any more; destroy it. */
+    protected open fun onGone(view: WebView) = onFailed(view, "", null)
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url.toString()
@@ -136,7 +149,7 @@ open class SiteWebClient(
     /** The page's process ended (out of memory, a crash): without this Android would end the app as well. */
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         AppLog.w("web", "page process gone, crashed=${detail.didCrash()}")
-        onFailed(view, "", null)
+        onGone(view)
         return true
     }
 

@@ -3,8 +3,6 @@ package red.elevated.phmobile.login
 import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
-import android.os.Handler
-import android.os.Looper
 import android.os.Message
 import android.view.View
 import android.view.ViewGroup
@@ -19,6 +17,7 @@ import red.elevated.phmobile.extractor.SiteLinks
 import red.elevated.phmobile.ui.web.SITE_CHROME
 import red.elevated.phmobile.ui.web.SiteWebClient
 import red.elevated.phmobile.ui.web.WebGuard
+import red.elevated.phmobile.ui.web.destroySoon
 import red.elevated.phmobile.ui.web.logAddress
 import red.elevated.phmobile.ui.web.run
 import red.elevated.phmobile.ui.web.siteWebView
@@ -83,7 +82,9 @@ class SignInBrowser private constructor(context: Context, private val container:
 
         override fun onCloseWindow(w: WebView) { if (w === window) closeWindow() }
 
+        /** With the page in front WebView shows the box itself. Behind the form nobody would see it, and the page would wait for an answer. */
         override fun onJsAlert(view: WebView, url: String?, message: String?, result: JsResult): Boolean {
+            if (provider == null) return false
             result.confirm()
             message?.takeIf { it.isNotBlank() }?.let(events::onMessage)
             return true
@@ -134,7 +135,7 @@ class SignInBrowser private constructor(context: Context, private val container:
         val w = window ?: return
         window = null
         view.removeView(w)
-        later { w.destroy() }
+        w.destroySoon()
         events.onWindow(open = false)
     }
 
@@ -149,12 +150,9 @@ class SignInBrowser private constructor(context: Context, private val container:
         val all = listOfNotNull(window, site)
         window = null
         view.removeAllViews()
-        all.forEach { it.stopLoading(); it.clearCache(true) }
-        later { all.forEach { it.destroy() } }
+        site.clearCache(true) // one cache for all WebViews
+        all.forEach { it.destroySoon() }
     }
-
-    /** A WebView must not be destroyed inside one of its own calls, and most of what ends it here comes from one. */
-    private fun later(block: () -> Unit) { Handler(Looper.getMainLooper()).post(block) }
 
     private fun fill() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
 
