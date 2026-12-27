@@ -28,11 +28,11 @@ object Motion {
     fun <T> enter(ms: Int = MEDIUM): FiniteAnimationSpec<T> = tween(ms, easing = EmphasizedDecelerate)
     fun <T> exit(ms: Int = SHORT): FiniteAnimationSpec<T> = tween(ms, easing = EmphasizedAccelerate)
 
-    /** Forward navigation: the new page fades in while moving a little from the right. */
-    val pageEnter: EnterTransition = fadeIn(enter(MEDIUM)) + slideInHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { it / 10 }
-    val pageExit: ExitTransition = fadeOut(tween(MEDIUM / 2, easing = EmphasizedAccelerate)) + slideOutHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { -it / 20 }
-    val pagePopEnter: EnterTransition = fadeIn(enter(MEDIUM)) + slideInHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { -it / 20 }
-    val pagePopExit: ExitTransition = fadeOut(tween(MEDIUM / 2, easing = EmphasizedAccelerate)) + slideOutHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { it / 10 }
+    /** Forward navigation: the new page fades in while moving a little from the right (with [rtl] from the left). */
+    fun pageEnter(rtl: Boolean): EnterTransition = fadeIn(enter(MEDIUM)) + slideInHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { if (rtl) -it / 10 else it / 10 }
+    fun pageExit(rtl: Boolean): ExitTransition = fadeOut(tween(MEDIUM / 2, easing = EmphasizedAccelerate)) + slideOutHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { if (rtl) it / 20 else -it / 20 }
+    fun pagePopEnter(rtl: Boolean): EnterTransition = fadeIn(enter(MEDIUM)) + slideInHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { if (rtl) it / 20 else -it / 20 }
+    fun pagePopExit(rtl: Boolean): ExitTransition = fadeOut(tween(MEDIUM / 2, easing = EmphasizedAccelerate)) + slideOutHorizontally(tween<IntOffset>(MEDIUM, easing = Emphasized)) { if (rtl) -it / 10 else it / 10 }
 
     /** The video page rising from / dropping back to the mini player. */
     val sheetEnter: EnterTransition = slideInVertically(tween<IntOffset>(LONG, easing = EmphasizedDecelerate)) { it } + fadeIn(tween(LONG / 2))

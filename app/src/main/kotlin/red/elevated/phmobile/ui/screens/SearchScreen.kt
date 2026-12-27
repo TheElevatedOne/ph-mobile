@@ -40,12 +40,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -57,6 +59,7 @@ import red.elevated.phmobile.extractor.model.Production
 import red.elevated.phmobile.extractor.model.SearchFilters
 import red.elevated.phmobile.extractor.model.SearchSort
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.ui.components.mirroredInRtl
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,7 +75,8 @@ fun SearchScreen(
     val submitted by vm.submitted.collectAsState()
     val suggestions by vm.suggestions.collectAsState()
     val history by vm.history.collectAsState()
-    val c = androidx.compose.ui.platform.LocalContext.current.container
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val c = context.container
     val filters by vm.filters.collectAsState()
     var showFilters by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
@@ -85,7 +89,7 @@ fun SearchScreen(
     Column(Modifier.fillMaxSize()) {
         // No statusBarsPadding: the app scaffold already insets the content (it doubled into an empty bar).
         Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (submitted != null) vm.clearResults() else onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
+            IconButton(onClick = { if (submitted != null) vm.clearResults() else onBack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
             androidx.compose.material3.TextField(
                 value = query,
                 shape = androidx.compose.foundation.shape.CircleShape,
@@ -96,9 +100,9 @@ fun SearchScreen(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 onValueChange = { vm.query.value = it },
-                placeholder = { Text("Search videos") },
+                placeholder = { Text(stringResource(R.string.search_hint)) },
                 singleLine = true,
-                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) { Icon(Icons.Default.Close, "Clear") } },
+                trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) { Icon(Icons.Default.Close, stringResource(R.string.common_clear)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { vm.submit(); focus.clearFocus() }),
                 modifier = Modifier.weight(1f).focusRequester(field),
@@ -106,7 +110,7 @@ fun SearchScreen(
             // Accent-coloured while any filter differs from the defaults.
             val filtered = filters != red.elevated.phmobile.extractor.model.SearchFilters()
             IconButton(onClick = { showFilters = true }) {
-                Icon(Icons.Default.Tune, if (filtered) "Filters (active)" else "Filters",
+                Icon(Icons.Default.Tune, stringResource(if (filtered) R.string.search_filters_active else R.string.search_filters),
                     tint = if (filtered) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current)
             }
         }
@@ -138,11 +142,11 @@ fun SearchScreen(
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        red.elevated.phmobile.extractor.model.SearchSort.RELEVANCE to "All",
-                        red.elevated.phmobile.extractor.model.SearchSort.MOST_RECENT to "Newest",
-                        red.elevated.phmobile.extractor.model.SearchSort.MOST_VIEWED to "Most viewed",
-                        red.elevated.phmobile.extractor.model.SearchSort.TOP_RATED to "Top rated",
-                        red.elevated.phmobile.extractor.model.SearchSort.LONGEST to "Longest",
+                        red.elevated.phmobile.extractor.model.SearchSort.RELEVANCE to stringResource(R.string.sort_all),
+                        red.elevated.phmobile.extractor.model.SearchSort.MOST_RECENT to stringResource(R.string.sort_newest),
+                        red.elevated.phmobile.extractor.model.SearchSort.MOST_VIEWED to stringResource(R.string.sort_most_viewed),
+                        red.elevated.phmobile.extractor.model.SearchSort.TOP_RATED to stringResource(R.string.sort_top_rated),
+                        red.elevated.phmobile.extractor.model.SearchSort.LONGEST to stringResource(R.string.sort_longest),
                     ).forEach { (sort, label) ->
                         androidx.compose.material3.FilterChip(
                             selected = filters.sort == sort,
@@ -161,7 +165,7 @@ fun SearchScreen(
                     items(s.queries) { q ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.weight(1f)) { SuggestionRow(Icons.Default.Search, q) { vm.submit(q); focus.clearFocus() } }
-                            IconButton(onClick = { vm.query.value = "$q " }) { Icon(Icons.Default.NorthWest, "Use this search") }
+                            IconButton(onClick = { vm.query.value = "$q " }) { Icon(Icons.Default.NorthWest, stringResource(R.string.search_use), Modifier.mirroredInRtl()) }
                         }
                     }
                     items(s.models) { m -> SuggestionRow(Icons.Default.Person, m.name) { onPerformer(m.path, m.name) } }
@@ -169,8 +173,8 @@ fun SearchScreen(
                     if (history.isNotEmpty()) {
                         item {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text("Recent searches", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                                TextButton(onClick = { vm.clearHistory() }) { Text("Clear") }
+                                Text(stringResource(R.string.search_recent), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                TextButton(onClick = { vm.clearHistory() }) { Text(stringResource(R.string.common_clear)) }
                             }
                         }
                     }
@@ -181,9 +185,9 @@ fun SearchScreen(
                             IconButton(onClick = {
                                 vm.removeHistory(q)
                                 // Undo puts the query back (at the top of the list).
-                                c.playback.undoable("Removed \"$q\"") { c.settings.addSearch(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value), q) }
-                            }) { Icon(Icons.Default.Close, "Remove") }
-                            IconButton(onClick = { vm.query.value = "$q " }) { Icon(Icons.Default.NorthWest, "Use this search") }
+                                c.playback.undoable(context.getString(R.string.search_removed, q)) { c.settings.addSearch(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value), q) }
+                            }) { Icon(Icons.Default.Close, stringResource(R.string.common_remove)) }
+                            IconButton(onClick = { vm.query.value = "$q " }) { Icon(Icons.Default.NorthWest, stringResource(R.string.search_use), Modifier.mirroredInRtl()) }
                         }
                     }
                 }
@@ -211,34 +215,36 @@ private fun SuggestionRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
 @Composable
 private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Search filters", style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-        Text("Sort", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.search_filters_title), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        Text(stringResource(R.string.search_sort), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(SearchSort.RELEVANCE to "Relevance", SearchSort.MOST_RECENT to "Newest", SearchSort.MOST_VIEWED to "Most viewed",
-                SearchSort.TOP_RATED to "Top rated", SearchSort.LONGEST to "Longest").forEach { (s, l) ->
-                FilterChip(selected = f.sort == s, onClick = { onChange(f.copy(sort = s)) }, label = { Text(l) })
+            listOf(SearchSort.RELEVANCE to R.string.sort_relevance, SearchSort.MOST_RECENT to R.string.sort_newest, SearchSort.MOST_VIEWED to R.string.sort_most_viewed,
+                SearchSort.TOP_RATED to R.string.sort_top_rated, SearchSort.LONGEST to R.string.sort_longest).forEach { (s, l) ->
+                FilterChip(selected = f.sort == s, onClick = { onChange(f.copy(sort = s)) }, label = { Text(stringResource(l)) })
             }
         }
         if (f.sort.supportsPeriod) {
-            Text("Date", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.search_date), style = MaterialTheme.typography.titleSmall)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Period.ALL to "All time", Period.DAY to "Today", Period.WEEK to "This week", Period.MONTH to "This month", Period.YEAR to "This year").forEach { (p, l) ->
-                    FilterChip(selected = f.period == p, onClick = { onChange(f.copy(period = p)) }, label = { Text(l) })
+                listOf(Period.ALL to R.string.period_all, Period.DAY to R.string.period_today, Period.WEEK to R.string.period_week,
+                    Period.MONTH to R.string.period_month, Period.YEAR to R.string.period_year).forEach { (p, l) ->
+                    FilterChip(selected = f.period == p, onClick = { onChange(f.copy(period = p)) }, label = { Text(stringResource(l)) })
                 }
             }
         }
-        Text("Production", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.search_production), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Production.ALL to "All", Production.PROFESSIONAL to "Professional", Production.HOMEMADE to "Homemade").forEach { (p, l) ->
-                FilterChip(selected = f.production == p, onClick = { onChange(f.copy(production = p)) }, label = { Text(l) })
+            listOf(Production.ALL to R.string.search_production_all, Production.PROFESSIONAL to R.string.search_production_professional,
+                Production.HOMEMADE to R.string.search_production_homemade).forEach { (p, l) ->
+                FilterChip(selected = f.production == p, onClick = { onChange(f.copy(production = p)) }, label = { Text(stringResource(l)) })
             }
         }
         if (f.production == Production.HOMEMADE) {
-            Text("Without videos by channels and pornstars.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.search_production_homemade_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text("Duration (minutes)", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.search_duration), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Triple(null, null, "Any"), Triple(null, 10, "< 10"), Triple(10, 20, "10–20"), Triple(20, 30, "20–30"), Triple(30, null, "30+")).forEach { (min, max, l) ->
+            listOf(Triple(null, null, stringResource(R.string.search_duration_any)), Triple(null, 10, "< 10"), Triple(10, 20, "10–20"), Triple(20, 30, "20–30"), Triple(30, null, "30+")).forEach { (min, max, l) ->
                 FilterChip(selected = f.minDuration == min && f.maxDuration == max,
                     onClick = { onChange(f.copy(minDuration = min, maxDuration = max)) }, label = { Text(l) })
             }

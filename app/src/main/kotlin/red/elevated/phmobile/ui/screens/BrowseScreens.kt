@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.foundation.layout.width
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.extractor.model.ChannelListSort
 import red.elevated.phmobile.extractor.model.PerformerGender
@@ -56,6 +58,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -63,6 +67,7 @@ import androidx.paging.LoadState as PagingLoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LoadingBox
@@ -71,18 +76,22 @@ import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.ChannelSort
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.ui.components.countForPlural
+import red.elevated.phmobile.ui.components.videosText
+import red.elevated.phmobile.ui.components.viewsText
+import red.elevated.phmobile.ui.labelRes
 
 /** How long a partly watched video stays in "Continue watching" after it was last opened. */
 private const val CONTINUE_WATCHING_MS = 24 * 60 * 60 * 1000L
 
-private val HOME_TABS = listOf<Pair<BrowseSort?, String>>(
-    null to "All",
-    BrowseSort.FEATURED to "Home",
-    BrowseSort.HOTTEST to "Trending",
-    BrowseSort.MOST_VIEWED to "Most viewed",
-    BrowseSort.TOP_RATED to "Top rated",
-    BrowseSort.NEWEST to "Newest",
-    BrowseSort.LONGEST to "Longest",
+private val HOME_TABS = listOf<Pair<BrowseSort?, Int>>(
+    null to R.string.sort_all,
+    BrowseSort.FEATURED to R.string.nav_home,
+    BrowseSort.HOTTEST to R.string.sort_trending,
+    BrowseSort.MOST_VIEWED to R.string.sort_most_viewed,
+    BrowseSort.TOP_RATED to R.string.sort_top_rated,
+    BrowseSort.NEWEST to R.string.sort_newest,
+    BrowseSort.LONGEST to R.string.sort_longest,
 )
 
 @Composable
@@ -98,14 +107,14 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
             // Compass chip → Explore, like YouTube's chip row.
             FilterChip(
                 selected = false, onClick = onExplore, border = null,
-                label = { Icon(androidx.compose.material.icons.Icons.Outlined.Explore, "Explore") },
+                label = { Icon(androidx.compose.material.icons.Icons.Outlined.Explore, stringResource(R.string.nav_explore)) },
                 colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             )
             HOME_TABS.forEachIndexed { i, (_, label) ->
                 FilterChip(
                     selected = tab == i,
                     onClick = { tab = i },
-                    label = { Text(label) },
+                    label = { Text(stringResource(label)) },
                     colors = red.elevated.phmobile.ui.theme.tabChipColors(),
                     border = null,
                 )
@@ -131,7 +140,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
         VideoGrid(items, settings, onOpen, header = if (tab == 0 && unfinished.isNotEmpty()) {
             {
                 Column(Modifier.padding(bottom = 8.dp)) {
-                    Text("Continue watching", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    Text(stringResource(R.string.home_continue), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                     androidx.compose.foundation.lazy.LazyRow(
                         contentPadding = PaddingValues(horizontal = 12.dp),
@@ -156,7 +165,10 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
 }
 
 /** Explore's sections. Each is also available as its own bottom-bar button (see NavDest). */
-enum class ExploreSection(val label: String) { CATEGORIES("Categories"), PERFORMERS("Pornstars & models"), CHANNELS("Channels"), PLAYLISTS("Playlists"), GIFS("GIFs"), PHOTOS("Photos") }
+enum class ExploreSection(@StringRes val label: Int) {
+    CATEGORIES(R.string.nav_categories), PERFORMERS(R.string.explore_performers), CHANNELS(R.string.nav_channels),
+    PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
+}
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -180,7 +192,7 @@ fun BrowseScreen(
         ) {
             sections.forEachIndexed { i, sec ->
                 FilterChip(
-                    selected = tab == i, onClick = { tab = i }, label = { Text(sec.label) }, border = null,
+                    selected = tab == i, onClick = { tab = i }, label = { Text(stringResource(sec.label)) }, border = null,
                     colors = red.elevated.phmobile.ui.theme.tabChipColors(),
                 )
             }
@@ -248,14 +260,14 @@ fun CategoriesPane(onCategory: (path: String, title: String) -> Unit, onFilter: 
             item(span = { GridItemSpan(maxLineSpan) }) {
                 OutlinedButton(onClick = onFilter, modifier = Modifier.fillMaxWidth()) {
                     Icon(androidx.compose.material.icons.Icons.Default.Tune, null)
-                    Text("  Filter videos by categories")
+                    Text(stringResource(R.string.explore_filter), Modifier.padding(start = 8.dp))
                 }
             }
             items(state.data.orEmpty(), key = { it.path }) { cat ->
                 Column(Modifier.clickable { onCategory(cat.path, cat.name) }) {
                     AsyncImage(cat.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(Color.Black))
                     Text(cat.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
-                    cat.videoCount?.let { Text("${formatCount(it)} videos", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    cat.videoCount?.let { Text(videosText(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
         }
@@ -271,9 +283,9 @@ fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceChip(PerformerSort.entries, filters.sort, PerformerSort.POPULAR, { it.label }) { vm.performerFilters.value = filters.copy(sort = it) }
-                ChoiceChip(PerformerType.entries, filters.type, PerformerType.ALL, { if (it == PerformerType.ALL) "Everyone" else it.label }) { vm.performerFilters.value = filters.copy(type = it) }
-                ChoiceChip(PerformerGender.entries, filters.gender, PerformerGender.ANY, { it.label }) { vm.performerFilters.value = filters.copy(gender = it) }
+                ChoiceChip(PerformerSort.entries, filters.sort, PerformerSort.POPULAR, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(sort = it) }
+                ChoiceChip(PerformerType.entries, filters.type, PerformerType.ALL, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(type = it) }
+                ChoiceChip(PerformerGender.entries, filters.gender, PerformerGender.ANY, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(gender = it) }
             }
         }
         (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
@@ -300,7 +312,7 @@ fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
 
 /** A chip that opens a menu to pick one of [options]; it looks selected when the choice isn't the [default] one. */
 @Composable
-private fun <T> ChoiceChip(options: List<T>, value: T, default: T?, label: (T) -> String, onPick: (T) -> Unit) {
+private fun <T> ChoiceChip(options: List<T>, value: T, default: T?, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     var open by androidx.compose.runtime.remember { mutableStateOf(false) }
     Box {
         FilterChip(selected = value != default, onClick = { open = true }, label = { Text(label(value)) }, shape = CircleShape,
@@ -323,7 +335,7 @@ fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
             Column {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChannelListSort.entries.forEach { s ->
-                        FilterChip(selected = order.first == s, onClick = { vm.channelSort.value = s to 'a' }, label = { Text(s.label) }, shape = CircleShape,
+                        FilterChip(selected = order.first == s, onClick = { vm.channelSort.value = s to 'a' }, label = { Text(stringResource(s.labelRes)) }, shape = CircleShape,
                             colors = red.elevated.phmobile.ui.theme.tabChipColors(), border = null)
                     }
                 }
@@ -358,7 +370,10 @@ fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
     }
 }
 
-enum class ListKind { CATEGORY, PERFORMER, FAVORITES, LIKED, PLAYLIST, WATCH_LATER }
+/** Lists of videos. [title]: for the user's own lists; the others are named by the site. */
+enum class ListKind(@StringRes val title: Int? = null) {
+    CATEGORY, PERFORMER, FAVORITES(R.string.title_favorites), LIKED(R.string.title_liked), PLAYLIST, WATCH_LATER(R.string.title_watch_later)
+}
 
 @Composable
 fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (VideoSummary) -> Unit) {
@@ -373,7 +388,8 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
     }
     val compact = kind in setOf(ListKind.FAVORITES, ListKind.LIKED, ListKind.WATCH_LATER, ListKind.PLAYLIST)
     val items = flow.collectAsLazyPagingItems()
-    val c = androidx.compose.ui.platform.LocalContext.current.container
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val c = context.container
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Local-first (SyncQueue): rows disappear at once, the change is queued for the site, Undo puts it back.
     val local by c.sync.state.collectAsState()
@@ -407,7 +423,7 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
         header = if (pendingAdded.isEmpty()) null else {
             {
                 androidx.compose.foundation.layout.Column {
-                    Text("Added in the app · syncing", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Text(stringResource(R.string.card_added_in_app), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                     pendingAdded.forEach { v -> red.elevated.phmobile.ui.components.VideoRow(v, onOpen) }
                 }
@@ -415,15 +431,15 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
         },
         rowTrailing = { v ->
             when (kind) {
-                ListKind.WATCH_LATER -> RowMenu(v, "Remove from Watch later") {
-                    removeLocally(v, "Removed from Watch later", { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
+                ListKind.WATCH_LATER -> RowMenu(v, stringResource(R.string.card_watch_later_remove)) {
+                    removeLocally(v, context.getString(R.string.card_watch_later_removed), { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
                 }
-                ListKind.FAVORITES -> RowMenu(v, "Remove from Favorites") {
-                    removeLocally(v, "Removed from Favorites", { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
+                ListKind.FAVORITES -> RowMenu(v, stringResource(R.string.card_favorites_remove)) {
+                    removeLocally(v, context.getString(R.string.card_favorites_removed), { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
                 }
                 // widgets-rating-like-fav.js: liking an already-liked video again is the site's "unlike".
-                ListKind.LIKED -> RowMenu(v, "Remove from Liked videos") {
-                    removeLocally(v, "Removed from Liked videos", { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
+                ListKind.LIKED -> RowMenu(v, stringResource(R.string.card_liked_remove)) {
+                    removeLocally(v, context.getString(R.string.card_liked_removed), { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
                 }
                 else -> RowMenu(v, null, null)
             }
@@ -439,12 +455,12 @@ private fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit
     val context = androidx.compose.ui.platform.LocalContext.current
     Box {
         androidx.compose.material3.IconButton(onClick = { menu = true }, modifier = Modifier.size(36.dp)) {
-            Icon(androidx.compose.material.icons.Icons.Default.MoreVert, "More")
+            Icon(androidx.compose.material.icons.Icons.Default.MoreVert, stringResource(R.string.common_more))
         }
         androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             if (onRemove != null && removeLabel != null) androidx.compose.material3.DropdownMenuItem(text = { Text(removeLabel) }, onClick = { menu = false; onRemove() })
-            androidx.compose.material3.DropdownMenuItem(text = { Text("Save to playlist") }, onClick = { menu = false; saving = true })
-            androidx.compose.material3.DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; red.elevated.phmobile.ui.components.shareVideo(context, v.viewKey, v.title) })
+            androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.card_save_to_playlist)) }, onClick = { menu = false; saving = true })
+            androidx.compose.material3.DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; red.elevated.phmobile.ui.components.shareVideo(context, v.viewKey, v.title) })
         }
         if (saving) red.elevated.phmobile.video.SaveToPlaylistFlow(v) { saving = false }
     }
@@ -476,14 +492,14 @@ fun ChannelScreen(
                     Column(Modifier.padding(start = 16.dp)) {
                         Text(ch.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val stats = listOfNotNull(
-                            ch.subscriberCount?.let { "${formatCount(it)} subscribers" },
-                            ch.videoViews?.let { "${formatCount(it)} views" },
+                            ch.subscriberCount?.let { pluralStringResource(R.plurals.common_subscribers, countForPlural(it), formatCount(it)) },
+                            ch.videoViews?.let { viewsText(it) },
                         ).joinToString(" · ")
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 Text(
-                    if (ch.subscribed) "Subscribed" else "Subscribe",
+                    stringResource(if (ch.subscribed) R.string.common_subscribed else R.string.common_subscribe),
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     color = if (ch.subscribed) MaterialTheme.colorScheme.onSurface else red.elevated.phmobile.ui.theme.onEmphasis,
@@ -492,20 +508,20 @@ fun ChannelScreen(
                         .clickable(onClick = vm::toggleSubscribe).padding(vertical = 9.dp),
                 )
             }
-            header.error?.let { Text(red.elevated.phmobile.ui.components.errorMessage(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
+            header.error?.let { Text(androidx.compose.ui.platform.LocalContext.current.errorText(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
             PrimaryScrollableTabRow(selectedTabIndex = tabs.indexOf(current), edgePadding = 16.dp, containerColor = MaterialTheme.colorScheme.background,
                 modifier = Modifier.padding(top = 8.dp)) {
-                tabs.forEach { t -> Tab(selected = current == t, onClick = { tab = t }, text = { Text(t.label) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
+                tabs.forEach { t -> Tab(selected = current == t, onClick = { tab = t }, text = { Text(stringResource(t.label)) }, unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             // Plain users' lists are their favourites: the site has no order options there.
             val sorts = when {
                 path.startsWith("/users/") -> emptyList()
-                performer -> listOf(ChannelSort.NEWEST to "Latest", ChannelSort.MOST_VIEWED to "Popular", ChannelSort.TOP_RATED to "Top rated", ChannelSort.LONGEST to "Longest")
-                else -> listOf(ChannelSort.NEWEST to "Latest", ChannelSort.MOST_VIEWED to "Popular", ChannelSort.TOP_RATED to "Top rated")
+                performer -> listOf(ChannelSort.NEWEST to R.string.sort_latest, ChannelSort.MOST_VIEWED to R.string.sort_popular, ChannelSort.TOP_RATED to R.string.sort_top_rated, ChannelSort.LONGEST to R.string.sort_longest)
+                else -> listOf(ChannelSort.NEWEST to R.string.sort_latest, ChannelSort.MOST_VIEWED to R.string.sort_popular, ChannelSort.TOP_RATED to R.string.sort_top_rated)
             }
             if (current == ProfileTab.VIDEOS && sorts.isNotEmpty()) Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sorts.forEach { (s, l) ->
-                    FilterChip(selected = sort == s, onClick = { vm.setSort(s) }, label = { Text(l) }, shape = CircleShape,
+                    FilterChip(selected = sort == s, onClick = { vm.setSort(s) }, label = { Text(stringResource(l)) }, shape = CircleShape,
                         colors = red.elevated.phmobile.ui.theme.tabChipColors(),
                         border = null)
                 }
@@ -524,9 +540,10 @@ fun ChannelScreen(
 }
 
 /** The tabs a profile page can have. */
-enum class ProfileTab(val label: String) {
-    VIDEOS("Videos"), UPLOADS("Uploads"), SHORTS("Shorts"), CLIPS("Clips"), WATCHED("Watched"), PLAYLISTS("Playlists"), GIFS("GIFs"),
-    PHOTOS("Photos"), SUBSCRIPTIONS("Subscriptions"), ACTIVITY("Activity"), ACHIEVEMENTS("Achievements"), ABOUT("About"),
+enum class ProfileTab(@StringRes val label: Int) {
+    VIDEOS(R.string.profile_videos), UPLOADS(R.string.profile_uploads), SHORTS(R.string.nav_shorts), CLIPS(R.string.profile_clips),
+    WATCHED(R.string.profile_watched), PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
+    SUBSCRIPTIONS(R.string.title_subscriptions), ACTIVITY(R.string.profile_activity), ACHIEVEMENTS(R.string.profile_achievements), ABOUT(R.string.profile_about),
 }
 
 /** The tabs of this profile: what its own page links to ([Channel.sections]); just Videos until the page is here. */

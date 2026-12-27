@@ -1,6 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
 import androidx.annotation.OptIn
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -111,6 +112,7 @@ import androidx.paging.LoadState as PagingLoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.ErrorBox
@@ -127,6 +129,8 @@ import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.UploaderRef
+import red.elevated.phmobile.ui.components.LeftToRight
+import red.elevated.phmobile.ui.components.viewsText
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import androidx.compose.foundation.layout.systemGestures
@@ -135,6 +139,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.outlined.Comment
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 
 // ---------------------------------------------------------------- shared bits
 
@@ -163,7 +169,7 @@ private fun SearchAndSort(
     hint: String,
     query: String,
     onQuery: (String) -> Unit,
-    sorts: List<String>,
+    @StringRes sorts: List<Int>,
     selected: Int,
     onSort: (Int) -> Unit,
 ) {
@@ -174,7 +180,7 @@ private fun SearchAndSort(
             value = text, onValueChange = { text = it }, singleLine = true,
             placeholder = { Text(hint) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
-            trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = ""; onQuery("") }) { Icon(Icons.Default.Close, "Clear") } },
+            trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = ""; onQuery("") }) { Icon(Icons.Default.Close, stringResource(R.string.common_clear)) } },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onQuery(text.trim()); focus.clearFocus() }),
             shape = CircleShape,
@@ -183,7 +189,7 @@ private fun SearchAndSort(
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             sorts.forEachIndexed { i, label ->
                 FilterChip(
-                    selected = selected == i, onClick = { onSort(i) }, label = { Text(label) }, border = null,
+                    selected = selected == i, onClick = { onSort(i) }, label = { Text(stringResource(label)) }, border = null,
                     colors = red.elevated.phmobile.ui.theme.tabChipColors(),
                 )
             }
@@ -210,12 +216,12 @@ private val FillIfClose = object : ContentScale {
 }
 
 /** Error / loading / empty rows shared by the paged grids. */
-internal fun <T : Any> LazyGridScope.pagingStates(items: LazyPagingItems<T>, empty: String) {
+internal fun <T : Any> LazyGridScope.pagingStates(items: LazyPagingItems<T>, @StringRes empty: Int) {
     (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
         item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
     }
     if (items.loadState.refresh is PagingLoadState.NotLoading && items.loadState.append.endOfPaginationReached && items.itemCount == 0) {
-        item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(empty) }
+        item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(stringResource(empty)) }
     }
     if (items.loadState.append is PagingLoadState.Loading || items.loadState.refresh is PagingLoadState.Loading) {
         item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
@@ -260,7 +266,7 @@ private fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
 
 // ---------------------------------------------------------------- GIFs
 
-private val GIF_SORTS = listOf(GifSort.NEWEST to "Newest", GifSort.MOST_VIEWED to "Most viewed", GifSort.TOP_RATED to "Top rated")
+private val GIF_SORTS = listOf(GifSort.NEWEST to R.string.sort_newest, GifSort.MOST_VIEWED to R.string.sort_most_viewed, GifSort.TOP_RATED to R.string.sort_top_rated)
 
 /** Explore → GIFs: search box, sort chips, grid. With [initialQuery] it is a search result page (tags). */
 @Composable
@@ -274,13 +280,13 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             // The site's GIF search has no sort, and neither have the trans GIFs; the chips apply to the other directories.
             val sorted = query.isBlank() && LocalContext.current.container.api.segment != red.elevated.phmobile.extractor.model.Segment.TRANS
-            SearchAndSort("Search GIFs", query, { query = it }, if (sorted) GIF_SORTS.map { it.second } else emptyList(), sort) { sort = it }
+            SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, if (sorted) GIF_SORTS.map { it.second } else emptyList(), sort) { sort = it }
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
             GifTile(g) { onGif(g) }
         }
-        pagingStates(items, "No GIFs found.")
+        pagingStates(items, R.string.gifs_empty)
     }
 }
 
@@ -289,7 +295,7 @@ internal fun GifTile(g: GifSummary, onClick: () -> Unit) {
     Column(Modifier.clickable(onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(ThumbShape).background(Color(0xFF111111))) {
             AsyncImage(g.posterUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            Text("GIF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White,
+            Text(stringResource(R.string.title_gif), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).background(Color(0xCC000000), ThumbShape).padding(horizontal = 5.dp, vertical = 1.dp))
         }
         if (g.title.isNotBlank()) Text(g.title, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -326,13 +332,13 @@ fun GifScreen(
                         ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
-                    val stats = listOfNotNull(g.views?.let { "${formatCount(it)} views" }, g.ratingPercent?.let { "$it% liked" }, g.addedText).joinToString(" · ")
+                    val stats = listOfNotNull(g.views?.let { viewsText(it) }, g.ratingPercent?.let { stringResource(R.string.common_liked, it) }, g.addedText).joinToString(" · ")
                     if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                         ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
-                        ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (g.isFavourite) "Favorite" else "Add to favorites", g.isFavourite) { vm.toggleFavourite() }
+                        ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (g.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), g.isFavourite) { vm.toggleFavourite() }
                     }
                     g.sourceVideo?.let { src ->
                         val vkey = red.elevated.phmobile.extractor.parser.viewKeyOf(src.path)
@@ -342,7 +348,7 @@ fun GifScreen(
                         ) {
                             Icon(Icons.Default.SmartDisplay, null, tint = Accent)
                             Column(Modifier.padding(start = 10.dp)) {
-                                Text("From the video" + (g.sourceTimestamp?.let { " at $it" } ?: ""), style = MaterialTheme.typography.labelMedium,
+                                Text(g.sourceTimestamp?.let { stringResource(R.string.gifs_from_video_at, it) } ?: stringResource(R.string.gifs_from_video), style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(src.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             }
@@ -350,7 +356,7 @@ fun GifScreen(
                     }
                     UploaderLine(g.creator, onUploader)
                     TagChips(g.tags.map { it.name to it.path }, onSearch)
-                    if (g.related.isNotEmpty()) Text("Related GIFs", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                    if (g.related.isNotEmpty()) Text(stringResource(R.string.gifs_related), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 16.dp, top = 8.dp))
                 }
             }
@@ -361,7 +367,8 @@ fun GifScreen(
 
 // ---------------------------------------------------------------- Photos
 
-private val ALBUM_SORTS = listOf(AlbumSort.FEATURED to "Featured", AlbumSort.MOST_RECENT to "Newest", AlbumSort.MOST_VIEWED to "Most viewed", AlbumSort.TOP_RATED to "Top rated")
+private val ALBUM_SORTS = listOf(AlbumSort.FEATURED to R.string.sort_featured, AlbumSort.MOST_RECENT to R.string.sort_newest,
+    AlbumSort.MOST_VIEWED to R.string.sort_most_viewed, AlbumSort.TOP_RATED to R.string.sort_top_rated)
 
 @Composable
 fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
@@ -372,13 +379,13 @@ fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            SearchAndSort("Search photos", query, { query = it }, ALBUM_SORTS.map { it.second }, sort) { sort = it }
+            SearchAndSort(stringResource(R.string.photos_search), query, { query = it }, ALBUM_SORTS.map { it.second }, sort) { sort = it }
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val a = items[i] ?: return@items
             AlbumTile(a) { onAlbum(a) }
         }
-        pagingStates(items, "No albums found.")
+        pagingStates(items, R.string.photos_no_albums)
     }
 }
 
@@ -396,12 +403,12 @@ internal fun AlbumTile(a: AlbumSummary, onClick: () -> Unit) {
             }
         }
         Text(a.title, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        a.ratingPercent?.let { Text("$it% liked", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        a.ratingPercent?.let { Text(stringResource(R.string.common_liked, it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
 /** What a multi-selection in a photo grid can do. */
-enum class PhotoBulk(val label: String) { ADD_FAVOURITES("Add to favorites"), REMOVE_FAVOURITES("Remove from favorites") }
+enum class PhotoBulk(@StringRes val label: Int) { ADD_FAVOURITES(R.string.photos_favorite_add), REMOVE_FAVOURITES(R.string.photos_favorite_remove) }
 
 /**
  * Photo grid like a phone's gallery: [Settings.photoColumns] per row (1 = a list where each photo keeps its own
@@ -411,7 +418,7 @@ enum class PhotoBulk(val label: String) { ADD_FAVOURITES("Add to favorites"), RE
 @Composable
 internal fun PhotoGrid(
     items: LazyPagingItems<PhotoSummary>,
-    empty: String,
+    @StringRes empty: Int,
     onPhoto: (PhotoSummary) -> Unit,
     bulk: PhotoBulk,
     header: (@Composable () -> Unit)? = null,
@@ -434,12 +441,12 @@ internal fun PhotoGrid(
                     Modifier.fillMaxWidth().padding(4.dp).clip(ThumbShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Default.Close, "Clear selection") }
-                    Text("${selected.size} selected", modifier = Modifier.weight(1f))
+                    IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Default.Close, stringResource(R.string.photos_select_clear)) }
+                    Text(pluralStringResource(R.plurals.photos_selected, selected.size, selected.size), modifier = Modifier.weight(1f))
                     androidx.compose.material3.TextButton(enabled = !busy, onClick = {
                         vm.apply(bulk, selected.toList())
                         selected = emptySet()
-                    }) { Text(bulk.label) }
+                    }) { Text(stringResource(bulk.label)) }
                 } else PhotoColumnsPicker(columns) { n -> vm.setColumns(n) }
                 if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
             }
@@ -466,7 +473,7 @@ internal fun PhotoGrid(
                     Modifier.align(Alignment.TopEnd).padding(6.dp).size(22.dp).clip(CircleShape)
                         .background(if (isSel) Accent else Color(0x88000000)),
                     contentAlignment = Alignment.Center,
-                ) { if (isSel) Icon(Icons.Default.Check, "Selected", Modifier.size(16.dp), tint = Color.Black) }
+                ) { if (isSel) Icon(Icons.Default.Check, stringResource(R.string.photos_selected_mark), Modifier.size(16.dp), tint = Color.Black) }
             }
         }
         pagingStates(items, empty)
@@ -477,10 +484,10 @@ internal fun PhotoGrid(
 @Composable
 private fun PhotoColumnsPicker(columns: Int, onPick: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        Text("Long-press to select", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.photos_select_hint), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         listOf(1 to Icons.Default.ViewAgenda, 2 to Icons.Default.GridView, 3 to Icons.Default.Apps, 4 to Icons.Default.ViewComfy).forEach { (n, icon) ->
             IconButton(onClick = { onPick(n) }) {
-                Icon(icon, if (n == 1) "One per row (list)" else "$n per row", tint = if (n == columns) Accent else MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(icon, if (n == 1) stringResource(R.string.photos_columns_list) else pluralStringResource(R.plurals.photos_columns, n, n), tint = if (n == columns) Accent else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -491,11 +498,11 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
     val vm: AlbumViewModel = viewModel(key = "album:$id")
     val items = vm.photos(id).collectAsLazyPagingItems()
     val header by vm.header.collectAsState()
-    PhotoGrid(items, "This album has no photos.", onPhoto, PhotoBulk.ADD_FAVOURITES, header = header.data?.let { a ->
+    PhotoGrid(items, R.string.photos_album_empty, onPhoto, PhotoBulk.ADD_FAVOURITES, header = header.data?.let { a ->
         {
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp))
-                val stats = listOfNotNull(a.views?.let { "${formatCount(it)} views" }, a.ratingPercent?.let { "$it% liked" }).joinToString(" · ")
+                val stats = listOfNotNull(a.views?.let { viewsText(it) }, a.ratingPercent?.let { stringResource(R.string.common_liked, it) }).joinToString(" · ")
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp))
                 UploaderLine(a.owner, onUploader)
@@ -508,7 +515,7 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
 @Composable
 fun FavouritePhotosScreen(username: String, onPhoto: (PhotoSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "favphotos:$username")
-    PhotoGrid(vm.favouritePhotos(username).collectAsLazyPagingItems(), "No favorite photos yet.", onPhoto, PhotoBulk.REMOVE_FAVOURITES)
+    PhotoGrid(vm.favouritePhotos(username).collectAsLazyPagingItems(), R.string.photos_favorites_empty, onPhoto, PhotoBulk.REMOVE_FAVOURITES)
 }
 
 /** One photo: pinch or double-tap to zoom; the arrows step to the album's previous / next photo. */
@@ -541,12 +548,12 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
             if (p != null && scale == 1f) {
                 p.previousId?.let { prev ->
                     IconButton(onClick = { current = prev }, modifier = Modifier.align(Alignment.CenterStart).padding(4.dp).background(Color(0x88000000), CircleShape)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, "Previous photo", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.photos_previous), tint = Color.White)
                     }
                 }
                 p.nextId?.let { next ->
                     IconButton(onClick = { current = next }, modifier = Modifier.align(Alignment.CenterEnd).padding(4.dp).background(Color(0x88000000), CircleShape)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, "Next photo", tint = Color.White)
+                        Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.photos_next), tint = Color.White)
                     }
                 }
             }
@@ -554,16 +561,16 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
         p?.let {
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 it.albumTitle?.let { t ->
-                    Text("Album: $t", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+                    Text(stringResource(R.string.photos_album, t), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable(enabled = it.albumId != null) { it.albumId?.let { a -> onAlbum(a, t) } }.padding(horizontal = 16.dp))
                 }
-                val stats = listOfNotNull(it.views?.let { v -> "${formatCount(v)} views" }, it.ratingPercent?.let { r -> "$r% liked" }, it.addedText).joinToString(" · ")
+                val stats = listOfNotNull(it.views?.let { v -> viewsText(v) }, it.ratingPercent?.let { r -> stringResource(R.string.common_liked, r) }, it.addedText).joinToString(" · ")
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                     ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
-                    ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, if (it.isFavourite) "Favorite" else "Add to favorites", it.isFavourite) { vm.toggleFavourite() }
+                    ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (it.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), it.isFavourite) { vm.toggleFavourite() }
                 }
                 UploaderLine(it.owner, onUploader)
             }
@@ -608,7 +615,7 @@ fun ShortsScreen(
         when {
             state.items.isEmpty() && state.error != null -> ErrorBox(state.error!!, Modifier.align(Alignment.Center)) { vm.loadMore() }
             state.items.isEmpty() && (state.loading || !state.end) -> LoadingBox(Modifier.align(Alignment.Center))
-            state.items.isEmpty() -> EmptyBox(if (state.tag != null) "No Shorts tagged \"${state.tag!!.name}\"." else "No Shorts here.", Modifier.align(Alignment.Center))
+            state.items.isEmpty() -> EmptyBox(state.tag?.let { stringResource(R.string.shorts_empty_tag, it.name) } ?: stringResource(R.string.shorts_empty), Modifier.align(Alignment.Center))
             else -> {
                 val pager = rememberPagerState { state.items.size }
                 LaunchedEffect(state.tag) { pager.scrollToPage(0) }
@@ -655,7 +662,7 @@ fun ShortsScreen(
                             if (pager.settledPage == page) {
                                 ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = FillIfClose,
                                     shutter = {}) // the poster stays until the first frame, instead of a black page
-                                if (paused) Icon(Icons.Default.PlayArrow, "Paused", Modifier.align(Alignment.Center).size(72.dp), tint = Color(0xCCFFFFFF))
+                                if (paused) Icon(Icons.Default.PlayArrow, stringResource(R.string.shorts_paused), Modifier.align(Alignment.Center).size(72.dp), tint = Color(0xCCFFFFFF))
                             }
                             ShortOverlay(s,
                                 onLike = { vm.rate(s, true) }, onDislike = { vm.rate(s, false) }, onFavourite = { vm.toggleFavourite(s) },
@@ -696,9 +703,9 @@ fun ShortsScreen(
             LaunchedEffect(Unit) { requester.requestFocus() }
             OutlinedTextField(
                 value = text, onValueChange = { text = it }, singleLine = true,
-                placeholder = { Text("Tag or category, e.g. blonde") },
+                placeholder = { Text(stringResource(R.string.shorts_search)) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
-                trailingIcon = { IconButton(onClick = { searching = false }) { Icon(Icons.Default.Close, "Close search") } },
+                trailingIcon = { IconButton(onClick = { searching = false }) { Icon(Icons.Default.Close, stringResource(R.string.shorts_search_close)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { vm.search(text); searching = false; focus.clearFocus() }),
                 shape = CircleShape,
@@ -713,14 +720,14 @@ fun ShortsScreen(
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val t = state.tag
                 if (t != null) AssistChip(onClick = { vm.showTag(null) }, label = { Text(t.name) },
-                    trailingIcon = { Icon(Icons.Default.Close, "Back to all Shorts", Modifier.size(16.dp)) },
+                    trailingIcon = { Icon(Icons.Default.Close, stringResource(R.string.shorts_all), Modifier.size(16.dp)) },
                     colors = AssistChipDefaults.assistChipColors(containerColor = Color(0x99303030), labelColor = Color.White, trailingIconContentColor = Color.White),
                     border = null)
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { muted = muted != true }) {
-                    Icon(if (muted == true) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, if (muted == true) "Unmute" else "Mute", tint = Color.White)
+                    Icon(if (muted == true) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, stringResource(if (muted == true) R.string.common_unmute else R.string.common_mute), tint = Color.White)
                 }
-                IconButton(onClick = { searching = true }) { Icon(Icons.Default.Tag, "Find Shorts by tag", tint = Color.White) }
+                IconButton(onClick = { searching = true }) { Icon(Icons.Default.Tag, stringResource(R.string.shorts_find_tag), tint = Color.White) }
             }
         }
     }
@@ -745,7 +752,7 @@ private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (Stri
     Box(Modifier.fillMaxWidth().then(
         if (raise) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemGestures.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)) else Modifier,
     ).padding(horizontal = 8.dp)) {
-        red.elevated.phmobile.video.ThinSeekBar(
+        LeftToRight { red.elevated.phmobile.video.ThinSeekBar(
             progress = scrub ?: if (dur > 0) pos.toFloat() / dur else 0f,
             // A small dot always marks the position, like YouTube Shorts.
             showThumb = true,
@@ -755,7 +762,7 @@ private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (Stri
             },
             onScrubEnd = { scrub?.let { f -> if (dur > 0) player.seekTo((f * dur).toLong()) }; scrub = null; onScrubLabel(null) },
             modifier = Modifier.padding(bottom = 10.dp),
-        )
+        ) }
     }
 }
 
@@ -781,12 +788,12 @@ private fun ShortOverlay(
     // YouTube Shorts layout: plain icons with their labels down the right, the uploader and title bottom-left.
     val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
     val buttons: @Composable () -> Unit = {
-        ShortButton(if (s.userVote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((s.likes ?: 0).toLong()), s.userVote == 1, "Like", onLike)
-        ShortButton(if (s.userVote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((s.dislikes ?: 0).toLong()), s.userVote == 0, "Dislike", onDislike)
-        if (onComments != null) ShortButton(Icons.AutoMirrored.Outlined.Comment, formatCount((s.commentCount ?: 0).toLong()), false, "Comments", onComments)
-        ShortButton(if (s.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "Favorite", s.isFavourite, "Favorite", onFavourite)
-        ShortButton(Icons.Filled.Share, "Share", false, "Share", onShare)
-        ShortButton(Icons.Default.SmartDisplay, "Full video", false, "Open as a video", onFull)
+        ShortButton(if (s.userVote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((s.likes ?: 0).toLong()), s.userVote == 1, stringResource(R.string.common_like), onLike)
+        ShortButton(if (s.userVote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((s.dislikes ?: 0).toLong()), s.userVote == 0, stringResource(R.string.common_dislike), onDislike)
+        if (onComments != null) ShortButton(Icons.AutoMirrored.Outlined.Comment, formatCount((s.commentCount ?: 0).toLong()), false, stringResource(R.string.common_comments), onComments)
+        ShortButton(if (s.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(R.string.shorts_favorite), s.isFavourite, stringResource(R.string.shorts_favorite), onFavourite)
+        ShortButton(Icons.Filled.Share, stringResource(R.string.common_share), false, stringResource(R.string.common_share), onShare)
+        ShortButton(Icons.Default.SmartDisplay, stringResource(R.string.common_full_video), false, stringResource(R.string.shorts_open_video), onFull)
         // The uploader's picture as a small rounded square, like YouTube's sound / remix tile.
         s.uploaderName?.let { n ->
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Color.White, RoundedCornerShape(8.dp)).clickable(onClick = onUploader)) {
@@ -804,7 +811,7 @@ private fun ShortOverlay(
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 6.dp))
                     // YouTube's Subscribe pill beside the name (white = not subscribed).
                     if (s.uploaderId != null) Text(
-                        if (s.isSubscribed) "Subscribed" else "Subscribe",
+                        stringResource(if (s.isSubscribed) R.string.common_subscribed else R.string.common_subscribe),
                         color = if (s.isSubscribed) Color.White else Color.Black,
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(start = 4.dp).clip(CircleShape)
