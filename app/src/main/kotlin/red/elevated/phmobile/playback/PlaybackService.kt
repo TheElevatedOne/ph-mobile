@@ -2,12 +2,14 @@ package red.elevated.phmobile.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.content.res.Resources
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import red.elevated.phmobile.MainActivity
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.AppLanguages
 
 /**
  * Background playback: exposes the app-wide player as a media session, so playback continues with the
@@ -17,6 +19,9 @@ import red.elevated.phmobile.container
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+
+    /** The media notification's own texts (Media3) follow the app's language. */
+    override fun getResources(): Resources = AppLanguages.resources(baseContext, super.getResources())
 
     override fun onCreate() {
         super.onCreate()

@@ -9,6 +9,8 @@ import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import red.elevated.phmobile.data.AccountStore
+import red.elevated.phmobile.data.AppLanguage
+import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.KeystoreCipher
 import red.elevated.phmobile.data.LocalLibrary
 import red.elevated.phmobile.data.SettingsRepository
@@ -281,5 +283,7 @@ class AppContainer(private val context: Context) {
         File(context.filesDir, "playlist-marks").deleteRecursively()
         File(context.filesDir, "playlist-marks.json").delete()
         _loginReason.value = LoginReason.FIRST_LOGIN
+        // Last, because it can make the activity start again.
+        AppLanguages.choose(context, AppLanguage.PHONE)
     }
 }
