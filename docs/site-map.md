@@ -8,6 +8,9 @@ Tooling: `python3 -I tools/har_analyze.py [--summary|--pages|--list|--show=REGEX
 (cookie/token values are always redacted in its output).
 Fixtures: `python3 -I tools/make_fixtures.py extractor/src/test/resources/fixtures captures/*.har`.
 
+Everything in §15 was recorded on the live site on 2026-12-27 and wins over older sections where they differ. Its test
+pages come from `tools/make_samples.py`, which replaces every word, name, number and picture.
+
 Status legend: **✔ seen** in the HAR · **◐ partial** (endpoint seen in page JS config, request not captured)
 · **✘ missing** (needs another capture, see the end of this file).
 
@@ -128,7 +131,7 @@ must be ignored):
 | `page` | 1-based |
 | `o` (channel videos) | `vi` most viewed, `ra` top rated (only these two seen; default = newest) |
 
-Quality ("HD only") filter was **not observed** in the capture.
+`hd=1` on a text search leaves HD videos only (§15).
 
 **Pagination:** `.pagination3 li.page_next a@href` (`li.page_current` = current page); also `<link rel="next" href>` in `<head>`. On the home page `page_next` points to `/video` without a page number, so `<link rel=next>` (`/video?page=2`) is the fallback; page 2+ of home = `/video?page=N`. No next
 → last page. Favourites and liked videos had too few items to show pagination (✘ not observed).
@@ -475,3 +478,68 @@ its header): **R** read, **W** changed and undone again, – only against captur
 | `/albums/…`, `/album/<id>`, `/photo/<id>`, rate, favourite, favourites | `albums`, `album`, `photo`, `ratePhoto`, `setPhotoFavourite`, `favouritePhotos` | Photos | W (rating –) |
 | `/shorties`, `/shorties/get`, `/shorties/tag/…`, rate, favourite | `shorts`, `shortsByTag`, `rateShort`, `setShortFavourite` | Shorts | W |
 | `/front/authenticate`, `/user/logout` | `login`, `logout` | Sign-in | – |
+
+## 15. The site on 2026-12-27
+
+✔ = request and answer seen, or sent by the app's own client and undone. ◐ = read from the page's script and forms, never sent.
+
+### Addresses, languages, signed out
+
+* 15 languages, each with its own host: `www` (en), `de fr it pt es pl nl fil ar ro`, `rt` (ru), `jp` (ja), `cz` (cs), `cn` (zh).
+  Paths are the same everywhere and the login counts on all of them. Titles, categories, dates and labels are translated,
+  so nothing may be read by its words. Numbers are written the same way.
+* Without a login everything public works: lists, search, video pages with their streams, GIFs, photos, Shorts, clips. Video
+  pages come without comments.
+
+### Lists
+
+| What | Request |
+|---|---|
+| Hottest of a country | `GET /video?o=ht`; the country is the cookie `overwriteCCVal=<cc>` (`world` for all), without it where the site sees the visitor (`.hottestInCountry .round-flag-xx`) ✔ |
+| Recommended | `GET /recommended[?o=time]`; `#recommendSwitch[checked]` = personal. Switched off, the page has no list ✔ |
+| Personal on/off | `GET /recommended/toggle_recommendations?hide_recommendations=0\|1` (XHR) ✔ |
+| Not interested | `POST /api/v1/recommended/ajax_video_not_interested` (back: `ajax_video_interest`) with `actionType=2`, `entityType=video`, `entityId`, `token`; the list is `GET /notInterested/manage` (XHR, header `X-Token`) ✔ |
+| Random video | `GET /video/random` redirects to a video ✔ |
+| Lists of their own | `/popularwithwomen`, `/hd`, `/vr`, `/interactive`, `/described-video`, `/language/<slug>` ✔ |
+| HD only | `hd=1` on `/video/search` ✔ |
+| Pornstars | `/pornstars?performerType=&gender=&ethnicity=&hair=&breasttype=&cup=&tattoos=yes\|no&piercings=yes\|no&o=&t=`; `age=` is offered and changes nothing ✔ |
+| Photos | `/albums/<segments>`: `female gay lesbian male misc straight transgender uncategorized`, joined with `-` in any combination ✔ |
+| GIF file | `data-gif` on the GIF's page, beside the MP4 and WebM ✔ |
+
+### Clips
+
+* `GET /clips?p=&o=&page=`, own ones `GET /myclips` ✔. A clip has a view key and a page like a video.
+* The editor on a video page (all with the header `X-Token` of that page) ◐: pictures `GET /clips/timeline?video_id=&start_time=&num_thumbs=`;
+  cut `POST /clips/create` `{video_id, coordinate_x, coordinate_y, width, height, start_time, end_time}` → `clip_id`; `POST
+  /compilations/create {clips:[id]}` → `compilation_id`; `PATCH /compilations/<id>/update` (`title`, `thumbnail_clip_id`,
+  `thumbnail_offset`); `GET /compilations/<id>/complete`, then `?fields=status` until it is above 0. A refusal is a 4xx with
+  `duplicate_compilation {title, url}` or `errors [..]`. At most 180 s; title 10 to 115 characters.
+* Delete: `POST /compilations/delete {id}` ◐.
+
+### Community
+
+| What | Request |
+|---|---|
+| Feed of who one follows | `GET /feeds?section=&page=N`; page N repeats the earlier ones (15 × N entries) ✔ |
+| Feed of everyone | `GET /community?order=recent&member=&section=&content=&page=N`, real pages ✔ |
+| A member's own | `GET /users/<name>/stream` (also `/model/`, `/pornstar/`), cumulative ✔ |
+| Vote, comment, delete | `POST /api/v1/stream/<id>/rate`, the entry's own comment address, `DELETE` its remove address ◐. Votes and comments exist only on achievements and shared videos |
+| Post, share a video | `POST /api/v1/user/<name>/stream_submit` with the fields of the page's form → `PASS`, `BLOCKED`, `BANNED_WORDS` ◐ |
+| Members | `GET /user/search?…`, `/user/discover/popular_verified_members`, `/user/discover/most_viewed_users` ✔ |
+| Messages | list `POST /api/v1/chat/threads?offset=&limit=`, first page in `/chat/index`; one `POST /api/v1/chat/<user>/listings_for_user`, older `…_more/<message>` ✔; `…/send`, `delete`, `video_notification/toggle` ◐ |
+| Requests | `GET /chat/getRequests` ✔, `POST /chat/updateRequests` ◐ |
+| Notifications | `GET /api/v1/stream/notifications_mini?offset=` ✔, `POST /api/v1/stream/notifications_reset` ◐ |
+| Block | `GET /user/block?…` (XHR) ◐ |
+| Contests | `/contest_hub`, `/contest_hub/viewers_choice?date=`, `/contest_hub/hall-of-fame` ✔; voting only on the page |
+
+### Account settings
+
+* `GET /settings` holds everything in `js_settingsData`: a tree of tabs with `{setting, label, type, value, options}`, sessions and
+  blocked members; the token is `v-settings-page[token]` ✔.
+* `POST /api/v1/settings/save {settings:{key:value}, token}` ✔, `/delete_sessions {sessions:[id]}`, `/unblock_users {userIds:[id]}` ◐.
+* Password, e-mail, username, content preference and deactivation want a captcha: the app shows the site's own form.
+
+### Sign-in
+
+* Google (Identity Services button), X (`/sso/xprovider`) and Discord (`/sso/discordprovider`) open a window that hands its
+  result back to the sign-in page. Forgot password: `#passwordForm`, `POST /front/lost_password` with a reCAPTCHA v2 ◐.

@@ -153,7 +153,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                 }
             })
             null -> ({
-                Column(Modifier.padding(bottom = 8.dp)) {
+                Column(Modifier.padding(bottom = if (unfinished.isEmpty()) 0.dp else 8.dp)) {
                     RecommendationChips(personal, newest, onPersonal = { on -> vm.setPersonal(on) { items.refresh() } }, onNewest = { newest = it })
                     if (unfinished.isNotEmpty()) {
                     Text(stringResource(R.string.home_continue), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,

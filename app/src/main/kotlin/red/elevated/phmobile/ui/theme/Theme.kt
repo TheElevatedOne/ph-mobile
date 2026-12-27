@@ -149,16 +149,24 @@ private fun contrast(a: Color, b: Color): Float {
 fun ColorScheme.withAccent(accent: Color, light: Boolean): ColorScheme {
     // Only bright presets are darkened for the light theme; a custom colour is used as picked.
     val base = if (light && accent.luminance() > 0.35f) Color(red = accent.red * 0.8f, green = accent.green * 0.8f, blue = accent.blue * 0.8f) else accent
-    var a = base
-    var t = 0f
-    while (contrast(a, background) < 3f && t < 1f) { t += 0.05f; a = lerp(base, onBackground, t) }
+    val a = readable(base, background, onBackground, 3f)
     // Text and icons on the accent: black on light colours, white on dark ones.
     val on = if (a.luminance() > 0.4f) Color.Black else Color.White
     return copy(
         primary = a, secondary = a, tertiary = a, onPrimaryContainer = a,
         onPrimary = on, onSecondary = on, onTertiary = on,
         primaryContainer = if (light) a.copy(alpha = 0.18f) else a.copy(alpha = 0.16f),
+        // The action of a message ("Undo") stands on the inverse surface.
+        inversePrimary = readable(accent, inverseSurface, inverseOnSurface, 4.5f),
     )
+}
+
+/** [color], moved towards [text] until it can be read on [ground]. */
+private fun readable(color: Color, ground: Color, text: Color, wanted: Float): Color {
+    var a = color
+    var t = 0f
+    while (contrast(a, ground) < wanted && t < 1f) { t += 0.05f; a = lerp(color, text, t) }
+    return a
 }
 
 /** The accent fill a [PhTheme] uses: presets are darkened a little on the light theme, custom colours stay as picked. */
