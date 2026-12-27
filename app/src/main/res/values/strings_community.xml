@@ -19,6 +19,8 @@
     <string name="community_contests">Contests</string>
     <string name="community_write">Write a post</string>
     <string name="community_no_undo">This can\'t be undone.</string>
+    <!-- Tab on the page of a member, model or channel: what they did on the site -->
+    <string name="community_activity">Activity</string>
 
     <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">All activity</string>
@@ -211,12 +213,12 @@
     <string name="members_ages">%1$s to %2$s</string>
     <!-- The upper end of the slider is reached: "25 or older" -->
     <string name="members_ages_open">%1$s or older</string>
-    <!-- Headline above the switches: online now, verified, with a picture … -->
-    <string name="members_only">Only members who are or have</string>
+    <!-- Headline above the last filters: online now, verified, with a picture … -->
+    <string name="members_more">More</string>
     <string name="members_online">Online now</string>
     <string name="members_verified">Verified</string>
-    <string name="members_picture">A picture</string>
-    <string name="members_videos">Videos</string>
-    <string name="members_photos">Photos</string>
-    <string name="members_playlists">Playlists</string>
+    <string name="members_picture">With a picture</string>
+    <string name="members_videos">With videos</string>
+    <string name="members_photos">With photos</string>
+    <string name="members_playlists">With playlists</string>
 </resources>

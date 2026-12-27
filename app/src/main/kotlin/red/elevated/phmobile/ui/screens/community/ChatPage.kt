@@ -164,9 +164,11 @@ internal class ChatViewModel(app: Application) : SiteViewModel(app) {
         _state.update { it.copy(loadingOlder = true, olderError = null) }
         viewModelScope.launch {
             try {
-                val t = offMain { c.api.olderMessages(thread(with)) }
+                val now = thread(with)
+                val t = offMain { c.api.olderMessages(now) }
                 // Nothing older came: that was all, whatever the answer says.
-                _state.update { it.copy(messages = mergeMessages(t.messages, it.messages), hasOlder = t.hasOlder && t.messages.size > it.messages.size, loadingOlder = false) }
+                val came = t.messages.firstOrNull()?.id != now.messages.firstOrNull()?.id
+                _state.update { it.copy(messages = mergeMessages(t.messages, it.messages), hasOlder = t.hasOlder && came, loadingOlder = false) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -210,8 +212,9 @@ internal fun ChatPage(with: Conversation, draft: Draft) {
     val state by vm.state.collectAsState()
     val inbox = rememberInbox()
     val box by inbox.state.collectAsState()
-    val now = box.conversations.firstOrNull { it.key == with.key }?.copy(isRequest = with.isRequest, requestId = with.requestId) ?: with
     val request = with.isRequest && with.key !in box.accepted
+    // As the inbox knows it by now: muted or not, let in or not.
+    val now = (box.conversations.firstOrNull { it.key == with.key } ?: with).copy(isRequest = request, requestId = with.requestId.takeIf { request })
 
     WhileOnScreen(20_000) { vm.refresh(with) }
     // Let in just now: from here on one can answer.

@@ -161,7 +161,7 @@ private fun MemberFilterSheet(filters: MemberFilters, onDone: (MemberFilters) ->
         FilterChoice(stringResource(R.string.members_orientation), MemberOrientation.entries, draft.orientation, { stringResource(it.labelRes) }) { draft = draft.copy(orientation = it) }
         FilterChoice(stringResource(R.string.members_relationship), MemberRelation.entries, draft.relation, { stringResource(it.labelRes) }) { draft = draft.copy(relation = it) }
         Ages(draft.ages) { draft = draft.copy(ages = it) }
-        FilterTitle(stringResource(R.string.members_only))
+        FilterTitle(stringResource(R.string.members_more))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Only(R.string.members_online, draft.online) { draft = draft.copy(online = it) }
             Only(R.string.members_verified, draft.verified) { draft = draft.copy(verified = it) }
