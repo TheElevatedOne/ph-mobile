@@ -90,6 +90,8 @@ open class SiteWebClient(
     /** A page that must not be opened was asked for, by a link or by the page itself. Main thread. */
     protected open fun onRefused(view: WebView, url: Uri) = Unit
     protected open fun onStarted(view: WebView, url: String) = Unit
+    /** The first of the page is on the screen; pictures and scripts may still be loading. */
+    protected open fun onVisible(view: WebView, url: String) = Unit
     protected open fun onLoaded(view: WebView, url: String) = Unit
     /** The page at [url] did not arrive. [code]: the error the server answered with, null when there was no answer. */
     protected open fun onFailed(view: WebView, url: String, code: Int?) = Unit
@@ -127,6 +129,8 @@ open class SiteWebClient(
         dress(view, address)
         onStarted(view, address)
     }
+
+    override fun onPageCommitVisible(view: WebView, url: String?) { onVisible(view, url ?: return) }
 
     override fun onPageFinished(view: WebView, url: String?) {
         val address = url ?: return

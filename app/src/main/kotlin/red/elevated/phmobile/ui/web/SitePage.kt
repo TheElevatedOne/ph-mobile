@@ -3,6 +3,7 @@ package red.elevated.phmobile.ui.web
 import android.content.Context
 import android.net.Uri
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -44,13 +45,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.AppLog
+import red.elevated.phmobile.demo.DemoSiteApi
+import red.elevated.phmobile.demo.DemoSitePage
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.http.SessionCookieJar
 import red.elevated.phmobile.ui.LinkRules
+import red.elevated.phmobile.ui.LinkTarget
 import red.elevated.phmobile.ui.Links
 
 /** The site's own forms that the app shows as they are, because the site guards them with a captcha. */
@@ -62,8 +67,21 @@ enum class SiteForm(@param:StringRes val title: Int, val path: String) {
     DEACTIVATE(R.string.site_form_deactivate, "/settings/deactivate_account"),
 }
 
-/** What a [SitePage] shows. Main thread only. */
-private class SitePageState(private val container: AppContainer, private val context: Context, private val scope: CoroutineScope, private val address: String) {
+/**
+ * The address of the page of the site that [path] means, a path or a whole address; null when it is anything but one of
+ * the site's own pages. [origin]: the site's address, for its other languages.
+ */
+internal fun siteAddress(path: String, origin: String = WebGuard.ORIGIN): String? =
+    origin.toHttpUrlOrNull()?.resolve(path.trim())?.takeIf { WebGuard.isSite(it.host) }?.newBuilder()?.scheme("https")?.build()?.toString()
+
+/** What a [SitePage] shows. [form]: one of the site's settings, else any other page. Main thread only. */
+private class SitePageState(
+    private val container: AppContainer,
+    private val context: Context,
+    private val scope: CoroutineScope,
+    private val address: String,
+    private val form: SiteForm?,
+) {
     sealed interface Step {
         data object Loading : Step
         data object Shown : Step
@@ -90,27 +108,46 @@ private class SitePageState(private val container: AppContainer, private val con
     private var open = false
     private var job: Job? = null
 
+    /** Demo mode never asks the site: a page of its own stands in for it. */
+    private val demo = container.api is DemoSiteApi
+
     private val rules = WebGuard({ container.filters.engine.value })
     // The app has the title and the way back. On wide screens the site puts its whole settings list beside the form.
-    private val client = object : SiteWebClient(container, rules, "$SITE_CHROME, .subpage-header, .desktop-column-1, .desktop-column-2") {
+    private val client = object : SiteWebClient(container, rules, if (form != null) "$SITE_CHROME, .subpage-header, .desktop-column-1, .desktop-column-2" else SITE_CHROME) {
+        /** A video, a profile and so on: the app has a screen for it. */
+        override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+            val url = request.url.toString()
+            if (form == null && request.isForMainFrame && request.hasGesture() && LinkRules.target(url, container.filters.engine.value) is LinkTarget.Screen) return Links.open(context, url)
+            return super.shouldOverrideUrlLoading(view, request)
+        }
+
         override fun onStarted(view: WebView, url: String) {
             failed = false
             job?.cancel()
             _step.value = Step.Loading
         }
 
+        /** A page with many pictures can be read long before the last one is there. */
+        override fun onVisible(view: WebView, url: String) {
+            if (form == null && !failed && !over(url)) _step.value = Step.Shown
+        }
+
         override fun onLoaded(view: WebView, url: String) {
             if (failed) return
             keepCookies()
-            val path = Uri.parse(url).path.orEmpty()
-            signedOut = path.startsWith("/login")
-            if (signedOut || path.isEmpty() || path == "/") { _step.value = Step.Done; return }
+            if (over(url)) { _step.value = Step.Done; return }
             job?.cancel()
             job = scope.launch {
                 // The form is put together by a script after the page has loaded.
                 for (i in 1..FORM_TRIES) { if (view.run(FORM_THERE_JS) == "true") break; delay(250) }
                 _step.value = Step.Shown
             }
+        }
+
+        private fun over(url: String): Boolean {
+            val path = Uri.parse(url).path.orEmpty()
+            signedOut = path.startsWith("/login")
+            return signedOut || path.isEmpty() || path == "/"
         }
 
         override fun onFailed(view: WebView, url: String, code: Int?) {
@@ -137,18 +174,22 @@ private class SitePageState(private val container: AppContainer, private val con
             _step.value = Step.NoWebView
             return
         }
-        WebCookies.begin(context, container.accounts.cookieJar.all())
+        WebCookies.begin(context, if (demo) emptyList() else container.accounts.cookieJar.all())
         open = true
         cookies = WebCookies.read()
         v.webChromeClient = WebChromeClient() // the site's "are you sure?" boxes
         _view.value = v
-        v.loadUrl(address)
+        load(v, address)
+    }
+
+    private fun load(v: WebView, url: String) {
+        if (demo) v.loadDataWithBaseURL("https://demo.invalid" + Uri.parse(url).path, DemoSitePage.html(context, form), "text/html", "utf-8", null) else v.loadUrl(url)
     }
 
     fun retry() {
         val v = _view.value ?: return open()
         _step.value = Step.Loading
-        v.loadUrl(v.url?.takeIf(rules::allowsPage) ?: address)
+        load(v, v.url?.takeIf(rules::allowsPage) ?: address)
     }
 
     fun back(): Boolean {
@@ -193,20 +234,42 @@ private class SitePageState(private val container: AppContainer, private val con
 /**
  * One of the site's own forms inside the app, signed in with the active account: the content of a page whose title and
  * back arrow are the app's ([SiteForm.title]). Only the site and its captcha load, without ads, menus and footer. Changed
- * cookies go back to the account, and the WebView forgets everything when this leaves the screen.
+ * cookies go back to the account, and the WebView forgets everything when this leaves the screen. Privacy mode keeps the
+ * account out of everything, so there it only says so.
  *
  * [onDone]: the site is finished with the form; go back. [origin]: the site's address, for its other languages.
  */
 @Composable
-fun SitePage(form: SiteForm, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) {
+fun SitePage(form: SiteForm, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) = SiteFrame(origin + form.path, form, onDone, modifier)
+
+/**
+ * The same for any other page of the site that the app has no screen for, such as voting in a contest. [path]: a path or a
+ * whole address. One that isn't the site's own is opened as a link ([Links.open]) instead.
+ */
+@Composable
+fun SitePage(path: String, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) {
     val context = LocalContext.current
+    val done by rememberUpdatedState(onDone)
+    val address = remember(path, origin) { siteAddress(path, origin) }
+    if (address != null) SiteFrame(address, null, onDone, modifier) else LaunchedEffect(path) { Links.open(context, path); done() }
+}
+
+@Composable
+private fun SiteFrame(address: String, form: SiteForm?, onDone: () -> Unit, modifier: Modifier) {
+    val context = LocalContext.current
+    val c = context.container
+    val done by rememberUpdatedState(onDone)
+    val private by c.privateMode.on.collectAsState()
+    if (private) {
+        LaunchedEffect(Unit) { c.mayChange(); done() }
+        return
+    }
     val scope = rememberCoroutineScope()
-    val page = remember(context, form) { SitePageState(context.container, context, scope, origin + form.path) }
+    val page = remember(context, address) { SitePageState(c, context, scope, address, form) }
     DisposableEffect(page) { page.open(); onDispose { page.close() } }
     val step by page.step.collectAsState()
     val view by page.view.collectAsState()
     val elsewhere by page.elsewhere.collectAsState()
-    val done by rememberUpdatedState(onDone)
     LaunchedEffect(step) { if (step == SitePageState.Step.Done) done() }
     BackHandler(enabled = view?.canGoBack() == true && step != SitePageState.Step.Loading) { if (!page.back()) done() }
 
