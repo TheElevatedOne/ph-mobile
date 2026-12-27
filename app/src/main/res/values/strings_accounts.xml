@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picture or colour of an account, which only exists in the app (ui/components/AccountPicture.kt). -->
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">Picture for %1$s</string>
+    <string name="account_picture_hint">Helps you tell your accounts apart. It stays on this phone: the site and other people never see it.</string>
+    <string name="account_picture_choose">Choose a picture</string>
+    <string name="account_picture_replace">Choose another picture</string>
+    <string name="account_picture_remove">Remove the picture</string>
+    <!-- Heading above a row of colours. The account's initials are drawn on the colour. -->
+    <string name="account_picture_color">Or a colour with initials</string>
+    <!-- Read out by TalkBack for one of the colours. %1$d counts them. -->
+    <string name="account_picture_color_n">Colour %1$d</string>
+    <string name="account_picture_color_own">Own colour</string>
+    <string name="account_picture_color_reset">Back to the first colour</string>
+    <string name="account_picture_done">Done</string>
+    <!-- The screen where the picture is moved and zoomed under a circle. -->
+    <string name="account_picture_crop">Move and zoom</string>
+    <string name="account_picture_crop_hint">Drag the picture, pinch to zoom. The part in the circle is kept.</string>
+    <string name="account_picture_zoom">Zoom</string>
+    <string name="account_picture_use">Use picture</string>
+    <string name="account_picture_cancel">Cancel</string>
+    <string name="account_picture_error">This picture could not be opened.</string>
+</resources>
