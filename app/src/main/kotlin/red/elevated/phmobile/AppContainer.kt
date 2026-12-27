@@ -9,6 +9,8 @@ import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import red.elevated.phmobile.data.AccountStore
+import red.elevated.phmobile.data.accountPictures
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.data.AppLanguage
 import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.KeystoreCipher
@@ -302,6 +304,15 @@ class AppContainer(private val context: Context) {
         return ok
     }
 
+    /** Takes an account out of the app, with everything that is only its own. */
+    fun removeAccount(username: String) {
+        accounts.remove(username)
+        appScope.launch(Dispatchers.IO) {
+            context.accountPictures.remove(username)
+            red.elevated.phmobile.data.NewVideos.forget(context, username)
+        }
+    }
+
     fun clearWebViewCookies() {
         runCatching { CookieManager.getInstance().removeAllCookies(null) }
     }
@@ -327,6 +338,11 @@ class AppContainer(private val context: Context) {
         frames.clear()
         directory.clear()
         savedPages.clear()
+        context.accountPictures.wipe()
+        context.hideRules.wipe()
+        notInterested.value = emptySet()
+        red.elevated.phmobile.data.NewVideos.set(context, red.elevated.phmobile.data.NewVideosConfig())
+        File(context.filesDir, "new-videos").deleteRecursively()
         File(context.filesDir, "playlist-marks").deleteRecursively()
         File(context.filesDir, "playlist-marks.json").delete()
         _loginReason.value = LoginReason.FIRST_LOGIN

@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +60,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.ui.components.AccountPicture
+import red.elevated.phmobile.ui.components.AccountPictureSheet
 import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.FilterListRepository
 import red.elevated.phmobile.data.PreviewMode
@@ -95,12 +98,14 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
         if (page == SettingsPage.NOTIFICATIONS) NotificationsPage(settings)
         if (page == SettingsPage.STREAMING) StreamingPage(settings)
         if (page == SettingsPage.ACCOUNTS) {
+            var picture by rememberSaveable { mutableStateOf<String?>(null) }
+            picture?.let { AccountPictureSheet(it, onDismiss = { picture = null }) }
             accounts.forEach { acc ->
                 Row(
                     Modifier.fillMaxWidth().clickable(enabled = acc.username != active) { c.switchAccount(acc.username) }.padding(vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Default.AccountCircle, null)
+                    AccountPicture(acc.username, 40.dp, Modifier.clickable(onClickLabel = stringResource(R.string.account_picture_title, acc.username)) { picture = acc.username })
                     Column(Modifier.weight(1f).padding(start = 12.dp)) {
                         Text(acc.username)
                         Text(
@@ -114,7 +119,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                     }
                     if (acc.username == active) Icon(Icons.Default.Check, stringResource(R.string.settings_accounts_active), tint = MaterialTheme.colorScheme.primary)
                     if (acc.hasPassword) TextButton(onClick = { c.accounts.forgetPassword(acc.username) }) { Text(stringResource(R.string.settings_accounts_forget_password)) }
-                    if (acc.username != active) TextButton(onClick = { c.accounts.remove(acc.username) }) { Text(stringResource(R.string.common_remove)) }
+                    if (acc.username != active) TextButton(onClick = { c.removeAccount(acc.username) }) { Text(stringResource(R.string.common_remove)) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
