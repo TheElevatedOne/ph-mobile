@@ -80,11 +80,13 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
             // Paused or cancelled from the notification while a request was in flight: not a failure.
             val now = repo.readMeta(id)
             if (now == null || now.status == DownloadMeta.Status.PAUSED) return Result.success()
-            if (e is IOException && e !is ExpiredLink && runAttemptCount < 2) {
-                repo.writeMeta(meta.copy(status = DownloadMeta.Status.QUEUED, error = e.message))
+            // When the signed link stopped working, trying the same one again can't help; "Retry" in the app gets a new one.
+            val expired = (e as? ProblemException)?.problem == Problem.DOWNLOAD_LINK_EXPIRED
+            if (e is IOException && !expired && runAttemptCount < 2) {
+                repo.writeMeta(meta.copy(status = DownloadMeta.Status.QUEUED, error = errorCode(e).take(200)))
                 Result.retry()
             } else {
-                val failed = meta.copy(status = DownloadMeta.Status.FAILED, error = e.message?.take(200)).also(repo::writeMeta)
+                val failed = meta.copy(status = DownloadMeta.Status.FAILED, error = errorCode(e).take(200)).also(repo::writeMeta)
                 DownloadNotifications.failed(applicationContext, failed, failed.error)
                 Result.failure()
             }
@@ -97,8 +99,6 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
     }
 
-    /** The signed link stopped working: retrying the same URL can't help; "Retry" in the app fetches a new one. */
-    private class ExpiredLink(code: Int) : IOException("The download link expired (HTTP $code). Open the video and download it again.")
 
     private suspend fun loadThumb(meta: DownloadMeta): android.graphics.Bitmap? {
         if (applicationContext.container.lock.enabled) return null
@@ -111,7 +111,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
     }
 
     private suspend fun download(meta: DownloadMeta, target: File) = withContext(Dispatchers.IO) {
-        val url = meta.streamUrl ?: throw IOException("No stream URL (the signed link may have expired)")
+        val url = meta.streamUrl ?: throw ProblemException(Problem.DOWNLOAD_NO_LINK)
         if (url.startsWith("asset:///")) {
             // Demo mode (debug builds only): bundled sample videos, copied slowly so progress / pause can be tried.
             applicationContext.assets.open(url.removePrefix("asset:///")).use { i ->
@@ -133,9 +133,9 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val have = if (target.exists()) target.length() else 0L
         val req = Request.Builder().url(url).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
         client.newCall(req).execute().use { r ->
-            if (r.code == 416 && have > 0) { target.delete(); throw IOException("Could not resume; starting again") }
-            if (r.code == 403 || r.code == 410) throw ExpiredLink(r.code)
-            if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
+            if (r.code == 416 && have > 0) { target.delete(); throw ProblemException(Problem.DOWNLOAD_RESUME) }
+            if (r.code == 403 || r.code == 410) throw ProblemException(Problem.DOWNLOAD_LINK_EXPIRED, r.code.toString())
+            if (!r.isSuccessful) throw ProblemException(Problem.HTTP, r.code.toString())
             val resumed = r.code == 206 && have > 0
             val start = if (resumed) have else 0L
             val total = r.body.contentLength().takeIf { it > 0 }?.let { it + start }
@@ -159,7 +159,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     }
                 }
             }
-            if (total != null && done < total) throw IOException("Connection closed early")
+            if (total != null && done < total) throw ProblemException(Problem.DOWNLOAD_CUT_OFF)
         }
     }
 
@@ -211,12 +211,12 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val tree = meta.destinationTree
         if (tree != null) {
             val dir = DocumentFile.fromTreeUri(applicationContext, Uri.parse(tree))
-                ?: throw IOException("The download folder is no longer accessible")
+                ?: throw ProblemException(Problem.DOWNLOAD_FOLDER)
             dir.findFile(name)?.delete()
             val doc = dir.createFile("video/mp4", name.removeSuffix(".mp4"))
-                ?: throw IOException("Could not create the file in the download folder")
+                ?: throw ProblemException(Problem.DOWNLOAD_CREATE)
             applicationContext.contentResolver.openOutputStream(doc.uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-                ?: throw IOException("Could not write to the download folder")
+                ?: throw ProblemException(Problem.DOWNLOAD_WRITE)
             doc.uri.toString()
         } else {
             val target = File(repo.appDir, name)

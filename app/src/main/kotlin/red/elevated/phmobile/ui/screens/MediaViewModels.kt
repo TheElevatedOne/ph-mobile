@@ -1,11 +1,13 @@
 package red.elevated.phmobile.ui.screens
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import red.elevated.phmobile.R
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.data.sitePager
-import red.elevated.phmobile.ui.components.errorMessage
 import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
@@ -69,15 +71,15 @@ abstract class MediaDetailViewModel<T>(app: Application) : SiteViewModel(app) {
         }
     }
 
-    protected fun act(okMessage: String?, block: suspend (T) -> T?) {
+    protected fun act(@StringRes okMessage: Int?, block: suspend (T) -> T?) {
         val current = _state.value.data ?: return
         c.userAction {
             runCatching { withContext(Dispatchers.IO) { block(current) } }
                 .onSuccess { updated ->
                     if (updated != null) _state.value = LoadState(updated)
-                    okMessage?.let(c.playback::message)
+                    okMessage?.let { c.playback.message(context.getString(it)) }
                 }
-                .onFailure { c.report(it); c.playback.message(errorMessage(it)) }
+                .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
         }
     }
 
@@ -87,7 +89,7 @@ abstract class MediaDetailViewModel<T>(app: Application) : SiteViewModel(app) {
 class GifViewModel(app: Application) : MediaDetailViewModel<GifDetail>(app) {
     override suspend fun fetch(id: Long) = c.api.gif(id)
 
-    fun rate(like: Boolean) = act(if (like) "Liked" else "Disliked") { g ->
+    fun rate(like: Boolean) = act(if (like) R.string.common_liked_done else R.string.common_disliked_done) { g ->
         val r = c.api.rateGif(g, like)
         voted(like)
         g.copy(likes = r.likes ?: g.likes, dislikes = r.dislikes ?: g.dislikes)
@@ -95,7 +97,7 @@ class GifViewModel(app: Application) : MediaDetailViewModel<GifDetail>(app) {
 
     fun toggleFavourite() = act(null) { g ->
         val now = c.api.setGifFavourite(g, !g.isFavourite)
-        c.playback.message(if (now) "Added to favorite GIFs" else "Removed from favorite GIFs")
+        c.playback.message(context.getString(if (now) R.string.gifs_favorite_added else R.string.gifs_favorite_removed))
         g.copy(isFavourite = now)
     }
 }
@@ -103,7 +105,7 @@ class GifViewModel(app: Application) : MediaDetailViewModel<GifDetail>(app) {
 class PhotoViewModel(app: Application) : MediaDetailViewModel<PhotoDetail>(app) {
     override suspend fun fetch(id: Long) = c.api.photo(id)
 
-    fun rate(like: Boolean) = act(if (like) "Liked" else "Disliked") { p ->
+    fun rate(like: Boolean) = act(if (like) R.string.common_liked_done else R.string.common_disliked_done) { p ->
         val r = c.api.ratePhoto(p, like)
         voted(like)
         p.copy(likes = r.likes ?: p.likes, dislikes = r.dislikes ?: p.dislikes)
@@ -111,7 +113,7 @@ class PhotoViewModel(app: Application) : MediaDetailViewModel<PhotoDetail>(app) 
 
     fun toggleFavourite() = act(null) { p ->
         val now = c.api.setPhotoFavourite(p, !p.isFavourite)
-        c.playback.message(if (now) "Added to favorite photos" else "Removed from favorite photos")
+        c.playback.message(context.getString(if (now) R.string.photos_favorite_added else R.string.photos_favorite_removed))
         p.copy(isFavourite = now)
     }
 }
@@ -268,7 +270,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
                 .onFailure { e ->
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     if (_comments.value?.short?.viewKey == short.viewKey) _comments.value = _comments.value?.copy(loading = false)
-                    c.report(e); c.playback.message(errorMessage(e))
+                    c.report(e); c.playback.message(context.errorText(e))
                 }
         }
     }
@@ -332,7 +334,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
                     if (short.userVote == 1) c.api.removeLike(short.videoId)
                 }
             }
-                .onFailure { e -> update(short.viewKey) { short }; c.report(e); c.playback.message(errorMessage(e)) }
+                .onFailure { e -> update(short.viewKey) { short }; c.report(e); c.playback.message(context.errorText(e)) }
         }
     }
 
@@ -342,8 +344,8 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         updateAll({ it.uploaderId == short.uploaderId }) { it.copy(isSubscribed = now) }
         c.userAction {
             runCatching { withContext(Dispatchers.IO) { c.api.setShortUploaderSubscribed(short, now) } }
-                .onSuccess { c.playback.message(if (now) "Subscribed" else "Unsubscribed") }
-                .onFailure { e -> updateAll({ it.uploaderId == short.uploaderId }) { it.copy(isSubscribed = !now) }; c.report(e); c.playback.message(errorMessage(e)) }
+                .onSuccess { c.playback.message(context.getString(if (now) R.string.common_subscribed else R.string.common_unsubscribed)) }
+                .onFailure { e -> updateAll({ it.uploaderId == short.uploaderId }) { it.copy(isSubscribed = !now) }; c.report(e); c.playback.message(context.errorText(e)) }
         }
     }
 
@@ -352,8 +354,8 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         update(short.viewKey) { it.copy(isFavourite = now) }
         c.userAction {
             runCatching { withContext(Dispatchers.IO) { c.api.setShortFavourite(short, now) } }
-                .onSuccess { c.playback.message(if (now) "Added to Favorites" else "Removed from Favorites") }
-                .onFailure { e -> update(short.viewKey) { it.copy(isFavourite = !now) }; c.report(e); c.playback.message(errorMessage(e)) }
+                .onSuccess { c.playback.message(context.getString(if (now) R.string.card_favorites_added else R.string.card_favorites_removed)) }
+                .onFailure { e -> update(short.viewKey) { it.copy(isFavourite = !now) }; c.report(e); c.playback.message(context.errorText(e)) }
         }
     }
 }
@@ -402,8 +404,11 @@ class PhotoBulkViewModel(app: Application) : SiteViewModel(app) {
                 }.onFailure { failed = it; c.report(it) }
                 if (failed is red.elevated.phmobile.extractor.ExtractorException.RateLimited) break
             }
-            val verb = if (action == PhotoBulk.ADD_FAVOURITES) "Added $done to favorites" else "Removed $done from favorites"
-            c.playback.message(failed?.let { "$verb; ${ids.size - done} failed: ${errorMessage(it)}" } ?: verb)
+            val add = action == PhotoBulk.ADD_FAVOURITES
+            val words = context.resources
+            c.playback.message(failed?.let {
+                words.getQuantityString(if (add) R.plurals.photos_bulk_added_failed else R.plurals.photos_bulk_removed_failed, done, done, ids.size - done, context.errorText(it))
+            } ?: words.getQuantityString(if (add) R.plurals.photos_bulk_added else R.plurals.photos_bulk_removed, done, done))
             _busy.value = false
         }
     }

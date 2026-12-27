@@ -16,6 +16,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.content.edit
 import org.xmlpull.v1.XmlPullParser
 import java.io.File
+import red.elevated.phmobile.R
 
 /**
  * A custom name and icon (a disguise preset under another name, an icon from an installed icon pack, or an image):
@@ -76,7 +77,7 @@ object CustomDisguise {
 
     /** Launchers keep pinned shortcuts, so the old one is greyed out with a message instead. */
     internal fun dropShortcut(context: Context) {
-        runCatching { ShortcutManagerCompat.disableShortcuts(context, listOf(SHORTCUT_ID), "Removed. Remove this shortcut from the home screen.") }
+        runCatching { ShortcutManagerCompat.disableShortcuts(context, listOf(SHORTCUT_ID), context.applicationContext.getString(R.string.disguise_shortcut_removed)) }
     }
 
     // ---- Icon rendering ----

@@ -38,11 +38,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.DownloadedVideo
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.theme.Accent
@@ -59,12 +63,13 @@ fun DownloadsScreen() {
         c.downloads.refresh()
         while (c.downloads.items.value.any { it.active }) { delay(2000); c.downloads.refresh() }
     }
-    if (downloads.isEmpty()) { EmptyBox("Use \"Download\" on a video to keep it offline."); return }
+    if (downloads.isEmpty()) { EmptyBox(stringResource(R.string.downloads_empty)); return }
     val totalMb = downloads.filter { it.complete }.sumOf { it.sizeBytes } / (1024 * 1024)
     val settings by c.settings.settings.collectAsState(initial = red.elevated.phmobile.data.Settings())
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Text("${downloads.size} videos · $totalMb MB in app storage · new downloads go to: ${red.elevated.phmobile.ui.components.folderLabel(LocalContext.current, settings.downloadDir)}", style = MaterialTheme.typography.bodySmall,
+            Text(pluralStringResource(R.plurals.downloads_summary, downloads.size, downloads.size, stringResource(R.string.size_mb, totalMb.toString()),
+                red.elevated.phmobile.ui.components.folderLabel(LocalContext.current, settings.downloadDir)), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         items(downloads, key = { "dl" + (it.sidecar?.name ?: it.meta.viewKey) }) { d -> DownloadRow(d) }
@@ -91,16 +96,17 @@ private fun DownloadRow(d: DownloadedVideo) {
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(d.meta.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (d.complete) {
-                Text((if (d.meta.height > 0) "${d.meta.height}p" else "MP4") + (if (d.file != null) " · ${d.sizeBytes / (1024 * 1024)} MB" else " · in your folder"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val place = if (d.file != null) stringResource(R.string.size_mb, (d.sizeBytes / (1024 * 1024)).toString()) else stringResource(R.string.downloads_in_your_folder)
+                Text((if (d.meta.height > 0) "${d.meta.height}p" else "MP4") + " · " + place, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (d.failed) {
-                Text("Download failed" + (d.meta.error?.let { ": $it" } ?: ""), style = MaterialTheme.typography.bodySmall,
+                Text(d.meta.error?.let { stringResource(R.string.downloads_failed_reason, context.errorText(it)) } ?: stringResource(R.string.downloads_failed), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
             } else {
                 val phase = when (d.meta.status) {
-                    red.elevated.phmobile.data.DownloadMeta.Status.PAUSED -> "Paused"
-                    red.elevated.phmobile.data.DownloadMeta.Status.QUEUED -> "Waiting…"
-                    red.elevated.phmobile.data.DownloadMeta.Status.PROCESSING -> "Writing metadata…"
-                    else -> "Downloading" + (d.progress?.let { " ${(it * 100).toInt()}%" } ?: "…")
+                    red.elevated.phmobile.data.DownloadMeta.Status.PAUSED -> stringResource(R.string.downloads_paused)
+                    red.elevated.phmobile.data.DownloadMeta.Status.QUEUED -> stringResource(R.string.downloads_waiting)
+                    red.elevated.phmobile.data.DownloadMeta.Status.PROCESSING -> stringResource(R.string.downloads_metadata)
+                    else -> d.progress?.let { stringResource(R.string.downloads_running_percent, (it * 100).toInt()) } ?: stringResource(R.string.downloads_running)
                 }
                 Text(phase, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val p = d.progress
@@ -111,28 +117,28 @@ private fun DownloadRow(d: DownloadedVideo) {
             }
         }
         Box {
-            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+            IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                 if (d.complete) {
-                    DropdownMenuItem(text = { Text("Open with…") }, onClick = { menu = false; handOff(context, d, Intent.ACTION_VIEW) })
-                    DropdownMenuItem(text = { Text("Share file") }, onClick = { menu = false; handOff(context, d, Intent.ACTION_SEND) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.downloads_open_with)) }, onClick = { menu = false; handOff(context, d, Intent.ACTION_VIEW) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.downloads_share_file)) }, onClick = { menu = false; handOff(context, d, Intent.ACTION_SEND) })
                 }
-                if (d.failed && d.meta.detail != null) DropdownMenuItem(text = { Text("Retry") }, onClick = { menu = false; c.downloads.retry(d) })
+                if (d.failed && d.meta.detail != null) DropdownMenuItem(text = { Text(stringResource(R.string.common_retry)) }, onClick = { menu = false; c.downloads.retry(d) })
                 d.meta.id?.let { id ->
-                    if (d.active && d.meta.status != red.elevated.phmobile.data.DownloadMeta.Status.PROCESSING) DropdownMenuItem(text = { Text("Pause") }, onClick = { menu = false; c.downloads.pause(id) })
-                    if (d.paused) DropdownMenuItem(text = { Text("Resume") }, onClick = { menu = false; c.downloads.resume(id) })
-                    if (d.active || d.paused) DropdownMenuItem(text = { Text("Cancel download") }, onClick = { menu = false; c.downloads.cancel(id) })
+                    if (d.active && d.meta.status != red.elevated.phmobile.data.DownloadMeta.Status.PROCESSING) DropdownMenuItem(text = { Text(stringResource(R.string.common_pause)) }, onClick = { menu = false; c.downloads.pause(id) })
+                    if (d.paused) DropdownMenuItem(text = { Text(stringResource(R.string.common_resume)) }, onClick = { menu = false; c.downloads.resume(id) })
+                    if (d.active || d.paused) DropdownMenuItem(text = { Text(stringResource(R.string.downloads_cancel)) }, onClick = { menu = false; c.downloads.cancel(id) })
                 }
-                DropdownMenuItem(text = { Text("Delete from downloads") }, onClick = { menu = false; confirm = true })
+                DropdownMenuItem(text = { Text(stringResource(R.string.downloads_delete)) }, onClick = { menu = false; confirm = true })
             }
         }
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
-        title = { Text("Delete download?") },
+        title = { Text(stringResource(R.string.downloads_delete_title)) },
         text = { Text(d.meta.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        confirmButton = { TextButton(onClick = { confirm = false; c.downloads.delete(d) }) { Text("Delete") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { confirm = false; c.downloads.delete(d) }) { Text(stringResource(R.string.common_delete)) } },
+        dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 

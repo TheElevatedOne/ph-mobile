@@ -3,6 +3,7 @@ package red.elevated.phmobile.video
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.icu.text.DateFormat
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.Delete
@@ -104,6 +105,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -115,8 +117,11 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import red.elevated.phmobile.LocalPip
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.playback.NowPlaying
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
@@ -128,7 +133,13 @@ import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.UploaderType
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.ui.components.AppDirection
+import red.elevated.phmobile.ui.components.LeftToRight
+import red.elevated.phmobile.ui.components.viewsText
 import kotlinx.coroutines.delay
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Date
 
 /** Navigation out of the video page; the player minimizes first. */
 class VideoNav(
@@ -207,7 +218,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     val compact by remember(m) { androidx.compose.runtime.derivedStateOf { m.p > 0.01f } }
     val miniVisible by remember(m) { androidx.compose.runtime.derivedStateOf { m.p > 0.55f } }
     val playerUi: @Composable (Modifier) -> Unit = { mod ->
-        VideoPlayer(
+        // The player runs from left to right in every language; [mod] places it as the page's direction wants it.
+        Box(mod) { LeftToRight { VideoPlayer(
             player = pb.player,
             settings = settings,
             streams = now.streams,
@@ -224,7 +236,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             onPip = { pip.enter() },
             onMinimize = { if (fullscreenToggle) fullscreenToggle = false else pb.minimize() },
             onBeforePlay = pb::ensureFreshStreams,
-            modifier = mod,
+            modifier = Modifier.fillMaxSize(),
             compact = compact,
             uploader = detail?.uploader?.name,
             actions = if (detail != null && fullscreen) ({
@@ -233,7 +245,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             moreVideos = if (detail != null && !settings.hideRelated) (detail.related + detail.recommended).distinctBy { it.viewKey } else emptyList(),
             onOpenVideo = { pb.open(it) },
             uploaderCard = if (detail?.uploader != null) ({ UploaderCard(now) }) else null,
-        )
+        ) } }
     }
 
     if (fullscreen || inPip) {
@@ -312,7 +324,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                         }
                     }
                 }
-                .then(if (miniVisible) Modifier.clickable(onClickLabel = "Open the video") { pb.expand() } else Modifier),
+                .then(if (miniVisible) Modifier.clickable(onClickLabel = stringResource(R.string.video_open)) { pb.expand() } else Modifier),
         ) {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         // Wide screens (tablets, foldables, landscape without auto-fullscreen): player + details on the left,
@@ -332,7 +344,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                 val w = lerpF(full, miniW, m.p).toInt().coerceAtLeast(1)
                 val h = lerpF(minOf(full / ratio, maxPlayerH), miniH, m.p).toInt().coerceAtLeast(1)
                 val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
-                layout(c.maxWidth, h) { placeable.place(0, 0) }
+                layout(c.maxWidth, h) { placeable.placeRelative(0, 0) }
             })
 
             LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
@@ -416,20 +428,20 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
             if (count != null) Text(count, color = Color.White, style = MaterialTheme.typography.labelSmall)
         }
     }
-    Action(if (now.voted == true) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, "Like", now.voted == true, d.likes?.toLong()?.let(::formatCount)) { pb.rate(true) }
-    Action(if (now.voted == false) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, "Dislike", now.voted == false, d.dislikes?.toLong()?.let(::formatCount)) { pb.rate(false) }
-    if (!settings.hideComments) Action(Icons.AutoMirrored.Outlined.Comment, "Comments", count = d.commentCount?.toLong()?.let(::formatCount), onClick = onComments)
-    Action(Icons.Outlined.BookmarkBorder, "Save", onClick = onSave)
-    Action(Icons.Filled.Share, "Share") { shareVideo(context, d.viewKey, d.title) }
+    Action(if (now.voted == true) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, stringResource(R.string.common_like), now.voted == true, d.likes?.toLong()?.let(::formatCount)) { pb.rate(true) }
+    Action(if (now.voted == false) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, stringResource(R.string.common_dislike), now.voted == false, d.dislikes?.toLong()?.let(::formatCount)) { pb.rate(false) }
+    if (!settings.hideComments) Action(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), count = d.commentCount?.toLong()?.let(::formatCount), onClick = onComments)
+    Action(Icons.Outlined.BookmarkBorder, stringResource(R.string.common_save), onClick = onSave)
+    Action(Icons.Filled.Share, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
     Box {
         var menu by remember { mutableStateOf(false) }
-        Action(Icons.Filled.MoreHoriz, "More") { menu = true }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(text = { Text(if (now.inWatchLater) "Remove from Watch later" else "Save to Watch later") },
+        Action(Icons.Filled.MoreHoriz, stringResource(R.string.common_more)) { menu = true }
+        AppDirection { DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text(stringResource(if (now.inWatchLater) R.string.card_watch_later_remove else R.string.card_watch_later_save)) },
                 onClick = { menu = false; pb.setWatchLater(!now.inWatchLater) })
-            DropdownMenuItem(text = { Text(if (d.isFavourite) "Remove from favorites" else "Add to favorites") }, onClick = { menu = false; pb.toggleFavourite() })
-            if (d.progressiveSource != null) DropdownMenuItem(text = { Text("Download") }, onClick = { menu = false; pb.download() })
-        }
+            DropdownMenuItem(text = { Text(stringResource(if (d.isFavourite) R.string.card_favorites_remove else R.string.card_favorites_add)) }, onClick = { menu = false; pb.toggleFavourite() })
+            if (d.progressiveSource != null) DropdownMenuItem(text = { Text(stringResource(R.string.common_download)) }, onClick = { menu = false; pb.download() })
+        } }
     }
 }
 
@@ -445,7 +457,7 @@ private fun UploaderCard(now: NowPlaying) {
             modifier = Modifier.padding(start = 12.dp).weight(1f))
         if (d.subscription != null) {
             val subbed = now.subscribed == true
-            Text(if (subbed) "Subscribed" else "Subscribe", style = MaterialTheme.typography.labelLarge,
+            Text(stringResource(if (subbed) R.string.common_subscribed else R.string.common_subscribe), style = MaterialTheme.typography.labelLarge,
                 color = if (subbed) Color.White else Color.Black,
                 modifier = Modifier.clip(CircleShape).background(if (subbed) Color(0x33FFFFFF) else Color.White)
                     .clickable(onClick = pb::toggleSubscribe).padding(horizontal = 14.dp, vertical = 8.dp))
@@ -465,8 +477,7 @@ private fun Details(now: NowPlaying, settings: Settings, onShowPlaylists: () -> 
         Column(Modifier.clickable { expanded = !expanded }) {
             red.elevated.phmobile.ui.components.VideoTitle(d.title, now.isLocal, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
             Text(
-                listOfNotNull(d.uploader?.name, d.views?.let { "${formatCount(it)} views" }, d.addedText, d.ratingPercent?.let { "$it% liked" }).joinToString("  ") +
-                    "  …more",
+                listOfNotNull(d.uploader?.name, d.views?.let { viewsText(it) }, d.addedText, d.ratingPercent?.let { stringResource(R.string.common_liked, it) }, stringResource(R.string.video_more)).joinToString("  "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -496,7 +507,7 @@ private fun Details(now: NowPlaying, settings: Settings, onShowPlaylists: () -> 
             if (d.subscription != null) {
                 val subbed = now.subscribed == true
                 Text(
-                    if (subbed) "Subscribed" else "Subscribe",
+                    stringResource(if (subbed) R.string.common_subscribed else R.string.common_subscribe),
                     style = MaterialTheme.typography.labelLarge,
                     color = if (subbed) MaterialTheme.colorScheme.onSurface else red.elevated.phmobile.ui.theme.onEmphasis,
                     modifier = Modifier.padding(start = 8.dp).clip(CircleShape)
@@ -508,29 +519,29 @@ private fun Details(now: NowPlaying, settings: Settings, onShowPlaylists: () -> 
 
         // Action pills: like|dislike · save · … (scrolls horizontally). A clip only has its full video and a share link.
         if (d.isClip) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            d.fullVideo?.path?.substringAfter("viewkey=")?.let { key -> Pill(Icons.Filled.PlayArrow, "Full video", false) { pb.open(key) } }
-            Pill(Icons.Filled.Share, "Share", false) { shareVideo(context, d.viewKey, d.title) }
+            d.fullVideo?.path?.substringAfter("viewkey=")?.let { key -> Pill(Icons.Filled.PlayArrow, stringResource(R.string.common_full_video), false) { pb.open(key) } }
+            Pill(Icons.Filled.Share, stringResource(R.string.common_share), false) { shareVideo(context, d.viewKey, d.title) }
         } else Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             // like | dislike in one pill
             Row(Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.clickable { pb.rate(true) }.padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (now.voted == true) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, "Like", Modifier.height(18.dp), tint = if (now.voted == true) Accent else MaterialTheme.colorScheme.onSurface)
+                    Icon(if (now.voted == true) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, stringResource(R.string.common_like), Modifier.height(18.dp), tint = if (now.voted == true) Accent else MaterialTheme.colorScheme.onSurface)
                     Text(d.likes?.toLong()?.let(::formatCount).orEmpty(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
                 }
                 Box(Modifier.width(1.dp).height(20.dp).background(MaterialTheme.colorScheme.outline))
                 Row(Modifier.clickable { pb.rate(false) }.padding(start = 10.dp, end = 14.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(if (now.voted == false) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, "Dislike", Modifier.height(18.dp), tint = if (now.voted == false) Accent else MaterialTheme.colorScheme.onSurface)
+                    Icon(if (now.voted == false) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, stringResource(R.string.common_dislike), Modifier.height(18.dp), tint = if (now.voted == false) Accent else MaterialTheme.colorScheme.onSurface)
                     Text(d.dislikes?.toLong()?.let(::formatCount).orEmpty(), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
                 }
             }
-            Pill(Icons.Outlined.BookmarkBorder, "Save", false, onClick = onShowPlaylists)
+            Pill(Icons.Outlined.BookmarkBorder, stringResource(R.string.common_save), false, onClick = onShowPlaylists)
             // Reactive: turns into a highlighted "Saved" once added; tapping that takes it off again.
-            if (now.inWatchLater) Pill(Icons.Filled.CheckCircle, "Saved", true, "Remove from Watch later") { pb.setWatchLater(false) }
-            else Pill(Icons.Filled.WatchLater, "Watch later", false) { pb.setWatchLater(true) }
+            if (now.inWatchLater) Pill(Icons.Filled.CheckCircle, stringResource(R.string.video_saved), true, stringResource(R.string.card_watch_later_remove)) { pb.setWatchLater(false) }
+            else Pill(Icons.Filled.WatchLater, stringResource(R.string.title_watch_later), false) { pb.setWatchLater(true) }
             Pill(if (d.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, "", d.isFavourite,
-                if (d.isFavourite) "Remove from favorites" else "Add to favorites") { pb.toggleFavourite() }
-            Pill(Icons.Filled.Share, "", false, "Share") { shareVideo(context, d.viewKey, d.title) }
-            if (d.progressiveSource != null) Pill(Icons.Filled.Download, "", false, "Download") { pb.download() }
+                stringResource(if (d.isFavourite) R.string.card_favorites_remove else R.string.card_favorites_add)) { pb.toggleFavourite() }
+            Pill(Icons.Filled.Share, "", false, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
+            if (d.progressiveSource != null) Pill(Icons.Filled.Download, "", false, stringResource(R.string.common_download)) { pb.download() }
         }
 
         if (expanded) DescriptionSheet(d, nav, onDismiss = { expanded = false }) { go -> expanded = false; leave(go) }
@@ -554,7 +565,7 @@ private fun CommentsPreview(count: Int, first: Comment?, onClick: () -> Unit) {
         Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 16.dp)
             .clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick).padding(14.dp),
     ) {
-        Text("Comments  $count", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.common_comments) + "  $count", style = MaterialTheme.typography.titleSmall)
         first?.let {
             Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 InitialAvatar(it.author, 24.dp)
@@ -573,19 +584,22 @@ private fun DescriptionSheet(d: red.elevated.phmobile.extractor.model.VideoDetai
             Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Description", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.video_description), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             HorizontalDivider()
             Text(d.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat(d.likes?.toLong()?.let(::formatCount) ?: "–", "Likes")
-                Stat(d.views?.let(::formatCount) ?: "–", "Views")
-                val date = d.uploadDate?.substringBefore('T')
-                Stat(date?.substring(5)?.replace('-', '/') ?: d.addedText ?: "–", date?.take(4) ?: "")
+                Stat(d.likes?.toLong()?.let(::formatCount) ?: "–", stringResource(R.string.video_likes))
+                Stat(d.views?.let(::formatCount) ?: "–", stringResource(R.string.video_views))
+                // Day and month in the order of the app's language, the year below.
+                val date = d.uploadDate?.let { runCatching { LocalDate.parse(it.substringBefore('T')) }.getOrNull() }
+                    ?.let { Date.from(it.atStartOfDay(ZoneId.systemDefault()).toInstant()) }
+                fun part(skeleton: String) = date?.let { DateFormat.getInstanceForSkeleton(skeleton, AppLanguages.locale).format(it) }
+                Stat(part("MMdd") ?: d.addedText ?: "–", part("y") ?: "")
             }
-            d.ratingPercent?.let { Text("$it% of ratings are likes", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            if (d.pornstars.isNotEmpty()) ChipRow("Pornstars", d.pornstars.map { it.name to { leave { nav.onPerformer(it.path, it.name) } } })
-            if (d.categories.isNotEmpty()) ChipRow("Categories", d.categories.map { it.name to { leave { nav.onCategory(it.path, it.name) } } })
-            if (d.tags.isNotEmpty()) ChipRow("Tags", d.tags.map { it.name to { leave { nav.onSearch(it.name) } } })
+            d.ratingPercent?.let { Text(stringResource(R.string.video_rating, it), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            if (d.pornstars.isNotEmpty()) ChipRow(stringResource(R.string.nav_pornstars), d.pornstars.map { it.name to { leave { nav.onPerformer(it.path, it.name) } } })
+            if (d.categories.isNotEmpty()) ChipRow(stringResource(R.string.nav_categories), d.categories.map { it.name to { leave { nav.onCategory(it.path, it.name) } } })
+            if (d.tags.isNotEmpty()) ChipRow(stringResource(R.string.video_tags), d.tags.map { it.name to { leave { nav.onSearch(it.name) } } })
         }
     }
 }
@@ -658,11 +672,12 @@ private fun MiniBar(now: NowPlaying, modifier: Modifier) {
                 now.detail?.uploader?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
             }
             IconButton(onClick = { if (playing) pb.player.pause() else { pb.ensureFreshStreams(); pb.player.play() } }) {
-                Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, if (playing) "Pause" else "Play")
+                Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.common_pause else R.string.common_play))
             }
-            IconButton(onClick = pb::close) { Icon(Icons.Default.Close, "Close") }
+            IconButton(onClick = pb::close) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }
         }
-        LinearProgressIndicator(progress = { progress }, modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp), color = Accent, trackColor = Color.Transparent)
+        val line = Modifier.align(Alignment.BottomStart).fillMaxWidth().height(2.dp)
+        LeftToRight { LinearProgressIndicator(progress = { progress }, modifier = line, color = Accent, trackColor = Color.Transparent) }
     }
 }
 
@@ -684,18 +699,18 @@ private fun PlaylistDialog(
     val valid = title.trim().length >= 3 && tagList.size >= 2 && tagList.all { it.length in 3..20 }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (creating) "New playlist" else "Save to playlist") },
+        title = { Text(stringResource(if (creating) R.string.playlist_new else R.string.card_save_to_playlist)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!creating) {
                     // Watch later first, like YouTube's save sheet.
                     if (onWatchLater != null) Row(Modifier.fillMaxWidth().clickable(onClick = onWatchLater).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.WatchLater, null)
-                        Text("Watch later", modifier = Modifier.padding(start = 12.dp))
+                        Text(stringResource(R.string.title_watch_later), modifier = Modifier.padding(start = 12.dp))
                     }
                     when {
                         playlists == null -> LoadingBox()
-                        playlists.isEmpty() -> Text("No playlists yet.")
+                        playlists.isEmpty() -> Text(stringResource(R.string.playlist_none))
                         else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
                             items(playlists, key = { it.id }) { p ->
                                 Row(Modifier.fillMaxWidth().clickable { onAdd(p.id) }.padding(vertical = 10.dp)) {
@@ -706,21 +721,21 @@ private fun PlaylistDialog(
                         }
                     }
                 } else {
-                    OutlinedTextField(title, { title = it }, label = { Text("Title (3+ characters)") }, singleLine = true)
-                    OutlinedTextField(tags, { tags = it }, label = { Text("Tags, comma separated (2+, 3–20 chars)") }, singleLine = true)
-                    OutlinedTextField(description, { description = it }, label = { Text("Description") })
+                    OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.playlist_new_title)) }, singleLine = true)
+                    OutlinedTextField(tags, { tags = it }, label = { Text(stringResource(R.string.playlist_new_tags)) }, singleLine = true)
+                    OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.playlist_new_description)) })
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { private = !private }) {
                         Checkbox(private, { private = it })
-                        Text("Private")
+                        Text(stringResource(R.string.playlist_new_private))
                     }
                 }
             }
         },
         confirmButton = {
-            if (creating) TextButton(enabled = valid, onClick = { onCreate(title.trim(), tagList, description, private) }) { Text("Create") }
-            else TextButton(onClick = { creating = true }) { Text("New playlist") }
+            if (creating) TextButton(enabled = valid, onClick = { onCreate(title.trim(), tagList, description, private) }) { Text(stringResource(R.string.playlist_create)) }
+            else TextButton(onClick = { creating = true }) { Text(stringResource(R.string.playlist_new)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
@@ -730,7 +745,8 @@ private fun PlaylistDialog(
  */
 @Composable
 fun SaveToPlaylistFlow(video: red.elevated.phmobile.extractor.model.VideoSummary, onDone: () -> Unit) {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     var playlists by remember { mutableStateOf<List<red.elevated.phmobile.extractor.model.Playlist>?>(null) }
     LaunchedEffect(video.viewKey) {
         runCatching {
@@ -745,17 +761,17 @@ fun SaveToPlaylistFlow(video: red.elevated.phmobile.extractor.model.VideoSummary
         playlists = playlists,
         onDismiss = onDone,
         // Local-first: queued for the site (SyncQueue), confirmed at once.
-        onAdd = { id -> onDone(); c.sync.addToPlaylist(video, id); c.playback.message("Saved to playlist") },
+        onAdd = { id -> onDone(); c.sync.addToPlaylist(video, id); c.playback.message(context.getString(R.string.player_playlist_saved)) },
         // Creating a playlist needs the new playlist's id back, so it stays a direct request.
         onCreate = { t, tags, desc, priv ->
             onDone()
             c.userAction {
                 runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.createPlaylist(t, tags, desc, priv, c.api.video(video.viewKey)) } }
-                    .onSuccess { c.playback.message("Created \"$t\"") }
-                    .onFailure { c.report(it); c.playback.message(red.elevated.phmobile.ui.components.errorMessage(it)) }
+                    .onSuccess { c.playback.message(context.getString(R.string.playlist_created, t)) }
+                    .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
             }
         },
-        onWatchLater = { onDone(); c.sync.setWatchLater(video, true); c.playback.message("Saved to Watch later") },
+        onWatchLater = { onDone(); c.sync.setWatchLater(video, true); c.playback.message(context.getString(R.string.card_watch_later_saved)) },
     )
 }
 
@@ -774,11 +790,11 @@ private fun QueuePanel(currentKey: String?) {
             Column(Modifier.weight(1f)) {
                 Text(queue.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val next = queue.videos.getOrNull(index + 1)
-                Text("Playlist · ${index + 1} / ${queue.videos.size}" + (next?.let { " · Next: ${it.title}" } ?: ""),
+                Text(if (next == null) stringResource(R.string.video_queue, index + 1, queue.videos.size) else stringResource(R.string.video_queue_next, index + 1, queue.videos.size, next.title),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             // No close button: the playlist ends only when a video outside it is opened (it was too easy to hit).
-            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, if (open) "Collapse" else "Expand",
+            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, stringResource(if (open) R.string.video_collapse else R.string.video_expand),
                 modifier = Modifier.padding(end = 12.dp))
         }
         // Lazy: a playlist can hold thousands of videos. It opens at the one playing.

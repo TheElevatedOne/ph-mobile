@@ -27,6 +27,7 @@ import javax.crypto.spec.SecretKeySpec
  * ```
  * { "format": "phmobile-backup", "version": 1, "createdAt": <ms>,
  *   "settings": { name: { "t": type, "v": value } },      // DataStore preferences
+ *   "language": "de",                                    // the app's language, "" = the phone's (since 2.0.0)
  *   "history": "<LocalLibrary JSON>",                    // watch history + resume positions
  *   "local": { "<file>": "<SyncQueue JSON>" },           // per-account local favourites/Watch later/likes + queued changes
  *   "avatars": "<AvatarCache JSON>",
@@ -45,6 +46,7 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
             put("version", 1)
             put("createdAt", System.currentTimeMillis())
             put("settings", c.settings.exportJson())
+            put("language", AppLanguages.chosen(context).tag)
             put("history", c.library.exportJson())
             put("local", buildJsonObject {
                 context.filesDir.listFiles { f -> f.name.startsWith("local_") && f.name.endsWith(".json") }.orEmpty()
@@ -56,7 +58,7 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
             }
         }
         context.contentResolver.openOutputStream(target, "wt")?.use { it.write(root.toString().toByteArray()) }
-            ?: error("Could not write the backup file")
+            ?: throw ProblemException(Problem.BACKUP_WRITE)
     }
 
     /** What a backup contains, read before restoring (to ask for the password only when needed). */
@@ -80,12 +82,14 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
         root["avatars"]?.jsonPrimitive?.content?.let { File(context.filesDir, "avatars.json").writeText(it) }
         accounts?.let { c.accounts.importJson(String(it)) }
         c.sync.load()
+        // Last, because it makes the activity start again.
+        root["language"]?.jsonPrimitive?.content?.let { AppLanguages.choose(context, AppLanguage.entries.firstOrNull { l -> l.tag == it } ?: AppLanguage.PHONE) }
     }
 
     private fun read(source: Uri): JsonObject {
-        val text = context.contentResolver.openInputStream(source)?.use { it.readBytes().decodeToString() } ?: error("Could not read the file")
-        val root = json.parseToJsonElement(text).jsonObject
-        require(root["format"]?.jsonPrimitive?.content == FORMAT) { "This is not a backup made by this app" }
+        val text = context.contentResolver.openInputStream(source)?.use { it.readBytes().decodeToString() } ?: throw ProblemException(Problem.BACKUP_READ)
+        val root = runCatching { json.parseToJsonElement(text).jsonObject }.getOrNull() ?: throw ProblemException(Problem.BACKUP_NOT_OURS)
+        if (root["format"]?.jsonPrimitive?.content != FORMAT) throw ProblemException(Problem.BACKUP_NOT_OURS)
         return root
     }
 
@@ -111,7 +115,7 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
             init(Cipher.DECRYPT_MODE, key(password, unb64(s("salt")), iter), GCMParameterSpec(128, unb64(s("iv"))))
         }
-        return runCatching { cipher.doFinal(unb64(s("data"))) }.getOrElse { throw IllegalArgumentException("Wrong password for the accounts in this backup") }
+        return runCatching { cipher.doFinal(unb64(s("data"))) }.getOrElse { throw ProblemException(Problem.BACKUP_PASSWORD) }
     }
 
     private fun b64(b: ByteArray) = Base64.encodeToString(b, Base64.NO_WRAP)

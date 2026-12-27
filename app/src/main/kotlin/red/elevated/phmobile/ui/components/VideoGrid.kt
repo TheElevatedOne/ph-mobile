@@ -2,6 +2,7 @@ package red.elevated.phmobile.ui.components
 
 import android.content.Context
 import android.content.Intent
+import android.icu.text.CompactDecimalFormat
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,6 +28,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import red.elevated.phmobile.PhApp
+import red.elevated.phmobile.R
 import red.elevated.phmobile.ui.theme.ThumbShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -59,11 +62,14 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -74,8 +80,10 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import coil3.compose.AsyncImage
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.PreviewMode
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.model.VideoSummary
 import kotlinx.coroutines.delay
@@ -83,6 +91,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.Locale
 
 /**
  * YouTube-style feed: full-width cards on phones (adaptive grid on wide screens), paging, error/retry,
@@ -141,7 +150,7 @@ fun VideoGrid(
         // Only `append` knows that there is nothing more (a page can be empty because everything on it was filtered out).
         if (refresh is LoadState.NotLoading && items.loadState.append.endOfPaginationReached &&
             (items.itemCount == 0 || hidden.isNotEmpty() && items.itemSnapshotList.items.all { it.viewKey in hidden })) {
-            item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox("Nothing here.") }
+            item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(stringResource(R.string.common_nothing_here)) }
         }
         // The site can repeat a video on the next page, so keys include the index (duplicate keys crash the grid).
         items(count = items.itemCount, key = { i -> "${items.peek(i)?.viewKey}#$i" }, contentType = { "video" }) { i ->
@@ -270,34 +279,34 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         UploaderBadges(u)
                     }
                     video.views?.let {
-                        Text((if (video.uploader != null) " · " else "") + "${formatCount(it)} views", style = MaterialTheme.typography.bodySmall,
+                        Text((if (video.uploader != null) " · " else "") + viewsText(it), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                 }
             }
             Box {
                 var saving by remember { mutableStateOf(false) }
-                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, "More") }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     video.id?.let { id ->
                         val saved = c.sync.inWatchLater(video.viewKey)
-                        DropdownMenuItem(text = { Text(if (saved) "Remove from Watch later" else "Save to Watch later") }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(if (saved) R.string.card_watch_later_remove else R.string.card_watch_later_save)) }, onClick = {
                             menu = false
                             // Local-first: saved at once, synced to the site in the background.
                             c.sync.setWatchLater(video, !saved)
-                            c.playback.message(if (saved) "Removed from Watch later" else "Saved to Watch later")
+                            c.playback.message(context.getString(if (saved) R.string.card_watch_later_removed else R.string.card_watch_later_saved))
                         })
                     }
                     if (!video.isClip) {
-                        DropdownMenuItem(text = { Text("Save to playlist") }, onClick = { menu = false; saving = true })
-                        DropdownMenuItem(text = { Text("Download") }, onClick = { menu = false; c.playback.download(video) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.card_save_to_playlist)) }, onClick = { menu = false; saving = true })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.common_download)) }, onClick = { menu = false; c.playback.download(video) })
                     }
-                    DropdownMenuItem(text = { Text("Share") }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
-                    DropdownMenuItem(text = { Text("Copy link") }, onClick = {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.card_copy_link)) }, onClick = {
                         menu = false
                         val cm = context.getSystemService(android.content.ClipboardManager::class.java)
                         cm?.setPrimaryClip(android.content.ClipData.newPlainText(video.title, videoUrl(video.viewKey)))
-                        c.playback.message("Link copied")
+                        c.playback.message(context.getString(R.string.card_link_copied))
                     })
                 }
                 if (saving) red.elevated.phmobile.video.SaveToPlaylistFlow(video) { saving = false }
@@ -327,7 +336,7 @@ fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modi
                     UploaderBadges(it)
                 }
             }
-            video.views?.let { Text("${formatCount(it)} views", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            video.views?.let { Text(viewsText(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         trailing?.invoke()
     }
@@ -336,9 +345,9 @@ fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modi
 /** Blue check for verified uploaders; a small camera for professional ones (channels and pornstars, not amateur models). */
 @Composable
 fun UploaderBadges(u: red.elevated.phmobile.extractor.model.UploaderRef, size: androidx.compose.ui.unit.Dp = 14.dp) {
-    if (u.verified) Icon(Icons.Default.Verified, "Verified", Modifier.padding(start = 3.dp).size(size), tint = Color(0xFF3EA6FF))
+    if (u.verified) Icon(Icons.Default.Verified, stringResource(R.string.card_verified), Modifier.padding(start = 3.dp).size(size), tint = Color(0xFF3EA6FF))
     if (u.type == red.elevated.phmobile.extractor.model.UploaderType.CHANNEL || u.type == red.elevated.phmobile.extractor.model.UploaderType.PORNSTAR) {
-        Icon(Icons.Default.Videocam, "Professional studio or pornstar", Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Default.Videocam, stringResource(R.string.card_professional), Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -358,7 +367,7 @@ fun videoUrl(viewKey: String) = "https://www.pornhub.com" + red.elevated.phmobil
 
 fun shareVideo(context: Context, viewKey: String, title: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, videoUrl(viewKey))
-    context.startActivity(Intent.createChooser(send, "Share video").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    context.startActivity(Intent.createChooser(send, context.getString(R.string.card_share_video)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 @Composable
@@ -376,39 +385,15 @@ fun EmptyBox(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun ErrorBox(error: Throwable, modifier: Modifier = Modifier, onRetry: (() -> Unit)? = null) {
     Column(modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(errorMessage(error), color = MaterialTheme.colorScheme.error)
+        Text(LocalContext.current.errorText(error), color = MaterialTheme.colorScheme.error)
         if (onRetry != null && error !is ExtractorException.Unsupported) {
-            Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text("Retry") }
+            Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.common_retry)) }
         }
     }
 }
 
-fun errorMessage(e: Throwable): String = when (e) {
-    is ExtractorException.RateLimited -> "The site is rate limiting us. Wait a minute and retry."
-    is ExtractorException.SessionExpired -> "Your session expired. Please sign in again."
-    is ExtractorException.NotLoggedIn -> "Please sign in."
-    is ExtractorException.GeoBlocked -> e.message ?: "Not available in your region."
-    is ExtractorException.NotFound -> "This page no longer exists."
-    is ExtractorException.PaidContent -> "This is paid content and is hidden in this app."
-    is ExtractorException.ParseFailure -> "The site changed (${e.page}). The app needs an update."
-    is ExtractorException.Unsupported -> e.message ?: "Not supported yet."
-    // Name the cause (timeout, reset, DNS…): "check your connection" alone hid real site/connection problems.
-    is ExtractorException.Network -> "Network error (${networkCause(e)}). Pull down or retry."
-    is ExtractorException.ActionFailed -> e.message ?: "The site refused the action."
-    is ExtractorException.Http -> "The site answered HTTP ${e.code}."
-    else -> e.message ?: e.javaClass.simpleName
-}
-
-private fun networkCause(e: Throwable): String {
-    val root = generateSequence(e.cause ?: e) { it.cause }.last()
-    return when (root) {
-        is java.net.SocketTimeoutException -> "timed out"
-        is java.net.UnknownHostException -> "no DNS / offline"
-        is java.net.ConnectException -> "could not connect"
-        is javax.net.ssl.SSLException -> "TLS: ${root.message?.take(60)}"
-        else -> "${root.javaClass.simpleName}: ${root.message?.take(80) ?: ""}".trimEnd(':', ' ')
-    }
-}
+/** [errorText] for code that has no Context at hand (login/). */
+fun errorMessage(e: Throwable): String = PhApp.instance.errorText(e)
 
 fun formatDuration(totalSeconds: Long): String {
     val h = totalSeconds / 3600
@@ -417,12 +402,35 @@ fun formatDuration(totalSeconds: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }
 
-fun formatCount(n: Long): String = when {
-    n >= 1_000_000_000 -> "%.1fB".format(n / 1e9)
-    n >= 1_000_000 -> "%.1fM".format(n / 1e6)
-    n >= 1_000 -> "%.1fK".format(n / 1e3)
-    else -> n.toString()
+/** Shortened the way the app's language does it: "950", "1.2K", "3.4M", in German "3,4 Mio.". */
+fun formatCount(n: Long): String = CountFormat.format(n)
+
+private object CountFormat {
+    private var locale: Locale? = null
+    private lateinit var short: CompactDecimalFormat
+
+    @Synchronized fun format(n: Long): String {
+        val now = AppLanguages.locale
+        if (locale != now) {
+            short = CompactDecimalFormat.getInstance(now, CompactDecimalFormat.CompactStyle.SHORT).apply { maximumFractionDigits = 1 }
+            locale = now
+        }
+        return short.format(n)
+    }
 }
+
+/** The number that picks the plural form next to [formatCount]: "1.2K" goes with the form for thousands, not with the one for 1234. */
+fun countForPlural(n: Long): Int = when {
+    n >= 1_000_000 -> 1_000_000
+    n >= 1_000 -> 1_000
+    else -> n.toInt()
+}
+
+@Composable
+fun viewsText(n: Long): String = pluralStringResource(R.plurals.common_views, countForPlural(n), formatCount(n))
+
+@Composable
+fun videosText(n: Long): String = pluralStringResource(R.plurals.common_videos, countForPlural(n), formatCount(n))
 
 /** YouTube's progress line under thumbnails of partly watched videos (local history only). */
 @Composable
@@ -434,7 +442,7 @@ fun WatchProgress(viewKey: String, modifier: Modifier = Modifier) {
             ?.let { (it.positionMs.toFloat() / it.durationMs).coerceIn(0f, 1f) }
     } ?: return
     Box(modifier.fillMaxWidth().height(3.dp).background(Color(0x66FFFFFF))) {
-        Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(Accent))
+        Box(Modifier.align(AbsoluteAlignment.TopLeft).fillMaxWidth(fraction).fillMaxHeight().background(Accent)) // like the player: from the left in every language
     }
 }
 

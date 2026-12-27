@@ -31,14 +31,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.DownloadRepository
 import red.elevated.phmobile.data.NameStyle
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
@@ -72,8 +75,8 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
         }.onSuccess { (d, s) ->
             detail = d; streams = s
             chosen = s.firstOrNull { it.height == 720 } ?: s.firstOrNull { it.height < 1080 } ?: s.firstOrNull()
-            if (s.isEmpty()) error = "This video has no downloadable file."
-        }.onFailure { c.report(it); error = errorMessage(it) }
+            if (s.isEmpty()) error = context.getString(R.string.download_no_file)
+        }.onFailure { c.report(it); error = context.errorText(it) }
     }
 
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
@@ -91,7 +94,8 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
             // Remember the choices as the new defaults.
             c.settings.setDownloadNameStyle(style); c.settings.setDownloadMetadata(metadata); c.settings.setDownloadDir(tree)
         }
-        c.playback.message("Downloading ${s.height}p…" + if (red.elevated.phmobile.data.DownloadNotifications.allowed(context)) "" else " Progress is on the Downloads page (notifications are off).")
+        c.playback.message(context.getString(
+            if (red.elevated.phmobile.data.DownloadNotifications.allowed(context)) R.string.download_started else R.string.download_started_quiet, "${s.height}p"))
         onDismiss()
     }
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { start() }
@@ -100,11 +104,11 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Download", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.common_download), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(video.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            Text("Quality", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.common_quality), style = MaterialTheme.typography.titleSmall)
             when {
                 error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
                 streams == null -> LoadingBox()
@@ -116,29 +120,29 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
                 }
             }
 
-            Text("File name", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.download_file_name), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NameStyle.entries.forEach { st -> FilterChip(selected = style == st, onClick = { style = st }, label = { Text(st.label) }) }
+                NameStyle.entries.forEach { st -> FilterChip(selected = style == st, onClick = { style = st }, label = { Text(stringResource(st.label)) }) }
             }
             Text(DownloadRepository.fileName(video.title, video.viewKey, chosen?.height ?: 720, style),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
 
             Row(Modifier.fillMaxWidth().clickable { metadata = !metadata }, verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Write metadata", style = MaterialTheme.typography.bodyLarge)
-                    Text("Title, channel, tags, pornstars, upload date, the video's URL and ID, in the MP4.",
+                    Text(stringResource(R.string.settings_metadata), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.download_metadata_about),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Switch(metadata, { metadata = it })
             }
-            Text("Container: MP4 (the site's own file, copied without re-encoding).",
+            Text(stringResource(R.string.download_container),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            Text("Save to", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.download_save_to), style = MaterialTheme.typography.titleSmall)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(folderLabel(context, tree), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                TextButton(onClick = { pickFolder.launch(null) }) { Text("Choose…") }
-                if (tree != null) TextButton(onClick = { tree = null }) { Text("App storage") }
+                TextButton(onClick = { pickFolder.launch(null) }) { Text(stringResource(R.string.download_choose)) }
+                if (tree != null) TextButton(onClick = { tree = null }) { Text(stringResource(R.string.download_app_storage)) }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -150,8 +154,8 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
                             androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
                         ) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS) else start()
                     },
-                ) { Text("Download") }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                ) { Text(stringResource(R.string.common_download)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
             }
         }
     }
@@ -159,5 +163,5 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
 
 /** "App storage" or the picked folder's display name. */
 fun folderLabel(context: android.content.Context, tree: String?): String =
-    if (tree == null) "App storage (removed with the app)"
-    else runCatching { DocumentFile.fromTreeUri(context, Uri.parse(tree))?.name }.getOrNull()?.let { "Folder: $it" } ?: "Chosen folder"
+    if (tree == null) context.getString(R.string.download_folder_app)
+    else runCatching { DocumentFile.fromTreeUri(context, Uri.parse(tree))?.name }.getOrNull()?.let { context.getString(R.string.download_folder_named, it) } ?: context.getString(R.string.download_folder_chosen)

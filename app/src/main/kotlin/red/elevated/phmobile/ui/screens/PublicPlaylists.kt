@@ -42,6 +42,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
@@ -50,7 +52,9 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.data.sitePager
 import red.elevated.phmobile.extractor.model.PlaylistCard
 import red.elevated.phmobile.extractor.model.PlaylistPeriod
@@ -58,6 +62,9 @@ import red.elevated.phmobile.extractor.model.PlaylistSort
 import red.elevated.phmobile.extractor.model.Segment
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.components.EmptyBox
+import red.elevated.phmobile.ui.components.countForPlural
+import red.elevated.phmobile.ui.components.viewsText
+import red.elevated.phmobile.ui.labelRes
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.ui.theme.ThumbShape
 import kotlinx.coroutines.Dispatchers
@@ -202,13 +209,13 @@ fun PublicPlaylistsScreen(onPlaylist: (PlaylistCard) -> Unit) {
     val showPeriod = s != PlaylistSort.MOST_RECENT
     val p = if (showPeriod) PlaylistPeriod.entries[period] else PlaylistPeriod.ALL
     val items = vm.playlists(segment, s, p).collectAsLazyPagingItems()
-    PlaylistCardGrid(items.itemCount, { items[it] }, { items.peek(it)?.id }, onPlaylist, footer = { pagingStates(items, "No playlists here.") }) {
+    PlaylistCardGrid(items.itemCount, { items[it] }, { items.peek(it)?.id }, onPlaylist, footer = { pagingStates(items, R.string.playlists_empty) }) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlaylistSort.entries.forEachIndexed { i, o -> FilterChip(selected = sort == i, onClick = { sort = i }, label = { Text(o.label) }) }
+                PlaylistSort.entries.forEachIndexed { i, o -> FilterChip(selected = sort == i, onClick = { sort = i }, label = { Text(stringResource(o.labelRes)) }) }
             }
             if (showPeriod) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlaylistPeriod.entries.forEachIndexed { i, o -> FilterChip(selected = period == i, onClick = { period = i }, label = { Text(o.label) }) }
+                PlaylistPeriod.entries.forEachIndexed { i, o -> FilterChip(selected = period == i, onClick = { period = i }, label = { Text(stringResource(o.labelRes)) }) }
             }
         }
     }
@@ -226,11 +233,11 @@ fun FavouritePlaylistsScreen(username: String, onPlaylist: (PlaylistCard) -> Uni
     if (items.itemCount == 0 && (items.loadState.refresh is androidx.paging.LoadState.Error || loaded)) {
         // Offline: what was saved.
         val saved = marks.values.filter { it.favourite }.mapNotNull { it.card }
-        if (saved.isEmpty()) { EmptyBox("No favorite playlists saved on this device yet."); return }
+        if (saved.isEmpty()) { EmptyBox(stringResource(R.string.playlists_favorites_none_saved)); return }
         PlaylistCardGrid(saved.size, { saved[it] }, { saved[it].id }, onPlaylist) {}
         return
     }
-    PlaylistCardGrid(items.itemCount, { items[it] }, { items.peek(it)?.id }, onPlaylist, footer = { pagingStates(items, "No favorite playlists yet.") }) {}
+    PlaylistCardGrid(items.itemCount, { items[it] }, { items.peek(it)?.id }, onPlaylist, footer = { pagingStates(items, R.string.playlists_favorites_empty) }) {}
 }
 
 @Composable
@@ -255,7 +262,7 @@ private fun PlaylistCardGrid(
                     }
                 }
                 Text(p.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                val meta = listOfNotNull(p.views?.let { "${formatCount(it)} views" }, p.favourites?.let { "${formatCount(it)} favorites" }).joinToString(" · ")
+                val meta = listOfNotNull(p.views?.let { viewsText(it) }, p.favourites?.let { pluralStringResource(R.plurals.common_favorites, countForPlural(it), formatCount(it)) }).joinToString(" · ")
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (p.performers.isNotEmpty()) Text(p.performers.joinToString(", "), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -268,24 +275,25 @@ private fun PlaylistCardGrid(
 /** Like / dislike / favorite for someone else's playlist (shown on the playlist page). */
 @Composable
 fun PlaylistActions(playlistId: Long, title: String) {
-    val c = LocalContext.current.container
+    val context = LocalContext.current
+    val c = context.container
     val marks by c.playlistMarks.marks.collectAsState()
     val m = marks[playlistId]
-    val onError: (Throwable) -> Unit = { c.playback.message("Saved here; it will be sent to the site later (${red.elevated.phmobile.ui.components.errorMessage(it)})") }
+    val onError: (Throwable) -> Unit = { c.playback.message(context.getString(R.string.playlist_sent_later, context.errorText(it))) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
         OutlinedButton(onClick = { c.playlistMarks.vote(playlistId, true, onError) }) {
-            Icon(if (m?.vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, "Like playlist", tint = if (m?.vote == 1) Accent else MaterialTheme.colorScheme.onSurface)
+            Icon(if (m?.vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, stringResource(R.string.playlist_like), tint = if (m?.vote == 1) Accent else MaterialTheme.colorScheme.onSurface)
         }
         OutlinedButton(onClick = { c.playlistMarks.vote(playlistId, false, onError) }) {
-            Icon(if (m?.vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, "Dislike playlist", tint = if (m?.vote == 0) Accent else MaterialTheme.colorScheme.onSurface)
+            Icon(if (m?.vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, stringResource(R.string.playlist_dislike), tint = if (m?.vote == 0) Accent else MaterialTheme.colorScheme.onSurface)
         }
         OutlinedButton(onClick = {
             val fav = m?.favourite != true
             c.playlistMarks.setFavourite(m?.card ?: PlaylistCard(playlistId, title, null, null, null, null), playlistId, fav, onError)
-            c.playback.message(if (fav) "Added to favorite playlists" else "Removed from favorite playlists")
+            c.playback.message(context.getString(if (fav) R.string.playlist_favorite_added else R.string.playlist_favorite_removed))
         }) {
             Icon(if (m?.favourite == true) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null, tint = if (m?.favourite == true) Accent else MaterialTheme.colorScheme.onSurface)
-            Text(if (m?.favourite == true) "  Favorited" else "  Favorite")
+            Text(stringResource(if (m?.favourite == true) R.string.playlist_favorited else R.string.playlist_favorite), Modifier.padding(start = 8.dp))
         }
     }
 }

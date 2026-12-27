@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,11 +36,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.extractor.model.AlbumSummary
 import red.elevated.phmobile.extractor.model.Channel
@@ -53,6 +56,8 @@ import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.VideoRow
+import red.elevated.phmobile.ui.components.videosText
+import red.elevated.phmobile.ui.labelRes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -101,7 +106,7 @@ internal fun ProfileExtraTab(
                 items(gifs.itemCount, key = { i -> "${gifs.peek(i)?.id}#$i" }) { i ->
                     gifs[i]?.let { g -> Box(Modifier.padding(4.dp)) { GifTile(g) { nav.onGif(g) } } }
                 }
-                pagingStates(gifs, "No GIFs.")
+                pagingStates(gifs, R.string.profile_no_gifs)
             }
         }
         ProfileTab.SHORTS -> {
@@ -113,7 +118,7 @@ internal fun ProfileExtraTab(
                 when (state) {
                     Loaded.Loading -> item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
                     is Loaded.Failed -> item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(state.e) { retry() } }
-                    is Loaded.Ok -> if (state.value.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox("No Shorts.") }
+                    is Loaded.Ok -> if (state.value.isEmpty()) item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(stringResource(R.string.profile_no_shorts)) }
                     else items(state.value.size, key = { i -> state.value[i].viewKey }) { i ->
                         val keys = state.value.map { it.viewKey }
                         ShortTile(state.value[i]) { nav.onShorts(keys.drop(i) + keys.take(i)) }
@@ -124,7 +129,7 @@ internal fun ProfileExtraTab(
         ProfileTab.PHOTOS -> {
             val vm: ChannelViewModel = viewModel(key = "channel:$path")
             // A plain user's photos are their favourites; models and pornstars have albums.
-            if (path.startsWith("/users/")) PhotoGrid(vm.photos.collectAsLazyPagingItems(), "No photos.", nav.onPhoto, PhotoBulk.ADD_FAVOURITES, header = header)
+            if (path.startsWith("/users/")) PhotoGrid(vm.photos.collectAsLazyPagingItems(), R.string.profile_no_photos, nav.onPhoto, PhotoBulk.ADD_FAVOURITES, header = header)
             else {
                 val albums = vm.albums.collectAsLazyPagingItems()
                 LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
@@ -132,13 +137,13 @@ internal fun ProfileExtraTab(
                     items(albums.itemCount, key = { i -> "${albums.peek(i)?.id}#$i" }) { i ->
                         albums[i]?.let { a -> Box(Modifier.padding(4.dp)) { AlbumTile(a) { nav.onAlbum(a) } } }
                     }
-                    pagingStates(albums, "No photos.")
+                    pagingStates(albums, R.string.profile_no_photos)
                 }
             }
         }
         ProfileTab.PLAYLISTS -> {
             val (state, retry) = rememberLoad(path, tab) { api.userPlaylists(path) }
-            TabList(header, state, retry, "No public playlists.") { list ->
+            TabList(header, state, retry, R.string.profile_no_playlists) { list ->
                 items(list, key = { it.id }) { p ->
                     Row(Modifier.fillMaxWidth().clickable { nav.onPlaylist(p.id, p.title) }.padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -146,7 +151,7 @@ internal fun ProfileExtraTab(
                             modifier = Modifier.width(140.dp).aspectRatio(16f / 9f).clip(red.elevated.phmobile.ui.theme.ThumbShape))
                         Column(Modifier.padding(start = 12.dp)) {
                             Text(p.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            p.videoCount?.let { Text("$it videos", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            p.videoCount?.let { Text(videosText(it.toLong()), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                 }
@@ -160,18 +165,18 @@ internal fun ProfileExtraTab(
                     header()
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SubscriptionKind.entries.forEach { k ->
-                            FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(k.label) }, shape = CircleShape, border = null,
+                            FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(k.labelRes)) }, shape = CircleShape, border = null,
                                 colors = red.elevated.phmobile.ui.theme.tabChipColors())
                         }
                     }
                 }
-            }, state, retry, "Nothing here.") { list ->
+            }, state, retry, R.string.common_nothing_here) { list ->
                 items(list, key = { it.path }) { p -> PersonRow(p) { nav.onProfile(p.path, p.name) } }
             }
         }
         ProfileTab.ACTIVITY -> {
             val (state, retry) = rememberLoad(path, tab) { api.profileStream(path) }
-            TabList(header, state, retry, "No activity.") { list ->
+            TabList(header, state, retry, R.string.profile_no_activity) { list ->
                 list.forEachIndexed { i, s ->
                     item(key = "s$i") {
                         Text(s.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
@@ -184,7 +189,7 @@ internal fun ProfileExtraTab(
         }
         ProfileTab.ACHIEVEMENTS -> {
             val (state, retry) = rememberLoad(path, tab) { api.profileAchievements(path) }
-            TabList(header, state, retry, "No achievements.") { list ->
+            TabList(header, state, retry, R.string.profile_no_achievements) { list ->
                 // No key: two badges can share a title, and equal keys crash the list.
                 items(list) { a ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -206,7 +211,7 @@ private fun <T> TabList(
     header: @Composable () -> Unit,
     state: Loaded<List<T>>,
     retry: () -> Unit,
-    empty: String,
+    @StringRes empty: Int,
     content: androidx.compose.foundation.lazy.LazyListScope.(List<T>) -> Unit,
 ) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
@@ -214,7 +219,7 @@ private fun <T> TabList(
         when (state) {
             Loaded.Loading -> item { LoadingBox() }
             is Loaded.Failed -> item { ErrorBox(state.e) { retry() } }
-            is Loaded.Ok -> if (state.value.isEmpty()) item { EmptyBox(empty) } else content(state.value)
+            is Loaded.Ok -> if (state.value.isEmpty()) item { EmptyBox(stringResource(empty)) } else content(state.value)
         }
     }
 }

@@ -19,11 +19,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.extractor.model.VideoSummary
@@ -57,7 +59,7 @@ fun SubscriptionsScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onUp
     val paths = (local.subscriptions.filterValues { it }.keys + fromFeed.keys).filter { it !in unsubscribed && !it.startsWith("/users/") }.distinct()
     VideoGrid(items, settings, onOpen, header = {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Text(if (paths.isEmpty()) "Subscribe to a model, pornstar or channel to see them here." else "Subscribed (${paths.size})",
+            Text(if (paths.isEmpty()) stringResource(R.string.subscriptions_empty) else stringResource(R.string.subscriptions_count, paths.size),
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp))
             if (paths.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(top = 10.dp)) {
@@ -72,7 +74,7 @@ fun SubscriptionsScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onUp
                     }
                 }
             }
-            Text("New videos", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
+            Text(stringResource(R.string.subscriptions_new), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
         }
     })
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 /** Per navigation entry: one view-model store per site part, so a page's lists reload when the part changes. */
@@ -74,7 +75,7 @@ fun SegmentNotice(segment: Segment, section: red.elevated.phmobile.extractor.mod
     ) {
         androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(segmentIcon(Segment.STRAIGHT)), null, androidx.compose.ui.Modifier.size(18.dp))
         androidx.compose.material3.Text(
-            "No ${segment.label.lowercase()} ${section.label} on the site · showing Straight",
+            stringResource(segment.missingRes(section)),
             style = androidx.compose.material3.MaterialTheme.typography.labelMedium,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = androidx.compose.ui.Modifier.padding(start = 10.dp),

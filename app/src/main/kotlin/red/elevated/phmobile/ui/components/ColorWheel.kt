@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,6 +49,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import red.elevated.phmobile.R
 
 /** Hue (0–360), saturation and lightness (0–1) of a colour. */
 fun Color.toHsl(): FloatArray {
@@ -82,24 +84,25 @@ fun ColorWheelDialog(initial: Long, onDismiss: () -> Unit, onPick: (Long) -> Uni
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Custom colour") },
+        title = { Text(stringResource(R.string.color_editor)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Wheel(hue, sat, Modifier.fillMaxWidth().aspectRatio(1f)) { h, s -> hue = h; sat = s; editingHex = false }
-                Text("Lightness", style = MaterialTheme.typography.labelMedium, modifier = Modifier.fillMaxWidth())
-                Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.color_lightness), style = MaterialTheme.typography.labelMedium, modifier = Modifier.fillMaxWidth())
+                val lightness = stringResource(R.string.color_lightness)
+                LeftToRight { Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
                     // Track: black → the hue at full saturation → white.
                     Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(
                         Brush.horizontalGradient(listOf(Color.Black, Color.hsl(hue.mod(360f), sat.coerceIn(0f, 1f), 0.5f), Color.White))))
                     Slider(value = light, onValueChange = { light = it; editingHex = false }, valueRange = 0f..1f,
                         colors = SliderDefaults.colors(thumbColor = color, activeTrackColor = Color.Transparent, inactiveTrackColor = Color.Transparent),
-                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Lightness" })
-                }
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = lightness })
+                } }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.width(72.dp).height(48.dp).clip(RoundedCornerShape(8.dp)).background(color)
                         .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp)))
                     OutlinedTextField(
-                        value = hex, singleLine = true, label = { Text("Hex") },
+                        value = hex, singleLine = true, label = { Text(stringResource(R.string.color_hex)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
                         onValueChange = { v ->
                             editingHex = true
@@ -111,8 +114,8 @@ fun ColorWheelDialog(initial: Long, onDismiss: () -> Unit, onPick: (Long) -> Uni
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onPick(color.toArgb().toLong() and 0xFFFFFFFFL or 0xFF000000L) }) { Text("Use colour") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onPick(color.toArgb().toLong() and 0xFFFFFFFFL or 0xFF000000L) }) { Text(stringResource(R.string.color_use)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
@@ -125,8 +128,9 @@ private fun Wheel(hue: Float, sat: Float, modifier: Modifier, onChange: (Float, 
         val angle = Math.toDegrees(atan2(dy, dx).toDouble()).toFloat().let { if (it < 0) it + 360f else it }
         onChange(angle, (hypot(dx, dy) / r).coerceIn(0f, 1f))
     }
+    val name = stringResource(R.string.color_wheel)
     Canvas(modifier
-        .semantics { contentDescription = "Colour wheel: hue and saturation" }
+        .semantics { contentDescription = name }
         .pointerInput(Unit) { detectTapGestures { pick(it, size.width.toFloat(), size.height.toFloat()) } }
         .pointerInput(Unit) { detectDragGestures { change, _ -> pick(change.position, size.width.toFloat(), size.height.toFloat()) } },
     ) {
@@ -152,10 +156,11 @@ private fun parseHex(s: String): Color? {
 /** A saved colour: a rounded rectangle, outlined when it is the current accent. */
 @Composable
 fun ColorSwatch(argb: Long, selected: Boolean, label: String, modifier: Modifier = Modifier) {
+    val name = if (selected) stringResource(R.string.color_selected, label) else label
     Box(
         modifier.size(width = 56.dp, height = 40.dp).clip(RoundedCornerShape(8.dp))
             .background(Color(argb.toULong().toLong() and 0xFFFFFFFFL))
             .border(if (selected) 3.dp else 1.dp, if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline, RoundedCornerShape(8.dp))
-            .semantics { contentDescription = label + if (selected) " (selected)" else "" },
+            .semantics { contentDescription = name },
     )
 }

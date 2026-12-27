@@ -1,6 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -38,6 +39,8 @@ import kotlinx.coroutines.withContext
 /** Base: pagers report errors to the container so session expiry anywhere triggers re-login. */
 abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
     protected val c = app.container
+    /** For messages, in the language the app has at that moment. */
+    protected val context: Context get() = getApplication<Application>()
     protected fun videos(fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> =
         sitePager(c::report, fetch).cachedIn(viewModelScope)
 

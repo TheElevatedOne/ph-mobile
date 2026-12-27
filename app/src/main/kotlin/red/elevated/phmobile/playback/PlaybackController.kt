@@ -21,8 +21,9 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import red.elevated.phmobile.AppContainer
+import red.elevated.phmobile.R
 import red.elevated.phmobile.data.Settings
-import red.elevated.phmobile.ui.components.errorMessage
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.Playlist
 import red.elevated.phmobile.extractor.model.StreamFormat
@@ -247,7 +248,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                             subscribed = c.sync.subscribed(d.uploader?.path) ?: d.subscription?.subscribed,
                             voted = c.sync.vote(d.viewKey), inWatchLater = c.sync.inWatchLater(d.viewKey),
                         )
-                        if (q != null) prepare(q, startPosition, autoplay) else _messages.tryEmit("No playable stream")
+                        if (q != null) prepare(q, startPosition, autoplay) else _messages.tryEmit(context.getString(R.string.player_no_stream))
                     }
                     if (settings.saveHistory) {
                         c.library.recordWatch(d.toSummary())
@@ -270,7 +271,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                             subscribed = c.sync.subscribed(saved.uploader?.path) ?: saved.subscription?.subscribed,
                             voted = c.sync.vote(saved.viewKey), inWatchLater = c.sync.inWatchLater(saved.viewKey),
                         )
-                        _messages.tryEmit("Offline: showing the saved page")
+                        _messages.tryEmit(context.getString(R.string.player_offline))
                     } else {
                         _now.value = _now.value.copy(loading = false, error = e)
                     }
@@ -318,7 +319,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         when {
             expired -> n.viewKey?.let { fetch(it, player.currentPosition, true) }
             n.quality?.format == StreamFormat.HLS && !triedMp4 -> fallbackToMp4()
-            else -> _messages.tryEmit("Playback error: ${error.errorCodeName}")
+            else -> _messages.tryEmit(context.getString(R.string.player_error, error.errorCodeName))
         }
     }
 
@@ -332,12 +333,12 @@ class PlaybackController(private val context: Context, private val c: AppContain
                 .onSuccess { mp4 ->
                     withContext(Dispatchers.Main) {
                         val q = pickQuality(mp4, _now.value.quality?.height ?: preferredQuality())
-                        if (q == null) { _messages.tryEmit("This video can't be played right now"); return@withContext }
+                        if (q == null) { _messages.tryEmit(context.getString(R.string.player_unplayable)); return@withContext }
                         _now.value = _now.value.copy(streams = mp4, quality = q)
                         prepare(q, pos, true)
                     }
                 }
-                .onFailure { c.report(it); _messages.tryEmit(errorMessage(it)) }
+                .onFailure { c.report(it); _messages.tryEmit(context.errorText(it)) }
         }
     }
 
@@ -352,7 +353,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     private val _queue = MutableStateFlow<Queue?>(null)
     val queue: StateFlow<Queue?> = _queue.asStateFlow()
 
-    fun playQueue(videos: List<VideoSummary>, start: VideoSummary? = null, title: String = "Playlist") {
+    fun playQueue(videos: List<VideoSummary>, start: VideoSummary? = null, title: String) {
         if (videos.isEmpty()) return
         _queue.value = Queue(title, videos)
         open(start ?: videos.first())
@@ -453,7 +454,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         scope.launch {
             runCatching { block(d) }.onFailure {
                 c.report(it)
-                _messages.tryEmit((it as? IllegalArgumentException)?.message ?: errorMessage(it))
+                _messages.tryEmit(context.errorText(it))
             }
         }
     }
@@ -466,14 +467,14 @@ class PlaybackController(private val context: Context, private val c: AppContain
         val fav = !d.isFavourite
         c.sync.setFavourite(d.toSummary(), fav)
         _now.value = _now.value.copy(detail = d.copy(isFavourite = fav))
-        _messages.tryEmit(if (fav) "Added to favorites" else "Removed from favorites")
+        _messages.tryEmit(context.getString(if (fav) R.string.card_favorites_added else R.string.card_favorites_removed))
     }
 
     fun setWatchLater(add: Boolean) {
         val d = _now.value.detail ?: return
         c.sync.setWatchLater(d.toSummary(), add)
         _now.value = _now.value.copy(inWatchLater = add)
-        _messages.tryEmit(if (add) "Saved to Watch later" else "Removed from Watch later")
+        _messages.tryEmit(context.getString(if (add) R.string.card_watch_later_saved else R.string.card_watch_later_removed))
     }
 
     /** Tapping the active vote again removes it, like on the site. Counts update locally. */
@@ -497,7 +498,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         val target = !(n.subscribed ?: sub.subscribed)
         c.sync.setSubscribed(d.toSummary(), path, target)
         _now.value = n.copy(subscribed = target)
-        _messages.tryEmit(if (target) "Subscribed" else "Unsubscribed")
+        _messages.tryEmit(context.getString(if (target) R.string.common_subscribed else R.string.common_unsubscribed))
     }
 
     fun sortComments(popular: Boolean) {
@@ -538,7 +539,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         val list = if (replyTo == null || cur.comments.none(::isParent)) listOf(posted) + cur.comments
         else cur.comments.flatMap { if (isParent(it)) listOf(it, posted) else listOf(it) }
         _now.value = _now.value.copy(detail = cur.copy(comments = list, commentCount = (cur.commentCount ?: cur.comments.size) + 1))
-        _messages.tryEmit(if (replyTo == null) "Comment posted" else "Reply posted")
+        _messages.tryEmit(context.getString(if (replyTo == null) R.string.player_comment_posted else R.string.player_reply_posted))
         done()
     }
 
@@ -555,7 +556,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     fun deleteComment(comment: Comment) = act {
         c.api.deleteComment(comment)
         updateComment(comment, null)
-        _messages.tryEmit("Comment deleted")
+        _messages.tryEmit(context.getString(R.string.player_comment_deleted))
     }
 
     fun loadPlaylists() = act {
@@ -566,13 +567,13 @@ class PlaybackController(private val context: Context, private val c: AppContain
     fun addToPlaylist(id: Long) {
         val d = _now.value.detail ?: return
         c.sync.addToPlaylist(d.toSummary(), id)
-        _messages.tryEmit("Saved to playlist")
+        _messages.tryEmit(context.getString(R.string.player_playlist_saved))
     }
 
     fun createPlaylist(title: String, tags: List<String>, description: String, private: Boolean) = act { d ->
         val p = c.api.createPlaylist(title, tags, description, private, d)
         _now.value = _now.value.copy(playlists = _now.value.playlists.orEmpty() + p)
-        _messages.tryEmit("Created \"${p.title}\" with this video")
+        _messages.tryEmit(context.getString(R.string.player_playlist_created, p.title))
     }
 
     /** Asks the UI to show the download dialog for [video] (it loads the qualities and options). */

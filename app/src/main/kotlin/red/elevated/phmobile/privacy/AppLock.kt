@@ -137,6 +137,6 @@ class AppLock(filesDir: File) {
         /** Grace for "when leaving the app": covers the system file / folder pickers the app opens itself. */
         const val LEAVE_GRACE_MS = 5_000L
         private const val PICKER_GRACE_MS = 10 * 60_000L
-        val TIMEOUTS = listOf(LEAVE_GRACE_MS to "When leaving the app", 60_000L to "After 1 minute", 5 * 60_000L to "After 5 minutes", -1L to "Only when the app starts")
+        val TIMEOUTS = listOf(LEAVE_GRACE_MS, 60_000L, 5 * 60_000L, -1L)
     }
 }

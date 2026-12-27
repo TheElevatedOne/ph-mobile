@@ -1,6 +1,7 @@
 package red.elevated.phmobile.data
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
+import red.elevated.phmobile.R
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
 
@@ -101,6 +103,8 @@ data class Settings(
     val bottomTabs: List<String> = DEFAULT_TABS,
     /** Photo grids: photos per row (1 = a list at each photo's own aspect ratio). */
     val photoColumns: Int = 3,
+    /** Language of the titles and categories from the site: one of its codes ([SITE_LANGUAGES]), empty = the app's. Read it with [siteLanguage]. */
+    val siteLanguage: String = "",
 )
 
 class SettingsRepository(private val context: Context) {
@@ -145,6 +149,7 @@ class SettingsRepository(private val context: Context) {
         val BLOCK_SCREENSHOTS = booleanPreferencesKey("block_screenshots")
         val RAISE_SEEK = booleanPreferencesKey("raise_seek_bar")
         val SEGMENT = stringPreferencesKey("segment")
+        val SITE_LANGUAGE = stringPreferencesKey("site_language")
     }
 
     private val listSer = ListSerializer(String.serializer())
@@ -190,6 +195,7 @@ class SettingsRepository(private val context: Context) {
             wifiOnlyPreviews = p[K.WIFI_PREVIEWS] ?: d.wifiOnlyPreviews,
             saveHistory = p[K.HISTORY_ON] ?: d.saveHistory,
             photoColumns = p[K.PHOTO_COLS] ?: d.photoColumns,
+            siteLanguage = p[K.SITE_LANGUAGE] ?: d.siteLanguage,
             bottomTabs = p[K.TABS]?.split(',')?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: d.bottomTabs,
         )
     }
@@ -283,6 +289,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setBlockScreenshots(v: Boolean) = edit { it[K.BLOCK_SCREENSHOTS] = v }
     suspend fun setRaiseSeekBar(v: Boolean) = edit { it[K.RAISE_SEEK] = v }
     suspend fun setSegment(v: String) = edit { it[K.SEGMENT] = v }
+    suspend fun setSiteLanguage(v: String) = edit { it[K.SITE_LANGUAGE] = v }
     suspend fun setLoop(v: Boolean) = edit { it[K.LOOP] = v }
     suspend fun setResumePlayback(v: Boolean) = edit { it[K.RESUME] = v }
     suspend fun setBackgroundPlayback(v: Boolean) = edit { it[K.BACKGROUND] = v }
@@ -323,4 +330,4 @@ class SettingsRepository(private val context: Context) {
 }
 
 /** How downloaded file names treat spaces. */
-enum class NameStyle(val label: String) { KEEP("Keep spaces"), UNDERSCORES("Spaces → _"), DASHES("Spaces → -") }
+enum class NameStyle(@StringRes val label: Int) { KEEP(R.string.settings_names_keep), UNDERSCORES(R.string.settings_names_underscores), DASHES(R.string.settings_names_dashes) }
