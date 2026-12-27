@@ -13,13 +13,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
@@ -41,8 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material.icons.filled.SettingsBackupRestore
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
@@ -51,32 +47,37 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.TouchApp
-import androidx.compose.material.icons.filled.PlayCircle
-import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.AppLanguages
+import red.elevated.phmobile.data.FilterListRepository
 import red.elevated.phmobile.data.PreviewMode
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.ThemeMode
+import red.elevated.phmobile.data.errorText
+import red.elevated.phmobile.video.fmtSpeed
 import kotlinx.coroutines.launch
+import android.content.Context
+import java.text.DateFormat
+import java.text.NumberFormat
+import java.util.Date
 
-private val QUALITIES = listOf(-1 to "Highest", 1080 to "1080p", 720 to "720p", 480 to "480p", 240 to "240p", 0 to "Site default")
+@Composable
+private fun qualities() = listOf(-1 to stringResource(R.string.settings_quality_highest), 1080 to "1080p", 720 to "720p", 480 to "480p", 240 to "240p", 0 to stringResource(R.string.settings_quality_site))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (String) -> Unit = {}) {
+fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (SettingsPage) -> Unit = {}) {
     val c = LocalContext.current.container
     val s = c.settings
     val scope = rememberCoroutineScope()
@@ -86,25 +87,10 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
     fun set(block: suspend () -> Unit) { scope.launch { block() } }
 
     // YouTube-style: a list of categories, each its own navigation destination (settings?cat=…).
-    val page = category
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (page == null) {
-            CategoryRow(Icons.Default.AccountCircle, "Accounts", "Switch, add or sign out") { onCategory("Accounts") }
-            CategoryRow(Icons.Default.Palette, "Appearance", "Style, theme, accent colour") { onCategory("Appearance") }
-            CategoryRow(Icons.Default.Lock, "Privacy", "App lock, app name and icon, site links") { onCategory("Privacy") }
-            CategoryRow(Icons.Default.Dashboard, "Bottom bar", "Choose and order up to 5 buttons") { onCategory("Bottom bar") }
-            CategoryRow(Icons.Default.HighQuality, "Video quality", "Wi-Fi and mobile data") { onCategory("Video quality") }
-            CategoryRow(Icons.Default.PlayCircle, "Playback", "Background, PiP, autoplay, speed") { onCategory("Playback") }
-            CategoryRow(Icons.Default.TouchApp, "Gestures", "Double-tap, swipes, hold for speed") { onCategory("Gestures") }
-            CategoryRow(Icons.Default.ViewAgenda, "Layout", "Comments, related videos, seek thumbnails") { onCategory("Layout") }
-            CategoryRow(Icons.Default.Movie, "Thumbnail previews", "Hold-to-preview, autoplay on scroll") { onCategory("Thumbnail previews") }
-            CategoryRow(Icons.Default.Block, "Ad blocking", "uBlock Origin filter lists") { onCategory("Ad blocking") }
-            CategoryRow(Icons.Default.Download, "Downloads", "Folder, file names, metadata") { onCategory("Downloads") }
-            CategoryRow(Icons.Default.History, "History & data", "Watch and search history, reset") { onCategory("History & data") }
-            CategoryRow(Icons.Default.SettingsBackupRestore, "Backup & restore", "Export or import settings, history, accounts") { onCategory("Backup & restore") }
-            CategoryRow(Icons.Default.Info, "About", "Version, filter lists and licences") { onCategory("About") }
-        }
-        if (page == "Accounts") {
+        if (page == null) SettingsPage.entries.forEach { p -> CategoryRow(p.icon, stringResource(p.title), stringResource(p.summary)) { onPage(p) } }
+        if (page == SettingsPage.LANGUAGE) LanguagePage(settings)
+        if (page == SettingsPage.ACCOUNTS) {
             accounts.forEach { acc ->
                 Row(
                     Modifier.fillMaxWidth().clickable(enabled = acc.username != active) { c.switchAccount(acc.username) }.padding(vertical = 6.dp),
@@ -115,45 +101,49 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
                         Text(acc.username)
                         Text(
                             when {
-                                acc.username == active -> "Active"
-                                acc.hasSession -> "Tap to switch"
-                                else -> "Signed out — tap to sign in"
+                                acc.username == active -> stringResource(R.string.settings_accounts_active)
+                                acc.hasSession -> stringResource(R.string.settings_accounts_switch)
+                                else -> stringResource(R.string.settings_accounts_signed_out)
                             },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (acc.username == active) Icon(Icons.Default.Check, "Active", tint = MaterialTheme.colorScheme.primary)
-                    if (acc.hasPassword) TextButton(onClick = { c.accounts.forgetPassword(acc.username) }) { Text("Forget password") }
-                    if (acc.username != active) TextButton(onClick = { c.accounts.remove(acc.username) }) { Text("Remove") }
+                    if (acc.username == active) Icon(Icons.Default.Check, stringResource(R.string.settings_accounts_active), tint = MaterialTheme.colorScheme.primary)
+                    if (acc.hasPassword) TextButton(onClick = { c.accounts.forgetPassword(acc.username) }) { Text(stringResource(R.string.settings_accounts_forget_password)) }
+                    if (acc.username != active) TextButton(onClick = { c.accounts.remove(acc.username) }) { Text(stringResource(R.string.common_remove)) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { c.addAccount() }) { Text("Add account") }
-                OutlinedButton(onClick = { c.logout() }) { Text("Log out") }
+                OutlinedButton(onClick = { c.addAccount() }) { Text(stringResource(R.string.library_add_account)) }
+                OutlinedButton(onClick = { c.logout() }) { Text(stringResource(R.string.settings_accounts_log_out)) }
             }
         }
-        if (page == "Bottom bar") {
+        if (page == SettingsPage.BOTTOM_BAR) {
             val chosen = red.elevated.phmobile.ui.bottomTabs(settings.bottomTabs).map { it.id }
             fun save(list: List<String>) = set { s.setBottomTabs(list) }
-            Text("Up to 5 buttons, in this order. \"You\" always stays (it holds your account and Settings).",
+            Text(stringResource(R.string.settings_bar_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Label("On the bar")
+            Label(stringResource(R.string.settings_bar_chosen))
+            // The arrows are up and down here; on the bar that is left and right, the other way round in Arabic.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val (moveUp, moveDown) = listOf(R.string.settings_bar_move_left, R.string.settings_bar_move_right).let { if (rtl) it.reversed() else it }
             chosen.forEachIndexed { i, id ->
                 val d = red.elevated.phmobile.ui.NAV_DESTS.first { it.id == id }
+                val name = stringResource(d.label)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}.", modifier = Modifier.width(24.dp))
                     if (d.icon != 0) red.elevated.phmobile.ui.NavIcon(d) else Icon(Icons.Default.AccountCircle, null, Modifier.size(28.dp))
-                    Text(d.label, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                    Text(name, modifier = Modifier.weight(1f).padding(start = 12.dp))
                     IconButton(onClick = { save(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0) {
-                        Icon(Icons.Default.KeyboardArrowUp, "Move ${d.label} left")
+                        Icon(Icons.Default.KeyboardArrowUp, stringResource(moveUp, name))
                     }
                     IconButton(onClick = { save(chosen.toMutableList().apply { add(i + 1, removeAt(i)) }) }, enabled = i < chosen.size - 1) {
-                        Icon(Icons.Default.KeyboardArrowDown, "Move ${d.label} right")
+                        Icon(Icons.Default.KeyboardArrowDown, stringResource(moveDown, name))
                     }
-                    IconButton(onClick = { save(chosen - id) }, enabled = id != "library") { Icon(Icons.Default.Close, "Remove ${d.label}") }
+                    IconButton(onClick = { save(chosen - id) }, enabled = id != "library") { Icon(Icons.Default.Close, stringResource(R.string.settings_bar_remove, name)) }
                 }
             }
-            Label("Add")
+            Label(stringResource(R.string.settings_bar_add))
             red.elevated.phmobile.ui.NAV_DESTS.filter { it.id !in chosen }.forEach { d ->
                 Row(
                     Modifier.fillMaxWidth().clickable(enabled = chosen.size < 5) {
@@ -165,27 +155,27 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
                 ) {
                     Icon(Icons.Default.Add, null, tint = if (chosen.size < 5) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                     if (d.icon != 0) red.elevated.phmobile.ui.NavIcon(d, Modifier.padding(start = 12.dp), dimmed = chosen.size >= 5)
-                    Text(d.label, modifier = Modifier.padding(start = 12.dp), color = if (chosen.size < 5) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(d.label), modifier = Modifier.padding(start = 12.dp), color = if (chosen.size < 5) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (chosen.size >= 5) Text("The bar is full. Remove a button to add another.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            TextButton(onClick = { save(red.elevated.phmobile.data.DEFAULT_TABS) }) { Text("Reset to Home, Shorts, Explore, You") }
+            if (chosen.size >= 5) Text(stringResource(R.string.settings_bar_full), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(onClick = { save(red.elevated.phmobile.data.DEFAULT_TABS) }) { Text(stringResource(R.string.settings_bar_reset)) }
         }
-        if (page == "Appearance") {
+        if (page == SettingsPage.APPEARANCE) {
             val material = settings.uiStyle == red.elevated.phmobile.data.UiStyle.MATERIAL
             val wallpaper = material && settings.wallpaperColors && android.os.Build.VERSION.SDK_INT >= 31
-            Label("Style")
-            Chips(listOf(red.elevated.phmobile.data.UiStyle.DEFAULT to "Default", red.elevated.phmobile.data.UiStyle.MATERIAL to "Material You"), settings.uiStyle) { set { s.setUiStyle(it) } }
-            Text(if (material) "Material 3: tinted surfaces, a labelled bottom bar, colours that follow your wallpaper or accent."
-                else "The app's own look. Material You switches to Android's Material 3 design.",
+            Label(stringResource(R.string.settings_style))
+            Chips(listOf(red.elevated.phmobile.data.UiStyle.DEFAULT to stringResource(R.string.settings_style_default), red.elevated.phmobile.data.UiStyle.MATERIAL to stringResource(R.string.settings_style_material)), settings.uiStyle) { set { s.setUiStyle(it) } }
+            Text(stringResource(if (material) R.string.settings_style_material_about else R.string.settings_style_default_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (material && android.os.Build.VERSION.SDK_INT >= 31) Toggle("Use wallpaper colours", "Off: the colours are built from the accent colour below.",
+            if (material && android.os.Build.VERSION.SDK_INT >= 31) Toggle(stringResource(R.string.settings_wallpaper), stringResource(R.string.settings_wallpaper_about),
                 settings.wallpaperColors) { set { s.setWallpaperColors(it) } }
-            Label("Theme")
-            Chips(listOf(ThemeMode.AMOLED to "AMOLED black", ThemeMode.DARK to (if (material) "Dark" else "Dark grey"), ThemeMode.LIGHT to "Light", ThemeMode.SYSTEM to "System"), settings.theme) { set { s.setTheme(it) } }
-            Label(if (wallpaper) "Accent colour (used when wallpaper colours are off)" else "Accent colour")
+            Label(stringResource(R.string.settings_theme))
+            Chips(listOf(ThemeMode.AMOLED to stringResource(R.string.settings_theme_amoled), ThemeMode.DARK to stringResource(if (material) R.string.settings_theme_dark else R.string.settings_theme_dark_grey), ThemeMode.LIGHT to stringResource(R.string.settings_theme_light), ThemeMode.SYSTEM to stringResource(R.string.settings_theme_system)), settings.theme) { set { s.setTheme(it) } }
+            Label(stringResource(if (wallpaper) R.string.settings_accent_wallpaper else R.string.settings_accent))
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ACCENTS.forEach { (argb, name) ->
+                ACCENTS.forEach { (argb, nameRes) ->
+                    val name = stringResource(nameRes)
                     val selected = !settings.accentCustom && settings.accent == argb
                     Box(
                         Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape)
@@ -194,7 +184,7 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
                             .clickable { set { s.setAccent(argb) } },
                         contentAlignment = Alignment.Center,
                     ) {
-                        if (selected) Icon(Icons.Default.Check, "$name (selected)", tint = androidx.compose.ui.graphics.Color.Black)
+                        if (selected) Icon(Icons.Default.Check, stringResource(R.string.color_selected, name), tint = androidx.compose.ui.graphics.Color.Black)
                         else androidx.compose.foundation.layout.Spacer(Modifier.semantics { contentDescription = name })
                     }
                 }
@@ -208,88 +198,88 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(if (settings.accentCustom) Icons.Default.Check else Icons.Default.Edit,
-                        if (settings.accentCustom) "Custom (selected)" else "Custom", tint = androidx.compose.ui.graphics.Color.White)
+                        if (settings.accentCustom) stringResource(R.string.color_selected, stringResource(R.string.color_custom)) else stringResource(R.string.color_custom), tint = androidx.compose.ui.graphics.Color.White)
                 }
                 if (editor) red.elevated.phmobile.ui.components.ColorWheelDialog(settings.accent, onDismiss = { editor = false }) {
                     editor = false; set { s.addCustomAccent(it) }
                 }
             }
             // For every accent (preset or custom): outline accent-filled controls.
-            Toggle("Outline accent controls", "A thin outline around buttons, switches and the seek bar handle, so a very dark accent (black, dark grey) stays visible.",
+            Toggle(stringResource(R.string.settings_outline), stringResource(R.string.settings_outline_about),
                 settings.accentOutline) { set { s.setAccentOutline(it) } }
             if (settings.accentCustom) {
                 var editor by remember { mutableStateOf(false) }
-                Label("Custom colours")
+                Label(stringResource(R.string.settings_colors))
                 // The last few colours set with the editor, newest first; tap one to switch back to it.
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     settings.customAccents.forEachIndexed { i, argb ->
-                        red.elevated.phmobile.ui.components.ColorSwatch(argb, argb == settings.accent, "Custom colour ${i + 1}",
+                        red.elevated.phmobile.ui.components.ColorSwatch(argb, argb == settings.accent, stringResource(R.string.settings_colors_number, i + 1),
                             Modifier.clickable { set { s.useCustomAccent(argb) } })
                     }
                 }
                 OutlinedButton(onClick = { editor = true }) {
-                    Icon(Icons.Default.Edit, null, Modifier.size(18.dp)); Text("Edit colour", Modifier.padding(start = 8.dp))
+                    Icon(Icons.Default.Edit, null, Modifier.size(18.dp)); Text(stringResource(R.string.settings_colors_edit), Modifier.padding(start = 8.dp))
                 }
-                Text("Each new colour is added next to the others; the last ${red.elevated.phmobile.data.MAX_CUSTOM_ACCENTS} are kept.",
+                Text(pluralStringResource(R.plurals.settings_colors_about, red.elevated.phmobile.data.MAX_CUSTOM_ACCENTS, red.elevated.phmobile.data.MAX_CUSTOM_ACCENTS),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (editor) red.elevated.phmobile.ui.components.ColorWheelDialog(settings.accent, onDismiss = { editor = false }) {
                     editor = false; set { s.addCustomAccent(it) }
                 }
             }
         }
-        if (page == "Video quality") {
-            Label("On Wi-Fi")
-            Chips(QUALITIES, settings.qualityWifi) { set { s.setQualityWifi(it) } }
-            Label("On mobile data")
-            Chips(QUALITIES, settings.qualityMobile) { set { s.setQualityMobile(it) } }
+        if (page == SettingsPage.VIDEO_QUALITY) {
+            Label(stringResource(R.string.settings_quality_wifi))
+            Chips(qualities(), settings.qualityWifi) { set { s.setQualityWifi(it) } }
+            Label(stringResource(R.string.settings_quality_mobile))
+            Chips(qualities(), settings.qualityMobile) { set { s.setQualityMobile(it) } }
         }
-        if (page == "Playback") {
-            Toggle("Background playback", "Keep playing with the screen off or the app in the background (media notification).", settings.backgroundPlayback) { set { s.setBackgroundPlayback(it) } }
-            Toggle("Picture-in-picture on leave", "Shrink a playing video into a floating window when you leave the app.", settings.autoPip) { set { s.setAutoPip(it) } }
-            Toggle("Autoplay next video", "Play the first related video when one ends.", settings.autoplayNext) { set { s.setAutoplayNext(it) } }
-            Toggle("Mute videos by default", "Every video starts muted; tap the speaker in the player to unmute.", settings.muteByDefault) { set { s.setMuteByDefault(it) } }
-            Toggle("Resume where you left off", null, settings.resumePlayback) { set { s.setResumePlayback(it) } }
-            Toggle("Remember playback speed", "Use the last speed you picked for every video.", settings.rememberSpeed) { set { s.setRememberSpeed(it) } }
-            Toggle("Fullscreen when rotated", "Turning the phone sideways opens horizontal videos fullscreen.", settings.autoFullscreenOnRotate) { set { s.setAutoFullscreenOnRotate(it) } }
+        if (page == SettingsPage.PLAYBACK) {
+            Toggle(stringResource(R.string.settings_background), stringResource(R.string.settings_background_about), settings.backgroundPlayback) { set { s.setBackgroundPlayback(it) } }
+            Toggle(stringResource(R.string.settings_pip), stringResource(R.string.settings_pip_about), settings.autoPip) { set { s.setAutoPip(it) } }
+            Toggle(stringResource(R.string.settings_autoplay), stringResource(R.string.settings_autoplay_about), settings.autoplayNext) { set { s.setAutoplayNext(it) } }
+            Toggle(stringResource(R.string.settings_mute), stringResource(R.string.settings_mute_about), settings.muteByDefault) { set { s.setMuteByDefault(it) } }
+            Toggle(stringResource(R.string.settings_resume), null, settings.resumePlayback) { set { s.setResumePlayback(it) } }
+            Toggle(stringResource(R.string.settings_speed), stringResource(R.string.settings_speed_about), settings.rememberSpeed) { set { s.setRememberSpeed(it) } }
+            Toggle(stringResource(R.string.settings_rotate), stringResource(R.string.settings_rotate_about), settings.autoFullscreenOnRotate) { set { s.setAutoFullscreenOnRotate(it) } }
         }
-        if (page == "Gestures") {
-            Toggle("Raise seek bar above gesture area", "For Shorts and fullscreen videos: lifts the seek bar out of the strip where the phone's home / back swipes run, if taps there don't reach it.",
+        if (page == SettingsPage.GESTURES) {
+            Toggle(stringResource(R.string.settings_raise_seek), stringResource(R.string.settings_raise_seek_about),
                 settings.raiseSeekBar) { set { s.setRaiseSeekBar(it) } }
-            Label("Double-tap to seek")
-            Chips(listOf(5 to "5 s", 10 to "10 s", 15 to "15 s", 30 to "30 s"), settings.doubleTapSeconds) { set { s.setDoubleTapSeconds(it) } }
-            Toggle("Swipe for brightness", "In fullscreen: vertical swipe on the left third of the screen.", settings.swipeBrightness) { set { s.setSwipeBrightness(it) } }
-            Toggle("Swipe for volume", "In fullscreen: vertical swipe on the right third of the screen.", settings.swipeVolume) { set { s.setSwipeVolume(it) } }
-            Toggle("Hold for fast playback", "Press and hold the player to play faster until you let go.", settings.holdForSpeed) { set { s.setHoldForSpeed(it) } }
-            if (settings.holdForSpeed) Chips(listOf(1.5f to "1.5×", 2f to "2×", 3f to "3×"), settings.holdSpeed) { set { s.setHoldSpeed(it) } }
+            Label(stringResource(R.string.settings_double_tap))
+            Chips(listOf(5, 10, 15, 30).map { it to stringResource(R.string.settings_seconds, it) }, settings.doubleTapSeconds) { set { s.setDoubleTapSeconds(it) } }
+            Toggle(stringResource(R.string.settings_swipe_brightness), stringResource(R.string.settings_swipe_brightness_about), settings.swipeBrightness) { set { s.setSwipeBrightness(it) } }
+            Toggle(stringResource(R.string.settings_swipe_volume), stringResource(R.string.settings_swipe_volume_about), settings.swipeVolume) { set { s.setSwipeVolume(it) } }
+            Toggle(stringResource(R.string.settings_hold_speed), stringResource(R.string.settings_hold_speed_about), settings.holdForSpeed) { set { s.setHoldForSpeed(it) } }
+            if (settings.holdForSpeed) Chips(listOf(1.5f, 2f, 3f).map { it to fmtSpeed(it) }, settings.holdSpeed) { set { s.setHoldSpeed(it) } }
         }
-        if (page == "Layout") {
-            Toggle("Intro animation", "Play the opening animation when the app starts. Tap it to skip.", settings.introAnimation) { set { s.setIntroAnimation(it) } }
-            Toggle("Seek bar thumbnails", "Show a frame preview while dragging the seek bar.", settings.seekThumbnails) { set { s.setSeekThumbnails(it) } }
-            Toggle("Hide comments", null, settings.hideComments) { set { s.setHideComments(it) } }
-            Toggle("Hide related videos", null, settings.hideRelated) { set { s.setHideRelated(it) } }
+        if (page == SettingsPage.LAYOUT) {
+            Toggle(stringResource(R.string.settings_intro), stringResource(R.string.settings_intro_about), settings.introAnimation) { set { s.setIntroAnimation(it) } }
+            Toggle(stringResource(R.string.settings_seek_thumbnails), stringResource(R.string.settings_seek_thumbnails_about), settings.seekThumbnails) { set { s.setSeekThumbnails(it) } }
+            Toggle(stringResource(R.string.settings_hide_comments), null, settings.hideComments) { set { s.setHideComments(it) } }
+            Toggle(stringResource(R.string.settings_hide_related), null, settings.hideRelated) { set { s.setHideRelated(it) } }
         }
-        if (page == "Thumbnail previews") {
-            Chips(listOf(PreviewMode.HOLD to "Hold to preview", PreviewMode.AUTOPLAY_ON_SCROLL to "Autoplay on scroll", PreviewMode.OFF to "Off"), settings.previewMode) { set { s.setPreviewMode(it) } }
-            Toggle("Previews on Wi-Fi only", null, settings.wifiOnlyPreviews) { set { s.setWifiOnlyPreviews(it) } }
+        if (page == SettingsPage.PREVIEWS) {
+            Chips(listOf(PreviewMode.HOLD to stringResource(R.string.settings_previews_hold), PreviewMode.AUTOPLAY_ON_SCROLL to stringResource(R.string.settings_previews_scroll), PreviewMode.OFF to stringResource(R.string.settings_previews_off)), settings.previewMode) { set { s.setPreviewMode(it) } }
+            Toggle(stringResource(R.string.settings_previews_wifi), null, settings.wifiOnlyPreviews) { set { s.setWifiOnlyPreviews(it) } }
         }
-        if (page == "Ad blocking") {
+        if (page == SettingsPage.AD_BLOCKING) {
             val fs by c.filters.status.collectAsState()
             Text(
-                "Pages are parsed, not displayed, so the site's ads never load. Ad slots, Premium and external (cam, affiliate) " +
-                    "links are dropped. The sign-in page, the only place the real site is shown, uses uBlock Origin's default filter lists.",
+                stringResource(R.string.settings_ads_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 when {
-                    fs.updating -> "Updating filter lists…"
-                    fs.rules == 0 -> "Filter lists not downloaded yet"
-                    else -> "${"%,d".format(fs.rules)} rules, updated ${java.text.DateFormat.getDateInstance().format(java.util.Date(fs.updatedAt))}"
+                    fs.updating -> stringResource(R.string.settings_ads_updating)
+                    fs.rules == 0 -> stringResource(R.string.settings_ads_missing)
+                    else -> pluralStringResource(R.plurals.settings_ads_rules, fs.rules, NumberFormat.getIntegerInstance(AppLanguages.locale).format(fs.rules),
+                        DateFormat.getDateInstance(DateFormat.DEFAULT, AppLanguages.locale).format(Date(fs.updatedAt)))
                 },
             )
-            fs.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-            OutlinedButton(onClick = { c.filters.update() }, enabled = !fs.updating) { Text("Update filter lists") }
+            if (fs.failed > 0) Text(pluralStringResource(R.plurals.settings_ads_failed, fs.failed, fs.failed, FilterListRepository.LISTS.size), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            OutlinedButton(onClick = { c.filters.update() }, enabled = !fs.updating) { Text(stringResource(R.string.settings_ads_update)) }
         }
-        if (page == "Downloads") {
+        if (page == SettingsPage.DOWNLOADS) {
             val context = androidx.compose.ui.platform.LocalContext.current
             var scanning by remember { mutableStateOf(false) }
             fun scan(tree: String) {
@@ -297,7 +287,7 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
                 scope.launch {
                     val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { c.downloads.importFolder(tree) }.getOrDefault(0) }
                     scanning = false
-                    c.playback.message(if (n == 0) "No new videos found in the folder" else "Added $n video${if (n == 1) "" else "s"} from the folder to Downloads")
+                    c.playback.message(if (n == 0) context.getString(R.string.settings_folder_none_found) else context.resources.getQuantityString(R.plurals.settings_folder_found, n, n))
                 }
             }
             val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -309,96 +299,94 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
                     scan(uri.toString())
                 }
             }
-            Label("Download folder")
+            Label(stringResource(R.string.settings_folder))
             Text(red.elevated.phmobile.ui.components.folderLabel(context, settings.downloadDir), style = MaterialTheme.typography.bodyMedium)
-            Text("Pick any folder (e.g. Download/Pornhub) so other apps and your file manager can see the videos. "
-                + "The app only gets access to that folder.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.settings_folder_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { pick.launch(null) }) { Text("Choose folder…") }
-                if (settings.downloadDir != null) OutlinedButton(onClick = { set { s.setDownloadDir(null) } }) { Text("Use app storage") }
+                OutlinedButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.settings_folder_choose)) }
+                if (settings.downloadDir != null) OutlinedButton(onClick = { set { s.setDownloadDir(null) } }) { Text(stringResource(R.string.settings_folder_app)) }
             }
             settings.downloadDir?.let { tree ->
-                OutlinedButton(onClick = { scan(tree) }, enabled = !scanning) { Text(if (scanning) "Looking…" else "Find videos already in the folder") }
-                Text("Videos downloaded there before (also by an earlier install of the app) are added back to Downloads.",
+                OutlinedButton(onClick = { scan(tree) }, enabled = !scanning) { Text(stringResource(if (scanning) R.string.settings_folder_finding else R.string.settings_folder_find)) }
+                Text(stringResource(R.string.settings_folder_find_about),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (settings.downloadDir == null) Text("App storage is removed when the app is uninstalled. To keep downloads across reinstalls, pick a folder.",
+            if (settings.downloadDir == null) Text(stringResource(R.string.settings_folder_app_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Label("Notifications")
+            Label(stringResource(R.string.settings_notifications))
             val notifOk = red.elevated.phmobile.data.DownloadNotifications.allowed(context)
-            Text(if (notifOk) "Download progress shows in a notification with Pause and Cancel."
-                else "Notifications are off, so download progress only shows on the Downloads page.",
+            Text(stringResource(if (notifOk) R.string.settings_notifications_on else R.string.settings_notifications_off),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!notifOk) OutlinedButton(onClick = {
                 runCatching { context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)) }
-            }) { Text("Notification settings…") }
-            Label("File names")
-            Chips(red.elevated.phmobile.data.NameStyle.entries.map { it to it.label }, settings.downloadNameStyle) { set { s.setDownloadNameStyle(it) } }
-            Toggle("Write metadata", "Title, channel, tags, pornstars, upload date, URL and video ID inside the MP4 (no re-encoding).",
+            }) { Text(stringResource(R.string.settings_notifications_open)) }
+            Label(stringResource(R.string.settings_names))
+            Chips(red.elevated.phmobile.data.NameStyle.entries.map { it to stringResource(it.label) }, settings.downloadNameStyle) { set { s.setDownloadNameStyle(it) } }
+            Toggle(stringResource(R.string.settings_metadata), stringResource(R.string.settings_metadata_about),
                 settings.downloadMetadata) { set { s.setDownloadMetadata(it) } }
         }
-        if (page == "Privacy") PrivacyPage(settings)
-        if (page == "Backup & restore") BackupPage()
-        if (page == "About") {
+        if (page == SettingsPage.PRIVACY) PrivacyPage(settings)
+        if (page == SettingsPage.BACKUP) BackupPage()
+        if (page == SettingsPage.ABOUT) {
             val context = androidx.compose.ui.platform.LocalContext.current
             val version = remember {
                 runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
             }
-            Text("PH Mobile $version", style = MaterialTheme.typography.titleMedium)
+            Text("${stringResource(R.string.app_client_name)} $version", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Unofficial client for personal use. Not affiliated with or endorsed by the site.",
+                stringResource(R.string.about_unofficial),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Label("Ad blocking filter lists (downloaded at runtime, not bundled)")
+            Label(stringResource(R.string.about_filters))
             listOf(
-                "uBlock Origin filters, privacy, badware, quick fixes — GPL-3.0 (github.com/uBlockOrigin/uAssets)",
-                "EasyList and EasyPrivacy — GPL-3.0 or CC BY-SA 3.0 (easylist.to)",
-                "Peter Lowe's ad server list — see pgl.yoyo.org for its terms",
-            ).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
-            Label("Diagnostics")
-            Text("The app keeps a small log (no tokens, cookies, passwords or e-mail addresses) to find freezes and errors.",
+                R.string.about_filters_ublock,
+                R.string.about_filters_easylist,
+                R.string.about_filters_lowe,
+            ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodySmall) }
+            Label(stringResource(R.string.about_diagnostics))
+            Text(stringResource(R.string.about_log_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             var showLog by remember { mutableStateOf(false) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { showLog = true }) { Text("View log") }
+                OutlinedButton(onClick = { showLog = true }) { Text(stringResource(R.string.about_log_view)) }
                 OutlinedButton(onClick = {
                     val f = red.elevated.phmobile.data.AppLog.file ?: return@OutlinedButton
                     if (!f.exists()) return@OutlinedButton
                     val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", f)
                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    context.startActivity(android.content.Intent.createChooser(send, "Share log"))
-                }) { Text("Share log") }
-                OutlinedButton(onClick = { red.elevated.phmobile.data.AppLog.clear() }) { Text("Clear") }
+                    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.about_log_share)))
+                }) { Text(stringResource(R.string.about_log_share)) }
+                OutlinedButton(onClick = { red.elevated.phmobile.data.AppLog.clear() }) { Text(stringResource(R.string.common_clear)) }
             }
             if (showLog) {
                 val text = remember { red.elevated.phmobile.data.AppLog.tail() }
                 AlertDialog(
                     onDismissRequest = { showLog = false },
-                    title = { Text("App log") },
+                    title = { Text(stringResource(R.string.about_log_title)) },
                     text = {
-                        Text(text.ifEmpty { "Empty." }, style = MaterialTheme.typography.labelSmall,
+                        Text(text.ifEmpty { stringResource(R.string.about_log_empty) }, style = MaterialTheme.typography.labelSmall,
                             modifier = Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()))
                     },
-                    confirmButton = { TextButton(onClick = { showLog = false }) { Text("Close") } },
+                    confirmButton = { TextButton(onClick = { showLog = false }) { Text(stringResource(R.string.common_close)) } },
                 )
             }
-            Label("Libraries")
+            Label(stringResource(R.string.about_libraries))
             listOf(
-                "AndroidX, Jetpack Compose, Media3 — Apache-2.0",
-                "OkHttp, Coil, kotlinx.serialization, kotlinx.coroutines — Apache-2.0",
-                "jsoup — MIT",
-            ).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                R.string.about_libraries_google,
+                R.string.about_libraries_square,
+                R.string.about_libraries_jsoup,
+            ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodySmall) }
         }
-        if (page == "History & data") {
-            Toggle("Keep watch history", null, settings.saveHistory) { set { s.setSaveHistory(it) } }
+        if (page == SettingsPage.HISTORY) {
+            Toggle(stringResource(R.string.settings_history_keep), null, settings.saveHistory) { set { s.setSaveHistory(it) } }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { c.library.clear() }) { Text("Clear watch history") }
-                OutlinedButton(onClick = { set { s.clearSearches(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)) } }) { Text("Clear search history") }
+                OutlinedButton(onClick = { c.library.clear() }) { Text(stringResource(R.string.settings_history_clear)) }
+                OutlinedButton(onClick = { set { s.clearSearches(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)) } }) { Text(stringResource(R.string.settings_searches_clear)) }
             }
-            OutlinedButton(onClick = { confirmReset = true }) { Text("Reset app") }
+            OutlinedButton(onClick = { confirmReset = true }) { Text(stringResource(R.string.settings_reset)) }
             Text(
-                "Reset removes all accounts, history and settings, including the 18+ confirmation.",
+                stringResource(R.string.settings_reset_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
     
@@ -408,10 +396,10 @@ fun SettingsScreen(settings: Settings, category: String? = null, onCategory: (St
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Reset app?") },
-            text = { Text("All accounts, saved passwords, history and settings will be deleted.") },
-            confirmButton = { TextButton(onClick = { confirmReset = false; scope.launch { c.resetApp() } }) { Text("Reset") } },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.settings_reset_title)) },
+            text = { Text(stringResource(R.string.settings_reset_text)) },
+            confirmButton = { TextButton(onClick = { confirmReset = false; scope.launch { c.resetApp() } }) { Text(stringResource(R.string.settings_reset_confirm)) } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 }
@@ -433,7 +421,7 @@ internal fun Label(text: String) = Text(text, style = MaterialTheme.typography.t
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
+internal fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val outline = red.elevated.phmobile.ui.theme.accentBorder()
         options.forEach { (v, l) ->
@@ -458,10 +446,10 @@ private fun Toggle(label: String, description: String?, checked: Boolean, onChan
     }
 }
 
-/** Accent presets (ARGB, label). Orange is the default. */
+/** Accent presets (ARGB, name). Orange is the default. */
 private val ACCENTS = listOf(
-    0xFFFF9000 to "Orange", 0xFFFF3B30 to "Red", 0xFFFF2D7A to "Pink", 0xFFAF52DE to "Purple",
-    0xFF0A84FF to "Blue", 0xFF30B0C7 to "Teal", 0xFF34C759 to "Green", 0xFFFFD60A to "Yellow",
+    0xFFFF9000 to R.string.color_orange, 0xFFFF3B30 to R.string.color_red, 0xFFFF2D7A to R.string.color_pink, 0xFFAF52DE to R.string.color_purple,
+    0xFF0A84FF to R.string.color_blue, 0xFF30B0C7 to R.string.color_teal, 0xFF34C759 to R.string.color_green, 0xFFFFD60A to R.string.color_yellow,
 )
 
 /**
@@ -486,8 +474,8 @@ private fun BackupPage() {
         busy = true
         scope.launch {
             runCatching { c.backup.export(uri, if (includeAccounts) password.toCharArray() else null) }
-                .onSuccess { c.playback.message("Backup saved") }
-                .onFailure { c.playback.message("Backup failed: ${it.message}") }
+                .onSuccess { c.playback.message(context.getString(R.string.backup_saved)) }
+                .onFailure { c.playback.message(context.getString(R.string.backup_failed, context.errorText(it))) }
             busy = false
             password = ""
         }
@@ -498,55 +486,56 @@ private fun BackupPage() {
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             runCatching { c.backup.peek(uri) }
-                .onSuccess { p -> if (p.hasAccounts) pendingImport = uri else restore(c, uri, null) { busy = it } }
-                .onFailure { c.playback.message("Can't read that file: ${it.message}") }
+                .onSuccess { p -> if (p.hasAccounts) pendingImport = uri else restore(context, uri, null) { busy = it } }
+                .onFailure { c.playback.message(context.getString(R.string.backup_unreadable, context.errorText(it))) }
         }
     }
 
-    Label("Export")
-    Text("Saves settings, watch and search history, local favourites / Watch later / likes, changes still waiting to sync and remembered avatars to a file you choose.",
+    Label(stringResource(R.string.backup_export))
+    Text(stringResource(R.string.backup_export_about),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Toggle("Include accounts", "Login sessions (and remembered passwords), encrypted with the password below. Anyone with the file and the password can use the accounts.", includeAccounts) { includeAccounts = it }
-    if (includeAccounts) OutlinedTextField(password, { password = it }, label = { Text("Backup password (8+ characters)") }, singleLine = true,
+    Toggle(stringResource(R.string.backup_accounts), stringResource(R.string.backup_accounts_about), includeAccounts) { includeAccounts = it }
+    if (includeAccounts) OutlinedTextField(password, { password = it }, label = { Text(stringResource(R.string.backup_password_new)) }, singleLine = true,
         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth())
     OutlinedButton(
         enabled = !busy && (!includeAccounts || password.length >= 8),
         onClick = { create.launch("pornhub-mobile-${java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US).format(java.util.Date())}.phbackup") },
-    ) { Text("Export…") }
+    ) { Text(stringResource(R.string.backup_export_button)) }
 
-    Label("Import")
-    Text("Merges a backup into this app: settings are replaced, history and accounts are merged.",
+    Label(stringResource(R.string.backup_import))
+    Text(stringResource(R.string.backup_import_about),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("application/json", "application/octet-stream", "*/*")) }) { Text("Import…") }
+    OutlinedButton(enabled = !busy, onClick = { open.launch(arrayOf("application/json", "application/octet-stream", "*/*")) }) { Text(stringResource(R.string.backup_import_button)) }
 
     pendingImport?.let { uri ->
         AlertDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text("Restore accounts?") },
+            title = { Text(stringResource(R.string.backup_restore_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("This backup contains accounts. Enter its password to restore them too, or skip them.")
-                    OutlinedTextField(importPassword, { importPassword = it }, label = { Text("Backup password") }, singleLine = true,
+                    Text(stringResource(R.string.backup_restore_text))
+                    OutlinedTextField(importPassword, { importPassword = it }, label = { Text(stringResource(R.string.backup_password)) }, singleLine = true,
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
                 }
             },
             confirmButton = {
                 TextButton(enabled = importPassword.isNotEmpty(), onClick = {
                     val pw = importPassword.toCharArray(); pendingImport = null; importPassword = ""
-                    scope.launch { restore(c, uri, pw) { busy = it } }
-                }) { Text("Restore all") }
+                    scope.launch { restore(context, uri, pw) { busy = it } }
+                }) { Text(stringResource(R.string.backup_restore_all)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingImport = null; importPassword = ""; scope.launch { restore(c, uri, null) { busy = it } } }) { Text("Skip accounts") }
+                TextButton(onClick = { pendingImport = null; importPassword = ""; scope.launch { restore(context, uri, null) { busy = it } } }) { Text(stringResource(R.string.backup_restore_skip)) }
             },
         )
     }
 }
 
-private suspend fun restore(c: red.elevated.phmobile.AppContainer, uri: android.net.Uri, password: CharArray?, busy: (Boolean) -> Unit) {
+private suspend fun restore(context: Context, uri: android.net.Uri, password: CharArray?, busy: (Boolean) -> Unit) {
+    val c = context.container
     busy(true)
     runCatching { c.backup.import(uri, password) }
-        .onSuccess { c.playback.message("Backup restored") }
-        .onFailure { c.playback.message("Restore failed: ${it.message}") }
+        .onSuccess { c.playback.message(context.getString(R.string.backup_restored)) }
+        .onFailure { c.playback.message(context.getString(R.string.backup_restore_failed, context.errorText(it))) }
     busy(false)
 }

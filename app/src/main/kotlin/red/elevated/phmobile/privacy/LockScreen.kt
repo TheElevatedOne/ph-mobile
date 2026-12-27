@@ -51,13 +51,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.ui.theme.onAccent
 import red.elevated.phmobile.ui.theme.accentOutline
@@ -80,7 +83,7 @@ fun biometricsAvailable(context: Context): Boolean {
 /** The system fingerprint / face sheet. Its second button goes back to the PIN or password. */
 fun showBiometricPrompt(activity: Activity, fallback: String, onSuccess: () -> Unit) {
     val prompt = BiometricPrompt.Builder(activity)
-        .setTitle("Unlock ${Disguise.label(activity)}")
+        .setTitle(activity.getString(R.string.lock_title, Disguise.label(activity)))
         .setNegativeButton(fallback, activity.mainExecutor) { _, _ -> }
         .apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -113,7 +116,7 @@ fun LockScreen() {
     var blockedUntil by remember { mutableLongStateOf(cfg.blockedUntil) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val isPin = cfg.kind == AppLock.Kind.PIN
-    val fallback = if (isPin) "Use PIN" else "Use password"
+    val fallback = stringResource(if (isPin) R.string.lock_use_pin else R.string.lock_use_password)
     val bio = cfg.biometrics && biometricsAvailable(context)
 
     BackHandler { activity?.moveTaskToBack(true) }
@@ -134,8 +137,9 @@ fun LockScreen() {
             checking = false
             message = when (r) {
                 AppLock.Result.Ok -> null
-                is AppLock.Result.Wrong -> "Wrong ${if (isPin) "PIN" else "password"}" + if (r.attemptsBeforeWait <= 2) " · ${r.attemptsBeforeWait} tries before a wait" else ""
-                is AppLock.Result.Blocked -> { blockedUntil = r.untilMs; "Too many wrong tries" }
+                is AppLock.Result.Wrong -> if (r.attemptsBeforeWait > 2) context.getString(if (isPin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
+                    else context.resources.getQuantityString(if (isPin) R.plurals.lock_wrong_pin_tries else R.plurals.lock_wrong_password_tries, r.attemptsBeforeWait, r.attemptsBeforeWait)
+                is AppLock.Result.Blocked -> { blockedUntil = r.untilMs; context.getString(R.string.lock_blocked) }
             }
         }
     }
@@ -151,10 +155,10 @@ fun LockScreen() {
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
         Column(Modifier.widthIn(max = 360.dp).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Icon(Icons.Default.Lock, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onBackground)
-            Text("Enter your ${if (isPin) "PIN" else "password"}", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(if (isPin) R.string.lock_enter_pin else R.string.lock_enter_password), style = MaterialTheme.typography.titleMedium)
             val status = when {
-                waitSec > 0 -> "Try again in ${if (waitSec >= 60) "${waitSec / 60} min ${waitSec % 60} s" else "$waitSec s"}"
-                checking -> "Checking…"
+                waitSec > 0 -> if (waitSec >= 60) stringResource(R.string.lock_wait_minutes, waitSec / 60, waitSec % 60) else stringResource(R.string.lock_wait_seconds, waitSec)
+                checking -> stringResource(R.string.lock_checking)
                 else -> message
             }
             Text(status ?: " ", color = if (message != null || waitSec > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -178,9 +182,9 @@ fun LockScreen() {
                     keyboardActions = KeyboardActions(onDone = { submit() }),
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
-                Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = ::submit, enabled = input.isNotEmpty() && waitSec == 0L, modifier = Modifier.fillMaxWidth()) { Text("Unlock") }
+                Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = ::submit, enabled = input.isNotEmpty() && waitSec == 0L, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.lock_unlock)) }
                 if (bio && activity != null) TextButton(onClick = { showBiometricPrompt(activity, fallback) { lock.unlockWithBiometrics() } }) {
-                    Icon(Icons.Default.Fingerprint, null); Spacer(Modifier.size(8.dp)); Text("Use fingerprint or face")
+                    Icon(Icons.Default.Fingerprint, null); Spacer(Modifier.size(8.dp)); Text(stringResource(R.string.lock_use_biometrics))
                 }
             }
         }
@@ -191,17 +195,20 @@ fun LockScreen() {
 @Composable
 private fun PinPad(onDigit: (Char) -> Unit, onBack: () -> Unit, onOk: () -> Unit, onBio: (() -> Unit)?) {
     val rows = listOf("123", "456", "789")
+    // 1 2 3 from left to right in every language, like the phone's own lock screen.
+    LeftToRight {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         rows.forEach { r ->
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) { r.forEach { d -> PadKey({ onDigit(d) }) { Text(d.toString(), fontSize = 26.sp) } } }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            PadKey(onBack, label = "Delete") { Icon(Icons.AutoMirrored.Filled.Backspace, null) }
+            PadKey(onBack, label = stringResource(R.string.common_delete)) { Icon(Icons.AutoMirrored.Filled.Backspace, null) }
             PadKey({ onDigit('0') }) { Text("0", fontSize = 26.sp) }
-            PadKey(onOk, label = "Unlock", filled = true) { Icon(Icons.Default.Check, null, tint = onAccent()) }
+            PadKey(onOk, label = stringResource(R.string.lock_unlock), filled = true) { Icon(Icons.Default.Check, null, tint = onAccent()) }
         }
-        if (onBio != null) TextButton(onClick = onBio) { Icon(Icons.Default.Fingerprint, null); Spacer(Modifier.size(8.dp)); Text("Use fingerprint or face") }
+        if (onBio != null) TextButton(onClick = onBio) { Icon(Icons.Default.Fingerprint, null); Spacer(Modifier.size(8.dp)); Text(stringResource(R.string.lock_use_biometrics)) }
         Spacer(Modifier.height(4.dp))
+    }
     }
 }
 

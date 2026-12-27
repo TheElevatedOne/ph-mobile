@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import androidx.annotation.StringRes
 import androidx.core.content.IntentCompat
 import androidx.core.content.edit
 import com.android.apksig.ApkSigner
@@ -25,6 +26,7 @@ import java.security.SecureRandom
 import java.security.cert.X509Certificate
 import java.security.spec.ECGenParameterSpec
 import javax.security.auth.x500.X500Principal
+import red.elevated.phmobile.R
 
 /**
  * The app-list entry for a custom name and icon.
@@ -42,7 +44,7 @@ object HelperApp {
         data object Confirm : Status
         data class Done(val name: String) : Status
         data object Removed : Status
-        data class Failed(val message: String) : Status
+        data class Failed(@StringRes val text: Int, val detail: String? = null) : Status
     }
 
     val status = MutableStateFlow<Status>(Status.Idle)
@@ -77,7 +79,7 @@ object HelperApp {
             install(context, apk, pkg)
         }.onFailure {
             red.elevated.phmobile.data.AppLog.e("HelperApp", "build/install failed", it)
-            status.value = Status.Failed("Couldn't make the app entry (${it.javaClass.simpleName}).")
+            status.value = Status.Failed(R.string.disguise_failed, it.javaClass.simpleName)
         }
     }
 
@@ -186,15 +188,12 @@ object HelperApp {
         status.value = Status.Removed
     }
 
-    internal fun onFailed(context: Context, action: String, cancelled: Boolean, message: String?) {
+    internal fun onFailed(context: Context, action: String, why: Status.Failed) {
         if (action == INSTALL) {
             prefs(context).edit { remove("pending_name"); remove("pending_pkg"); remove("pending_adaptive") }
             pendingIcon(context).delete()
         }
-        status.value = when {
-            cancelled -> Status.Failed(if (action == INSTALL) "Not installed, so nothing changed." else "The old entry was kept.")
-            else -> Status.Failed("Android refused" + (message?.let { ": $it" } ?: "."))
-        }
+        status.value = why
     }
 }
 
@@ -202,18 +201,20 @@ object HelperApp {
 class HelperStatusReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
-        when (val result = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+        when (intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 HelperApp.status.value = HelperApp.Status.Confirm
                 val ask = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java)
                 runCatching { context.startActivity(ask!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    .onFailure { HelperApp.onFailed(context, action, false, "its question couldn't be shown") }
+                    .onFailure { HelperApp.onFailed(context, action, HelperApp.Status.Failed(R.string.disguise_refused_question)) }
             }
             PackageInstaller.STATUS_SUCCESS -> if (action == HelperApp.INSTALL) HelperApp.onInstalled(context) else HelperApp.onRemoved(context)
-            else -> HelperApp.onFailed(
-                context, action, result == PackageInstaller.STATUS_FAILURE_ABORTED,
-                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE),
-            )
+            PackageInstaller.STATUS_FAILURE_ABORTED -> HelperApp.onFailed(context, action,
+                HelperApp.Status.Failed(if (action == HelperApp.INSTALL) R.string.disguise_not_installed else R.string.disguise_kept))
+            else -> {
+                val reason = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                HelperApp.onFailed(context, action, HelperApp.Status.Failed(if (reason == null) R.string.disguise_refused else R.string.disguise_refused_reason, reason))
+            }
         }
     }
 }
