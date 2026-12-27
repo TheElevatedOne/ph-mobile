@@ -61,6 +61,14 @@ class WebRulesTest {
         assertTrue(g.allowsPart("data:image/png;base64,AAAA", Type.IMAGE))
     }
 
+    @Test fun onlyTheSitesOwnPagesOpenInsideTheApp() {
+        assertEquals("https://www.pornhub.com/contest_hub/viewers_choice/a-b?x=1", siteAddress("/contest_hub/viewers_choice/a-b?x=1"))
+        assertEquals("https://de.pornhub.com/contest_hub", siteAddress("/contest_hub", "https://de.pornhub.com"))
+        assertEquals("https://de.pornhub.com/contest_hub", siteAddress("http://de.pornhub.com/contest_hub"))
+        for (other in listOf("https://example.org/contest_hub", "//example.org/x", "https://www.pornhub.com@example.org/", "https://help.pornhub.com/", "javascript:alert(1)", "intent://x", "http://"))
+            assertEquals(other, null, siteAddress(other))
+    }
+
     @Test fun logAddressHasNoQuery() {
         assertEquals("www.pornhub.com/sso/x", logAddress("https://www.pornhub.com/sso/x?token=secret#a"))
         assertEquals("intent", logAddress("intent://a?token=secret"))
