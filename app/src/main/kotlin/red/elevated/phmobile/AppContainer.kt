@@ -81,7 +81,7 @@ class AppContainer(private val context: Context) {
     private val realApi: SiteApi = PornhubApi(http)
     /** The site without the account: another engine with cookies of its own that never holds a login. */
     private val signedOutApi: SiteApi = PornhubApi(
-        HttpEngine(InMemoryCookieJar(), http.config, baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.HttpLogger).build()),
+        HttpEngine(InMemoryCookieJar(), http.config, baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.PrivateHttpLogger).build()),
         SiteConfig(requireLogin = false),
     )
     /** Privacy mode (Settings → Privacy and "You"). */

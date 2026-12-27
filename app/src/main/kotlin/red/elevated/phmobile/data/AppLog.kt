@@ -97,11 +97,15 @@ object AppLog {
     }
 
     /** Logs every site request: method, host + path (no query), status, duration. Never headers or bodies. */
-    object HttpLogger : Interceptor {
+    object HttpLogger : HttpLog(whole = true)
+    /** For privacy mode: what kind of page was asked for, but not which one. */
+    object PrivateHttpLogger : HttpLog(whole = false)
+
+    abstract class HttpLog(private val whole: Boolean) : Interceptor {
         override fun intercept(chain: Interceptor.Chain): Response {
             val req = chain.request()
             val started = SystemClock.elapsedRealtime()
-            val where = "${req.method} ${req.url.host}${req.url.encodedPath}"
+            val where = "${req.method} ${req.url.host}" + if (whole) req.url.encodedPath else "/${req.url.encodedPathSegments.first()} (privacy mode)"
             return try {
                 chain.proceed(req).also { r ->
                     val ms = SystemClock.elapsedRealtime() - started
