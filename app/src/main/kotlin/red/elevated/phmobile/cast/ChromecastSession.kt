@@ -238,7 +238,7 @@ internal class ChromecastSession(
             val started = running.firstOrNull { it.text("appId") == RECEIVER_APP && it.parts("namespaces").any { n -> n.text("name") == MEDIA } } ?: return
             app.value = App(started.text("sessionId") ?: return, started.text("transportId") ?: return)
         } else if (running.none { it.text("sessionId") == mine.session }) {
-            log("the receiver is gone; there is now: ${running.joinToString { it.text("appId").orEmpty().take(40) }}")
+            if (!closing) log("the receiver is gone; there is now: ${running.joinToString { it.text("appId").orEmpty().take(40) }}")
             leave(CastProblem.STOPPED_THERE)
         }
     }

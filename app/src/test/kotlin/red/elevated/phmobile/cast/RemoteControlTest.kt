@@ -17,47 +17,47 @@ import java.io.IOException
 import java.net.InetAddress
 import java.util.concurrent.CopyOnWriteArrayList
 
-class RemoteControlTest {
-    /** Does what it is told, a little late, and writes it down. */
-    private class PretendSession : RemoteSession {
-        override val link = MutableStateFlow<Link>(Link.Up)
-        override val device = MutableStateFlow(DeviceState(volume = 30))
-        override val phoneAddress: InetAddress? = InetAddress.getLoopbackAddress()
-        val done = CopyOnWriteArrayList<String>()
-        @Volatile var slow = 0L
-        @Volatile var refuses = emptySet<String>()
-        @Volatile var breaksOnce = false
-        @Volatile var hold: CompletableDeferred<Unit>? = null
+/** Does what it is told, a little late, and writes it down. */
+internal class PretendSession : RemoteSession {
+    override val link = MutableStateFlow<Link>(Link.Up)
+    override val device = MutableStateFlow(DeviceState(volume = 30))
+    @Volatile override var phoneAddress: InetAddress? = InetAddress.getLoopbackAddress()
+    val done = CopyOnWriteArrayList<String>()
+    @Volatile var slow = 0L
+    @Volatile var refuses = emptySet<String>()
+    @Volatile var breaksOnce = false
+    @Volatile var hold: CompletableDeferred<Unit>? = null
 
-        private suspend fun act(what: String, change: (DeviceState) -> DeviceState) {
-            delay(slow)
-            if (breaksOnce) { breaksOnce = false; throw IOException("the connection broke") }
-            if (what in refuses) throw DeviceRefused(what)
-            done += what
-            device.update { change(it).copy(at = now()) }
-        }
-
-        override suspend fun open() = Unit
-        override suspend fun load(media: RemoteMedia, positionMs: Long, play: Boolean, speed: Float, muted: Boolean) {
-            device.update { it.copy(phase = Phase.BUFFERING, positionMs = positionMs, at = now(), durationMs = media.durationMs) }
-            hold?.await()
-            act("load ${media.url} at ${positionMs / 1000}${if (play) "" else " paused"}${if (muted) " muted" else ""}${if (speed != 1f) " ×$speed" else ""}") {
-                it.copy(phase = if (play) Phase.PLAYING else Phase.PAUSED, positionMs = positionMs, muted = muted, speed = speed, canSpeed = true)
-            }
-        }
-        override suspend fun play() = act("play") { it.copy(phase = Phase.PLAYING) }
-        override suspend fun pause() = act("pause") { it.copy(phase = Phase.PAUSED) }
-        override suspend fun seek(positionMs: Long) = act("seek ${positionMs / 1000}") { it.copy(positionMs = positionMs) }
-        override suspend fun stop() = act("stop") { it.copy(phase = Phase.STOPPED) }
-        override suspend fun setSpeed(speed: Float) = act("speed $speed") { it.copy(speed = speed) }
-        override suspend fun setMuted(muted: Boolean) = act("muted $muted") { it.copy(muted = muted) }
-        override suspend fun setVolume(percent: Int) = act("volume $percent") { it.copy(volume = percent) }
-        override suspend fun setDeviceMuted(muted: Boolean) = act("device muted $muted") { it.copy(deviceMuted = muted) }
-        override suspend fun close() = Unit
-
-        fun report(phase: Phase, positionMs: Long = device.value.positionMs) { device.update { it.copy(phase = phase, positionMs = positionMs, at = now()) } }
+    private suspend fun act(what: String, change: (DeviceState) -> DeviceState) {
+        delay(slow)
+        if (breaksOnce) { breaksOnce = false; throw IOException("the connection broke") }
+        if (what in refuses) throw DeviceRefused(what)
+        done += what
+        device.update { change(it).copy(at = now()) }
     }
 
+    override suspend fun open() = Unit
+    override suspend fun load(media: RemoteMedia, positionMs: Long, play: Boolean, speed: Float, muted: Boolean) {
+        device.update { it.copy(phase = Phase.BUFFERING, positionMs = positionMs, at = now(), durationMs = media.durationMs) }
+        hold?.await()
+        act("load ${media.url} at ${positionMs / 1000}${if (play) "" else " paused"}${if (muted) " muted" else ""}${if (speed != 1f) " ×$speed" else ""}") {
+            it.copy(phase = if (play) Phase.PLAYING else Phase.PAUSED, positionMs = positionMs, muted = muted, speed = speed, canSpeed = true)
+        }
+    }
+    override suspend fun play() = act("play") { it.copy(phase = Phase.PLAYING) }
+    override suspend fun pause() = act("pause") { it.copy(phase = Phase.PAUSED) }
+    override suspend fun seek(positionMs: Long) = act("seek ${positionMs / 1000}") { it.copy(positionMs = positionMs) }
+    override suspend fun stop() = act("stop") { it.copy(phase = Phase.STOPPED) }
+    override suspend fun setSpeed(speed: Float) = act("speed $speed") { it.copy(speed = speed) }
+    override suspend fun setMuted(muted: Boolean) = act("muted $muted") { it.copy(muted = muted) }
+    override suspend fun setVolume(percent: Int) = act("volume $percent") { it.copy(volume = percent) }
+    override suspend fun setDeviceMuted(muted: Boolean) = act("device muted $muted") { it.copy(deviceMuted = muted) }
+    override suspend fun close() = Unit
+
+    fun report(phase: Phase, positionMs: Long = device.value.positionMs) { device.update { it.copy(phase = phase, positionMs = positionMs, at = now()) } }
+}
+
+class RemoteControlTest {
     private val session = PretendSession()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val log = CopyOnWriteArrayList<String>()

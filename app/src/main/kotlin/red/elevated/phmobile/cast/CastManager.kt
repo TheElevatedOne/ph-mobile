@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import android.os.Looper
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -201,13 +200,13 @@ class CastManager(
             is CastDevice.Dlna -> DlnaSession(target.tv, lan.sockets(), inner, ::log)
             CastDevice.Unknown -> throw CastException(CastProblem.NOBODY_THERE, "no device")
         }
-        val gate = Gate(session, inner)
+        val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed) { if (sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
         var problem: CastProblem? = null
         try {
-            launch { session.link.collect { onLink(device, it, over, gate) } }
+            launch { session.link.collect { onLink(device, it, over, delivery) } }
             withContext(Dispatchers.Default) { session.open() }
             log("connected to a ${device.kind}")
-            val control = RemoteControl(session, inner, ::log) { video -> ways(device.kind, video, gate) }
+            val control = RemoteControl(session, inner, ::log, delivery::ways)
             this@CastManager.control = control
             remotePlayer?.use(control)
             player?.toRemote()
@@ -233,75 +232,22 @@ class CastManager(
             withContext(NonCancellable + Dispatchers.Default) {
                 lan.keepAwake(false)
                 session.close()
-                gate.end()
+                delivery.close()
                 inner.cancel()
             }
         }
     }
 
-    private fun onLink(device: CastDevice, link: Link, over: CompletableDeferred<CastProblem>, gate: Gate) {
+    private fun onLink(device: CastDevice, link: Link, over: CompletableDeferred<CastProblem>, delivery: Delivery) {
         val step = _connection.value?.step ?: return
         when (link) {
             Link.Up -> {
                 _connection.value = Connection(device, if (step == Step.RECONNECTING) Step.CONNECTED else step)
-                if (gate.hasMoved) control?.reload()
+                if (delivery.hasMoved) control?.reload()
             }
             Link.Asking -> _connection.value = Connection(device, step, askingThere = true)
             Link.Retrying -> _connection.value = Connection(device, Step.RECONNECTING)
             is Link.Down -> over.complete(link.problem)
-        }
-    }
-
-    /** The relay of one connection: made when a video needs it, on the address the device sees. */
-    private inner class Gate(private val session: RemoteSession, private val scope: CoroutineScope) {
-        private var relay: Relay? = null
-
-        /** The phone got another address in the network, so the one the device was given leads nowhere. */
-        val hasMoved: Boolean get() = synchronized(this) { relay?.let { it.isOpen && it.host != session.phoneAddress } == true }
-
-        fun open(source: RelaySource): String = synchronized(this) {
-            val address = session.phoneAddress ?: throw IOException("the phone has no address in the network")
-            val current = relay?.takeIf { it.host == address } ?: Relay(address, scope, ::log).also { relay?.close(); relay = it }
-            current.publish(source)
-        }
-
-        /** What was handed out so far is over. */
-        fun close() { synchronized(this) { relay?.withdraw() } }
-        fun end() { synchronized(this) { relay?.close(); relay = null } }
-    }
-
-    /** How [video] can get to the device, the best way first. The relay stops handing out the video before. */
-    private fun ways(kind: DeviceKind, video: CastVideo, gate: Gate): List<RemoteControl.Way> = buildList {
-        gate.close()
-        val title = if (sendTitle) video.title else app.getString(R.string.cast_neutral_title)
-        fun media(url: String, type: String) = RemoteMedia(url, type, title, durationMs = video.durationMs, width = video.width, height = video.height)
-        /** The file is opened once here to learn its size, which TVs want to know, and that there is one at all. */
-        suspend fun passedOn(source: RelaySource): RemoteMedia = withContext(Dispatchers.IO) {
-            // Android 17 keeps the device from reaching the phone until the user allows it.
-            if (!lan.isAllowed) throw CastException(CastProblem.NO_ACCESS, "no permission for the home network")
-            val size = source.open(0).use { it.total }
-            media(gate.open(source), source.type).copy(sizeBytes = size)
-        }
-
-        if (video.file != null) {
-            add(RemoteControl.Way("the download, through the phone") { passedOn(FileSource(video.file)) })
-            return@buildList
-        }
-        if (kind == DeviceKind.CHROMECAST && video.hls != null) {
-            add(RemoteControl.Way("HLS, directly from the site", video.hlsExpiresAt) {
-                media(video.hls, MimeTypes.APPLICATION_M3U8).copy(mp4Pieces = HlsInfo.mp4Pieces(siteClient, video.hls).also { log("HLS pieces: ${when (it) { true -> "MP4"; false -> "TS"; null -> "unknown" }}") })
-            })
-        }
-        video.mp4?.let { mp4 ->
-            /** Whatever goes wrong at the site counts as a failed connection here. */
-            suspend fun address(fresh: Boolean): String? = try {
-                mp4(fresh)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                throw IOException("the site gives no address: $e", e)
-            }
-            add(RemoteControl.Way("MP4, through the phone") { address(false)?.let { passedOn(WebSource(siteClient, it) { address(true) }) } })
         }
     }
 
