@@ -70,7 +70,7 @@ internal class RemotePlayer(
         invalidateState()
     }
 
-    /** Puts [phone] where the device is; with [play] it goes on at once if the video was playing. */
+    /** Puts [phone] where the device is; with [play] it goes on at once if the video was playing. [clear] follows. */
     fun handBack(phone: Player, play: Boolean) {
         val r = remote
         val item = item
@@ -78,10 +78,15 @@ internal class RemotePlayer(
         if (item == null) phone.clearMediaItems()
         else phone.setMediaItem(item, if (ended) 0 else if (given) r.positionAt(now()) else start)
         if (given && r.canSpeed) phone.playbackParameters = PlaybackParameters(r.speed)
+        phone.volume = if (soundOff) 0f else 1f
         phone.playWhenReady = play && !ended && if (given) r.playWhenReady else wantsPlay
         if (item != null && prepared) phone.prepare()
+    }
+
+    /** Forgets the video. */
+    fun clear() {
         handler.removeCallbacks(give)
-        this.item = null
+        item = null
         prepared = false
         given = false
         error = null

@@ -17,8 +17,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -142,10 +141,11 @@ class CastManager(
         }
     }
 
-    /** Ends streaming; a video that is playing goes on on the phone. */
+    /** Ends streaming, or the attempt to connect; a video that is playing goes on on the phone. */
     fun disconnect() {
         goOnHere = true
         session?.cancel()
+        if (_connection.value?.step == Step.CONNECTING) _connection.value = null
     }
 
     fun clearNotice() { _notice.value = null }
@@ -162,35 +162,32 @@ class CastManager(
         session = scope.launch(Dispatchers.Main) {
             before?.cancelAndJoin() // also waits until the device before is left behind properly
             goOnHere = false
-            var name = shown.name
             try {
                 _connection.value = Connection(shown, Step.CONNECTING)
-                val device = find()
-                name = device.name
-                _connection.value = Connection(device, Step.CONNECTING)
-                _notice.value = CastNotice(stream(device), name)
+                stream(find())
             } catch (e: CastException) {
                 log("not connected: ${e.problem}, ${e.message}")
-                _notice.value = CastNotice(e.problem, name)
+                ended(e.problem, shown)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // nothing a device in the network does may end the app
                 AppLog.e("streaming", "unexpected", e)
-                _notice.value = CastNotice(CastProblem.UNREACHABLE, name)
-            } finally {
-                nothingConnected(coroutineContext[Job])
+                ended(CastProblem.UNREACHABLE, shown)
             }
         }
     }
 
-    /** Unless the user has already chosen the next device. */
-    private fun nothingConnected(job: Job?) { if (job === session) _connection.value = null }
+    private suspend fun ended(problem: CastProblem?, device: CastDevice) {
+        if (currentCoroutineContext()[Job] !== session) return // the user has chosen the next device already
+        if (problem != null) _notice.value = CastNotice(problem, device.name)
+        _connection.value = null
+    }
 
-    /** Connects and stays until it is over; returns why. */
-    private suspend fun stream(device: CastDevice): CastProblem = coroutineScope {
-        val mine = this@CastManager.session
+    /** Connects and stays until it is over. */
+    private suspend fun stream(device: CastDevice) {
+        _connection.value = Connection(device, Step.CONNECTING)
         val over = CompletableDeferred<CastProblem>()
-        // Everything of this connection lives in here. It outlives a cancelled [mine] for as long as leaving politely takes.
+        // Everything of this connection lives in here. It outlives this coroutine for as long as leaving politely takes.
         val inner = CoroutineScope(
             SupervisorJob(scope.coroutineContext[Job]) + Dispatchers.Default +
                 CoroutineExceptionHandler { _, e -> AppLog.e("streaming", "unexpected", e); over.complete(CastProblem.LOST) },
@@ -201,24 +198,28 @@ class CastManager(
             CastDevice.Unknown -> throw CastException(CastProblem.NOBODY_THERE, "no device")
         }
         val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed) { if (sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
+        val watchers = CoroutineScope(inner.coroutineContext + SupervisorJob(inner.coroutineContext[Job]) + Dispatchers.Main)
         var problem: CastProblem? = null
         try {
-            launch { session.link.collect { onLink(device, it, over, delivery) } }
+            watchers.launch { session.link.collect { onLink(device, it, over, delivery) } }
             withContext(Dispatchers.Default) { session.open() }
             log("connected to a ${device.kind}")
             val control = RemoteControl(session, inner, ::log, delivery::ways)
-            this@CastManager.control = control
+            this.control = control
             remotePlayer?.use(control)
             player?.toRemote()
             _connection.value = Connection(device, Step.CONNECTED)
-            launch {
+            watchers.launch {
                 control.state.collect { s ->
                     _remote.value = s
                     if (s.phase == Phase.STOPPED) over.complete(CastProblem.STOPPED_THERE) else remotePlayer?.refresh()
                 }
             }
-            launch { control.state.map { it.playWhenReady && (it.phase == Phase.PLAYING || it.phase == Phase.BUFFERING) }.distinctUntilChanged().collect(lan::keepAwake) }
-            over.await().also { problem = it }
+            watchers.launch { control.state.map { it.playWhenReady && (it.phase == Phase.PLAYING || it.phase == Phase.BUFFERING) }.distinctUntilChanged().collect(lan::keepAwake) }
+            problem = over.await()
+        } catch (e: CastException) {
+            log("not connected: ${e.problem}, ${e.message}")
+            problem = e.problem
         } finally {
             // The phone takes over first and the device is told after that: nobody waits for a slow TV.
             log("the connection ends: ${problem ?: "asked for"}")
@@ -226,14 +227,14 @@ class CastManager(
             remotePlayer?.use(null)
             control?.close()
             control = null
-            nothingConnected(mine)
+            ended(problem, device)
             _remote.value = RemoteState()
-            coroutineContext.cancelChildren()
+            watchers.cancel()
             withContext(NonCancellable + Dispatchers.Default) {
-                lan.keepAwake(false)
                 session.close()
                 delivery.close()
                 inner.cancel()
+                lan.keepAwake(false)
             }
         }
     }
