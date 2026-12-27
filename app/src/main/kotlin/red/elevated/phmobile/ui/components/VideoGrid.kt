@@ -84,6 +84,7 @@ import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.PreviewMode
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.model.VideoSummary
 import kotlinx.coroutines.delay
@@ -304,6 +305,12 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                     }
                     video.id?.takeIf { !video.isClip }?.let { id ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.card_not_interested)) }, onClick = { menu = false; notInterested(c, context, id, video.viewKey) })
+                    }
+                    video.uploader?.let { u ->
+                        DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
+                            menu = false
+                            context.hideRules.add(u)?.let { rule -> c.playback.undoable(context.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
+                        })
                     }
                     DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
                     DropdownMenuItem(text = { Text(stringResource(R.string.card_copy_link)) }, onClick = {
