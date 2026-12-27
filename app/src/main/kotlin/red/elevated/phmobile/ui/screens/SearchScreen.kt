@@ -190,6 +190,7 @@ fun SearchScreen(
                             IconButton(onClick = { vm.query.value = "$q " }) { Icon(Icons.Default.NorthWest, stringResource(R.string.search_use), Modifier.mirroredInRtl()) }
                         }
                     }
+                    item { TrendingSearches(onSearch = { vm.submit(it); focus.clearFocus() }, onPerformer) }
                 }
             }
         }

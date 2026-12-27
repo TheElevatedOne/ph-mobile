@@ -24,6 +24,9 @@ internal class SiteCore(val http: HttpEngine, val config: SiteConfig) {
 
     @Volatile var lastToken: String? = null
 
+    /** Whether recommendations are personal, as the last page of them said. */
+    @Volatile var personalized: Boolean? = null
+
     /** The country the site sees us in: its "Hottest in …" link names it on every page. */
     @Volatile var detectedCountry: String? = null
         private set

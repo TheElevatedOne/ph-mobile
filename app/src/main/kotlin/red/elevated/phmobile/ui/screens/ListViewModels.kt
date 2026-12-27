@@ -6,13 +6,16 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
+import androidx.paging.filter
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.data.sitePager
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.Category
 import red.elevated.phmobile.extractor.model.Channel
 import red.elevated.phmobile.extractor.model.PerformerFilters
+import red.elevated.phmobile.extractor.model.PerformerSort
 import red.elevated.phmobile.extractor.model.ChannelSummary
 import red.elevated.phmobile.extractor.model.ChannelListSort
 import red.elevated.phmobile.extractor.model.ChannelSort
@@ -27,6 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -42,7 +46,7 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
     /** For messages, in the language the app has at that moment. */
     protected val context: Context get() = getApplication<Application>()
     protected fun videos(fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> =
-        sitePager(c::report, fetch).cachedIn(viewModelScope)
+        sitePager(c::report, fetch).cachedIn(viewModelScope).combine(c.notInterested) { data, hidden -> if (hidden.isEmpty()) data else data.filter { it.viewKey !in hidden } }
 
     /**
      * A list that is kept on the device once loaded (first pages): shown again when the site can't be reached.
@@ -55,7 +59,7 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
         val full = "list_${c.api.segment.name.lowercase()}${owner}_$key"
         return videos { page ->
             try {
-                fetch(page).also { if (page <= 5) withContext(Dispatchers.IO) { c.savedPages.put("${full}_$page", ser, it) } }
+                fetch(page).also { if (page <= 5 && !c.privateMode.on.value) withContext(Dispatchers.IO) { c.savedPages.put("${full}_$page", ser, it) } }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -67,14 +71,43 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 class HomeViewModel(app: Application) : SiteViewModel(app) {
-    private val feeds = HashMap<BrowseSort?, Flow<PagingData<VideoSummary>>>()
-    /** null = personal recommendations (`/recommended`). */
-    fun feed(sort: BrowseSort?): Flow<PagingData<VideoSummary>> = feeds.getOrPut(sort) {
-        when (sort) {
-            null -> savedVideos("recommended", perAccount = true) { c.api.recommended(it) }
-            BrowseSort.FEATURED -> savedVideos("home") { c.api.home(it) }
-            else -> savedVideos("browse_$sort") { c.api.browse(BrowseFilters(sort = sort), it) }
+    private val feeds = HashMap<Any?, Flow<PagingData<VideoSummary>>>()
+    fun feed(sort: BrowseSort): Flow<PagingData<VideoSummary>> = feeds.getOrPut(sort) {
+        if (sort == BrowseSort.FEATURED) savedVideos("home") { c.api.home(it) }
+        else savedVideos("browse_$sort") { c.api.browse(BrowseFilters(sort = sort), it) }
+    }
+
+    private val _personal = MutableStateFlow<Boolean?>(null)
+    /** Whether the site picks this account's recommendations by what it watched; null until it said so. */
+    val personal: StateFlow<Boolean?> = _personal.asStateFlow()
+
+    /** Recommendations (`/recommended`). For an account that has them switched off: the site's videos for everybody. */
+    fun recommended(newest: Boolean): Flow<PagingData<VideoSummary>> = feeds.getOrPut("recommended_$newest") {
+        savedVideos(if (newest) "recommended_new" else "recommended", perAccount = true) { page ->
+            if (page > 1 && _personal.value == false) return@savedVideos c.api.browse(BrowseFilters(), page)
+            val list = c.api.recommended(page, newest)
+            _personal.value = c.api.personalized ?: true
+            if (_personal.value == false) c.api.browse(BrowseFilters(), page) else list
         }
+    }
+
+    /** Changes the account's setting on the site; [done] runs when the list can be loaded again. */
+    fun setPersonal(on: Boolean, done: () -> Unit) {
+        if (!c.mayChange()) return
+        c.userAction {
+            runCatching { withContext(Dispatchers.IO) { c.api.setPersonalizedRecommendations(on) } }
+                .onSuccess { _personal.value = on; done() }
+                .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
+        }
+    }
+
+    private val _country = MutableStateFlow<String?>(null)
+    /** The country of the list [hottest] shows when none was picked. */
+    val country: StateFlow<String?> = _country.asStateFlow()
+
+    /** The hottest videos of a country; empty = where the site sees the phone. */
+    fun hottest(country: String): Flow<PagingData<VideoSummary>> = feeds.getOrPut("hottest_$country") {
+        savedVideos("hottest_$country") { page -> c.api.hottest(country.ifEmpty { null }, page).also { if (country.isEmpty()) _country.value = it.country }.videos }
     }
 }
 
@@ -129,9 +162,11 @@ class BrowseViewModel(app: Application) : SiteViewModel(app) {
     val performerFilters = MutableStateFlow(PerformerFilters())
     @OptIn(ExperimentalCoroutinesApi::class)
     val performers: Flow<PagingData<Performer>> = performerFilters.flatMapLatest { f ->
-        val key = if (f == PerformerFilters()) "performers" else "performers_${f.type}_${f.gender}_${f.sort}".lowercase()
+        // Kept for a day: the whole list in one of its orders. Filtered ones and "random" are asked for every time.
+        val key = "performers_${f.type}_${f.gender}_${f.sort}".lowercase().takeIf { f == PerformerFilters(type = f.type, sort = f.sort, gender = f.gender) && f.sort != PerformerSort.RANDOM }
         sitePager(c::report) { p ->
-            c.directory.get("${key}_$p", red.elevated.phmobile.extractor.model.Page.serializer(Performer.serializer())) { c.api.performers(p, f) }
+            val load = suspend { c.api.performers(p, f) }
+            (if (key == null) load() else c.directory.get(if (f == PerformerFilters()) "performers_$p" else "${key}_$p", red.elevated.phmobile.extractor.model.Page.serializer(Performer.serializer())) { load() })
                 .also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) }
         }
     }.cachedIn(viewModelScope)

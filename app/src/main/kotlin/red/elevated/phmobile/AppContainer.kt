@@ -103,6 +103,9 @@ class AppContainer(private val context: Context) {
     private val _siteLanguage = MutableStateFlow(SiteLanguage.ENGLISH)
     val siteLanguage: StateFlow<SiteLanguage> = _siteLanguage.asStateFlow()
 
+    /** View keys of videos marked "Not interested" since the start: they leave every list at once. */
+    val notInterested = MutableStateFlow(emptySet<String>())
+
     /** False while privacy mode keeps the account as it is; the user is told. */
     fun mayChange(): Boolean {
         if (!privateMode.on.value) return true

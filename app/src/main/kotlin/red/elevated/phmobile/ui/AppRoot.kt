@@ -217,6 +217,7 @@ private fun pageTitle(route: String?, arguments: Bundle?): Int? = when (route) {
     "pending" -> R.string.title_pending
     "history" -> R.string.nav_history
     "subscriptions" -> R.string.title_subscriptions
+    "notinterested" -> R.string.card_not_interested
     "list" -> arguments?.getString("kind")?.let { ListKind.valueOf(it).title }
     null -> null
     else -> communityTitle(route) ?: clipTitle(route)
@@ -614,6 +615,7 @@ private fun MainNavContent(settings: Settings) {
                 composable("favplaylists") {
                     red.elevated.phmobile.ui.screens.FavouritePlaylistsScreen(c.accounts.active.collectAsState().value.orEmpty(), openPublicPlaylist)
                 }
+                composable("notinterested") { red.elevated.phmobile.ui.screens.NotInterestedScreen(open) }
                 communityPages(settings)
                 clipPages(settings)
                 composable(
