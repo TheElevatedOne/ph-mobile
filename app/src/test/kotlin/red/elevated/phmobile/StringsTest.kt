@@ -97,17 +97,20 @@ class StringsTest {
     @Test fun noTextIsLeftInTheCode() {
         // Not for people: names of HTTP headers and components, stored values, the extractor's own words, the intro's
         // artwork, what a download writes into the file. "…" stands for what a template puts there.
-        val allowed = setOf("Referer", "Origin", "Accept", "Range", "Launcher", "you paused it", "the site asked to wait … min", "You", "Porn", "… (viewkey …)")
+        val allowed = setOf("Referer", "Origin", "Accept", "Range", "Launcher", "you paused it", "the site asked to wait … min", "You", "Porn", "… (viewkey …)",
+            // Names of other sites and what the sign-in page is searched for.
+            "Google", "Discord", "Instagram", "Reddit", "Facebook", "Snapchat", "Threads", "Bluesky", "Telegram", "Twitch", "Linktree", "Fansly", "Patreon",
+            "too many", "try again later", "Blocked", "account-picture … …", "… not replaced")
         val found = code.walk().filter { it.extension == "kt" }.sorted().flatMap { file ->
             val path = file.relativeTo(code).path
             val source = file.readText()
             val lines = source.lines()
             KotlinLiterals(source).found.filter { (line, text) ->
                 val here = lines[line - 1]
-                looksLikeText(text) && text !in allowed && text !in Problem.EXTRACTOR &&
+                looksLikeText(text) && !SCRIPT.containsMatchIn(text) && text !in allowed && text !in Problem.EXTRACTOR &&
                     listOf("AppLog.", "error(\"", "check(", "require(").none { it in here }
             }.map { (line, text) -> "$path:$line: $text" }
-        }.filterNot { found -> NOT_CHECKED.any { found.startsWith(it) } }.toList()
+        }.filterNot { found -> NOT_CHECKED.any { found.startsWith(it) } && !found.startsWith("cast/CastSheet.kt") }.toList()
         assertTrue(found.joinToString("\n", "Put these into strings.xml:\n"), found.isEmpty())
     }
 
@@ -121,8 +124,11 @@ class StringsTest {
     }
 
     private companion object {
-        /** The demo's made-up site, the log, the names of the languages; login/ and cast/ get their texts on branches of their own. */
-        val NOT_CHECKED = listOf("demo/", "data/AppLog.kt", "data/AppLanguage.kt", "login/", "cast/")
+        /** The demo's made-up site, the log, the names of the languages, and streaming, whose words outside its sheet are for the log. */
+        val NOT_CHECKED = listOf("demo/", "data/AppLog.kt", "data/AppLanguage.kt", "cast/")
+
+        /** Scripts and styles for the site's pages. */
+        val SCRIPT = Regex("""function ?\(|display: none|querySelector|^#\w+, """)
     }
 }
 

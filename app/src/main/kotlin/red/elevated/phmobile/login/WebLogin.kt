@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -21,9 +22,9 @@ import org.json.JSONObject
 import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.R
 import red.elevated.phmobile.data.AppLog
+import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.parser.LoginResult
-import red.elevated.phmobile.ui.components.errorMessage
 import red.elevated.phmobile.ui.web.CookieText
 import red.elevated.phmobile.ui.web.WebCookies
 import red.elevated.phmobile.ui.web.WebGuard
@@ -44,7 +45,7 @@ sealed interface LoginText {
 fun LoginText.words(): String = when (this) {
     is LoginText.Own -> stringResource(id, *args.toTypedArray())
     is LoginText.Site -> words
-    is LoginText.Error -> errorMessage(cause)
+    is LoginText.Error -> LocalContext.current.errorText(cause)
 }
 
 sealed interface LoginStatus {
