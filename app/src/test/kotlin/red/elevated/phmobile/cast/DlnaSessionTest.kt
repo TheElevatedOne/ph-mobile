@@ -114,6 +114,18 @@ class DlnaSessionTest {
         assertEquals(Phase.STOPPED, s.device.first { it.phase.isOver }.phase)
     }
 
+    @Test fun leavesTheTvToAnotherPhone() = test {
+        val s = session().apply { open() }
+        s.load(media, 0, play = true, speed = 1f, muted = false)
+        s.device.first { it.phase == Phase.PLAYING }
+        delay(200)
+        tv.takeOver()
+        assertEquals(Link.Down(CastProblem.TAKEN_OVER), s.link.first { it is Link.Down })
+        s.device.first { it.phase == Phase.STOPPED }
+        s.close()
+        assertEquals("the other video goes on", "PLAYING", tv.state())
+    }
+
     @Test fun aTvThatNeverStartsHasFailed() = test {
         tv.plays = false
         val s = session().apply { open() }

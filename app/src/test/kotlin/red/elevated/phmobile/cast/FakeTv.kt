@@ -148,6 +148,8 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
     @Synchronized fun jumpToEnd() = change(state, duration - 0.3)
     @Synchronized fun pauseThere() = change("PAUSED_PLAYBACK")
     @Synchronized fun stopThere() = change("STOPPED", 0.0)
+    /** Another phone sends its own video. */
+    @Synchronized fun takeOver() { address = "http://192.168.1.77:4000/holiday.mp4"; change("PLAYING", 0.0) }
     @Synchronized fun state(): String = state
     @Synchronized fun position(): Double = time
     @Synchronized fun isMuted(): Boolean = muted

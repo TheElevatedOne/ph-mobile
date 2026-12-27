@@ -81,6 +81,15 @@ class ChromecastSessionTest {
         assertEquals(listOf("LAUNCH", "LOAD", "PAUSE", "SEEK 300.0", "SET_PLAYBACK_RATE 2.0", "PLAY", "SET_VOLUME {\"muted\":true}", "SET_VOLUME", "SET_VOLUME", "STOP", "CLOSE"), device.commands)
     }
 
+    @Test fun namesThePieceFormatOnlyIfItIsNotTheUsualOne() = test {
+        session.open()
+        for ((pieces, told) in listOf(true to "fmp4", false to null, null to null)) {
+            session.load(media.copy(mp4Pieces = pieces), 0, play = true, speed = 1f, muted = false)
+            assertEquals(told, device.loads.last().part("media")?.text("hlsSegmentFormat"))
+            assertEquals(told, device.loads.last().part("media")?.text("hlsVideoSegmentFormat"))
+        }
+    }
+
     @Test fun aMutedVideoIsSilentFromTheFirstMoment() = test {
         session.open()
         session.load(media, 0, play = true, speed = 1f, muted = true)
