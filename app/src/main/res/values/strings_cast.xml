@@ -7,7 +7,8 @@
     <string name="cast_confirm_title">Are you sure?</string>
     <string name="cast_confirm_text">The video then plays on a screen that other people may see and hear.\n\nThe list shows every device in the network, so a wrong one is quickly picked: another room, or a neighbour\'s TV in a shared network.</string>
     <string name="cast_confirm_yes">Turn on</string>
-    <string name="cast_confirm_no">Cancel</string>
+    <!-- Also ends an attempt to connect -->
+    <string name="cast_cancel">Cancel</string>
     <string name="cast_send_title">Show the title on the device</string>
     <!-- %1$s is the neutral word below (cast_neutral_title) -->
     <string name="cast_send_title_text">Off: the device only shows \"%1$s\".</string>
@@ -27,7 +28,6 @@
     <string name="cast_connected">Connected</string>
     <!-- Over the picture in the player. %1$s = name of the device -->
     <string name="cast_playing_on">Playing on %1$s</string>
-    <string name="cast_connecting_to">Connecting to %1$s…</string>
     <string name="cast_stop">Stop streaming</string>
     <string name="cast_volume">Volume of the device</string>
     <string name="cast_mute">Mute the device</string>

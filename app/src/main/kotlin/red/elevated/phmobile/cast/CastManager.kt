@@ -106,7 +106,7 @@ class CastManager(
 
     // ---- search ----
 
-    /** False on Android 17 and later until the user allows access to the home network ([LanNetwork.PERMISSION]). */
+    /** False on Android 17 and later until the user allows access to the home network ([PERMISSION]). */
     val isNetworkAllowed: Boolean get() = lan.isAllowed
 
     /** Looks for devices until [stopSearch]; only while somebody looks at the list. */
@@ -303,5 +303,10 @@ class CastManager(
             }
             add(RemoteControl.Way("MP4, through the phone") { address(false)?.let { passedOn(WebSource(siteClient, it) { address(true) }) } })
         }
+    }
+
+    companion object {
+        /** What has to be asked for on Android 17 and later, see [isNetworkAllowed]. */
+        const val PERMISSION = LanNetwork.PERMISSION
     }
 }
