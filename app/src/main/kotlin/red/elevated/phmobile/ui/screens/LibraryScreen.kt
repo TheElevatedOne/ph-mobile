@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import red.elevated.phmobile.R
 import red.elevated.phmobile.ui.theme.ThumbShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -58,6 +59,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -77,7 +80,7 @@ fun LibraryScreen(
     settings: Settings,
     onOpen: (VideoSummary) -> Unit,
     onPlaylist: (id: Long, title: String) -> Unit,
-    onList: (ListKind, String) -> Unit,
+    onList: (ListKind) -> Unit,
     onHistory: () -> Unit = {},
     onPlaylists: () -> Unit = {},
     onSettings: () -> Unit = {},
@@ -101,10 +104,10 @@ fun LibraryScreen(
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                InitialAvatar(active ?: "You", 72.dp)
+                InitialAvatar(active ?: stringResource(R.string.nav_you), 72.dp)
                 Column(Modifier.padding(start = 16.dp)) {
-                    Text(active ?: "You", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("@${active ?: "account"}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(active ?: stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("@${active ?: stringResource(R.string.library_account)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -114,9 +117,9 @@ fun LibraryScreen(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                HeaderPill(Icons.Default.SwitchAccount, "Switch account") { switcher = true }
-                HeaderPill(Icons.Default.PersonAdd, "Add account") { c.addAccount() }
-                HeaderPill(Icons.Default.Settings, "Settings", onSettings)
+                HeaderPill(Icons.Default.SwitchAccount, stringResource(R.string.library_switch_account)) { switcher = true }
+                HeaderPill(Icons.Default.PersonAdd, stringResource(R.string.library_add_account)) { c.addAccount() }
+                HeaderPill(Icons.Default.Settings, stringResource(R.string.common_settings), onSettings)
             }
         }
 
@@ -133,19 +136,19 @@ fun LibraryScreen(
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     val queued = local.pending.count { !it.localOnly }
                     Text(when {
-                        local.paused && queued > 0 -> "Sync paused · $queued change(s) kept in the app"
-                        queued == 0 -> "${local.pending.size} change(s) kept in the app only"
-                        else -> "$queued change(s) waiting to sync"
+                        local.paused && queued > 0 -> pluralStringResource(R.plurals.library_pending_paused, queued, queued)
+                        queued == 0 -> pluralStringResource(R.plurals.library_pending_local, local.pending.size, local.pending.size)
+                        else -> pluralStringResource(R.plurals.library_pending_waiting, queued, queued)
                     }, style = MaterialTheme.typography.titleSmall)
-                    Text(status ?: "Tap to see them.", style = MaterialTheme.typography.bodySmall,
+                    Text(status?.text() ?: stringResource(R.string.library_pending_tap), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
         // The header is always there: the page behind it also has the site's own history.
-        item { SectionHeader("History  ›", onClick = onHistory) { TextButton(onClick = onHistory) { Text("View all") } } }
+        item { SectionHeader(stringResource(R.string.nav_history) + "  ›", onClick = onHistory) { TextButton(onClick = onHistory) { Text(stringResource(R.string.library_view_all)) } } }
         if (history.isEmpty()) item {
-            Text("Nothing watched on this phone yet.", style = MaterialTheme.typography.bodySmall,
+            Text(stringResource(R.string.library_history_empty), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
         } else {
             item {
@@ -155,7 +158,7 @@ fun LibraryScreen(
                             Box {
                                 AsyncImage(red.elevated.phmobile.ui.components.thumbModel(h.video.viewKey, h.video.thumbnailUrl), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(ThumbShape).background(Color(0xFF111111)))
                                 IconButton(onClick = { c.library.remove(h.video.viewKey) }, modifier = Modifier.align(Alignment.TopEnd).size(28.dp)) {
-                                    Icon(Icons.Default.Close, "Remove", tint = Color.White)
+                                    Icon(Icons.Default.Close, stringResource(R.string.common_remove), tint = Color.White)
                                 }
                             }
                             if (h.durationMs > 0) LinearProgressIndicator(
@@ -169,42 +172,42 @@ fun LibraryScreen(
             }
         }
 
-        item { SectionHeader("Playlists  ›", onClick = onPlaylists) { TextButton(onClick = onPlaylists) { Text("View all") } } }
+        item { SectionHeader(stringResource(R.string.nav_playlists) + "  ›", onClick = onPlaylists) { TextButton(onClick = onPlaylists) { Text(stringResource(R.string.library_view_all)) } } }
         item {
             LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // YouTube's order: Watch later, then Favorites and Liked (lists of what you saved), then your playlists.
                 // Covers come from the local mirrors (filled at start-up), the list's icon drawn over them.
                 item {
-                    PlaylistCard("Watch later", "Private", local.watchLater.firstOrNull()?.thumbnailUrl, Icons.Default.WatchLater,
-                        local.watchLater.size.takeIf { it > 0 }) { onList(ListKind.WATCH_LATER, "Watch later") }
+                    PlaylistCard(stringResource(R.string.title_watch_later), stringResource(R.string.playlist_private), local.watchLater.firstOrNull()?.thumbnailUrl, Icons.Default.WatchLater,
+                        local.watchLater.size.takeIf { it > 0 }) { onList(ListKind.WATCH_LATER) }
                 }
                 item {
-                    PlaylistCard("Favorites", "Private", local.favourites.firstOrNull()?.thumbnailUrl, Icons.Default.Favorite) {
-                        onList(ListKind.FAVORITES, "Favorites")
+                    PlaylistCard(stringResource(R.string.title_favorites), stringResource(R.string.playlist_private), local.favourites.firstOrNull()?.thumbnailUrl, Icons.Default.Favorite) {
+                        onList(ListKind.FAVORITES)
                     }
                 }
                 item {
-                    PlaylistCard("Liked videos", "Private", local.liked.firstOrNull()?.thumbnailUrl, Icons.Default.ThumbUp) { onList(ListKind.LIKED, "Liked videos") }
+                    PlaylistCard(stringResource(R.string.title_liked), stringResource(R.string.playlist_private), local.liked.firstOrNull()?.thumbnailUrl, Icons.Default.ThumbUp) { onList(ListKind.LIKED) }
                 }
                 when {
                     playlists.loading -> item { Box(Modifier.width(160.dp)) { LoadingBox() } }
                     else -> items(playlists.data.orEmpty(), key = { "pl" + it.id }) { p ->
-                        PlaylistCard(p.title, (if (p.isPrivate) "Private" else "Public") + " · Playlist", p.thumbnailUrl, null, p.videoCount) { onPlaylist(p.id, p.title) }
+                        PlaylistCard(p.title, stringResource(if (p.isPrivate) R.string.playlist_private_playlist else R.string.playlist_public_playlist), p.thumbnailUrl, null, p.videoCount) { onPlaylist(p.id, p.title) }
                     }
                 }
             }
         }
         playlists.error?.let { e -> item { ErrorBox(e) { playlistsVm.load() } } }
         item { Box(Modifier.padding(top = 12.dp)) }
-        item { LibraryRow(Icons.Default.Subscriptions, "Subscriptions", onSubscriptions) }
-        item { LibraryRow(Icons.Default.PhotoLibrary, "Favorite photos", onFavouritePhotos) }
-        item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, "Favorite playlists", onFavouritePlaylists) }
+        item { LibraryRow(Icons.Default.Subscriptions, stringResource(R.string.title_subscriptions), onSubscriptions) }
+        item { LibraryRow(Icons.Default.PhotoLibrary, stringResource(R.string.title_favorite_photos), onFavouritePhotos) }
+        item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, stringResource(R.string.title_favorite_playlists), onFavouritePlaylists) }
 
         item {
-            LibraryRow(Icons.Default.Download, if (downloads.isEmpty()) "Downloads" else "Downloads · ${downloads.size}", onDownloads)
+            LibraryRow(Icons.Default.Download, if (downloads.isEmpty()) stringResource(R.string.nav_downloads) else stringResource(R.string.library_downloads_count, downloads.size), onDownloads)
             // Always reachable, so syncing can be paused or single changes kept local before the site pushes back.
             val pendingCount = c.sync.state.collectAsState().value.pending.size
-            LibraryRow(Icons.Default.Sync, if (pendingCount == 0) "Pending changes" else "Pending changes · $pendingCount", onPending)
+            LibraryRow(Icons.Default.Sync, if (pendingCount == 0) stringResource(R.string.title_pending) else stringResource(R.string.library_pending_count, pendingCount), onPending)
         }
     }
 }
@@ -257,7 +260,7 @@ private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
     val accounts by c.accounts.accounts.collectAsState()
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        Text("Accounts", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        Text(stringResource(R.string.library_accounts), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         accounts.forEach { acc ->
             Row(
                 Modifier.fillMaxWidth().height(56.dp).clickable(enabled = acc.username != active) { onDismiss(); c.switchAccount(acc.username) }
@@ -266,7 +269,7 @@ private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
             ) {
                 InitialAvatar(acc.username, 36.dp)
                 Text(acc.username, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
-                if (acc.username == active) Icon(Icons.Default.Check, "Active", tint = Accent)
+                if (acc.username == active) Icon(Icons.Default.Check, stringResource(R.string.library_account_active), tint = Accent)
             }
         }
         Row(
@@ -274,7 +277,7 @@ private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Default.PersonAdd, null)
-            Text("Add account", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 22.dp))
+            Text(stringResource(R.string.library_add_account), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 22.dp))
         }
         Box(Modifier.height(24.dp))
     }

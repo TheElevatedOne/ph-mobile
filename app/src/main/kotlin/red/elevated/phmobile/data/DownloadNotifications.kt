@@ -33,12 +33,9 @@ object DownloadNotifications {
 
     fun ensureChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
-        if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Downloads in progress", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
-        }
-        if (nm.getNotificationChannel(CHANNEL_DONE) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_DONE, "Finished downloads", NotificationManager.IMPORTANCE_DEFAULT))
-        }
+        // For channels that exist this only changes the name (the app's language may be another one now).
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.downloads_channel_running), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
+        nm.createNotificationChannel(NotificationChannel(CHANNEL_DONE, context.getString(R.string.downloads_channel_done), NotificationManager.IMPORTANCE_DEFAULT))
     }
 
     /** Whether the app may post notifications (Android 13+ asks; older versions only have the system switch). */
@@ -53,7 +50,7 @@ object DownloadNotifications {
 
     private fun private(context: Context) = context.container.lock.enabled
 
-    private fun title(context: Context, meta: DownloadMeta) = if (private(context)) "Video" else meta.title
+    private fun title(context: Context, meta: DownloadMeta) = if (private(context)) context.getString(R.string.downloads_notification_video) else meta.title
 
     fun openDownloads(context: Context, playId: String? = null): PendingIntent {
         val i = Intent(context, MainActivity::class.java).setAction(ACTION_OPEN_DOWNLOADS)
@@ -75,7 +72,7 @@ object DownloadNotifications {
         val hidden = private(context)
         val icon = smallIcon(context)
         val public = NotificationCompat.Builder(context, channel).setSmallIcon(icon)
-            .setContentTitle(Disguise.label(context)).setContentText("Download").build()
+            .setContentTitle(Disguise.label(context)).setContentText(context.getString(R.string.downloads_notification_public)).build()
         return NotificationCompat.Builder(context, channel)
             .setSmallIcon(icon)
             .setColor(0xFFFF9000.toInt())
@@ -89,9 +86,10 @@ object DownloadNotifications {
     fun progress(context: Context, meta: DownloadMeta, progress: Float?, doneBytes: Long, totalBytes: Long?, bytesPerSecond: Long, thumb: Bitmap?): Notification {
         val id = meta.id.orEmpty()
         val text = when {
-            meta.status == DownloadMeta.Status.PROCESSING -> "Writing metadata…"
-            progress == null || totalBytes == null -> if (doneBytes > 0) "${size(doneBytes)} · ${speed(bytesPerSecond)}" else "Starting…"
-            else -> "${(progress * 100).toInt()}% · ${size(doneBytes)} of ${size(totalBytes)} · ${speed(bytesPerSecond)}"
+            meta.status == DownloadMeta.Status.PROCESSING -> context.getString(R.string.downloads_metadata)
+            progress == null || totalBytes == null -> if (doneBytes > 0) "${size(context, doneBytes)} · ${speed(context, bytesPerSecond)}" else context.getString(R.string.downloads_notification_starting)
+            else -> context.getString(R.string.downloads_notification_progress, (progress * 100).toInt(),
+                size(context, doneBytes), size(context, totalBytes), speed(context, bytesPerSecond))
         }
         return base(context, CHANNEL, meta, thumb)
             .setContentText(text)
@@ -100,30 +98,31 @@ object DownloadNotifications {
             .setProgress(100, ((progress ?: 0f) * 100).toInt(), progress == null || meta.status == DownloadMeta.Status.PROCESSING)
             .setContentIntent(openDownloads(context))
             .apply {
-                if (meta.status != DownloadMeta.Status.PROCESSING) addAction(0, "Pause", action(context, DownloadActionReceiver.PAUSE, id))
+                if (meta.status != DownloadMeta.Status.PROCESSING) addAction(0, context.getString(R.string.common_pause), action(context, DownloadActionReceiver.PAUSE, id))
             }
-            .addAction(0, "Cancel", action(context, DownloadActionReceiver.CANCEL, id))
+            .addAction(0, context.getString(R.string.common_cancel), action(context, DownloadActionReceiver.CANCEL, id))
             .build()
     }
 
     fun paused(context: Context, meta: DownloadMeta) {
         val id = meta.id ?: return
-        post(context, id, base(context, CHANNEL, meta, null).setContentText("Paused").setContentIntent(openDownloads(context))
-            .addAction(0, "Resume", action(context, DownloadActionReceiver.RESUME, id))
-            .addAction(0, "Cancel", action(context, DownloadActionReceiver.CANCEL, id)).build())
+        post(context, id, base(context, CHANNEL, meta, null).setContentText(context.getString(R.string.downloads_paused)).setContentIntent(openDownloads(context))
+            .addAction(0, context.getString(R.string.common_resume), action(context, DownloadActionReceiver.RESUME, id))
+            .addAction(0, context.getString(R.string.common_cancel), action(context, DownloadActionReceiver.CANCEL, id)).build())
     }
 
     fun finished(context: Context, meta: DownloadMeta, thumb: Bitmap?) {
         val id = meta.id ?: return
-        post(context, id, base(context, CHANNEL_DONE, meta, thumb).setContentText("Downloaded · tap to play").setAutoCancel(true)
+        post(context, id, base(context, CHANNEL_DONE, meta, thumb).setContentText(context.getString(R.string.downloads_notification_done)).setAutoCancel(true)
             .setContentIntent(openDownloads(context, id)).build())
     }
 
     fun failed(context: Context, meta: DownloadMeta, error: String?) {
         val id = meta.id ?: return
-        post(context, id, base(context, CHANNEL_DONE, meta, null).setContentText("Download failed" + (error?.let { ": $it" } ?: "")).setAutoCancel(true)
+        val text = if (error == null) context.getString(R.string.downloads_failed) else context.getString(R.string.downloads_failed_reason, context.errorText(error))
+        post(context, id, base(context, CHANNEL_DONE, meta, null).setContentText(text).setAutoCancel(true)
             .setContentIntent(openDownloads(context))
-            .apply { if (meta.detail != null) addAction(0, "Retry", action(context, DownloadActionReceiver.RETRY, id)) }.build())
+            .apply { if (meta.detail != null) addAction(0, context.getString(R.string.common_retry), action(context, DownloadActionReceiver.RETRY, id)) }.build())
     }
 
     fun clear(context: Context, id: String) {
@@ -138,13 +137,13 @@ object DownloadNotifications {
         runCatching { NotificationManagerCompat.from(context).notify(statusId(id), n) }
     }
 
-    private fun size(b: Long): String = when {
-        b >= 1L shl 30 -> "%.2f GB".format(b / (1024.0 * 1024 * 1024))
-        b >= 1L shl 20 -> "%.1f MB".format(b / (1024.0 * 1024))
-        else -> "${b / 1024} KB"
+    private fun size(context: Context, b: Long): String = when {
+        b >= 1L shl 30 -> context.getString(R.string.size_gb, "%.2f".format(AppLanguages.locale, b / (1024.0 * 1024 * 1024)))
+        b >= 1L shl 20 -> context.getString(R.string.size_mb, "%.1f".format(AppLanguages.locale, b / (1024.0 * 1024)))
+        else -> context.getString(R.string.size_kb, (b / 1024).toString())
     }
 
-    private fun speed(bps: Long): String = if (bps <= 0) "–" else size(bps) + "/s"
+    private fun speed(context: Context, bps: Long): String = if (bps <= 0) "–" else context.getString(R.string.size_per_second, size(context, bps))
 }
 
 /** Buttons in the download notifications. */

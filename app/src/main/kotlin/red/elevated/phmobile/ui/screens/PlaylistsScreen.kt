@@ -30,27 +30,29 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
+import red.elevated.phmobile.R
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.theme.ThumbShape
 
 /** Full "Playlists" page (YouTube's "View all"): system lists first, then the user's playlists as rows. */
 @Composable
-fun PlaylistsScreen(onPlaylist: (id: Long, title: String) -> Unit, onList: (ListKind, String) -> Unit) {
+fun PlaylistsScreen(onPlaylist: (id: Long, title: String) -> Unit, onList: (ListKind) -> Unit) {
     val vm: PlaylistsViewModel = viewModel()
     val state by vm.state.collectAsState()
     LazyColumn(Modifier.fillMaxSize()) {
-        item { PlaylistRow("Watch later", "Private", null, Icons.Default.WatchLater, null) { onList(ListKind.WATCH_LATER, "Watch later") } }
-        item { PlaylistRow("Liked videos", "Private", null, Icons.Default.ThumbUp, null) { onList(ListKind.LIKED, "Liked videos") } }
+        item { PlaylistRow(stringResource(R.string.title_watch_later), stringResource(R.string.playlist_private), null, Icons.Default.WatchLater, null) { onList(ListKind.WATCH_LATER) } }
+        item { PlaylistRow(stringResource(R.string.title_liked), stringResource(R.string.playlist_private), null, Icons.Default.ThumbUp, null) { onList(ListKind.LIKED) } }
         when {
             state.loading -> item { LoadingBox() }
             state.error != null -> item { ErrorBox(state.error!!) { vm.load() } }
             else -> items(state.data.orEmpty(), key = { it.id }) { p ->
-                PlaylistRow(p.title, (if (p.isPrivate) "Private" else "Public") + " · Playlist", p.thumbnailUrl, null, p.videoCount) { onPlaylist(p.id, p.title) }
+                PlaylistRow(p.title, stringResource(if (p.isPrivate) R.string.playlist_private_playlist else R.string.playlist_public_playlist), p.thumbnailUrl, null, p.videoCount) { onPlaylist(p.id, p.title) }
             }
         }
     }
@@ -78,7 +80,7 @@ private fun PlaylistRow(title: String, subtitle: String, cover: String?, icon: I
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("View full playlist", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.playlist_view_full), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
