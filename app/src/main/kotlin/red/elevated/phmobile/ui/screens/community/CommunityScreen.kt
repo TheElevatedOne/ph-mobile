@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Edit
@@ -40,9 +39,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import red.elevated.phmobile.R
@@ -53,6 +50,7 @@ import red.elevated.phmobile.extractor.model.CommunityMembers
 import red.elevated.phmobile.extractor.model.CommunitySection
 import red.elevated.phmobile.extractor.model.FeedSection
 import red.elevated.phmobile.ui.LocalAppNav
+import red.elevated.phmobile.ui.components.NameText
 import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.formatCount
 
@@ -98,8 +96,7 @@ private fun CommunityBar(named: Boolean) {
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (!named) Spacer(Modifier.weight(1f))
-        else Text(stringResource(R.string.nav_community), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            autoSize = TextAutoSize.StepBased(12.sp, MaterialTheme.typography.titleLarge.fontSize), modifier = Modifier.weight(1f).semantics { heading() })
+        else NameText(stringResource(R.string.nav_community), MaterialTheme.typography.titleLarge, Modifier.weight(1f).semantics { heading() }, FontWeight.Bold)
         IconButton(onClick = { nav.page("community_messages") }) {
             val n = messages.unread
             BadgedBox(badge = { if (n > 0) Badge(Modifier.clearAndSetSemantics { }) { Text(formatCount(n.toLong())) } }) {

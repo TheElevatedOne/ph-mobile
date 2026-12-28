@@ -78,6 +78,7 @@ import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.NameText
 import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.extractor.model.BrowseSort
@@ -594,7 +595,7 @@ fun ChannelScreen(
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     red.elevated.phmobile.ui.components.InitialAvatar(ch.name, 72.dp, ch.avatarUrl)
                     Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                        Text(ch.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        NameText(ch.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                         val stats = listOfNotNull(
                             ch.subscriberCount?.let { pluralStringResource(R.plurals.common_subscribers, countForPlural(it), formatCount(it)) },
                             ch.videoViews?.let { viewsText(it) },

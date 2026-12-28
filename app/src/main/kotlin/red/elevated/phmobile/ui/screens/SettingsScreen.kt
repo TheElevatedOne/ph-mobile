@@ -1,6 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
 import red.elevated.phmobile.extractor.model.HomemadeRule
+import red.elevated.phmobile.ui.components.NameText
 import red.elevated.phmobile.ui.components.TextAndActions
 import red.elevated.phmobile.ui.labelRes
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.IconButton
@@ -27,7 +27,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -59,10 +58,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.components.AccountPicture
@@ -150,9 +147,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}.", modifier = Modifier.width(24.dp))
                     if (d.icon != 0) red.elevated.phmobile.ui.NavIcon(d) else Icon(Icons.Default.AccountCircle, null, Modifier.size(28.dp))
-                    // One word gets smaller before it breaks, several go on in a second line.
-                    Text(name, modifier = Modifier.weight(1f).padding(start = 12.dp), maxLines = if (' ' in name) 2 else 1, overflow = TextOverflow.Ellipsis,
-                        autoSize = TextAutoSize.StepBased(12.sp, LocalTextStyle.current.fontSize))
+                    NameText(name, MaterialTheme.typography.bodyLarge, Modifier.weight(1f).padding(start = 12.dp))
                     IconButton(onClick = { save(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0) {
                         Icon(Icons.Default.KeyboardArrowUp, stringResource(moveUp, name))
                     }

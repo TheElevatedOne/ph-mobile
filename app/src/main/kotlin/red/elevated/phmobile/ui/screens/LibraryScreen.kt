@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import red.elevated.phmobile.R
+import red.elevated.phmobile.ui.components.NameText
 import red.elevated.phmobile.ui.components.TextAndActions
 import red.elevated.phmobile.ui.theme.ThumbShape
 import androidx.compose.foundation.lazy.LazyColumn
@@ -131,7 +132,7 @@ fun LibraryScreen(
                 } ?: InitialAvatar(stringResource(R.string.nav_you), 72.dp)
                 val profile = active?.let { name -> Modifier.clickable { nav.profile("/users/${Uri.encode(name)}", name) } } ?: Modifier
                 Column(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(12.dp)).then(profile).padding(8.dp)) {
-                    Text(active ?: stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    NameText(active ?: stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("@${active ?: stringResource(R.string.library_account)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (active != null) Text(stringResource(R.string.account_profile) + "  ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
                 }
