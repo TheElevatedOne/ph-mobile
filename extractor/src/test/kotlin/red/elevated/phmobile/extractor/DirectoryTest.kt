@@ -15,6 +15,8 @@ import org.junit.Test
 import red.elevated.phmobile.extractor.http.HttpConfig
 import red.elevated.phmobile.extractor.http.HttpEngine
 import red.elevated.phmobile.extractor.http.InMemoryCookieJar
+import red.elevated.phmobile.extractor.parser.PlaylistDirectoryParser
+import red.elevated.phmobile.extractor.model.PlaylistCard
 import red.elevated.phmobile.extractor.model.SubscriptionSort
 import red.elevated.phmobile.extractor.model.SubscriptionKind
 import red.elevated.phmobile.extractor.model.ChannelSearchSort
@@ -99,6 +101,17 @@ class DirectoryTest {
         page("""<div class="videoSection"><ul>${clip("c1")}${clip("c2")}</ul></div>""")
         assertEquals(listOf("c1", "c2"), api.communityClips("/pornstar/ada-test", 2).items.map { it.viewKey })
         assertEquals("/pornstar/ada-test/clips/by-community?page=2", server.takeRequest().target)
+    }
+
+    @Test fun playlistsUnderAVideo() {
+        val card = """<li id="playlist_44"><span class="playlist-videos"><span class="number"><span>1,161</span> videos</span></span>
+            <img src="data:image/png;base64,x" alt="Best ones" data-mediumthumb="https://img.example/44.jpg">
+            <div class="playlistUploaderBlock"><a class="usernameLink" href="/users/ada">ada</a>
+            <div class="playlistDetailBlock"><span class="views"><i></i><var>70.4K</var></span><span class="favorited"><i></i> 604 </span></div></div>
+            <div class="playlistTitleBlock"><a href="/playlist/44">Best ones</a></div></li>"""
+        val menu = """<ul class="playListHeaderSection"><li id="playlist_9"><div class="playlistTitleBlock"><a href="/playlist/9">From the menu</a></div></li></ul>"""
+        val doc = org.jsoup.Jsoup.parse("""$menu<div class="under-player-playlists" id="under-player-playlists"><ul>$card</ul></div>""")
+        assertEquals(listOf(PlaylistCard(44, "Best ones", "https://img.example/44.jpg", 1161, 70_400, 604, owner = "ada")), PlaylistDirectoryParser.underVideo(doc))
     }
 
     @Test fun subscriptionsCanBeSorted() = runTest {
