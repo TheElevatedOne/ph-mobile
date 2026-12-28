@@ -124,7 +124,7 @@ private fun NameField(name: String, onSearch: (String) -> Unit) {
     val focus = LocalFocusManager.current
     OutlinedTextField(
         text, { text = it.take(60) }, Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), singleLine = true, shape = CircleShape,
-        placeholder = { Text(stringResource(R.string.members_search)) },
+        placeholder = { Text(stringResource(R.string.members_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Default.Search, null) },
         trailingIcon = if (text.isEmpty()) null else ({
             IconButton(onClick = { text = ""; if (name.isNotEmpty()) onSearch("") }) { Icon(Icons.Default.Close, stringResource(R.string.common_clear)) }

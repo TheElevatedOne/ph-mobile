@@ -6,9 +6,11 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Edit
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import red.elevated.phmobile.R
@@ -62,13 +65,13 @@ internal class CommunityViewModel(app: Application) : FeedViewModel(app) {
     fun everyone(filters: CommunityFilters) = feed(filters) { c.api.community(filters, it) }
 }
 
-/** The community: what the followed people do, what everybody does, and a search for members. */
+/** The community: what the followed people do, what everybody does, and a search for members. [named]: it says its name itself, as no title stands above it. */
 @Composable
-internal fun CommunityScreen() {
+internal fun CommunityScreen(named: Boolean) {
     var part by rememberSaveable { mutableStateOf(CommunityPart.FOLLOWING) }
     val header: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
-            CommunityBar()
+            CommunityBar(named)
             TabChips(CommunityPart.entries, part, label = { stringResource(it.label) }) { part = it }
         }
     }
@@ -84,7 +87,7 @@ internal fun CommunityScreen() {
 
 /** The page's name, and the ways to messages, notifications, contests and an own post. */
 @Composable
-private fun CommunityBar() {
+private fun CommunityBar(named: Boolean) {
     val nav = LocalAppNav.current
     val c = LocalContext.current.container
     val inbox = remember { Inboxes.of(c) }
@@ -94,8 +97,9 @@ private fun CommunityBar() {
         onStopOrDispose { }
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.nav_community), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() })
+        if (!named) Spacer(Modifier.weight(1f))
+        else Text(stringResource(R.string.nav_community), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            autoSize = TextAutoSize.StepBased(12.sp, MaterialTheme.typography.titleLarge.fontSize), modifier = Modifier.weight(1f).semantics { heading() })
         IconButton(onClick = { nav.page("community_messages") }) {
             val n = messages.unread
             BadgedBox(badge = { if (n > 0) Badge(Modifier.clearAndSetSemantics { }) { Text(formatCount(n.toLong())) } }) {

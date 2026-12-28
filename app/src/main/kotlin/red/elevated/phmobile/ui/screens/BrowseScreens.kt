@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -83,6 +84,7 @@ import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.ChannelSort
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.countForPlural
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.videosText
 import red.elevated.phmobile.ui.components.viewsText
 import red.elevated.phmobile.ui.labelRes
@@ -295,7 +297,7 @@ fun CategoriesPane(onCategory: (path: String, title: String) -> Unit, onFilter: 
             items(state.data.orEmpty(), key = { it.path }) { cat ->
                 Column(Modifier.clickable { onCategory(cat.path, cat.name) }) {
                     AsyncImage(cat.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(Color.Black))
-                    Text(cat.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                    Text(cat.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                     cat.videoCount?.let { Text(videosText(it), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
             }
@@ -338,7 +340,7 @@ fun PerformerGrid(items: androidx.paging.compose.LazyPagingItems<red.elevated.ph
             Column(Modifier.clickable { onPerformer(p.path, p.name) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 AsyncImage(p.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).background(Color.Black))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    Text(p.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(p.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
                     red.elevated.phmobile.ui.components.UploaderBadges(
                         red.elevated.phmobile.extractor.model.UploaderRef(p.name, p.path, red.elevated.phmobile.extractor.parser.VideoItemParser.uploaderType(p.path), p.verified))
                 }
@@ -358,7 +360,7 @@ private fun DirectorySearch(query: String, @StringRes hint: Int, onSearch: (Stri
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     androidx.compose.material3.OutlinedTextField(
         text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 8.dp), singleLine = true, shape = CircleShape,
-        placeholder = { Text(stringResource(hint)) }, leadingIcon = { Icon(androidx.compose.material.icons.Icons.Default.Search, null) },
+        placeholder = { Text(stringResource(hint), maxLines = 1, overflow = TextOverflow.Ellipsis) }, leadingIcon = { Icon(androidx.compose.material.icons.Icons.Default.Search, null) },
         trailingIcon = if (text.isEmpty()) null else { { androidx.compose.material3.IconButton(onClick = { text = ""; onSearch("") }) { Icon(androidx.compose.material.icons.Icons.Default.Close, stringResource(R.string.common_clear)) } } },
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
         keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { keyboard?.hide(); onSearch(text.trim()) }),
@@ -421,7 +423,7 @@ fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
             Column(Modifier.clickable { onChannel(ch.path, ch.name) }) {
                 AsyncImage(ch.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(red.elevated.phmobile.ui.theme.ThumbShape).background(Color.Black))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                    Text(ch.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Text(ch.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     red.elevated.phmobile.ui.components.UploaderBadges(red.elevated.phmobile.extractor.model.UploaderRef(ch.name, ch.path, red.elevated.phmobile.extractor.model.UploaderType.CHANNEL))
                 }
                 ch.rank?.let { Text("#$it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -596,7 +598,7 @@ fun ChannelScreen(
                         val stats = listOfNotNull(
                             ch.subscriberCount?.let { pluralStringResource(R.plurals.common_subscribers, countForPlural(it), formatCount(it)) },
                             ch.videoViews?.let { viewsText(it) },
-                        ).joinToString(" · ")
+                        ).inOneLine()
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     red.elevated.phmobile.ui.LinksButton(ch.links)

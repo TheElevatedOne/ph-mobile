@@ -59,6 +59,7 @@ import red.elevated.phmobile.data.DownloadedVideo
 import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.formatDuration
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.thumbModel
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.ui.theme.ThumbShape
@@ -149,7 +150,7 @@ private fun DownloadRow(d: DownloadedVideo, onOpen: () -> Unit) {
                 }
                 val size = d.sizeBytes.takeIf { it > 0 }?.let { DownloadNotifications.size(context, it) }
                 val missing = d.meta.photosMissing.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.media_photos_missing, it, it) }
-                Text(listOfNotNull(what, size, if (d.file == null) stringResource(R.string.downloads_in_your_folder) else null, missing).joinToString(" · "),
+                Text(listOfNotNull(what, size, if (d.file == null) stringResource(R.string.downloads_in_your_folder) else null, missing).inOneLine(),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else if (d.failed) {
                 Text(d.meta.error?.let { stringResource(R.string.downloads_failed_reason, context.errorText(it)) } ?: stringResource(R.string.downloads_failed), style = MaterialTheme.typography.bodySmall,
@@ -157,7 +158,7 @@ private fun DownloadRow(d: DownloadedVideo, onOpen: () -> Unit) {
             } else {
                 val photosText = if (d.meta.photoIds.isEmpty()) null else DownloadNotifications.photosText(context, d.meta)
                 val phase = when (d.meta.status) {
-                    DownloadMeta.Status.PAUSED -> listOfNotNull(stringResource(R.string.downloads_paused), photosText).joinToString(" · ")
+                    DownloadMeta.Status.PAUSED -> listOfNotNull(stringResource(R.string.downloads_paused), photosText).inOneLine()
                     DownloadMeta.Status.QUEUED -> stringResource(R.string.downloads_waiting)
                     DownloadMeta.Status.PROCESSING -> stringResource(R.string.downloads_metadata)
                     else -> photosText ?: d.progress?.let { stringResource(R.string.downloads_running_percent, (it * 100).toInt()) } ?: stringResource(R.string.downloads_running)

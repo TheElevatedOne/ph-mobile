@@ -22,7 +22,12 @@ import androidx.compose.ui.graphics.lerp
 import kotlin.math.max
 import kotlin.math.min
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import red.elevated.phmobile.data.ThemeMode
@@ -121,6 +126,23 @@ private val Type = Typography().let { t ->
         labelSmall = t.labelSmall.copy(fontSize = 11.sp),
     )
 }
+
+/**
+ * For languages written from right to left: the first letter of a text decides about its direction, as everywhere in
+ * Android. Otherwise names, tags and comments in Latin letters have their marks on the wrong side ("tag#", "?How are
+ * you"). They still begin at the right, where the rest of the page does.
+ */
+private val RtlType = Type.each { it.copy(textDirection = TextDirection.Content, textAlign = TextAlign.Right) }
+
+private fun Typography.each(change: (TextStyle) -> TextStyle) = copy(
+    displayLarge = change(displayLarge), displayMedium = change(displayMedium), displaySmall = change(displaySmall),
+    headlineLarge = change(headlineLarge), headlineMedium = change(headlineMedium), headlineSmall = change(headlineSmall),
+    titleLarge = change(titleLarge), titleMedium = change(titleMedium), titleSmall = change(titleSmall),
+    bodyLarge = change(bodyLarge), bodyMedium = change(bodyMedium), bodySmall = change(bodySmall),
+    labelLarge = change(labelLarge), labelMedium = change(labelMedium), labelSmall = change(labelSmall),
+)
+
+fun typographyFor(direction: LayoutDirection): Typography = if (direction == LayoutDirection.Rtl) RtlType else Type
 
 fun colorSchemeFor(mode: ThemeMode, systemDark: Boolean): ColorScheme = when (mode) {
     ThemeMode.AMOLED -> Amoled
@@ -242,7 +264,7 @@ fun PhTheme(
         // "AMOLED black" keeps its meaning: black behind everything. "System" follows the phone with the plain dark scheme.
         if (mode == ThemeMode.AMOLED) Tonal.pureBlack(base) else base
     } else colorSchemeFor(mode, dark).withAccent(raw, light)
-    MaterialTheme(colorScheme = scheme, shapes = if (material) MaterialShapes else YtShapes, typography = Type) {
+    MaterialTheme(colorScheme = scheme, shapes = if (material) MaterialShapes else YtShapes, typography = typographyFor(LocalLayoutDirection.current)) {
         CompositionLocalProvider(
             LocalMaterialStyle provides material, LocalAccentOutline provides outline,
             LocalAccent provides if (material) scheme.primary else fillAccent(raw, light), content = content,

@@ -13,13 +13,14 @@ import red.elevated.phmobile.data.siteSegment
 import red.elevated.phmobile.extractor.model.Contest
 import red.elevated.phmobile.extractor.model.Conversation
 import red.elevated.phmobile.ui.SegmentScoped
+import red.elevated.phmobile.ui.bottomTabs
 
 private fun <T> NavBackStackEntry.argument(name: String, of: KSerializer<T>): T? = decoded(of, arguments?.getString(name))
 
 /** The pages of the community. "community" is also a button of the bottom bar. */
 fun NavGraphBuilder.communityPages(settings: Settings) {
     val segment = settings.siteSegment
-    composable("community") { SegmentScoped(segment) { CommunityScreen() } }
+    composable("community") { SegmentScoped(segment) { CommunityScreen(named = bottomTabs(settings.bottomTabs).any { it.id == "community" }) } }
     composable("community_messages") { SegmentScoped(segment) { MessagesPage() } }
     composable("community_requests") { SegmentScoped(segment) { RequestsPage() } }
     composable("community_chat?with={with}", arguments = listOf(navArgument("with") { defaultValue = "" })) { entry ->

@@ -1,6 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
 import androidx.compose.material.icons.filled.Share
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.sharePage
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.outlined.Comment
@@ -252,7 +253,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
 /** Who made the playlist, how it is liked, what it is about, and its tags. */
 @Composable
 private fun About(d: PlaylistDetail, onOwner: () -> Unit, onTag: (String) -> Unit) {
-    val stats = listOfNotNull(d.views?.let { viewsText(it) }, d.ratingPercent?.let { stringResource(R.string.common_liked, it) }).joinToString(" · ")
+    val stats = listOfNotNull(d.views?.let { viewsText(it) }, d.ratingPercent?.let { stringResource(R.string.common_liked, it) }).inOneLine()
     if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     d.owner?.takeUnless { d.isOwn }?.let { o ->
         Text(stringResource(R.string.playlist_by, o.name), style = MaterialTheme.typography.bodyMedium, color = Accent,

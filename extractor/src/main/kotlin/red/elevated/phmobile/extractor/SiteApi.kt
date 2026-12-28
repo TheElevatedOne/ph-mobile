@@ -92,6 +92,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import red.elevated.phmobile.extractor.model.CommentReport
 
 /** Everything the app can ask the site for. One implementation per site layout. */
 interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, DirectoryApi {
@@ -159,6 +160,8 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     suspend fun rateComment(comment: Comment, like: Boolean)
     /** Deletes one of the user's own comments (only those posted in this session carry a delete link). */
     suspend fun deleteComment(comment: Comment)
+    /** Tells the site that a comment breaks its rules. Not for the comments in a feed. */
+    suspend fun reportComment(comment: Comment, reason: CommentReport): Unit = unsupported("Comments")
     /** `value` 1 = like, 0 = dislike. */
     suspend fun rate(video: VideoDetail, like: Boolean): RateResult
     suspend fun currentUser(): CurrentUser
@@ -654,6 +657,17 @@ class PornhubApi private constructor(
         val value = if (like) "1" else "0"
         val r = http.postForm(absolute(path), mapOf("current" to value, "type" to type, "value" to value, "token" to token), "$base/feeds")
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+    }
+
+    override suspend fun reportComment(comment: Comment, reason: CommentReport) {
+        val id = comment.id ?: throw ExtractorException.ParseFailure("comment", "data-id")
+        val token = Text.queryParam(comment.rateUrl, "token") ?: throw ExtractorException.ParseFailure("comment", "token")
+        val form = mapOf("id" to id, "type" to (comment.type ?: "Video"), "report_type" to reason.id.toString(), "token" to token)
+        val r = http.postForm("$base/api/v1/comment/report", form, referer = "$base/")
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        // The site's own page takes any answer for a yes; only a plain no counts here.
+        val no = runCatching { InlineJson.json.parseToJsonElement(r.body).jsonObject }.getOrNull()?.takeIf { it["success"].bool() == false } ?: return
+        throw ExtractorException.ActionFailed(no["message"].str() ?: "Report failed")
     }
 
     override suspend fun deleteComment(comment: Comment) {

@@ -52,10 +52,12 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.ui.components.TextAndActions
 import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.Production
@@ -104,7 +106,7 @@ fun SearchScreen(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
                 onValueChange = { vm.query.value = it },
-                placeholder = { Text(stringResource(R.string.search_hint)) },
+                placeholder = { Text(stringResource(R.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 singleLine = true,
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { vm.query.value = "" }) { Icon(Icons.Default.Close, stringResource(R.string.common_clear)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -178,10 +180,9 @@ fun SearchScreen(
                 } else {
                     if (history.isNotEmpty()) {
                         item {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.search_recent), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                            TextAndActions(Modifier.padding(horizontal = 16.dp), actions = {
                                 TextButton(onClick = { vm.clearHistory() }) { Text(stringResource(R.string.common_clear)) }
-                            }
+                            }) { Text(stringResource(R.string.search_recent), style = MaterialTheme.typography.titleSmall) }
                         }
                     }
                     items(history) { q ->

@@ -22,6 +22,7 @@ import red.elevated.phmobile.extractor.model.PlaylistCard
 import red.elevated.phmobile.extractor.model.SubscriptionSort
 import red.elevated.phmobile.extractor.model.SubscriptionKind
 import red.elevated.phmobile.extractor.model.ChannelSearchSort
+import red.elevated.phmobile.extractor.model.CommentReport
 import red.elevated.phmobile.extractor.model.FavouritePlaylistSort
 import red.elevated.phmobile.extractor.model.FavouriteSort
 import red.elevated.phmobile.extractor.model.HomemadeRule
@@ -120,6 +121,12 @@ class DirectoryTest {
         json("""{"success":true}""")
         api.rateComment(c, true)
         sent().let { r -> assertEquals("/api/v1/comment/c-1/rate?token=T0KEN", r.target); assertEquals("""{"type":"Gif","value":1,"itemId":"55","token":"T0KEN"}""", r.body?.utf8()) }
+        json("""{"isSpam":false}""")
+        api.reportComment(c, CommentReport.HATE)
+        sent().let { r -> assertEquals("/api/v1/comment/report", r.target); assertEquals("id=c-1&type=Gif&report_type=21&token=T0KEN", r.body?.utf8()) }
+        json("""{"success":false,"message":"Too many"}""")
+        assertEquals("Too many", runCatching { api.reportComment(c, CommentReport.SPAM) }.exceptionOrNull()?.message)
+        sent()
         json("""{"status":"PASS","id":"c-2","comment":"Thanks"}""")
         assertEquals("Gif", api.postCommentOn(CommentOn.GIF, 55, "Thanks", c).type)
         sent().let { r -> assertEquals("/api/v1/comment/add?id=55&type=Gif&parent=c-1&token=T0KEN", r.target); assertEquals("""{"comment":"Thanks"}""", r.body?.utf8()) }
