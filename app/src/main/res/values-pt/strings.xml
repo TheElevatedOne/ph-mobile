@@ -440,6 +440,13 @@
     <string name="comments_dislike">Não gostei do comentário</string>
     <string name="comments_reply">Responder</string>
     <string name="comments_delete">Excluir comentário</string>
+    <string name="comments_report">Denunciar comentário</string>
+    <string name="comments_report_spam">Spam ou publicidade</string>
+    <string name="comments_report_minors">O autor diz ser menor de idade, ou o comentário descreve abuso infantil</string>
+    <string name="comments_report_hate">Discurso de ódio ou racismo</string>
+    <string name="comments_report_harassment">Assédio, violência ou dados pessoais de alguém</string>
+    <string name="comments_report_rules">Viola as regras do site de outra forma</string>
+    <string name="comments_report_sent">Denunciado. O site vai analisar o comentário.</string>
     <string name="comments_you">Você</string>
     <string name="comments_now">agora</string>
     <string name="library_account">conta</string>

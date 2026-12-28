@@ -484,6 +484,13 @@
     <string name="comments_dislike">I-dislike ang komento</string>
     <string name="comments_reply">Sumagot</string>
     <string name="comments_delete">I-delete ang komento</string>
+    <string name="comments_report">I-report ang komento</string>
+    <string name="comments_report_spam">Spam o patalastas</string>
+    <string name="comments_report_minors">Sinasabi ng nagkomento na menor de edad siya, o inilalarawan ng komento ang pang-aabuso sa bata</string>
+    <string name="comments_report_hate">Mapoot na pananalita o rasismo</string>
+    <string name="comments_report_harassment">Panliligalig, karahasan, o personal na impormasyon ng iba</string>
+    <string name="comments_report_rules">Lumalabag ito sa mga panuntunan ng site sa ibang paraan</string>
+    <string name="comments_report_sent">Na-report na. Titingnan ng site ang komento.</string>
     <string name="comments_you">Ikaw</string>
     <string name="comments_now">ngayon</string>
 
