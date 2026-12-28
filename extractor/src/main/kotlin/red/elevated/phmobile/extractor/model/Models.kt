@@ -173,6 +173,8 @@ data class VideoDetail(
     val commentAddUrl: String? = null,
     /** Clips only: the full video the clip was cut from. */
     val fullVideo: LinkRef? = null,
+    /** Up to four playlists by others that contain the video. */
+    val inPlaylists: List<PlaylistCard> = emptyList(),
     /** How often each five seconds of the video were watched (the site's own heat line); empty where it shows none. */
     val hotspots: List<Int> = emptyList(),
     /** Set where clips may be cut from this video. */
@@ -454,6 +456,8 @@ data class PlaylistCard(
     val favourites: Long?,
     /** Performers named under the card ("Anastasia Knight, Alex Adams…"). */
     val performers: List<String> = emptyList(),
+    /** Who made it; only the playlists under a video say so. */
+    val owner: String? = null,
 )
 
 /** `/playlists` sort: the site's default order, `o=mr` (most recent), `o=tr` (top rated). */

@@ -89,6 +89,7 @@ object VideoPageParser {
                 ?.let { LinkRef(flash["video_title"].str() ?: "Full video", "/view_video.php?viewkey=$it") },
             related = doc.selectFirst("#relatedVideosListing")?.let { VideoListParser.parseItems(it).first }.orEmpty(),
             recommended = doc.selectFirst("#recommendedVideosListing")?.let { VideoListParser.parseItems(it).first }.orEmpty(),
+            inPlaylists = PlaylistDirectoryParser.underVideo(doc),
             // A clip's page carries a token too, but for the site's clip calls, not the video ones.
             actionToken = if (clipKey != null) null else ratings?.get("token").str(),
             uploaderAvatar = doc.selectFirst(".video-detailed-info .userAvatar img")?.attr("src")?.takeIf { it.startsWith("http") },

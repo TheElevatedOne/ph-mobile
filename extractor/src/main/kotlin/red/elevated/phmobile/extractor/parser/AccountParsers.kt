@@ -1,5 +1,6 @@
 package red.elevated.phmobile.extractor.parser
 
+import red.elevated.phmobile.extractor.model.PlaylistCard
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.filter.ContentFilter
 import red.elevated.phmobile.extractor.model.ChannelSummary
@@ -174,6 +175,21 @@ object PlaylistDirectoryParser {
             throw ExtractorException.ParseFailure(pageName, "div.playlistWrapperUpdated")
         }
         return red.elevated.phmobile.extractor.model.Page(items, page, NumberedPagination.nextPage(doc, page) ?: VideoListParser.nextPage(doc, page))
+    }
+
+    /** "Playlists containing …" under a video: `#under-player-playlists li#playlist_<id>`. */
+    fun underVideo(doc: Document): List<PlaylistCard> = doc.select("#under-player-playlists li[id^=playlist_]").mapNotNull { li ->
+        val id = li.id().substringAfter('_').toLongOrNull() ?: return@mapNotNull null
+        val img = li.selectFirst("img")
+        PlaylistCard(
+            id = id,
+            title = Text.clean(li.selectFirst(".playlistTitleBlock a")?.text()) ?: Text.clean(img?.attr("alt")) ?: return@mapNotNull null,
+            thumbnailUrl = listOf("data-mediumthumb", "data-thumb_url", "src").firstNotNullOfOrNull { k -> img?.attr(k)?.takeIf { it.startsWith("http") } },
+            videoCount = li.selectFirst(".playlist-videos .number span")?.text()?.let { Text.parseCount(it)?.toInt() },
+            views = Text.parseCount(li.selectFirst(".playlistDetailBlock .views var")?.text()),
+            favourites = Text.parseCount(li.selectFirst(".playlistDetailBlock .favorited")?.ownText()),
+            owner = Text.clean(li.selectFirst(".usernameLink")?.text()),
+        )
     }
 
     /** The action token of a playlist page (`playlistFavouriteRemoveUrl = "…?token=…"`, or the page's data-token). */
