@@ -582,10 +582,6 @@
     </plurals>
     <string name="playlist_play_all">تشغيل الكل</string>
     <string name="playlist_shuffle">تشغيل عشوائي</string>
-    <string name="playlist_rename">إعادة التسمية</string>
-    <string name="playlist_rename_title">إعادة تسمية قائمة التشغيل</string>
-    <string name="playlist_renamed">تمت إعادة تسمية قائمة التشغيل</string>
-    <string name="playlist_title">العنوان</string>
     <string name="playlist_delete">حذف قائمة التشغيل</string>
     <string name="playlist_delete_title">هل تريد حذف قائمة التشغيل؟</string>
     <string name="playlist_delete_text">سيتم حذف «%1$s» من حسابك.</string>

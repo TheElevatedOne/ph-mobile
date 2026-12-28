@@ -32,13 +32,24 @@ data class HideRule(
 }
 
 @Serializable
-data class HideState(val on: Boolean = true, val rules: List<HideRule> = emptyList())
+data class HideState(
+    /** Whether [rules] count. */
+    val on: Boolean = true,
+    val rules: List<HideRule> = emptyList(),
+    /** Leaves out videos that were watched already, whatever [on] says. */
+    val watched: Boolean = false,
+)
 
 /**
  * [HideRule]s made ready for lists: every page of every list goes through [hides], so the rules are prepared once and a
  * video only costs a few text searches.
  */
-class HideMatcher(state: HideState, private val tagsOf: (viewKey: String) -> Collection<String>? = { null }) {
+class HideMatcher(
+    state: HideState,
+    private val seen: (viewKey: String) -> Boolean = { false },
+    private val tagsOf: (viewKey: String) -> Collection<String>? = { null },
+) {
+    private val watched = state.watched
     private val words = needles(state, HideRule.Kind.WORD)
     private val tags = needles(state, HideRule.Kind.TAG)
     private val paths: Set<String>
@@ -50,10 +61,11 @@ class HideMatcher(state: HideState, private val tagsOf: (viewKey: String) -> Col
         names = uploaders.filter { it.path == null }.mapNotNullTo(HashSet()) { plain(it.text).trim().ifEmpty { null } }
     }
 
-    val isEmpty: Boolean = words.isEmpty() && tags.isEmpty() && paths.isEmpty() && names.isEmpty()
+    val isEmpty: Boolean = !watched && words.isEmpty() && tags.isEmpty() && paths.isEmpty() && names.isEmpty()
 
     fun hides(video: VideoSummary): Boolean {
         if (isEmpty) return false
+        if (watched && (video.watched || seen(video.viewKey))) return true
         if (video.uploader?.let(::hides) == true) return true
         if (words.isEmpty() && tags.isEmpty()) return false
         val title = plain(video.title)
@@ -153,6 +165,11 @@ class HideRules(filesDir: File) {
 
     fun setOn(on: Boolean) = change(state.value.copy(on = on))
 
+    fun setWatched(hide: Boolean) = change(state.value.copy(watched = hide))
+
+    /** Whether the phone's own history says a video was watched to its end. Set once at the start. */
+    @Volatile var seen: (viewKey: String) -> Boolean = { false }
+
     /** Call when a video page is opened; does nothing while no rule asks for tags. */
     fun learnTags(viewKey: String, all: List<String>) {
         if (!hasTagRule() || all.isEmpty()) return
@@ -173,7 +190,7 @@ class HideRules(filesDir: File) {
     fun importJson(text: String) {
         val saved = json.decodeFromString(HideState.serializer(), text)
         val rules = state.value.rules
-        change(HideState(saved.on, rules + saved.rules.filter { new -> rules.none { same(it, new) } }))
+        change(HideState(saved.on, rules + saved.rules.filter { new -> rules.none { same(it, new) } }, saved.watched))
     }
 
     fun wipe() = change(HideState())
@@ -193,7 +210,7 @@ class HideRules(filesDir: File) {
         write(rulesFile, HideState.serializer(), next)
     }
 
-    private fun matcher() = HideMatcher(state.value) { key -> synchronized(tags) { tags[key] } }
+    private fun matcher() = HideMatcher(state.value, { key -> seen(key) }) { key -> synchronized(tags) { tags[key] } }
 
     private fun <T> read(file: File, type: kotlinx.serialization.KSerializer<T>): T? =
         if (file.exists()) runCatching { json.decodeFromString(type, file.readText()) }.getOrNull() else null

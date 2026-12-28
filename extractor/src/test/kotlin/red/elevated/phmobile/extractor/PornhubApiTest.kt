@@ -264,6 +264,46 @@ class PornhubApiTest {
     }
 
     @Test
+    fun anOddPlaylistPageStillListsItsVideos() = runTest {
+        login()
+        server.enqueue(MockResponse.Builder().body(Fixtures.text("playlist.html").replace("playlistUpdateUrl", "x").replace("js-editPlaylistId", "x")).build())
+        assertTrue(api.playlistVideos(1, 1).items.isNotEmpty())
+    }
+
+    @Test
+    fun aPlaylistIsEditedAsAWhole() = runTest {
+        login()
+        html("playlist_owner.html")
+        json("playlist_update.json")
+        api.editPlaylist(830384942, " Evening ", listOf("calm", "long "), "For later", isPrivate = false)
+        server.takeRequest()
+        val body = server.takeRequest().body!!.utf8()
+        for (part in listOf("\"title\":\"Evening\"", "\"tags\":\"calm|long\"", "\"description\":\"For later\"", "\"status\":\"public\"")) assertTrue("$part in $body", part in body)
+        assertTrue(runCatching { api.editPlaylist(830384942, "Evening", listOf("calm"), "", isPrivate = true) }.isFailure)
+    }
+
+    @Test
+    fun aPlaylistIsEmptiedWithThePagesOwnLink() = runTest {
+        login()
+        fun page(own: Boolean) = """<html><body class="logged-in" data-token="T0KEN">${if (own) """<button id="js-editPlaylistTrigger"></button><input id="js-editPlaylistTitle" value="Mine"><input id="js-editPlaylistId" value="7"><input id="js-status" value="private">""" else """<input id="js-editPlaylistTitle" value="Theirs">"""}
+            <script>playlistUpdateUrl = "/api/v2/playlist/7/update?token=T0KEN"; removeAllVideosFromPlaylist = "/api/v1/playlist/7/playlist_empty?token=T0KEN";
+            removeAllVideosFromPlaylist = "/api/v2/playlist/7/playlist_empty?token=T0KEN";
+            var PLAYLIST_EDIT = {"ajaxRemoveWatched":"\\/api\\/v2\\/playlist\\/7\\/playlist_empty_watched?token=T0KEN"};</script></body></html>"""
+        for ((watched, link) in listOf(true to "/api/v2/playlist/7/playlist_empty_watched?token=T0KEN", false to "/api/v2/playlist/7/playlist_empty?token=T0KEN")) {
+            server.enqueue(MockResponse.Builder().body(page(own = true)).build()); json("playlist_update.json")
+            api.emptyPlaylist(7, watched)
+            assertEquals("/playlist/7", server.takeRequest().target)
+            val r = server.takeRequest()
+            assertEquals("DELETE $link", r.method + " " + r.target)
+            assertEquals("""{"pid":"7","token":"T0KEN"}""", r.body?.utf8())
+        }
+        // Somebody else's page: nothing is sent.
+        server.enqueue(MockResponse.Builder().body(page(own = false)).build())
+        assertTrue(runCatching { api.emptyPlaylist(7, false) }.exceptionOrNull() is ExtractorException.ActionFailed)
+        assertEquals(5, server.requestCount)
+    }
+
+    @Test
     fun removeAndDeletePlaylist() = runTest {
         login()
         html("playlist_owner.html")
@@ -298,7 +338,7 @@ class PornhubApiTest {
     fun editingSomeoneElsesPlaylistFails() = runTest {
         login()
         // Without the owner's edit form (someone else's playlist) nothing is sent.
-        server.enqueue(MockResponse.Builder().body(Fixtures.text("playlist_owner.html").replace("js-editPlaylistTitle", "x")).build())
+        server.enqueue(MockResponse.Builder().body(Fixtures.text("playlist_owner.html").replace("js-editPlaylistTrigger", "x")).build())
         assertTrue(runCatching { api.renamePlaylist(1, "abc") }.exceptionOrNull() is ExtractorException.ActionFailed)
         assertEquals(1, server.requestCount)
     }

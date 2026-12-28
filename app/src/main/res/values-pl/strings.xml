@@ -552,10 +552,6 @@
     </plurals>
     <string name="playlist_play_all">Odtwórz wszystko</string>
     <string name="playlist_shuffle">Odtwórz losowo</string>
-    <string name="playlist_rename">Zmień nazwę</string>
-    <string name="playlist_rename_title">Zmień nazwę playlisty</string>
-    <string name="playlist_renamed">Zmieniono nazwę playlisty</string>
-    <string name="playlist_title">Tytuł</string>
     <string name="playlist_delete">Usuń playlistę</string>
     <string name="playlist_delete_title">Usunąć playlistę?</string>
     <string name="playlist_delete_text">„%1$s” zniknie z twojego konta.</string>

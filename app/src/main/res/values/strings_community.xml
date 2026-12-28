@@ -19,8 +19,6 @@
     <string name="community_contests">Contests</string>
     <string name="community_write">Write a post</string>
     <string name="community_no_undo">This can\'t be undone.</string>
-    <!-- Tab on the page of a member, model or channel: what they did on the site -->
-
     <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">All activity</string>
     <string name="feed_videos">Videos</string>

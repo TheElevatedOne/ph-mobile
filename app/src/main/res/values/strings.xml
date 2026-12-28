@@ -263,11 +263,11 @@
     <string name="card_link_copied">Link copied</string>
     <string name="card_verified">Verified amateur</string>
     <string name="card_professional">Channel or pornstar</string>
-    <!-- Title of Android's share sheet. -->
     <string name="card_share_stream">Share to your stream</string>
     <string name="card_share_stream_about">“%1$s” appears on your stream on the site. Others can see it there.</string>
     <string name="card_share_stream_words">Your words (optional)</string>
     <string name="card_share_stream_done">Shared to your stream</string>
+    <!-- Title of Android's share sheet. -->
     <string name="card_share_video">Share video</string>
     <!-- Above videos that were added in the app and are not on the site's list yet. -->
     <string name="card_added_in_app">Added in the app · syncing</string>
@@ -577,10 +577,18 @@
     </plurals>
     <string name="playlist_play_all">Play all</string>
     <string name="playlist_shuffle">Shuffle</string>
-    <string name="playlist_rename">Rename</string>
-    <string name="playlist_rename_title">Rename playlist</string>
-    <string name="playlist_renamed">Playlist renamed</string>
-    <string name="playlist_title">Title</string>
+    <string name="playlist_edit">Edit playlist</string>
+    <string name="playlist_edited">Playlist changed</string>
+    <!-- %1$s is the name of the member who made the playlist. -->
+    <string name="playlist_by">by %1$s</string>
+    <string name="playlist_remove_watched">Remove watched videos</string>
+    <string name="playlist_remove_watched_title">Remove watched videos?</string>
+    <!-- %1$s is the name of the playlist or "Watch later". -->
+    <string name="playlist_remove_watched_text">All videos you have already watched are removed from \"%1$s\".</string>
+    <string name="playlist_remove_all">Remove all videos</string>
+    <string name="playlist_remove_all_title">Remove all videos?</string>
+    <string name="playlist_remove_all_text">\"%1$s\" will be empty afterwards. The playlist itself stays.</string>
+    <string name="playlist_emptied">Videos removed</string>
     <string name="playlist_delete">Delete playlist</string>
     <string name="playlist_delete_title">Delete playlist?</string>
     <!-- %1$s: the playlist's title. -->
@@ -809,8 +817,8 @@
     <string name="settings_accounts_active">Active</string>
     <string name="settings_accounts_switch">Tap to switch</string>
     <string name="settings_accounts_signed_out">Signed out — tap to sign in</string>
-    <string name="settings_accounts_forget_password">Forget password</string>
-    <string name="settings_accounts_log_out">Log out</string>
+    <string name="settings_accounts_forget_password">Clear password</string>
+    <string name="settings_accounts_log_out">Sign out</string>
 
     <!-- Settings: Appearance -->
     <string name="settings_style">Style</string>
@@ -1063,7 +1071,7 @@
     <string name="privacy_password_label">Password (6+ characters)</string>
     <string name="privacy_type_again">Type it again</string>
     <string name="privacy_forget_warning">If you forget it, the only way back in is clearing the app\'s data (phone Settings → Apps → this app → Storage). That removes accounts, history, settings and the downloads list. Export a backup first if you want to keep them.</string>
-    <string name="privacy_lock_on">App lock on</string>
+    <string name="privacy_lock_on">App lock is on</string>
     <string name="privacy_current_pin">Current PIN</string>
     <string name="privacy_current_password">Current password</string>
     <string name="privacy_wait">Too many wrong tries. Wait a little.</string>

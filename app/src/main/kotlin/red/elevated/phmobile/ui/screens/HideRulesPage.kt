@@ -65,6 +65,7 @@ internal fun HideRulesPage() {
     var text by rememberSaveable { mutableStateOf("") }
 
     Text(stringResource(R.string.hide_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SwitchRow(stringResource(R.string.hide_watched), stringResource(R.string.hide_watched_about), state.watched) { rules.setWatched(it) }
     SwitchRow(stringResource(R.string.hide_switch), null, state.on) { rules.setOn(it) }
 
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

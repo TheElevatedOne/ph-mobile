@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import androidx.compose.material.icons.filled.Share
 import red.elevated.phmobile.extractor.model.PerformerSearchSort
 import red.elevated.phmobile.extractor.model.ChannelSearchSort
 import red.elevated.phmobile.extractor.model.FavouriteSort
@@ -479,15 +480,44 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
     }
 
     val order by vm.favouriteSort.collectAsState()
-    val sortable = kind == ListKind.FAVORITES
+    // The own lists can be played like a playlist: from the first video, or mixed.
+    val name = kind.title?.let { stringResource(it) }
+    val playable = name != null && pendingAdded.size + items.itemCount > 0
+    fun play(shuffle: Boolean) {
+        val all = (pendingAdded + items.itemSnapshotList.items).filter { it.viewKey !in hidden + pendingRemoved }
+        c.playback.playQueue(if (shuffle) all.shuffled() else all, null, name.orEmpty())
+    }
+    var clearing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (clearing) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { clearing = false },
+        title = { Text(stringResource(R.string.playlist_remove_watched_title)) },
+        text = { Text(stringResource(R.string.playlist_remove_watched_text, name.orEmpty())) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                clearing = false
+                if (c.mayChange()) c.userAction {
+                    runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.removeWatchedFromWatchLater() } }
+                        .onSuccess { c.playback.message(context.getString(R.string.playlist_emptied)); items.refresh() }
+                        .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
+                }
+            }) { Text(stringResource(R.string.common_remove)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { clearing = false }) { Text(stringResource(R.string.common_cancel)) } },
+    )
     VideoGrid(
         items, settings, onOpen, compact = compact,
         hidden = hidden + pendingRemoved,
-        header = if (pendingAdded.isEmpty() && !sortable) null else {
+        header = if (!playable && kind != ListKind.FAVORITES) null else {
             {
                 androidx.compose.foundation.layout.Column {
-                    if (sortable) Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        ChoiceChip(FavouriteSort.entries, order, FavouriteSort.NEWEST, { stringResource(it.labelRes) }) { vm.favouriteSort.value = it }
+                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                        if (playable) {
+                            androidx.compose.material3.FilledTonalButton(onClick = { play(shuffle = false) }) { Text(stringResource(R.string.playlist_play_all)) }
+                            androidx.compose.material3.FilledTonalButton(onClick = { play(shuffle = true) }) { Text(stringResource(R.string.playlist_shuffle)) }
+                        }
+                        if (kind == ListKind.FAVORITES) ChoiceChip(FavouriteSort.entries, order, FavouriteSort.NEWEST, { stringResource(it.labelRes) }) { vm.favouriteSort.value = it }
+                        if (kind == ListKind.WATCH_LATER) androidx.compose.material3.TextButton(onClick = { clearing = true }) { Text(stringResource(R.string.playlist_remove_watched)) }
                     }
                     if (pendingAdded.isNotEmpty()) Text(stringResource(R.string.card_added_in_app), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
@@ -515,7 +545,7 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
 
 /** ⋮ menu for library rows: remove (where the list supports it), save to playlist, share. */
 @Composable
-private fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit)?) {
+internal fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit)?) {
     var menu by remember { androidx.compose.runtime.mutableStateOf(false) }
     var saving by remember { androidx.compose.runtime.mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -567,6 +597,10 @@ fun ChannelScreen(
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     red.elevated.phmobile.ui.LinksButton(ch.links)
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    androidx.compose.material3.IconButton(onClick = { red.elevated.phmobile.ui.components.sharePage(context, ch.path, ch.name) }) {
+                        Icon(androidx.compose.material.icons.Icons.Default.Share, stringResource(R.string.common_share))
+                    }
                 }
                 if (!own) Text(
                     stringResource(if (ch.subscribed) R.string.common_subscribed else R.string.common_subscribe),

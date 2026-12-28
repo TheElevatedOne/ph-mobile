@@ -195,6 +195,15 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun createPlaylist(title: String, tags: List<String>, description: String, isPrivate: Boolean, firstVideo: VideoDetail) = Playlist(9, title, 1, firstVideo.thumbnailUrl, isPrivate)
     override suspend fun addToPlaylist(playlistId: Long, video: VideoDetail) = 2
     override suspend fun renamePlaylist(playlistId: Long, title: String) = Unit
+    override suspend fun playlistDetail(playlistId: Long) = red.elevated.phmobile.extractor.model.PlaylistDetail(playlistId, null,
+        red.elevated.phmobile.extractor.model.UploaderRef("Member $playlistId", "/users/member$playlistId", red.elevated.phmobile.extractor.model.UploaderType.USER), 12_400, 94,
+        listOf("nature", "timelapse", "calm"), "Everything I like to watch in the evening, mostly slow landscapes with quiet sound.", isOwn = playlistId < 1000, isPrivate = playlistId == 1L)
+    override suspend fun editPlaylist(playlistId: Long, title: String, tags: List<String>, description: String, isPrivate: Boolean) = Unit
+    override suspend fun emptyPlaylist(playlistId: Long, watchedOnly: Boolean) = Unit
+    override suspend fun removeWatchedFromWatchLater() = Unit
+    override suspend fun commentsOn(on: red.elevated.phmobile.extractor.model.CommentOn, id: Long, popular: Boolean) = comments(video("demo1"), popular)
+    override suspend fun postCommentOn(on: red.elevated.phmobile.extractor.model.CommentOn, id: Long, text: String, replyTo: red.elevated.phmobile.extractor.model.Comment?) =
+        postComment(video("demo1"), text, replyTo)
     override suspend fun deletePlaylist(playlistId: Long) = Unit
     override suspend fun removeFromWatchLater(videoId: Long) = Unit
     override suspend fun removeFromPlaylist(playlistId: Long, videoId: Long) = Unit

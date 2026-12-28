@@ -76,12 +76,15 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
 
     override suspend fun playlistVideos(playlistId: Long, page: Int) = of(playlistId).playlistVideos(playlistId, page)
     override suspend fun playlistQueue(playlistId: Long) = of(playlistId).playlistQueue(playlistId)
+    override suspend fun playlistDetail(playlistId: Long) = of(playlistId).playlistDetail(playlistId)
 
     // ---- Changes: none of them leaves the phone ----
 
     override suspend fun setPlaylistFavourite(playlistId: Long, favourite: Boolean): Boolean = blocked()
     override suspend fun ratePlaylist(playlistId: Long, like: Boolean): Boolean = blocked()
     override suspend fun postComment(video: VideoDetail, text: String, replyTo: Comment?): Comment = blocked()
+    override suspend fun commentsOn(on: CommentOn, id: Long, popular: Boolean) = out.commentsOn(on, id, popular)
+    override suspend fun postCommentOn(on: CommentOn, id: Long, text: String, replyTo: Comment?): Comment = blocked()
     override suspend fun rateComment(comment: Comment, like: Boolean): Unit = blocked()
     override suspend fun deleteComment(comment: Comment): Unit = blocked()
     override suspend fun rate(video: VideoDetail, like: Boolean): RateResult = blocked()
@@ -95,6 +98,9 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override suspend fun createPlaylist(title: String, tags: List<String>, description: String, isPrivate: Boolean, firstVideo: VideoDetail): Playlist = blocked()
     override suspend fun addToPlaylist(playlistId: Long, video: VideoDetail): Int = blocked()
     override suspend fun renamePlaylist(playlistId: Long, title: String): Unit = blocked()
+    override suspend fun editPlaylist(playlistId: Long, title: String, tags: List<String>, description: String, isPrivate: Boolean): Unit = blocked()
+    override suspend fun emptyPlaylist(playlistId: Long, watchedOnly: Boolean): Unit = blocked()
+    override suspend fun removeWatchedFromWatchLater(): Unit = blocked()
     override suspend fun deletePlaylist(playlistId: Long): Unit = blocked()
     override suspend fun removeFromPlaylist(playlistId: Long, videoId: Long): Unit = blocked()
     override suspend fun rateGif(gif: GifDetail, like: Boolean): RateResult = blocked()

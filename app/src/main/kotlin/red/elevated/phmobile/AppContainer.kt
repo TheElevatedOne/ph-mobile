@@ -65,6 +65,7 @@ class AppContainer(private val context: Context) {
     /** Watch history / Continue watching, kept separately for each account. */
     val library = LocalLibrary(context.filesDir, appScope, accounts.active.value).also { lib ->
         appScope.launch { accounts.active.collect { lib.onAccount(it) } }
+        context.hideRules.seen = lib::isWatched
     }
     val avatars = red.elevated.phmobile.data.AvatarCache(context.filesDir, appScope)
     /** Export / import of settings, history, local state and (password-encrypted) accounts. */

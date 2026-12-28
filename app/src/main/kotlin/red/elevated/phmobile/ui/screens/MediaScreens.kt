@@ -1,5 +1,8 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.ui.components.sharePage
+import red.elevated.phmobile.extractor.model.CommentOn
+import red.elevated.phmobile.ui.components.MediaComments
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -184,7 +187,8 @@ private fun SearchAndSort(
     var typing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val fitting = remember(text, query, suggestions) { if (text.trim() == query) suggestions else suggestions.filter { it.contains(text.trim(), ignoreCase = true) } }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // The grid it stands in has a margin of its own.
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(
             value = text, onValueChange = { text = it }, singleLine = true,
             placeholder = { Text(hint) },
@@ -257,7 +261,13 @@ internal fun ActionPill(icon: ImageVector, label: String, active: Boolean = fals
 }
 
 @Composable
-private fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) {
+private fun SharePill(path: String, title: String) {
+    val context = LocalContext.current
+    ActionPill(Icons.Default.Share, stringResource(R.string.common_share)) { sharePage(context, path, title) }
+}
+
+@Composable
+internal fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) {
     if (tags.isEmpty()) return
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         tags.forEach { (label, term) ->
@@ -356,7 +366,9 @@ fun GifScreen(
                         ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                         ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
                         ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (g.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), g.isFavourite) { vm.toggleFavourite() }
+                        MediaComments(CommentOn.GIF, g.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
                         GifDownload(g)
+                        SharePill("/gif/${g.id}", g.title)
                     }
                     g.sourceVideo?.let { src ->
                         val vkey = red.elevated.phmobile.extractor.parser.viewKeyOf(src.path)
@@ -551,7 +563,10 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp))
                 UploaderLine(a.owner, onUploader)
-                Row(Modifier.padding(horizontal = 12.dp)) { AlbumDownloadPill(a) }
+                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AlbumDownloadPill(a)
+                    SharePill("/album/${a.id}", a.title)
+                }
                 TagChips(a.tags.map { it.name to it.path }, onSearch)
             }
         }
@@ -609,7 +624,9 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
                     ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                     ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
                     ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (it.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), it.isFavourite) { vm.toggleFavourite() }
+                    MediaComments(CommentOn.PHOTO, it.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
                     PhotoDownload(it)
+                    SharePill("/photo/${it.id}", it.albumTitle.orEmpty())
                 }
                 UploaderLine(it.owner, onUploader)
             }

@@ -83,6 +83,9 @@ class LocalLibrary(private val dir: File, private val scope: CoroutineScope, pri
             list.filter { it.video.viewKey != video.viewKey }
     }
 
+    /** Played to its end, or nearly. */
+    fun isWatched(viewKey: String): Boolean = history.value.any { it.video.viewKey == viewKey && it.durationMs > 0 && it.positionMs >= it.durationMs * 9 / 10 }
+
     fun savePosition(viewKey: String, positionMs: Long, durationMs: Long) = update { list ->
         list.map { if (it.video.viewKey == viewKey) it.copy(positionMs = positionMs, durationMs = durationMs) else it }
     }

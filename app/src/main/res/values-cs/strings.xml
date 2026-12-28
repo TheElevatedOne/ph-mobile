@@ -552,10 +552,6 @@
     </plurals>
     <string name="playlist_play_all">Přehrát vše</string>
     <string name="playlist_shuffle">Přehrát náhodně</string>
-    <string name="playlist_rename">Přejmenovat</string>
-    <string name="playlist_rename_title">Přejmenovat playlist</string>
-    <string name="playlist_renamed">Playlist přejmenován</string>
-    <string name="playlist_title">Název</string>
     <string name="playlist_delete">Smazat playlist</string>
     <string name="playlist_delete_title">Smazat playlist?</string>
     <string name="playlist_delete_text">„%1$s“ se smaže z tvého účtu.</string>

@@ -478,10 +478,6 @@
     </plurals>
     <string name="playlist_play_all">Reproduzir tudo</string>
     <string name="playlist_shuffle">Aleatório</string>
-    <string name="playlist_rename">Renomear</string>
-    <string name="playlist_rename_title">Renomear playlist</string>
-    <string name="playlist_renamed">Playlist renomeada</string>
-    <string name="playlist_title">Título</string>
     <string name="playlist_delete">Excluir playlist</string>
     <string name="playlist_delete_title">Excluir a playlist?</string>
     <string name="playlist_delete_text">“%1$s” será excluída da sua conta.</string>

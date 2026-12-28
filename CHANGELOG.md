@@ -24,7 +24,12 @@ The whole site in the app: community, clips, account settings and 15 languages.
   nudity, and by spoken language. Photos by 8 kinds that can be combined, and by tag.
 - **Marks beside a name**: a badge for verified amateurs, a TV for channels and pornstars. Settings → Layout decides what
   counts as **Homemade**.
-- **Hidden videos**: leave out videos by word, tag or uploader, on this phone only.
+- **Hidden videos**: leave out videos by word, tag or uploader, or all that you have watched, on this phone only.
+  Videos you have watched on the site carry the progress line too.
+- **Playlists** show who made them, what they are about and their tags. Of your own you can change all of that, and remove
+  the watched videos or all of them at once. Below a video you see which playlists contain it. Favorites, liked videos
+  and Watch later can be played in one go or shuffled.
+- **Comments** on GIFs, photos and playlists too.
 - **Accounts**: every account can have its own picture or color in the app, to tell them apart.
 - **Player**: the seek bar shows which parts are watched most; a sleep timer.
 - **New videos** of your subscriptions can send a notification. It is off by default and says no names.

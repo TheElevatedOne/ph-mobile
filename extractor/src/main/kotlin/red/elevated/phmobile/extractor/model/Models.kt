@@ -59,6 +59,8 @@ data class VideoSummary(
     val durationSeconds: Int?,
     val views: Long?,
     val uploader: UploaderRef?,
+    /** The site says the account has watched it. */
+    val watched: Boolean = false,
 ) {
     val path: String get() = pagePath(viewKey)
 
@@ -127,9 +129,12 @@ data class Comment(
     val deleteUrl: String? = null,
     /** The user's vote in this session: 1 up, 0 down, null none. */
     val myVote: Int? = null,
-    /** What the comment hangs on, as the vote call names it (`streamAchievementsComments`); null under videos. */
+    /** What the comment hangs on, as the vote call names it (`Gif`, `streamAchievementsComments`); null under videos. */
     val type: String? = null,
 ) {
+    /** In a feed; these are voted on in another way than all others. */
+    val inFeed: Boolean get() = type?.startsWith("stream") == true
+
     /** The copy that may be stored on disk: no token-bearing links. */
     fun withoutLinks() = copy(rateUrl = null, replyUrl = null, deleteUrl = null)
 }
@@ -173,6 +178,8 @@ data class VideoDetail(
     val commentAddUrl: String? = null,
     /** Clips only: the full video the clip was cut from. */
     val fullVideo: LinkRef? = null,
+    /** The languages spoken in it; mostly the site doesn't know. */
+    val languages: List<SpokenLanguage> = emptyList(),
     /** Up to four playlists by others that contain the video. */
     val inPlaylists: List<PlaylistCard> = emptyList(),
     /** How often each five seconds of the video were watched (the site's own heat line); empty where it shows none. */
@@ -444,6 +451,23 @@ enum class SiteSection(val label: String) {
     HOME("home page"), VIDEOS("videos"), CATEGORIES("categories"), PORNSTARS("pornstars"), CHANNELS("channels"),
     PLAYLISTS("playlists"), GIFS("GIFs"), PHOTOS("photos"), SHORTS("Shorts"),
 }
+
+/** What else than a video has comments. [what] names it when the list is loaded, [type] in all that is sent. */
+enum class CommentOn(val what: String, val type: String) { GIF("gif", "Gif"), PHOTO("photo", "AlbumPhoto"), PLAYLIST("playlist", "Playlist") }
+
+/** A playlist as its own page describes it. */
+data class PlaylistDetail(
+    val id: Long,
+    val title: String?,
+    val owner: UploaderRef?,
+    val views: Long?,
+    val ratingPercent: Int?,
+    val tags: List<String>,
+    val description: String?,
+    /** The signed-in account made it and may change it. */
+    val isOwn: Boolean,
+    val isPrivate: Boolean,
+)
 
 /** A playlist made by someone else, as listed in the public directory (`/playlists`) or the user's favourites. */
 @Serializable

@@ -1,6 +1,7 @@
 package red.elevated.phmobile.extractor.parser
 
 import red.elevated.phmobile.extractor.model.PlaylistCard
+import red.elevated.phmobile.extractor.model.PlaylistDetail
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.filter.ContentFilter
 import red.elevated.phmobile.extractor.model.ChannelSummary
@@ -189,6 +190,24 @@ object PlaylistDirectoryParser {
             views = Text.parseCount(li.selectFirst(".playlistDetailBlock .views var")?.text()),
             favourites = Text.parseCount(li.selectFirst(".playlistDetailBlock .favorited")?.ownText()),
             owner = Text.clean(li.selectFirst(".usernameLink")?.text()),
+        )
+    }
+
+    /** The head of a playlist's page: who made it, its tags and what is written about it. */
+    fun detail(doc: Document, html: String, id: Long): PlaylistDetail {
+        val about = doc.selectFirst("#js-aboutPlaylistTabView")
+        val own = PlaylistEditParser.parse(doc, html)
+        return PlaylistDetail(
+            id = id,
+            title = Text.clean(doc.selectFirst("#watchPlaylist, h1.playlistTitle")?.text()),
+            owner = about?.selectFirst(".usernameWrap a[href]")?.let { VideoItemParser.parseUploader(it) },
+            views = Text.parseCount(doc.selectFirst("#viewsRatings .count")?.text()),
+            ratingPercent = doc.selectFirst("#playlistTopHeader .rating")?.text()?.filter { it.isDigit() }?.toIntOrNull(),
+            tags = about?.select(".js-tagsWrap a").orEmpty().mapNotNull { Text.clean(it.text()) }.distinct(),
+            // The text may stand behind the word "Description:" in a span of its own.
+            description = Text.clean(own?.description) ?: Text.clean(about?.selectFirst(".js-playlistDescription")?.ownText()),
+            isOwn = own != null,
+            isPrivate = own != null && own.status != "public",
         )
     }
 
