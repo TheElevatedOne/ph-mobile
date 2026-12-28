@@ -268,7 +268,7 @@
     <string name="search_quality_hd">Numai HD</string>
     <string name="trending_searches">Căutări în tendințe</string>
     <string name="trending_people">Staruri porno în tendințe</string>
-    <string name="country_title">Cele mai fierbinți videoclipuri din</string>
+    <string name="country_title">Cele mai fierbinți videoclipuri după țară</string>
     <string name="country_here">Unde mă aflu</string>
     <string name="country_world">Întreaga lume</string>
     <string name="country_find">Găsește o țară</string>
@@ -771,7 +771,7 @@
     <string name="settings_previews_scroll">La derulare</string>
     <string name="settings_previews_off">Nu</string>
     <string name="settings_previews_wifi">Previzualizări numai pe Wi-Fi</string>
-    <string name="settings_ads_about">Aplicația citește paginile fără să le afișeze, așa că reclamele site-ului nu se încarcă niciodată. Spațiile publicitare, Premium și linkurile externe (camere, afiliați) sunt eliminate. Pagina de conectare, singurul loc în care apare site-ul propriu-zis, folosește listele de filtre prestabilite ale uBlock Origin.</string>
+    <string name="settings_ads_about">Aplicația citește paginile site-ului fără să le afișeze, așa că reclamele lor nu se încarcă niciodată. Spațiile publicitare, Premium și linkurile care duc în altă parte (camere, afiliați) sunt lăsate deoparte. Câteva pagini sunt chiar ale site-ului, de exemplu conectarea, formularele contului tău, concursurile și ajutorul. Acolo, reclamele sunt blocate de listele de filtre prestabilite ale uBlock Origin.</string>
     <string name="settings_ads_updating">Se actualizează listele de filtre…</string>
     <string name="settings_ads_missing">Listele de filtre nu au fost încă descărcate</string>
     <plurals name="settings_ads_rules">
@@ -813,12 +813,12 @@
     <string name="settings_history_clear">Șterge istoricul vizionărilor</string>
     <string name="settings_searches_clear">Șterge istoricul căutărilor</string>
     <string name="settings_reset">Resetează aplicația</string>
-    <string name="settings_reset_about">Resetarea șterge toate conturile, istoricul și setările, inclusiv confirmarea vârstei de 18 ani.</string>
+    <string name="settings_reset_about">Resetarea șterge toate conturile și imaginile lor, parolele salvate, istoricul, listele, modificările de sincronizat și toate setările, inclusiv ce ai ascuns, blocarea aplicației și confirmarea vârstei de 18 ani. Fișierele descărcate rămân.</string>
     <string name="settings_reset_title">Resetezi aplicația?</string>
-    <string name="settings_reset_text">Toate conturile, parolele salvate, istoricul și setările vor fi șterse.</string>
+    <string name="settings_reset_text">Toate conturile, parolele salvate, istoricul, listele și setările din aplicație vor fi șterse. Modificările care încă așteaptă sincronizarea se pierd.</string>
     <string name="settings_reset_confirm">Resetează</string>
     <string name="backup_export">Exportă</string>
-    <string name="backup_export_about">Salvează într-un fișier ales de tine setările, istoricul vizionărilor și al căutărilor, favoritele, Vizionează mai târziu și aprecierile locale, modificările de sincronizat și fotografiile de profil memorate.</string>
+    <string name="backup_export_about">Salvează într-un fișier ales de tine: setările, istoricul vizionărilor și al căutărilor, favoritele, Vizionează mai târziu și aprecierile păstrate în aplicație, modificările de sincronizat, imaginile conturilor tale, ce ai ascuns și fotografiile de profil memorate.</string>
     <string name="backup_accounts">Include conturile</string>
     <string name="backup_accounts_about">Sesiuni de conectare (și parole memorate), criptate cu parola de mai jos. Oricine are fișierul și parola poate folosi conturile.</string>
     <string name="backup_password_new">Parola backupului (minimum 8 caractere)</string>
@@ -837,6 +837,10 @@
     <string name="backup_restored">Backup restaurat</string>
     <string name="backup_restore_failed">Restaurarea nu a reușit: %1$s</string>
     <string name="about_unofficial">Client neoficial pentru uz personal. Nu este afiliat site-ului și nici aprobat de acesta.</string>
+    <string name="about_site">Site-ul</string>
+    <string name="about_site_support">Contactează asistența</string>
+    <string name="about_site_report">Raportează conținut</string>
+    <string name="about_site_terms">Termeni și confidențialitate</string>
     <string name="about_filters">Liste de filtre pentru blocarea reclamelor (descărcate la utilizare, nu sunt incluse)</string>
     <string name="about_filters_easylist">EasyList și EasyPrivacy — GPL-3.0 sau CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Lista serverelor de reclame a lui Peter Lowe — condiții la pgl.yoyo.org</string>
@@ -874,7 +878,7 @@
         <item quantity="other">După %1$d de minute</item>
     </plurals>
     <string name="privacy_lock_start">Numai la pornirea aplicației</string>
-    <string name="privacy_lock_about">Cât timp aplicația este blocată, videoclipul stă în pauză, iar cardul ei din aplicațiile recente este gol. Cu o blocare setată, notificările de descărcare nu arată titluri sau miniaturi.</string>
+    <string name="privacy_lock_about">Cât timp aplicația este blocată, videoclipul de pe telefon stă în pauză, iar cardul aplicației din aplicațiile recente este gol. Un televizor pe care proiectezi continuă redarea. Cu o blocare setată, notificările de descărcare nu arată titluri sau miniaturi.</string>
     <string name="privacy_screenshots">Blochează capturile de ecran</string>
     <string name="privacy_screenshots_about">Fără capturi sau înregistrări de ecran ale aplicației și cu un card gol în aplicațiile recente.</string>
     <string name="privacy_links">Linkurile site-ului</string>

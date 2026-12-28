@@ -60,7 +60,7 @@ The first version checked page by page and button by button against the real sit
 - Shorts fill the width of the screen, start without a black flash, and keep all their buttons in landscape.
 - Tapping a video's title opens the video, not its uploader. Search opens with the keyboard. Filter and menu sheets open
   in full.
-- The light theme uses neutral greys instead of violet ones, and the Settings pages have clearer headings.
+- The light theme uses neutral grays instead of violet ones, and the Settings pages have clearer headings.
 
 ## 1.2.0
 
@@ -87,7 +87,7 @@ First release.
 - Browse Home, Explore (categories, pornstars, models, channels), Shorts, GIFs, photos, playlists and search in the
   Straight, Gay, Sapphic and Trans sections.
 - Video player with quality choice, mini player, fullscreen gestures, background playback and downloads.
-- Your account: favourites, likes, Watch later, playlists, subscriptions, comments and watch history. Changes made
+- Your account: favorites, likes, Watch later, playlists, subscriptions, comments and watch history. Changes made
   offline are sent when the site is reachable again.
 - **Continue watching** on Home: a partly watched video leaves the row 24 hours after you last opened it. It stays in
   the watch history.
