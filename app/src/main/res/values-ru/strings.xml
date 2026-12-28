@@ -552,6 +552,16 @@
     </plurals>
     <string name="playlist_play_all">Воспроизвести все</string>
     <string name="playlist_shuffle">В случайном порядке</string>
+    <string name="playlist_edit">Изменить плейлист</string>
+    <string name="playlist_edited">Плейлист изменён</string>
+    <string name="playlist_by">Автор: %1$s</string>
+    <string name="playlist_remove_watched">Убрать просмотренные видео</string>
+    <string name="playlist_remove_watched_title">Убрать просмотренные видео?</string>
+    <string name="playlist_remove_watched_text">Все видео, которые вы уже посмотрели, будут убраны из «%1$s».</string>
+    <string name="playlist_remove_all">Убрать все видео</string>
+    <string name="playlist_remove_all_title">Убрать все видео?</string>
+    <string name="playlist_remove_all_text">Плейлист «%1$s» станет пустым, но не удалится.</string>
+    <string name="playlist_emptied">Видео убраны</string>
     <string name="playlist_delete">Удалить плейлист</string>
     <string name="playlist_delete_title">Удалить плейлист?</string>
     <string name="playlist_delete_text">«%1$s» будет удалён из вашего аккаунта.</string>
@@ -777,7 +787,7 @@
     <string name="settings_accounts_active">Активный</string>
     <string name="settings_accounts_switch">Нажмите, чтобы переключиться</string>
     <string name="settings_accounts_signed_out">Вход не выполнен — нажмите, чтобы войти</string>
-    <string name="settings_accounts_forget_password">Забыть пароль</string>
+    <string name="settings_accounts_forget_password">Удалить пароль</string>
     <string name="settings_accounts_log_out">Выйти</string>
 
     <!-- Settings: Appearance -->

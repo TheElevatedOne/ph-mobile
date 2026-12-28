@@ -552,6 +552,16 @@
     </plurals>
     <string name="playlist_play_all">Přehrát vše</string>
     <string name="playlist_shuffle">Přehrát náhodně</string>
+    <string name="playlist_edit">Upravit playlist</string>
+    <string name="playlist_edited">Playlist upraven</string>
+    <string name="playlist_by">Autor: %1$s</string>
+    <string name="playlist_remove_watched">Odebrat zhlédnutá videa</string>
+    <string name="playlist_remove_watched_title">Odebrat zhlédnutá videa?</string>
+    <string name="playlist_remove_watched_text">Ze seznamu „%1$s“ se odeberou všechna videa, která už máš zhlédnutá.</string>
+    <string name="playlist_remove_all">Odebrat všechna videa</string>
+    <string name="playlist_remove_all_title">Odebrat všechna videa?</string>
+    <string name="playlist_remove_all_text">Playlist „%1$s“ zůstane prázdný, ale nesmaže se.</string>
+    <string name="playlist_emptied">Videa odebrána</string>
     <string name="playlist_delete">Smazat playlist</string>
     <string name="playlist_delete_title">Smazat playlist?</string>
     <string name="playlist_delete_text">„%1$s“ se smaže z tvého účtu.</string>
@@ -777,7 +787,7 @@
     <string name="settings_accounts_active">Aktivní</string>
     <string name="settings_accounts_switch">Klepnutím přepneš</string>
     <string name="settings_accounts_signed_out">Odhlášený – klepnutím se přihlásíš</string>
-    <string name="settings_accounts_forget_password">Zapomenout heslo</string>
+    <string name="settings_accounts_forget_password">Vymazat heslo</string>
     <string name="settings_accounts_log_out">Odhlásit</string>
 
     <!-- Settings: Appearance -->

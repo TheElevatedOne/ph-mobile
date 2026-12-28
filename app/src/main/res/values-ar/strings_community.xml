@@ -19,8 +19,6 @@
     <string name="community_contests">المسابقات</string>
     <string name="community_write">كتابة منشور</string>
     <string name="community_no_undo">لا يمكن التراجع عن هذا الإجراء.</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">كل النشاط</string>
     <string name="feed_videos">الفيديوهات</string>
     <string name="feed_people_videos">فيديوهات الموديلات ونجوم البورن</string>

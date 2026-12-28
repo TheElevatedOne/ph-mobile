@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">すべてのクリップ</string>
+    <string name="clips_mine">自分のクリップ</string>
+    <string name="clips_mine_about">動画を開いてハサミをタップすると、クリップを作成できます。</string>
+    <string name="clips_signed_out">ログインすると、自分のクリップが表示されます。</string>
+    <string name="clip_delete_title">このクリップを削除しますか？</string>
+    <string name="clip_delete_text">「%1$s」がサイトから削除されます。</string>
+    <string name="clip_deleted">クリップを削除しました</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">クリップ</string>
+    <string name="clip_new">新しいクリップ</string>
+    <string name="clip_details">カバーとタイトル</string>
+    <string name="clip_next">次へ</string>
+    <string name="clip_publish">公開</string>
+    <string name="clip_length">%1$s 秒</string>
+    <string name="clip_start">開始</string>
+    <string name="clip_end">終了</string>
+    <string name="clip_start_earlier">開始を早める</string>
+    <string name="clip_start_later">開始を遅らせる</string>
+    <string name="clip_end_earlier">終了を早める</string>
+    <string name="clip_end_later">終了を遅らせる</string>
+    <string name="clip_landscape">横向き</string>
+    <string name="clip_portrait">縦向き</string>
+    <string name="clip_portrait_about">明るい帯をドラッグして、クリップに入れる部分に合わせてください。</string>
+    <string name="clip_strip">映像の範囲</string>
+    <string name="clip_preview_failed">プレビューを再生できません。</string>
+    <string name="clip_cutting">サイトがクリップを切り出しています…</string>
+    <string name="clip_publishing">クリップを公開しています。このページは閉じてもかまいません。</string>
+    <string name="clip_cover">カバー画像</string>
+    <string name="clip_cover_about">ドラッグして、クリップの画像としてリストに表示する場面を選んでください。選ばない場合は、サイトが自動で決めます。</string>
+    <string name="clip_title">タイトル</string>
+    <string name="clip_title_length">%1$d～%2$d 文字</string>
+    <string name="clip_public">クリップは、あなたの名前とともにプロフィールで公開され、誰でも見ることができます。</string>
+    <string name="clip_open_other">そのクリップを開く</string>
+    <string name="clip_done">クリップが公開されました</string>
+    <string name="clip_done_about">サイト全体に表示されるまで、数分かかることがあります。</string>
+    <string name="clip_published">クリップが公開されました。</string>
+    <string name="clip_discard_title">このクリップを破棄しますか？</string>
+    <string name="clip_discard_text">まだ公開されていません。</string>
+    <string name="clip_discard">破棄</string>
+    <string name="clip_keep">編集を続ける</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">新しい GIF</string>
+    <string name="gif_about">1～10 秒、音声なし。</string>
+    <string name="gif_details">タイトルとタグ</string>
+    <string name="gif_tags_about">%1$d 個以上必要です。動画のタグから選ぶか、自分で入力してください。</string>
+    <string name="gif_tag_add">タグを追加</string>
+    <string name="gif_public">GIF は作成するとすぐに公開されます。あなたの名前とともにプロフィールに表示され、誰でも見ることができます。</string>
+    <string name="gif_make">GIF を作成</string>
+    <string name="gif_ask_title">この GIF を作成しますか？</string>
+    <string name="gif_ask_text">あなたの名前とともにすぐに公開され、誰でも見ることができます。あとで削除することもできます。</string>
+    <string name="gif_making">サイトが GIF を作成しています。1 分ほどかかることがあります。</string>
+    <string name="gif_done">GIF が公開されました</string>
+    <string name="gif_done_about">プロフィールに表示されます。サイト全体に表示されるまで、数分かかることがあります。</string>
+    <string name="gif_delete_title">この GIF を削除しますか？</string>
+    <string name="gif_deleted">GIF を削除しました</string>
+</resources>

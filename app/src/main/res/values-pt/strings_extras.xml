@@ -21,6 +21,8 @@
         <item quantity="other">%1$d alterações foram recusadas pelo site</item>
     </plurals>
     <string name="hide_intro">Os vídeos que correspondem ficam fora de todas as listas. Isso fica no seu celular; o site não é avisado.</string>
+    <string name="hide_watched">Ocultar os vídeos assistidos</string>
+    <string name="hide_watched_about">O que você assistiu neste celular ou no site não aparece mais nos feeds nem na pesquisa. As suas próprias listas continuam completas.</string>
     <string name="hide_switch">Ocultar os vídeos que correspondem</string>
     <string name="hide_kind_word">Palavra</string>
     <string name="hide_kind_tag">Tag</string>

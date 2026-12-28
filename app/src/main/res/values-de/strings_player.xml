@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <string name="player_report">Melden</string>
+    <string name="player_report_copied">Die Adresse des Videos ist kopiert. Füge sie in das Formular ein.</string>
+    <string name="player_related">Ähnliche</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">Springen zu</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">VR-Ansicht</string>
+    <string name="player_vr_about">Zieh das Bild oder dreh das Handy, um dich umzusehen.</string>
+    <string name="player_vr_headset">Für eine VR-Brille</string>
+    <string name="player_vr_center">Blick zentrieren</string>
+</resources>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">Alle Clips</string>
+    <string name="clips_mine">Meine Clips</string>
+    <string name="clips_mine_about">Öffne ein Video und tippe auf die Schere, um daraus einen Clip zu machen.</string>
+    <string name="clips_signed_out">Melde dich an, um deine Clips zu sehen.</string>
+    <string name="clip_delete_title">Diesen Clip löschen?</string>
+    <string name="clip_delete_text">„%1$s“ wird von der Website gelöscht.</string>
+    <string name="clip_deleted">Clip gelöscht</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Clip</string>
+    <string name="clip_new">Neuer Clip</string>
+    <string name="clip_details">Bild und Titel</string>
+    <string name="clip_next">Weiter</string>
+    <string name="clip_publish">Posten</string>
+    <string name="clip_length">%1$s s</string>
+    <string name="clip_start">Anfang</string>
+    <string name="clip_end">Ende</string>
+    <string name="clip_start_earlier">Früher anfangen</string>
+    <string name="clip_start_later">Später anfangen</string>
+    <string name="clip_end_earlier">Früher enden</string>
+    <string name="clip_end_later">Später enden</string>
+    <string name="clip_landscape">Querformat</string>
+    <string name="clip_portrait">Hochformat</string>
+    <string name="clip_portrait_about">Zieh den hellen Streifen auf den Teil des Bildes, der in den Clip soll.</string>
+    <string name="clip_strip">Bildausschnitt</string>
+    <string name="clip_preview_failed">Die Vorschau lässt sich nicht abspielen.</string>
+    <string name="clip_cutting">Die Website schneidet den Clip…</string>
+    <string name="clip_publishing">Der Clip wird veröffentlicht. Du kannst diese Seite inzwischen schließen.</string>
+    <string name="clip_cover">Titelbild</string>
+    <string name="clip_cover_about">Wähle durch Ziehen das Bild, das in Listen beim Clip erscheint. Sonst wählt die Website eins aus.</string>
+    <string name="clip_title">Titel</string>
+    <string name="clip_title_length">%1$d bis %2$d Zeichen</string>
+    <string name="clip_public">Alle können den Clip auf deinem Profil sehen, mit deinem Namen.</string>
+    <string name="clip_open_other">Diesen Clip öffnen</string>
+    <string name="clip_done">Dein Clip ist öffentlich</string>
+    <string name="clip_done_about">Es kann einige Minuten dauern, bis die Website ihn überall zeigt.</string>
+    <string name="clip_published">Dein Clip ist veröffentlicht.</string>
+    <string name="clip_discard_title">Diesen Clip verwerfen?</string>
+    <string name="clip_discard_text">Er ist noch nicht veröffentlicht.</string>
+    <string name="clip_discard">Verwerfen</string>
+    <string name="clip_keep">Weiter bearbeiten</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">Neues GIF</string>
+    <string name="gif_about">1 bis 10 Sekunden, ohne Ton.</string>
+    <string name="gif_details">Titel und Tags</string>
+    <string name="gif_tags_about">Mindestens %1$d. Wähle aus den Tags des Videos oder schreib eigene.</string>
+    <string name="gif_tag_add">Tag hinzufügen</string>
+    <string name="gif_public">Ein GIF ist öffentlich, sobald es erstellt ist. Alle können es auf deinem Profil sehen, mit deinem Namen.</string>
+    <string name="gif_make">GIF erstellen</string>
+    <string name="gif_ask_title">Dieses GIF erstellen?</string>
+    <string name="gif_ask_text">Alle können es sofort sehen, mit deinem Namen. Du kannst es wieder löschen.</string>
+    <string name="gif_making">Die Website erstellt das GIF. Das kann eine Minute dauern.</string>
+    <string name="gif_done">Dein GIF ist öffentlich</string>
+    <string name="gif_done_about">Es ist auf deinem Profil. Es kann einige Minuten dauern, bis die Website es überall zeigt.</string>
+    <string name="gif_delete_title">Dieses GIF löschen?</string>
+    <string name="gif_deleted">GIF gelöscht</string>
+</resources>

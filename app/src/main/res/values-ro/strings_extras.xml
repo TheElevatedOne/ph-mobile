@@ -21,6 +21,8 @@
         <item quantity="other">%1$d de modificări refuzate de site</item>
     </plurals>
     <string name="hide_intro">Videoclipurile care se potrivesc sunt scoase din toate listele. Totul rămâne pe telefonul tău; site-ul nu află.</string>
+    <string name="hide_watched">Ascunde videoclipurile vizionate</string>
+    <string name="hide_watched_about">Ce ai vizionat pe acest telefon sau pe site nu mai apare în recomandări și în căutare. Propriile tale liste rămân complete.</string>
     <string name="hide_switch">Ascunde videoclipurile care se potrivesc</string>
     <string name="hide_kind_word">Cuvânt</string>
     <string name="hide_kind_tag">Etichetă</string>

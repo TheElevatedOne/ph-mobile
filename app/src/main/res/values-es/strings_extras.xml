@@ -21,6 +21,8 @@
         <item quantity="other">El sitio rechazó %1$d cambios</item>
     </plurals>
     <string name="hide_intro">Los videos que coinciden se quitan de todas las listas. Esto se queda en tu teléfono; el sitio no se entera.</string>
+    <string name="hide_watched">Ocultar los videos vistos</string>
+    <string name="hide_watched_about">Lo que has visto en este teléfono o en el sitio ya no aparece en los feeds ni en la búsqueda. Tus propias listas siguen completas.</string>
     <string name="hide_switch">Ocultar los videos que coincidan</string>
     <string name="hide_kind_word">Palabra</string>
     <string name="hide_kind_tag">Etiqueta</string>

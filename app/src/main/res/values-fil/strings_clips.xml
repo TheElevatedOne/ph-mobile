@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">Lahat ng clip</string>
+    <string name="clips_mine">Mga clip ko</string>
+    <string name="clips_mine_about">Magbukas ng video at i-tap ang gunting para gumawa ng clip mula rito.</string>
+    <string name="clips_signed_out">Mag-sign in para makita ang mga clip mo.</string>
+    <string name="clip_delete_title">I-delete ang clip na ito?</string>
+    <string name="clip_delete_text">Made-delete ang “%1$s” sa site.</string>
+    <string name="clip_deleted">Na-delete ang clip</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Clip</string>
+    <string name="clip_new">Bagong clip</string>
+    <string name="clip_details">Cover at pamagat</string>
+    <string name="clip_next">Susunod</string>
+    <string name="clip_publish">I-publish</string>
+    <string name="clip_length">%1$s s</string>
+    <string name="clip_start">Simula</string>
+    <string name="clip_end">Dulo</string>
+    <string name="clip_start_earlier">Simulan nang mas maaga</string>
+    <string name="clip_start_later">Simulan nang mas huli</string>
+    <string name="clip_end_earlier">Tapusin nang mas maaga</string>
+    <string name="clip_end_later">Tapusin nang mas huli</string>
+    <string name="clip_landscape">Landscape</string>
+    <string name="clip_portrait">Portrait</string>
+    <string name="clip_portrait_about">I-drag ang maliwanag na strip sa bahagi ng larawan na dapat mapasama sa clip.</string>
+    <string name="clip_strip">Bahagi ng larawan</string>
+    <string name="clip_preview_failed">Hindi ma-play ang preview.</string>
+    <string name="clip_cutting">Ginugupit ng site ang clip…</string>
+    <string name="clip_publishing">Pina-publish na ang clip. Puwede mo munang isara ang page na ito.</string>
+    <string name="clip_cover">Larawan sa cover</string>
+    <string name="clip_cover_about">Mag-drag para piliin ang larawang kakatawan sa clip sa mga listahan. Kung hindi, ang site ang pipili.</string>
+    <string name="clip_title">Pamagat</string>
+    <string name="clip_title_length">%1$d hanggang %2$d character</string>
+    <string name="clip_public">Makikita ng lahat ang clip sa profile mo, kasama ang pangalan mo.</string>
+    <string name="clip_open_other">Buksan ang clip na iyon</string>
+    <string name="clip_done">Pampubliko na ang clip mo</string>
+    <string name="clip_done_about">Posibleng abutin nang ilang minuto bago ito ipakita ng site sa lahat ng lugar.</string>
+    <string name="clip_published">Na-publish na ang clip mo.</string>
+    <string name="clip_discard_title">I-discard ang clip na ito?</string>
+    <string name="clip_discard_text">Hindi pa ito naka-publish.</string>
+    <string name="clip_discard">I-discard</string>
+    <string name="clip_keep">Ituloy ang pag-edit</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">Bagong GIF</string>
+    <string name="gif_about">1 hanggang 10 segundo, walang tunog.</string>
+    <string name="gif_details">Pamagat at tag</string>
+    <string name="gif_tags_about">Hindi bababa sa %1$d. Pumili sa mga tag ng video, o isulat ang sarili mong tag.</string>
+    <string name="gif_tag_add">Magdagdag ng tag</string>
+    <string name="gif_public">Pampubliko ang GIF sa sandaling magawa ito. Makikita ito ng lahat sa profile mo, kasama ang pangalan mo.</string>
+    <string name="gif_make">Gawing GIF</string>
+    <string name="gif_ask_title">Gawin ang GIF na ito?</string>
+    <string name="gif_ask_text">Makikita ito agad ng lahat, kasama ang pangalan mo. Puwede mo pa rin itong i-delete.</string>
+    <string name="gif_making">Ginagawa ng site ang GIF. Posibleng abutin ito nang isang minuto.</string>
+    <string name="gif_done">Pampubliko na ang GIF mo</string>
+    <string name="gif_done_about">Nasa profile mo na ito. Posibleng abutin nang ilang minuto bago ito ipakita ng site sa lahat ng lugar.</string>
+    <string name="gif_delete_title">I-delete ang GIF na ito?</string>
+    <string name="gif_deleted">Na-delete ang GIF</string>
+</resources>

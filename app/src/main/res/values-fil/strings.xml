@@ -522,6 +522,16 @@
     </plurals>
     <string name="playlist_play_all">I-play lahat</string>
     <string name="playlist_shuffle">I-shuffle</string>
+    <string name="playlist_edit">I-edit ang playlist</string>
+    <string name="playlist_edited">Nabago ang playlist</string>
+    <string name="playlist_by">ni %1$s</string>
+    <string name="playlist_remove_watched">Alisin ang mga napanood na video</string>
+    <string name="playlist_remove_watched_title">Alisin ang mga napanood na video?</string>
+    <string name="playlist_remove_watched_text">Aalisin sa “%1$s” ang lahat ng video na napanood mo na.</string>
+    <string name="playlist_remove_all">Alisin ang lahat ng video</string>
+    <string name="playlist_remove_all_title">Alisin ang lahat ng video?</string>
+    <string name="playlist_remove_all_text">Mawawalan ng laman ang “%1$s”. Mananatili ang mismong playlist.</string>
+    <string name="playlist_emptied">Inalis ang mga video</string>
     <string name="playlist_delete">I-delete ang playlist</string>
     <string name="playlist_delete_title">I-delete ang playlist?</string>
     <string name="playlist_delete_text">Made-delete ang “%1$s” sa account mo.</string>

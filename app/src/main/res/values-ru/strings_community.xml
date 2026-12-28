@@ -17,8 +17,6 @@
     <string name="community_contests">Конкурсы</string>
     <string name="community_write">Написать пост</string>
     <string name="community_no_undo">Это нельзя отменить.</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Вся активность</string>
     <string name="feed_videos">Видео</string>
     <string name="feed_people_videos">Видео моделей и порнозвёзд</string>
