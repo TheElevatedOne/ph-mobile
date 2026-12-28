@@ -731,7 +731,7 @@
     <string name="settings_gestures_summary">Doppeltippen, wischen, für mehr Tempo halten</string>
     <string name="settings_layout_title">Layout</string>
     <string name="settings_layout_summary">Kommentare, ähnliche Videos, Vorschaubilder beim Spulen</string>
-    <string name="settings_previews_title">Vorschau auf Vorschaubildern</string>
+    <string name="settings_previews_title">Videovorschau</string>
     <string name="settings_previews_summary">Vorschau durch Halten, Autoplay beim Scrollen</string>
     <string name="settings_ads_title">Werbeblocker</string>
     <string name="settings_ads_summary">Filterlisten von uBlock Origin</string>

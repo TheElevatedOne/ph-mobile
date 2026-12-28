@@ -43,6 +43,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -107,6 +108,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -981,6 +983,8 @@ private fun ShortButton(icon: ImageVector, label: String, active: Boolean, descr
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(56.dp, 96.dp).clip(RoundedCornerShape(12.dp)).semantics { if (active) selected = true }
         .clickable(role = Role.Button, onClick = onClick).padding(vertical = 2.dp)) {
         Icon(icon, description.takeIf { it != label }, tint = if (active) Accent else Color.White, modifier = Modifier.size(30.dp))
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
+        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp),
+            // Large text: one long word gets smaller instead of breaking in the middle.
+            maxLines = if (' ' in label) 2 else 1, autoSize = TextAutoSize.StepBased(8.sp, MaterialTheme.typography.labelMedium.fontSize))
     }
 }
