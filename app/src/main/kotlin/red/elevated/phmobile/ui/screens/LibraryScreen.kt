@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.ThumbDownOffAlt
 import androidx.compose.material.icons.filled.Favorite
@@ -55,6 +57,7 @@ import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -70,6 +73,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.ui.components.AccountPicture
+import red.elevated.phmobile.ui.components.AccountPictureSheet
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.InitialAvatar
@@ -106,12 +111,21 @@ fun LibraryScreen(
     LaunchedEffect(Unit) { c.downloads.refresh() }
     val local by c.sync.state.collectAsState()
     var switcher by remember { mutableStateOf(false) }
-    if (switcher) AccountSwitcher(active) { switcher = false }
+    /** The account whose picture is being changed. */
+    var picture by rememberSaveable { mutableStateOf<String?>(null) }
+    if (switcher) AccountSwitcher(active, onPicture = { switcher = false; picture = it }) { switcher = false }
+    picture?.let { AccountPictureSheet(it, onDismiss = { picture = null }) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                InitialAvatar(active ?: stringResource(R.string.nav_you), 72.dp)
+                active?.let { name ->
+                    Box(Modifier.clip(CircleShape).clickable { picture = name }) {
+                        AccountPicture(name, 72.dp)
+                        Icon(Icons.Default.Edit, stringResource(R.string.account_picture_change), tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.align(Alignment.BottomEnd).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(5.dp).size(14.dp))
+                    }
+                } ?: InitialAvatar(stringResource(R.string.nav_you), 72.dp)
                 Column(Modifier.padding(start = 16.dp)) {
                     Text(active ?: stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("@${active ?: stringResource(R.string.library_account)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -264,10 +278,10 @@ private fun LibraryRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
-/** Bottom sheet listing the saved accounts (48dp rows) plus "Add account". */
+/** Bottom sheet listing the saved accounts (48dp rows) plus "Add account"; the pencil changes an account's picture. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
+private fun AccountSwitcher(active: String?, onPicture: (String) -> Unit, onDismiss: () -> Unit) {
     val c = LocalContext.current.container
     val accounts by c.accounts.accounts.collectAsState()
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
@@ -279,9 +293,10 @@ private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                InitialAvatar(acc.username, 36.dp)
-                Text(acc.username, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
+                AccountPicture(acc.username, 36.dp)
+                Text(acc.username, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 16.dp))
                 if (acc.username == active) Icon(Icons.Default.Check, stringResource(R.string.library_account_active), tint = Accent)
+                IconButton(onClick = { onPicture(acc.username) }) { Icon(Icons.Default.Edit, stringResource(R.string.account_picture_change), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
         Row(
