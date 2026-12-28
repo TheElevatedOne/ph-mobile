@@ -50,6 +50,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -218,12 +219,13 @@ internal fun ZoomBox(modifier: Modifier = Modifier, onZoomed: (Boolean) -> Unit 
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     var size by remember { mutableStateOf(IntSize.Zero) }
+    val zoomed by rememberUpdatedState(onZoomed)
     fun move(to: Float, by: Offset) {
         scale = to.coerceIn(1f, 5f)
         val x = size.width * (scale - 1) / 2
         val y = size.height * (scale - 1) / 2
         offset = Offset((offset.x + by.x).coerceIn(-x, x), (offset.y + by.y).coerceIn(-y, y))
-        onZoomed(scale > 1f)
+        zoomed(scale > 1f)
     }
     val zoom = rememberTransformableState { change, pan, _ -> move(scale * change, pan) }
     Box(

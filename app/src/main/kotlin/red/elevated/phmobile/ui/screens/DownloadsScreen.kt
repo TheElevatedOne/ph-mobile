@@ -155,12 +155,12 @@ private fun DownloadRow(d: DownloadedVideo, onOpen: () -> Unit) {
                 Text(d.meta.error?.let { stringResource(R.string.downloads_failed_reason, context.errorText(it)) } ?: stringResource(R.string.downloads_failed), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
             } else {
+                val photosText = if (d.meta.photoIds.isEmpty()) null else DownloadNotifications.photosText(context, d.meta)
                 val phase = when (d.meta.status) {
-                    DownloadMeta.Status.PAUSED -> stringResource(R.string.downloads_paused)
+                    DownloadMeta.Status.PAUSED -> listOfNotNull(stringResource(R.string.downloads_paused), photosText).joinToString(" · ")
                     DownloadMeta.Status.QUEUED -> stringResource(R.string.downloads_waiting)
                     DownloadMeta.Status.PROCESSING -> stringResource(R.string.downloads_metadata)
-                    else -> if (d.meta.photoIds.isNotEmpty()) DownloadNotifications.photosText(context, d.meta)
-                    else d.progress?.let { stringResource(R.string.downloads_running_percent, (it * 100).toInt()) } ?: stringResource(R.string.downloads_running)
+                    else -> photosText ?: d.progress?.let { stringResource(R.string.downloads_running_percent, (it * 100).toInt()) } ?: stringResource(R.string.downloads_running)
                 }
                 Text(phase, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val p = d.progress

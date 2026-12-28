@@ -59,10 +59,16 @@ internal class AlbumDownload(
         fetch(url, meta.photosDone + 1, meta)
     } catch (e: ExtractorException.NotFound) {
         null
+    } catch (e: ExtractorException.ParseFailure) {
+        if (othersAreFine(meta)) null else throw e
     } catch (e: ProblemException) {
         // The address is fresh from the page: the picture behind it is gone.
-        if ((e.problem == Problem.HTTP || e.problem == Problem.DOWNLOAD_LINK_EXPIRED) && e.detail in GONE) null else throw e
+        val gone = (e.problem == Problem.HTTP || e.problem == Problem.DOWNLOAD_LINK_EXPIRED) && e.detail in GONE
+        if (gone || (e.problem == Problem.DOWNLOAD_NO_LINK && othersAreFine(meta))) null else throw e
     }
+
+    /** One page without a picture does not stop an album whose other photos were there. If none was, the site has changed. */
+    private fun othersAreFine(meta: DownloadMeta) = meta.photosDone > meta.photosMissing
 
     companion object {
         private const val PAUSE_MS = 250L

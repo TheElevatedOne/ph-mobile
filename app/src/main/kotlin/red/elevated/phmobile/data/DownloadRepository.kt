@@ -126,10 +126,10 @@ class DownloadRepository(
      * ran (stored once in [legacyOwnerFile]).
      */
     private val legacyOwnerFile get() = File(context.filesDir, "download-legacy-owner")
-    private val legacyOwner: String by lazy {
-        runCatching { legacyOwnerFile.readText().trim() }.getOrNull()?.ifEmpty { null }
-            ?: owner().also { o -> runCatching { legacyOwnerFile.writeText(o) } }
-    }
+    @Volatile private var legacyOwnerKnown: String? = null
+    private var legacyOwner: String
+        get() = legacyOwnerKnown ?: (runCatching { legacyOwnerFile.readText().trim() }.getOrNull()?.ifEmpty { null } ?: owner()).also { legacyOwner = it }
+        set(value) { legacyOwnerKnown = value; runCatching { legacyOwnerFile.writeText(value) } }
 
     private fun mine(list: List<DownloadedVideo>, acc: String?): List<DownloadedVideo> {
         val me = AccountKey.of(acc)
@@ -304,7 +304,11 @@ class DownloadRepository(
      * the old one may have expired. An album goes on with the photo it failed at.
      */
     fun retry(item: DownloadedVideo) {
-        if (item.canRetry) restart(item.meta.copy(streamUrl = null, addedAt = System.currentTimeMillis()))
+        if (!item.canRetry) return
+        // Finished once, and its files are gone since then: from the beginning.
+        val m = if (item.meta.status != DownloadMeta.Status.DONE) item.meta
+        else item.meta.copy(location = null, photoIds = emptyList(), photosDone = 0, photosMissing = 0, bytes = 0, cover = null)
+        restart(m.copy(streamUrl = null, addedAt = System.currentTimeMillis()))
     }
 
     fun retry(id: String) {
@@ -324,7 +328,7 @@ class DownloadRepository(
         synchronized(metaLock) {
             allMeta().filter { (it.owner ?: legacyOwner) == from && it.id != null }.forEach { writeMeta(it.copy(owner = to)) }
         }
-        if (legacyOwner == from) runCatching { legacyOwnerFile.writeText(to) }
+        if (legacyOwner == from) legacyOwner = to
         refresh()
     }
 
@@ -350,7 +354,7 @@ class DownloadRepository(
                 file = file, uri = uri, meta = m,
                 complete = m.status == DownloadMeta.Status.DONE && exists,
                 failed = m.status == DownloadMeta.Status.FAILED || (m.status == DownloadMeta.Status.DONE && !exists),
-                progress = now[m.id], sidecar = f,
+                progress = now[m.id] ?: m.photoIds.size.takeIf { it > 0 }?.let { m.photosDone.toFloat() / it }, sidecar = f,
             )
         }
         // Downloads made by older versions (DownloadManager, sidecar next to the file).

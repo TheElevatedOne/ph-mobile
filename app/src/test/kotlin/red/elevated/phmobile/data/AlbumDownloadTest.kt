@@ -15,6 +15,7 @@ import java.lang.reflect.Proxy
 class AlbumDownloadTest {
     private val asked = mutableListOf<String>()
     private val gone = mutableSetOf<Long>()
+    private val broken = mutableSetOf<Long>()
 
     /** An album of seven photos on three pages; its last page comes again when a fourth is asked for. */
     private val site = object : SiteApi by (Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SiteApi::class.java)) { _, m, _ -> error(m.name) } as SiteApi) {
@@ -27,7 +28,7 @@ class AlbumDownloadTest {
         override suspend fun photo(id: Long): PhotoDetail {
             asked += "photo $id"
             if (id in gone) throw ExtractorException.NotFound("/photo/$id")
-            return PhotoDetail(id, "https://x.example/$id.jpg", 9, "Sea", null, null, null, null, null, null, null, null, false, null, null, null)
+            return PhotoDetail(id, "https://x.example/$id.jpg".takeIf { id !in broken }, 9, "Sea", null, null, null, null, null, null, null, null, false, null, null, null)
         }
     }
 
@@ -68,6 +69,13 @@ class AlbumDownloadTest {
         // Nothing left at all is an error, not an empty album.
         gone += 1L..7L
         assertEquals(Problem.NOT_FOUND, (runCatching { download().run(entry) }.exceptionOrNull() as ProblemException).problem)
+    }
+
+    @Test fun onePageWithoutAPictureIsLeftOutButNotAllOfThem() = runBlocking {
+        broken += 3L
+        assertEquals(listOf(7, 1), download().run(entry).let { listOf(it.photosDone, it.photosMissing) })
+        broken += 1L..7L
+        assertEquals(Problem.DOWNLOAD_NO_LINK, (runCatching { download().run(entry) }.exceptionOrNull() as ProblemException).problem)
     }
 
     @Test fun stopsWhenItWasPausedMeanwhile() = runBlocking {
