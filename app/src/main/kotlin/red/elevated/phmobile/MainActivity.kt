@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
         val pb = c.playback
 
         // App lock: pause playback when it locks; keep the recent-apps card blank while a lock is set (Android 13+).
-        lifecycleScope.launch { c.lock.locked.collect { if (it) pb.player.pause() } }
+        lifecycleScope.launch { c.lock.locked.collect { if (it) pb.pauseHere() } }
         lifecycleScope.launch {
             combine(c.lock.config, c.settings.settings) { cfg, s -> (cfg != null) to s.blockScreenshots }.collect { (locked, block) ->
                 if (block) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
@@ -112,12 +112,8 @@ class MainActivity : ComponentActivity() {
         }
 
         // Keep PiP params in sync with what is playing.
-        val playing = MutableStateFlow(false)
-        pb.player.addListener(object : androidx.media3.common.Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { playing.value = isPlaying }
-        })
         lifecycleScope.launch {
-            combine(pb.now, pb.sheet, playing, c.settings.settings) { now, sheet, isPlaying, s ->
+            combine(pb.now, pb.sheet, pb.playingHere, c.settings.settings) { now, sheet, isPlaying, s ->
                 pip.update(sheet != SheetState.HIDDEN, isPlaying, s.autoPip, now.detail?.width, now.detail?.height)
             }.collect {}
         }

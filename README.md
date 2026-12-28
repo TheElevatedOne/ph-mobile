@@ -16,7 +16,7 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 | Extractor | `extractor/` | Pure Kotlin/JVM library: HTTP client, page parsers, `ContentFilter`, unit tests against fixtures |
 | App | `app/` | Jetpack Compose app: login, browse, search, player, previews, library, settings |
 | Helper app | `stub/` | Template of the helper app behind a custom name and icon; built unsigned into the app's assets |
-| HAR tools | `tools/` | `har_analyze.py` (site map from HAR captures) and `make_fixtures.py` (redacted test fixtures) |
+| Tools | `tools/` | `har_analyze.py` (site map from HAR captures), `make_fixtures.py` (redacted test fixtures) and `fake_receivers.py` (a pretend Chromecast and DLNA TV for trying out streaming) |
 | Site map | `docs/site-map.md` | Endpoints, selectors, tokens, filter markers, and the captures that are still missing |
 
 ![Home feed, video page, You page and the player settings sheet, shown in demo mode](docs/screenshots/overview_2026-12.png)

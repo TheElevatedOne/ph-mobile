@@ -639,7 +639,7 @@ fun ShortsScreen(
     val context = LocalContext.current
     val c = context.container
     // The main video keeps its place but stops talking over the Shorts.
-    LaunchedEffect(Unit) { c.playback.player.pause() }
+    LaunchedEffect(Unit) { c.playback.pauseHere() }
     val player = rememberLoopPlayer(muted = false)
     var paused by remember { mutableStateOf(false) }
     // Follows Settings → "Mute videos by default" when the feed opens; the speaker button then holds across swipes.
