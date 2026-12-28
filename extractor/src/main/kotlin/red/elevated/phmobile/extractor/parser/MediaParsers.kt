@@ -78,7 +78,8 @@ object ClipListParser {
     fun parse(doc: Document, page: Int): Page<VideoSummary> {
         // A pornstar's page has a second section with a few clips by other members, and a link to all of them.
         val others = doc.select(".videoSection:has(a[href$=/clips/by-community])").flatMapTo(HashSet()) { it.select(ITEM) }
-        return Page(doc.select(ITEM).filterNot { it in others }.mapNotNull(::item).distinctBy { it.viewKey }, page, NumberedPagination.nextPage(doc, page))
+        // `/clips` lists the portrait ones as above, and the others, which are most of them, as a plain `li` in a second list.
+        return Page(doc.select("$ITEM, ul.clipsListing > li").filterNot { it in others }.mapNotNull(::item).distinctBy { it.viewKey }, page, NumberedPagination.nextPage(doc, page))
     }
 
     /** The own clips: each has a `<v-clip-action-menu id token>` for deleting it. */
@@ -98,10 +99,11 @@ object ClipListParser {
             viewKey = key,
             title = Text.clean(li.selectFirst(".title a")?.text()) ?: Text.clean(img?.attr("alt")) ?: return null,
             thumbnailUrl = http(img?.attr("src")) ?: http(img?.attr("data-src")),
-            previewUrl = http(img?.attr("data-mediabook")),
+            // A plain file for the portrait ones, HLS for the others, which previews don't play.
+            previewUrl = http(img?.attr("data-mediabook"))?.takeUnless { ".m3u8" in it },
             durationSeconds = Text.parseDuration((li.selectFirst(".vertical-video-info .time") ?: li.selectFirst("var.duration, .time"))?.text()),
-            views = Text.parseCount(li.selectFirst(".videoViews var, .videoViews")?.text()),
-            uploader = li.selectFirst(".userNameInfo a, .clippedBy a, .usernameWrap a")?.let { u ->
+            views = Text.parseCount(li.selectFirst(".videoViews var, .videoViews, .clipperInfo .views var")?.text()),
+            uploader = li.selectFirst(".userNameInfo a, .clippedBy a, .usernameWrap a, .clipperInfo .usernameWrapper a")?.let { u ->
                 val path = u.attr("href").substringAfter("pornhub.com").ifEmpty { null }
                 Text.clean(u.text())?.let { UploaderRef(it, path, VideoItemParser.uploaderType(path)) }
             },

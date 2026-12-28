@@ -132,6 +132,18 @@ class DirectoryTest {
         }
     }
 
+    @Test fun landscapeClipsAreListedToo() = runTest {
+        // The site puts the portrait ones into a list of their own, and the others into a second one, which begins with an advert.
+        page("""<ul id="videoCategory" class="videos clipsListing"><li class="ad"><ins></ins></li>${clip("c1")}</ul><ul class="videos clipsListing"><li><div class="phimage">
+            <a href="/view_clip.php?viewkey=c2"><img src="https://img.example/c2.jpg" alt="Clip c2" data-mediabook="https://img.example/c2/m.m3u8?x=1"><var class="bgShadeEffect duration">00:23</var></a></div>
+            <div class="clipperInfo"><span class="usernameWrapper">by <a href="/users/cara-test">Cara Test</a></span><span class="views"><i></i><var>46</var></span></div>
+            <span class="title"><a href="/view_clip.php?viewkey=c2">Clip two</a></span></li></ul>""")
+        val l = api.clips().items
+        assertEquals(listOf("c1", "c2"), l.map { it.viewKey })
+        assertEquals(listOf("Clip two", 23, 46L, "/users/cara-test"), l[1].let { listOf(it.title, it.durationSeconds, it.views, it.uploader?.path) })
+        assertNull("previews only play plain files", l[1].previewUrl)
+    }
+
     // ---- periods, and what else narrows a list ----
 
     @Test fun periodsOfPornstars() = runTest {
