@@ -109,6 +109,13 @@ class DirectoryTest {
         assertEquals("/pornstar/ada-test/clips/by-community?page=2", server.takeRequest().target)
     }
 
+    @Test fun aVideoIsTakenOutOfTheHistory() = runTest {
+        page("""<div data-token="T0KEN"></div>"""); json("""{"success":true}""")
+        api.forgetWatched("6aab12")
+        assertEquals("/categories", sent().target)
+        sent().let { r -> assertEquals("POST", r.method); assertEquals("/api/v1/video/remove_box?vkey=6aab12&t=p&token=T0KEN", r.target) }
+    }
+
     @Test fun commentsUnderAGif() = runTest {
         val block = """<div id="cmtContent"><div class="commentBlock"><div class="topCommentBlock"><div class="usernameWrap"><a class="usernameLink" href="/users/ada">ada</a></div>
             <div class="date">2 years ago</div></div><div class="commentMessage"><span>Nice one</span><button class="thumbsUp" data-ratingurl="/api/v1/comment/c-1/rate?token=T0KEN" data-id="c-1"

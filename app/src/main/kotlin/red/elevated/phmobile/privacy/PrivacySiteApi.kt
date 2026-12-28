@@ -55,7 +55,7 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     private fun of(username: String) = if (username.equals(account(), ignoreCase = true)) own else out
 
     override suspend fun favorites(username: String, page: Int, sort: FavouriteSort) = of(username).favorites(username, page, sort)
-    override suspend fun recentlyWatched(username: String, page: Int) = of(username).recentlyWatched(username, page)
+    override suspend fun recentlyWatched(username: String, page: Int, search: String) = of(username).recentlyWatched(username, page, search)
     override suspend fun favouritePlaylists(username: String, page: Int, sort: FavouritePlaylistSort) = of(username).favouritePlaylists(username, page, sort)
     override suspend fun favouritePhotos(username: String, page: Int) = of(username).favouritePhotos(username, page)
     override suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind, sort: red.elevated.phmobile.extractor.model.SubscriptionSort?) =
@@ -90,6 +90,7 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override suspend fun reportComment(comment: Comment, reason: CommentReport): Unit = blocked()
     override suspend fun rate(video: VideoDetail, like: Boolean): RateResult = blocked()
     override suspend fun removeLike(videoId: Long): Unit = blocked()
+    override suspend fun forgetWatched(viewKey: String): Unit = blocked()
     override suspend fun setFavourite(video: VideoDetail, favourite: Boolean): Boolean = blocked()
     override suspend fun addToWatchLater(video: VideoDetail): Int = blocked()
     override suspend fun addToWatchLater(videoId: Long, viewKey: String): Int = blocked()
