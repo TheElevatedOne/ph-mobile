@@ -484,6 +484,13 @@
     <string name="comments_dislike">Reactie niet leuk vinden</string>
     <string name="comments_reply">Beantwoorden</string>
     <string name="comments_delete">Reactie verwijderen</string>
+    <string name="comments_report">Reactie melden</string>
+    <string name="comments_report_spam">Spam of reclame</string>
+    <string name="comments_report_minors">De schrijver zegt minderjarig te zijn, of de reactie beschrijft kindermisbruik</string>
+    <string name="comments_report_hate">Haatzaaien of racisme</string>
+    <string name="comments_report_harassment">Intimidatie, geweld of iemands persoonsgegevens</string>
+    <string name="comments_report_rules">Overtreedt de regels van de site op een andere manier</string>
+    <string name="comments_report_sent">Gemeld. De site bekijkt de reactie.</string>
     <string name="comments_you">Jij</string>
     <string name="comments_now">nu</string>
 

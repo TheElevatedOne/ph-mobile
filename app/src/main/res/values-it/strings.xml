@@ -440,6 +440,13 @@
     <string name="comments_dislike">Non mi piace il commento</string>
     <string name="comments_reply">Rispondi</string>
     <string name="comments_delete">Elimina commento</string>
+    <string name="comments_report">Segnala commento</string>
+    <string name="comments_report_spam">Spam o pubblicità</string>
+    <string name="comments_report_minors">L\'autore dice di essere minorenne, o il commento descrive abusi su minori</string>
+    <string name="comments_report_hate">Incitamento all\'odio o razzismo</string>
+    <string name="comments_report_harassment">Molestie, violenza o dati personali di qualcuno</string>
+    <string name="comments_report_rules">Viola le regole del sito in altro modo</string>
+    <string name="comments_report_sent">Segnalato. Il sito esaminerà il commento.</string>
     <string name="comments_you">Tu</string>
     <string name="comments_now">ora</string>
     <string name="library_account">account</string>

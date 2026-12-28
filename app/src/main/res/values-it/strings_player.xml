@@ -4,6 +4,7 @@
     <string name="player_report_copied">L\'indirizzo del video è copiato. Incollalo nel modulo.</string>
     <string name="player_related">Correlati</string>
     <string name="player_marks">Vai a</string>
+    <string name="player_share_at">Condividi a partire da %1$s</string>
     <string name="player_vr">Vista VR</string>
     <string name="player_vr_about">Trascina l\'immagine o gira il telefono per guardarti intorno.</string>
     <string name="player_vr_headset">Per un visore VR</string>

@@ -506,6 +506,13 @@
     <string name="comments_dislike">Komentár sa mi nepáči</string>
     <string name="comments_reply">Odpovedať</string>
     <string name="comments_delete">Vymazať komentár</string>
+    <string name="comments_report">Nahlásiť komentár</string>
+    <string name="comments_report_spam">Spam alebo reklama</string>
+    <string name="comments_report_minors">Autor tvrdí, že je neplnoletý, alebo komentár opisuje zneužívanie detí</string>
+    <string name="comments_report_hate">Nenávistné prejavy alebo rasizmus</string>
+    <string name="comments_report_harassment">Obťažovanie, násilie alebo niečie osobné údaje</string>
+    <string name="comments_report_rules">Porušuje pravidlá webu iným spôsobom</string>
+    <string name="comments_report_sent">Nahlásené. Web komentár posúdi.</string>
     <string name="comments_you">Ty</string>
     <string name="comments_now">teraz</string>
 

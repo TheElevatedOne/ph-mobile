@@ -440,6 +440,13 @@
     <string name="comments_dislike">Nu-mi place comentariul</string>
     <string name="comments_reply">Răspunde</string>
     <string name="comments_delete">Șterge comentariul</string>
+    <string name="comments_report">Raportează comentariul</string>
+    <string name="comments_report_spam">Spam sau publicitate</string>
+    <string name="comments_report_minors">Autorul spune că este minor sau comentariul descrie abuzuri asupra copiilor</string>
+    <string name="comments_report_hate">Discurs instigator la ură sau rasism</string>
+    <string name="comments_report_harassment">Hărțuire, violență sau datele personale ale cuiva</string>
+    <string name="comments_report_rules">Încalcă regulile site-ului în alt mod</string>
+    <string name="comments_report_sent">Raportat. Site-ul va verifica comentariul.</string>
     <string name="comments_you">Tu</string>
     <string name="comments_now">acum</string>
     <string name="library_account">cont</string>

@@ -506,6 +506,13 @@
     <string name="comments_dislike">Комментарий не нравится</string>
     <string name="comments_reply">Ответить</string>
     <string name="comments_delete">Удалить комментарий</string>
+    <string name="comments_report">Пожаловаться на комментарий</string>
+    <string name="comments_report_spam">Спам или реклама</string>
+    <string name="comments_report_minors">Автор утверждает, что он несовершеннолетний, или в комментарии описано насилие над детьми</string>
+    <string name="comments_report_hate">Разжигание ненависти или расизм</string>
+    <string name="comments_report_harassment">Травля, насилие или чужие личные данные</string>
+    <string name="comments_report_rules">Другое нарушение правил сайта</string>
+    <string name="comments_report_sent">Жалоба отправлена. Сайт проверит комментарий.</string>
     <string name="comments_you">Вы</string>
     <string name="comments_now">сейчас</string>
 

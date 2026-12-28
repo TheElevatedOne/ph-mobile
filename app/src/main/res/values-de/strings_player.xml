@@ -8,6 +8,9 @@
     <!-- The site's marks in a video: what happens from which second on -->
     <string name="player_marks">Springen zu</string>
 
+    <!-- In the player's menu: shares a link that starts the video at the present place, "Share from 2:10" -->
+    <string name="player_share_at">Ab %1$s teilen</string>
+
     <!-- VR videos -->
     <string name="player_vr">VR-Ansicht</string>
     <string name="player_vr_about">Zieh das Bild oder dreh das Handy, um dich umzusehen.</string>
