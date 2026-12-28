@@ -108,7 +108,7 @@ class StringsTest {
             KotlinLiterals(source).found.filter { (line, text) ->
                 val here = lines[line - 1]
                 looksLikeText(text) && !SCRIPT.containsMatchIn(text) && text !in allowed && text !in Problem.EXTRACTOR &&
-                    listOf("AppLog.", "error(\"", "check(", "require(").none { it in here }
+                    listOf("AppLog.", "error(\"", "check(", "checkNotNull(", "require(").none { it in here }
             }.map { (line, text) -> "$path:$line: $text" }
         }.filterNot { found -> NOT_CHECKED.any { found.startsWith(it) } && !found.startsWith("cast/CastSheet.kt") }.toList()
         assertTrue(found.joinToString("\n", "Put these into strings.xml:\n"), found.isEmpty())
@@ -127,8 +127,8 @@ class StringsTest {
         /** The demo's made-up site, the log, the names of the languages, and streaming, whose words outside its sheet are for the log. */
         val NOT_CHECKED = listOf("demo/", "data/AppLog.kt", "data/AppLanguage.kt", "cast/")
 
-        /** Scripts and styles for the site's pages. */
-        val SCRIPT = Regex("""function ?\(|display: none|querySelector|^#\w+, """)
+        /** Scripts and styles for the site's pages, and the shaders. */
+        val SCRIPT = Regex("""function ?\(|display: none|querySelector|^#\w+, |void main\(\)""")
     }
 }
 

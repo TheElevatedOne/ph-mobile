@@ -87,6 +87,7 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override suspend fun postCommentOn(on: CommentOn, id: Long, text: String, replyTo: Comment?): Comment = blocked()
     override suspend fun rateComment(comment: Comment, like: Boolean): Unit = blocked()
     override suspend fun deleteComment(comment: Comment): Unit = blocked()
+    override suspend fun reportComment(comment: Comment, reason: CommentReport): Unit = blocked()
     override suspend fun rate(video: VideoDetail, like: Boolean): RateResult = blocked()
     override suspend fun removeLike(videoId: Long): Unit = blocked()
     override suspend fun setFavourite(video: VideoDetail, favourite: Boolean): Boolean = blocked()

@@ -110,6 +110,9 @@ data class SeekThumbnails(
     val rows: Int,
 )
 
+/** Why a comment is reported; [id] is the site's number for it (`flagCommentTypes`). */
+enum class CommentReport(val id: Int) { SPAM(1), MINORS(11), HATE(21), HARASSMENT(31), RULES(41) }
+
 @Serializable
 data class Comment(
     val author: String,

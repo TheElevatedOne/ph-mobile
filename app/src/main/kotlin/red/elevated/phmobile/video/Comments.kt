@@ -41,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -51,6 +52,7 @@ import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.ReportComment
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.screens.community.LinkedText
 
@@ -133,10 +135,12 @@ private fun authorName(c: Comment): String = if (justPosted(c)) stringResource(R
 @Composable
 private fun CommentRow(c: Comment, onVote: (Boolean) -> Unit = {}, onReply: () -> Unit = {}, onDelete: () -> Unit = {}) {
     var expanded by remember { mutableStateOf(false) }
+    // The site hides a comment you have reported; here it goes when the list is loaded again, until then it is dimmed.
+    var reported by rememberSaveable(c.id) { mutableStateOf(false) }
     val nav = LocalAppNav.current
     // The author's page, when the site links it.
     val author = c.authorPath?.let { path -> Modifier.clickable(role = Role.Button) { nav.profile(path, c.author) } } ?: Modifier
-    Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+    Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp).alpha(if (reported) 0.4f else 1f)) {
         Box(Modifier.clip(CircleShape).then(author)) { InitialAvatar(c.author, 32.dp) }
         Column(Modifier.padding(start = 12.dp)) {
             Text(listOfNotNull("@" + authorName(c), if (justPosted(c)) stringResource(R.string.comments_now) else c.dateText).joinToString(" · "), style = MaterialTheme.typography.labelMedium,
@@ -160,6 +164,7 @@ private fun CommentRow(c: Comment, onVote: (Boolean) -> Unit = {}, onReply: () -
                 if (c.deleteUrl != null) IconButton(onClick = onDelete, modifier = Modifier.size(32.dp)) {
                     Icon(Icons.Outlined.Delete, stringResource(R.string.comments_delete), Modifier.size(16.dp), tint = dim)
                 }
+                if (!reported) ReportComment(c) { reported = true }
             }
         }
     }
