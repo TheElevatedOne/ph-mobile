@@ -1,5 +1,8 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.ui.components.sharePage
+import red.elevated.phmobile.extractor.model.CommentOn
+import red.elevated.phmobile.ui.components.MediaComments
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -72,6 +75,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -184,7 +188,8 @@ private fun SearchAndSort(
     var typing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val fitting = remember(text, query, suggestions) { if (text.trim() == query) suggestions else suggestions.filter { it.contains(text.trim(), ignoreCase = true) } }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // The grid it stands in has a margin of its own.
+    Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(
             value = text, onValueChange = { text = it }, singleLine = true,
             placeholder = { Text(hint) },
@@ -217,6 +222,7 @@ private fun SearchAndSort(
  * Waits a moment for the page's surface. A decoder that starts without one has to be moved over to it afterwards, which
  * takes longer and stays black on some devices.
  */
+@OptIn(UnstableApi::class)
 private suspend fun Player.awaitSurface() {
     kotlinx.coroutines.withTimeoutOrNull(400) { while (surfaceSize.width <= 0) kotlinx.coroutines.delay(16) }
 }
@@ -257,7 +263,13 @@ internal fun ActionPill(icon: ImageVector, label: String, active: Boolean = fals
 }
 
 @Composable
-private fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) {
+private fun SharePill(path: String, title: String) {
+    val context = LocalContext.current
+    ActionPill(Icons.Default.Share, stringResource(R.string.common_share)) { sharePage(context, path, title) }
+}
+
+@Composable
+internal fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) {
     if (tags.isEmpty()) return
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         tags.forEach { (label, term) ->
@@ -290,7 +302,7 @@ private val GIF_SORTS = listOf(GifSort.NEWEST to R.string.sort_newest, GifSort.M
 fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "gifs:${initialQuery.orEmpty()}")
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var sort by rememberSaveable { mutableStateOf(0) }
+    var sort by rememberSaveable { mutableIntStateOf(0) }
     val items = vm.gifs(GIF_SORTS[sort].first, query.ifBlank { null }).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -320,6 +332,7 @@ internal fun GifTile(g: GifSummary, onClick: () -> Unit) {
     }
 }
 
+@OptIn(UnstableApi::class)
 @Composable
 fun GifScreen(
     id: Long,
@@ -356,7 +369,9 @@ fun GifScreen(
                         ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                         ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
                         ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (g.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), g.isFavourite) { vm.toggleFavourite() }
+                        MediaComments(CommentOn.GIF, g.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
                         GifDownload(g)
+                        SharePill("/gif/${g.id}", g.title)
                     }
                     g.sourceVideo?.let { src ->
                         val vkey = red.elevated.phmobile.extractor.parser.viewKeyOf(src.path)
@@ -393,7 +408,7 @@ fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "albums:${initialQuery.orEmpty()}")
     val c = LocalContext.current.container
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var sort by rememberSaveable { mutableStateOf(0) }
+    var sort by rememberSaveable { mutableIntStateOf(0) }
     // Empty until something is chosen here: until then a search looks through more kinds than the list shows.
     var chosen by rememberSaveable { mutableStateOf(emptySet<PhotoSegment>()) }
     val part = c.api.segment
@@ -551,7 +566,10 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp))
                 UploaderLine(a.owner, onUploader)
-                Row(Modifier.padding(horizontal = 12.dp)) { AlbumDownloadPill(a) }
+                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AlbumDownloadPill(a)
+                    SharePill("/album/${a.id}", a.title)
+                }
                 TagChips(a.tags.map { it.name to it.path }, onSearch)
             }
         }
@@ -609,7 +627,9 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
                     ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                     ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
                     ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (it.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), it.isFavourite) { vm.toggleFavourite() }
+                    MediaComments(CommentOn.PHOTO, it.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
                     PhotoDownload(it)
+                    SharePill("/photo/${it.id}", it.albumTitle.orEmpty())
                 }
                 UploaderLine(it.owner, onUploader)
             }
@@ -662,7 +682,7 @@ fun ShortsScreen(
                 // otherwise loading more would replay the one being watched from the start.
                 var playingKey by remember { mutableStateOf<String?>(null) }
                 // When a Short loops it comes back after the site's branded intro, not into it.
-                var introMs by remember { mutableStateOf(0L) }
+                var introMs by remember { mutableLongStateOf(0L) }
                 DisposableEffect(player) {
                     val l = object : Player.Listener {
                         override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
@@ -778,8 +798,8 @@ fun ShortsScreen(
  */
 @Composable
 private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (String?) -> Unit) {
-    var pos by remember { mutableStateOf(0L) }
-    var dur by remember { mutableStateOf(0L) }
+    var pos by remember { mutableLongStateOf(0L) }
+    var dur by remember { mutableLongStateOf(0L) }
     var scrub by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(player) {
         while (true) {

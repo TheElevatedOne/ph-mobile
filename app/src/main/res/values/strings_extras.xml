@@ -25,6 +25,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">Videos that match are left out of every list. This stays on your phone; the site is not told.</string>
+    <string name="hide_watched">Hide watched videos</string>
+    <string name="hide_watched_about">What you have watched, on this phone or on the site, no longer appears in feeds and search. Your own lists stay complete.</string>
     <string name="hide_switch">Hide matching videos</string>
     <string name="hide_kind_word">Word</string>
     <string name="hide_kind_tag">Tag</string>

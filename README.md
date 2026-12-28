@@ -40,7 +40,7 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
   **Settings → Layout** turns them off, and decides whether **Homemade** (the filter or the word) leaves out channels and
   pornstars, shows only verified amateurs, or shows everything the site lists there.
 - **Not interested** in a video's ⋮ menu takes it out of all lists and tells the site. **Hidden videos** (Settings) leaves
-  out words, tags and uploaders on this phone only.
+  out words, tags, uploaders and, if you want, everything you have watched. The site is not told.
 - **Profiles**: pornstar, model, channel and user pages with Videos, Uploads, Shorts, Clips, GIFs, Photos, Playlists,
   Watched, Subscriptions, Activity, Achievements and About, depending on what the site has for that profile.
 
@@ -60,7 +60,7 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 - **Clips**: watch, sort and filter them, and cut your own out of a video: section, shape, cover and title.
 - **Hold-to-preview**: long-press a thumbnail to play its muted clip. The other modes are autoplay-on-scroll, Wi-Fi only
   and off.
-- **Comments** on videos and Shorts: read all of them, sort, post, reply and vote.
+- **Comments** on videos, Shorts, GIFs, photos and playlists: read all of them, sort, post, reply and vote.
 
 ### Community
 
@@ -79,7 +79,10 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
   address and username open the site's page inside the app, because it asks for a captcha.
 - **Account pictures**: each account can have its own picture or color in the app, to tell them apart. Nothing is uploaded.
 - **Library**: Favorites, Liked, Watch later, playlists (yours and others'), subscriptions with their new videos, and
-  history (what you watched on this phone, and what the site remembers). Rows can be removed, with Undo.
+  history (what you watched on this phone, and what the site remembers). Rows can be removed, with Undo. Favorites,
+  Liked and Watch later play in one go or shuffled, like a playlist.
+- **Playlists** show their owner, description, tags, rating and comments. Of your own you can change title, tags,
+  description and privacy, remove the watched videos or all of them, and delete the playlist.
 - **Offline-first**: likes, favorites, Watch later, playlists and subscriptions change at once and are sent by a queue that
   waits out rate limits, also after you close the app. Each waiting change can be removed; one whose playlist or video
   was deleted meanwhile is dropped with a message.

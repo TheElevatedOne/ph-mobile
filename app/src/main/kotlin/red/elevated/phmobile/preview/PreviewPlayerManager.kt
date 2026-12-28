@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.asStateFlow
 class PreviewPlayerManager(private val context: Context, container: AppContainer) {
     private val sourceFactory = ProgressiveMediaSource.Factory(
         CacheDataSource.Factory()
-            .setCache(container.previewCache)
+            .setCache(container.previewCache.open())
             .setUpstreamDataSourceFactory(OkHttpDataSource.Factory(container.mediaClient))
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR),
     )

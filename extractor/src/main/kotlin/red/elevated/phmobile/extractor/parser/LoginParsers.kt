@@ -72,8 +72,9 @@ object PlaylistEditParser {
     private fun jsVar(html: String, name: String): String? =
         Regex("""\b$name\s*=\s*["']([^"']+)["']""").findAll(html).lastOrNull()?.groupValues?.get(1)
 
-    /** Returns null when the page has no edit form (not the owner). */
+    /** Null on somebody else's playlist. The form is on every playlist's page; only the owner gets the button that opens it. */
     fun parse(doc: Document, html: String): PlaylistEditInfo? {
+        if (doc.selectFirst("#js-editPlaylistTrigger") == null) return null
         val title = doc.selectFirst("#js-editPlaylistTitle") ?: return null
         val id = doc.selectFirst("#js-editPlaylistId")?.attr("value")?.toLongOrNull()
             ?: throw ExtractorException.ParseFailure("playlist", "#js-editPlaylistId")
@@ -92,6 +93,11 @@ object PlaylistEditParser {
             actionBaseUrl = jsVar(html, "playlistActionBaseUrl") ?: "/api/v2/playlist/",
         )
     }
+
+    /** What takes all videos out of the playlist, or only the watched ones; also on the page of Watch later. */
+    fun emptyUrl(html: String, watchedOnly: Boolean): String? =
+        if (watchedOnly) Regex(""""ajaxRemoveWatched"\s*:\s*"([^"]+)"""").find(html)?.groupValues?.get(1)?.replace("\\/", "/")
+        else jsVar(html, "removeAllVideosFromPlaylist")
 }
 
 /** `PUT …/update` → `{"success":1,"message":"Success!","toaster":{…}}`; same shape assumed for delete/remove. */

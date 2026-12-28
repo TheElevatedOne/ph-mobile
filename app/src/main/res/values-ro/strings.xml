@@ -478,10 +478,6 @@
     </plurals>
     <string name="playlist_play_all">Redă tot</string>
     <string name="playlist_shuffle">Aleatoriu</string>
-    <string name="playlist_rename">Redenumește</string>
-    <string name="playlist_rename_title">Redenumește playlistul</string>
-    <string name="playlist_renamed">Playlist redenumit</string>
-    <string name="playlist_title">Titlu</string>
     <string name="playlist_delete">Șterge playlistul</string>
     <string name="playlist_delete_title">Ștergi playlistul?</string>
     <string name="playlist_delete_text">„%1$s” va fi șters din contul tău.</string>
@@ -678,7 +674,7 @@
     <string name="settings_accounts_active">Activ</string>
     <string name="settings_accounts_switch">Atinge pentru a schimba</string>
     <string name="settings_accounts_signed_out">Neconectat: atinge pentru a te conecta</string>
-    <string name="settings_accounts_forget_password">Uită parola</string>
+    <string name="settings_accounts_forget_password">Șterge parola</string>
     <string name="settings_accounts_log_out">Deconectează-te</string>
     <string name="settings_style">Stil</string>
     <string name="settings_style_default">Prestabilit</string>

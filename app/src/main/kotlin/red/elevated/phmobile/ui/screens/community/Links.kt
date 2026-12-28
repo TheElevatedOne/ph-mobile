@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -84,7 +85,8 @@ internal fun AppNav.site(context: Context, address: String, title: String = "") 
 internal fun rememberLinkOpener(): (LinkTarget) -> Unit {
     val nav = LocalAppNav.current
     val context = LocalContext.current
-    fun browser(url: String) { if (!Links.browser(context, url)) context.container.playback.message(context.getString(R.string.links_no_browser)) }
+    val resources = LocalResources.current
+    fun browser(url: String) { if (!Links.browser(context, url)) context.container.playback.message(resources.getString(R.string.links_no_browser)) }
     var outside by rememberSaveable { mutableStateOf<String?>(null) }
     outside?.let { url ->
         AlertDialog(

@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.components
 
+import androidx.annotation.StringRes
 import android.content.Context
 import android.content.Intent
 import android.icu.text.CompactDecimalFormat
@@ -67,6 +68,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -197,6 +199,7 @@ private fun Modifier.ownTap(press: androidx.compose.foundation.interaction.Mutab
 @Composable
 fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val previews = c.previews
     val active by previews.activeKey.collectAsState()
@@ -246,7 +249,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                 ContentFrame(player = previews.player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Crop,
                     shutter = {}) // the thumbnail stays until the first frame, instead of a black flash
             }
-            WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart))
+            WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart), video.watched)
             video.durationSeconds?.let {
                 Text(
                     formatDuration(it.toLong()),
@@ -297,7 +300,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                             if (!c.mayChange()) return@DropdownMenuItem
                             // Local-first: saved at once, synced to the site in the background.
                             c.sync.setWatchLater(video, !saved)
-                            c.playback.message(context.getString(if (saved) R.string.card_watch_later_removed else R.string.card_watch_later_saved))
+                            c.playback.message(resources.getString(if (saved) R.string.card_watch_later_removed else R.string.card_watch_later_saved))
                         })
                     }
                     if (!video.isClip) {
@@ -310,7 +313,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                     video.uploader?.let { u ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
                             menu = false
-                            context.hideRules.add(u)?.let { rule -> c.playback.undoable(context.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
+                            context.hideRules.add(u)?.let { rule -> c.playback.undoable(resources.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
                         })
                     }
                     DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
@@ -319,7 +322,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         menu = false
                         val cm = context.getSystemService(android.content.ClipboardManager::class.java)
                         cm?.setPrimaryClip(android.content.ClipData.newPlainText(video.title, videoUrl(video.viewKey)))
-                        c.playback.message(context.getString(R.string.card_link_copied))
+                        c.playback.message(resources.getString(R.string.card_link_copied))
                     })
                 }
                 if (saving) red.elevated.phmobile.video.SaveToPlaylistFlow(video) { saving = false }
@@ -333,6 +336,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
 @Composable
 fun ShareToStreamDialog(video: VideoSummary, onClose: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     var text by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     androidx.compose.material3.AlertDialog(
@@ -350,7 +354,7 @@ fun ShareToStreamDialog(video: VideoSummary, onClose: () -> Unit) {
                 val id = video.id ?: return@TextButton
                 c.userAction {
                     runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.shareToStream(c.accounts.active.value ?: c.api.currentUser().username, id, text.trim()) } }
-                        .onSuccess { c.playback.message(context.getString(R.string.card_share_stream_done)) }
+                        .onSuccess { c.playback.message(resources.getString(R.string.card_share_stream_done)) }
                         .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
                 }
             }) { Text(stringResource(R.string.common_share)) }
@@ -377,7 +381,7 @@ fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modi
     Row(modifier.fillMaxWidth().clickable { onOpen(video) }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
         Box(Modifier.size(width = 168.dp, height = 94.dp).clip(ThumbShape).background(Color(0xFF111111))) {
             AsyncImage(thumbModel(video.viewKey, video.thumbnailUrl), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart))
+            WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart), video.watched)
             video.durationSeconds?.let {
                 Text(formatDuration(it.toLong()), color = Color.White, style = MaterialTheme.typography.labelSmall,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xCC000000)).padding(horizontal = 4.dp))
@@ -427,9 +431,13 @@ fun InitialAvatar(name: String, size: androidx.compose.ui.unit.Dp, imageUrl: Str
 
 fun videoUrl(viewKey: String) = "https://www.pornhub.com" + red.elevated.phmobile.extractor.model.pagePath(viewKey)
 
-fun shareVideo(context: Context, viewKey: String, title: String) {
-    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, videoUrl(viewKey))
-    context.startActivity(Intent.createChooser(send, context.getString(R.string.card_share_video)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+fun shareVideo(context: Context, viewKey: String, title: String) =
+    sharePage(context, red.elevated.phmobile.extractor.model.pagePath(viewKey), title, R.string.card_share_video)
+
+/** Hands the link to a page of the site to another app. [path]: from the site's root, "/gif/123". */
+fun sharePage(context: Context, path: String, title: String, @StringRes chooser: Int = R.string.common_share) {
+    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, "https://www.pornhub.com$path")
+    context.startActivity(Intent.createChooser(send, context.getString(chooser)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 @Composable
@@ -494,15 +502,15 @@ fun viewsText(n: Long): String = pluralStringResource(R.plurals.common_views, co
 @Composable
 fun videosText(n: Long): String = pluralStringResource(R.plurals.common_videos, countForPlural(n), formatCount(n))
 
-/** YouTube's progress line under thumbnails of partly watched videos (local history only). */
+/** YouTube's progress line under thumbnails: as far as the phone knows, else full when the site says the video was [watched]. */
 @Composable
-fun WatchProgress(viewKey: String, modifier: Modifier = Modifier) {
+fun WatchProgress(viewKey: String, modifier: Modifier = Modifier, watched: Boolean = false) {
     val history by LocalContext.current.container.library.history.collectAsState()
     val fraction = remember(history, viewKey) {
         history.firstOrNull { it.video.viewKey == viewKey }
             ?.takeIf { it.durationMs > 0 && it.positionMs > 0 }
             ?.let { (it.positionMs.toFloat() / it.durationMs).coerceIn(0f, 1f) }
-    } ?: return
+    } ?: if (watched) 1f else return
     Box(modifier.fillMaxWidth().height(3.dp).background(Color(0x66FFFFFF))) {
         Box(Modifier.align(AbsoluteAlignment.TopLeft).fillMaxWidth(fraction).fillMaxHeight().background(Accent)) // like the player: from the left in every language
     }

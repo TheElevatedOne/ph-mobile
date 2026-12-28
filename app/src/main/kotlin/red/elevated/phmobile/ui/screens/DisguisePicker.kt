@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -78,13 +79,14 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AppNameAndIcon() {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val saved = remember { CustomDisguise.active(context) }
     val helper by HelperApp.status.collectAsState()
     // What the editor shows: a preset, or a picture from a pack/image.
     var preset by remember { mutableStateOf<Disguise?>(if (saved?.icon == null) Disguise.current(context) else null) }
     var bitmap by remember { mutableStateOf<CustomDisguise.Picture?>(saved?.icon) }
-    var name by remember { mutableStateOf(saved?.name ?: context.getString(Disguise.current(context).label)) }
+    var name by remember { mutableStateOf(saved?.name ?: resources.getString(Disguise.current(context).label)) }
     var status by remember { mutableStateOf<Int?>(null) } // a string resource
     var showPacks by remember { mutableStateOf(false) }
     val packs = produceState<List<CustomDisguise.IconPack>?>(null) { value = withContext(Dispatchers.IO) { CustomDisguise.iconPacks(context) } }.value
@@ -101,7 +103,7 @@ internal fun AppNameAndIcon() {
 
     val trimmed = name.trim()
     // A built-in icon under its own name is one of the app's own entries; anything else needs the helper app.
-    val needsHelper = preset == null || trimmed != context.getString(preset!!.label)
+    val needsHelper = preset == null || trimmed != resources.getString(preset!!.label)
     // The recent-apps card follows the new name once Android has installed or removed the helper app.
     LaunchedEffect(helper) {
         if (helper is HelperApp.Status.Done || helper is HelperApp.Status.Removed) (context as? Activity)?.let(Disguise::applyTaskDescription)
@@ -121,7 +123,7 @@ internal fun AppNameAndIcon() {
             val selected = d == preset
             Column(
                 Modifier.clip(MaterialTheme.shapes.medium).clickable {
-                    preset = d; bitmap = null; name = context.getString(d.label); edited()
+                    preset = d; bitmap = null; name = resources.getString(d.label); edited()
                 }.padding(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

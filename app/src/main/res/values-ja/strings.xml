@@ -507,10 +507,6 @@
     </plurals>
     <string name="playlist_play_all">すべて再生</string>
     <string name="playlist_shuffle">シャッフル</string>
-    <string name="playlist_rename">名前を変更</string>
-    <string name="playlist_rename_title">再生リストの名前を変更</string>
-    <string name="playlist_renamed">再生リストの名前を変更しました</string>
-    <string name="playlist_title">タイトル</string>
     <string name="playlist_delete">再生リストを削除</string>
     <string name="playlist_delete_title">再生リストを削除しますか？</string>
     <string name="playlist_delete_text">「%1$s」がアカウントから削除されます。</string>

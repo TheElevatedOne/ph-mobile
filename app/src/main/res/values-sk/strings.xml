@@ -552,10 +552,6 @@
     </plurals>
     <string name="playlist_play_all">Prehrať všetko</string>
     <string name="playlist_shuffle">Prehrať náhodne</string>
-    <string name="playlist_rename">Premenovať</string>
-    <string name="playlist_rename_title">Premenovať playlist</string>
-    <string name="playlist_renamed">Playlist premenovaný</string>
-    <string name="playlist_title">Názov</string>
     <string name="playlist_delete">Vymazať playlist</string>
     <string name="playlist_delete_title">Vymazať playlist?</string>
     <string name="playlist_delete_text">„%1$s“ sa vymaže z tvojho účtu.</string>
@@ -781,7 +777,7 @@
     <string name="settings_accounts_active">Aktívny</string>
     <string name="settings_accounts_switch">Klepnutím prepneš</string>
     <string name="settings_accounts_signed_out">Odhlásený – klepnutím sa prihlásiš</string>
-    <string name="settings_accounts_forget_password">Zabudnúť heslo</string>
+    <string name="settings_accounts_forget_password">Vymazať heslo</string>
     <string name="settings_accounts_log_out">Odhlásiť</string>
 
     <!-- Settings: Appearance -->

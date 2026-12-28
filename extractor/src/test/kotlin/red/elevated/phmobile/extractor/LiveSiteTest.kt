@@ -201,6 +201,13 @@ class LiveSiteTest {
         star?.let { s -> check("co-stars", ::people) { api.coStars(s.path) }; check("clips by members", ::clips) { api.communityClips(s.path) } }
         check<Page<ChannelSummary>>("channel search", { "${it.items.size}, next=${it.nextPage}" }) { api.searchChannels("studio", ChannelSearchSort.SUBSCRIBERS) }
         check<Page<VideoSummary>>("related searches", { "${it.related.size}" }) { api.search("massage") }
+        val list = check("public playlist", { p: PlaylistCard? -> "${p != null}" }) { api.publicPlaylists(PlaylistSort.DEFAULT, PlaylistPeriod.ALL).items.firstOrNull() }
+        list?.let { p ->
+            check("its details", { d: PlaylistDetail -> "owner=${d.owner != null}, own=${d.isOwn}, tags=${d.tags.size}, rating=${d.ratingPercent}, views=${d.views}" }) { api.playlistDetail(p.id) }
+            check("its comments", { l: List<Comment> -> "${l.size}, votes=${l.count { it.rateUrl != null }}, replies=${l.count { it.replyUrl != null }}" }) { api.commentsOn(CommentOn.PLAYLIST, p.id, true) }
+        }
+        check("comments on a GIF", { l: List<Comment> -> "${l.size}, type=${l.firstOrNull()?.type}" }) { api.gifs(GifSort.MOST_VIEWED).items.first().let { api.commentsOn(CommentOn.GIF, it.id, true) } }
+        check("comments on a photo", { l: List<Comment> -> "${l.size}, type=${l.firstOrNull()?.type}" }) { api.albums(sort = AlbumSort.MOST_VIEWED).items.first().let { api.album(it.id).photos.items.first() }.let { api.commentsOn(CommentOn.PHOTO, it.id, false) } }
         for (o in FavouriteSort.entries) check("favourites $o", ::videos) { api.favorites(me.username, 1, o) }
         for (o in FavouritePlaylistSort.entries) check("favourite playlists $o", { p: Page<PlaylistCard> -> "${p.items.size}" }) { api.favouritePlaylists(me.username, 1, o) }
         api.segment = Segment.SAPPHIC
@@ -305,6 +312,33 @@ class LiveSiteTest {
         api.favorites(user).items.size, api.likedVideos().items.size, api.watchLaterVideos().items.size, api.playlists(user).size,
         api.favouritePhotos(user).items.size, api.favouritePlaylists(user).items.size,
     ) + SubscriptionKind.entries.map { api.userSubscriptions("/users/$user", it).size }
+
+    /** Only a private playlist of its own: made, changed in every way the app offers, deleted. */
+    @Test fun playlist() {
+        assumeTrue(step == "playlist")
+        val me = check<CurrentUser>("current user", { "signed in" }) { api.currentUser() }?.username ?: return
+        val before = check("own playlists", { l: List<Long> -> "${l.size}" }) { api.playlists(me).map { it.id } } ?: return
+        val (a, b) = check("two videos", { l: List<VideoSummary> -> "${l.size}" }) { api.home(3).items.filter { it.id != null }.take(2) }?.takeIf { it.size == 2 } ?: return
+        val first = check<VideoDetail>("first video", { "token=${it.actionToken != null}" }) { api.video(a.viewKey) } ?: return
+        val id = check<Playlist>("create a private playlist", { "private=${it.isPrivate}" }) { api.createPlaylist("test list", listOf("test", "sample"), "", true, first) }?.id?.takeIf { it > 0 }
+            ?: runBlocking { api.playlists(me).firstOrNull { it.id !in before }?.id } ?: return
+        try {
+            fun detail(d: PlaylistDetail) = "own=${d.isOwn}, private=${d.isPrivate}, title=${d.title}, tags=${d.tags}, text=${d.description}, owner=${d.owner != null}"
+            fun size(p: Page<VideoSummary>) = "${p.items.size}"
+            check("details", ::detail) { api.playlistDetail(id) }
+            check("edit", { _: Unit -> "sent" }) { api.editPlaylist(id, "test list 3", listOf("test", "sample", "third"), "a note", isPrivate = true) }
+            check("details after editing", ::detail) { api.playlistDetail(id) }
+            check("remove the watched ones", { _: Unit -> "sent" }) { api.emptyPlaylist(id, watchedOnly = true) }
+            check("videos left", ::size) { api.playlistVideos(id) }
+            check("add a second video", { n: Int -> "count $n" }) { api.addToPlaylist(id, api.video(b.viewKey)) }
+            check("remove all", { _: Unit -> "sent" }) { api.emptyPlaylist(id, watchedOnly = false) }
+            check("videos left", ::size) { api.playlistVideos(id) }
+        } finally {
+            check("delete the playlist", { _: Unit -> "sent" }) { api.deletePlaylist(id) }
+            if (runBlocking { api.playlists(me).map { it.id } } != before) { problems += "playlists differ (NOT DELETED)"; println("!!   the own playlists are not the same as before") }
+            println("requests: $requests, failed: $problems")
+        }
+    }
 
     @Test fun write() {
         assumeTrue(step == "write")

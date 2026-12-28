@@ -522,10 +522,6 @@
     </plurals>
     <string name="playlist_play_all">Alle abspielen</string>
     <string name="playlist_shuffle">Zufallswiedergabe</string>
-    <string name="playlist_rename">Umbenennen</string>
-    <string name="playlist_rename_title">Playlist umbenennen</string>
-    <string name="playlist_renamed">Playlist umbenannt</string>
-    <string name="playlist_title">Titel</string>
     <string name="playlist_delete">Playlist löschen</string>
     <string name="playlist_delete_title">Playlist löschen?</string>
     <string name="playlist_delete_text">„%1$s“ wird aus deinem Konto gelöscht.</string>

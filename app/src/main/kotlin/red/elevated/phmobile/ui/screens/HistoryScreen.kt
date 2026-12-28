@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +80,7 @@ private fun SiteHistory(settings: Settings, onOpen: (VideoSummary) -> Unit) {
 @Composable
 private fun DeviceHistory(onOpen: (VideoSummary) -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val history by c.library.history.collectAsState()
     var confirmClear by remember { mutableStateOf(false) }
@@ -112,7 +114,7 @@ private fun DeviceHistory(onOpen: (VideoSummary) -> Unit) {
                 VideoRow(h.video, onOpen, trailing = {
                     IconButton(onClick = {
                         c.library.remove(h.video.viewKey)
-                        c.playback.undoable(context.getString(R.string.history_removed)) { c.library.restore(h) }
+                        c.playback.undoable(resources.getString(R.string.history_removed)) { c.library.restore(h) }
                     }, modifier = Modifier.size(36.dp)) {
                         Icon(Icons.Default.Close, stringResource(R.string.history_remove))
                     }

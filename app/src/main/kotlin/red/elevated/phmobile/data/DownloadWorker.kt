@@ -3,7 +3,6 @@ package red.elevated.phmobile.data
 import android.content.Context
 import android.content.pm.ServiceInfo
 import android.net.Uri
-import android.os.Build
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
@@ -266,7 +265,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
         val n = DownloadNotifications.progress(applicationContext, meta, progress, done, total, speed, thumb)
         val nid = DownloadNotifications.progressId(meta.id.orEmpty())
         try {
-            setForeground(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ForegroundInfo(nid, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else ForegroundInfo(nid, n))
+            setForeground(ForegroundInfo(nid, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC))
         } catch (e: IllegalStateException) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             // Android 12 and later refuse it to a retry that starts in the background; the download goes on without.

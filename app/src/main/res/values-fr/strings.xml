@@ -478,10 +478,6 @@
     </plurals>
     <string name="playlist_play_all">Tout lire</string>
     <string name="playlist_shuffle">Aléatoire</string>
-    <string name="playlist_rename">Renommer</string>
-    <string name="playlist_rename_title">Renommer la playlist</string>
-    <string name="playlist_renamed">Playlist renommée</string>
-    <string name="playlist_title">Titre</string>
     <string name="playlist_delete">Supprimer la playlist</string>
     <string name="playlist_delete_title">Supprimer la playlist ?</string>
     <string name="playlist_delete_text">« %1$s » sera supprimée de votre compte.</string>
@@ -678,7 +674,7 @@
     <string name="settings_accounts_active">Actif</string>
     <string name="settings_accounts_switch">Touchez pour changer</string>
     <string name="settings_accounts_signed_out">Déconnecté : touchez pour vous connecter</string>
-    <string name="settings_accounts_forget_password">Oublier le mot de passe</string>
+    <string name="settings_accounts_forget_password">Effacer le mot de passe</string>
     <string name="settings_accounts_log_out">Se déconnecter</string>
     <string name="settings_style">Style</string>
     <string name="settings_style_default">Par défaut</string>

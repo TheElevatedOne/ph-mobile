@@ -45,6 +45,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.horizontalScroll
@@ -296,13 +297,14 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
         }
         if (page == SettingsPage.DOWNLOADS) {
             val context = androidx.compose.ui.platform.LocalContext.current
+            val resources = LocalResources.current
             var scanning by remember { mutableStateOf(false) }
             fun scan(tree: String) {
                 scanning = true
                 scope.launch {
                     val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { c.downloads.importFolder(tree) }.getOrDefault(0) }
                     scanning = false
-                    c.playback.message(if (n == 0) context.getString(R.string.settings_folder_none_found) else context.resources.getQuantityString(R.plurals.settings_folder_found, n, n))
+                    c.playback.message(if (n == 0) resources.getString(R.string.settings_folder_none_found) else resources.getQuantityString(R.plurals.settings_folder_found, n, n))
                 }
             }
             val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -344,6 +346,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
         if (page == SettingsPage.BACKUP) BackupPage()
         if (page == SettingsPage.ABOUT) {
             val context = androidx.compose.ui.platform.LocalContext.current
+            val resources = LocalResources.current
             val version = remember {
                 runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "?"
             }
@@ -382,7 +385,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                     val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", f)
                     val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
                         .putExtra(android.content.Intent.EXTRA_STREAM, uri).addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.about_log_share)))
+                    context.startActivity(android.content.Intent.createChooser(send, resources.getString(R.string.about_log_share)))
                 }) { Text(stringResource(R.string.about_log_share)) }
                 OutlinedButton(onClick = { red.elevated.phmobile.data.AppLog.clear() }) { Text(stringResource(R.string.common_clear)) }
             }
@@ -486,6 +489,7 @@ private val ACCENTS = listOf(
 @Composable
 private fun BackupPage() {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val scope = rememberCoroutineScope()
     var includeAccounts by remember { mutableStateOf(false) }
@@ -501,8 +505,8 @@ private fun BackupPage() {
         busy = true
         scope.launch {
             runCatching { c.backup.export(uri, if (includeAccounts) password.toCharArray() else null) }
-                .onSuccess { c.playback.message(context.getString(R.string.backup_saved)) }
-                .onFailure { c.playback.message(context.getString(R.string.backup_failed, context.errorText(it))) }
+                .onSuccess { c.playback.message(resources.getString(R.string.backup_saved)) }
+                .onFailure { c.playback.message(resources.getString(R.string.backup_failed, context.errorText(it))) }
             busy = false
             password = ""
         }
@@ -514,7 +518,7 @@ private fun BackupPage() {
         scope.launch {
             runCatching { c.backup.peek(uri) }
                 .onSuccess { p -> if (p.hasAccounts) pendingImport = uri else restore(context, uri, null) { busy = it } }
-                .onFailure { c.playback.message(context.getString(R.string.backup_unreadable, context.errorText(it))) }
+                .onFailure { c.playback.message(resources.getString(R.string.backup_unreadable, context.errorText(it))) }
         }
     }
 

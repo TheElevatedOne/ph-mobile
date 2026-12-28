@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -149,6 +150,7 @@ private fun pinDigits(typed: String) = typed.mapNotNull { it.digitToIntOrNull() 
 @Composable
 private fun SetSecretDialog(kind: AppLock.Kind, biometrics: Boolean, timeoutMs: Long, onDone: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val scope = rememberCoroutineScope()
     var first by remember { mutableStateOf("") }
@@ -180,7 +182,7 @@ private fun SetSecretDialog(kind: AppLock.Kind, biometrics: Boolean, timeoutMs: 
                 val secret = first.toCharArray(); first = ""; second = ""
                 scope.launch {
                     withContext(Dispatchers.Default) { c.lock.set(kind, secret, biometrics, timeoutMs) }
-                    c.playback.message(context.getString(R.string.privacy_lock_on))
+                    c.playback.message(resources.getString(R.string.privacy_lock_on))
                     onDone()
                 }
             }) { Text(stringResource(if (pin) R.string.privacy_set_pin else R.string.privacy_set_password)) }
@@ -193,6 +195,7 @@ private fun SetSecretDialog(kind: AppLock.Kind, biometrics: Boolean, timeoutMs: 
 @Composable
 private fun CheckSecretDialog(onDismiss: () -> Unit, onOk: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val scope = rememberCoroutineScope()
     val cfg = c.lock.config.collectAsState().value ?: run { onOk(); return }
@@ -218,8 +221,8 @@ private fun CheckSecretDialog(onDismiss: () -> Unit, onOk: () -> Unit) {
                     busy = false
                     when (r) {
                         AppLock.Result.Ok -> onOk()
-                        is AppLock.Result.Wrong -> error = context.getString(if (pin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
-                        is AppLock.Result.Blocked -> error = context.getString(R.string.privacy_wait)
+                        is AppLock.Result.Wrong -> error = resources.getString(if (pin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
+                        is AppLock.Result.Blocked -> error = resources.getString(R.string.privacy_wait)
                     }
                 }
             }) { Text(stringResource(R.string.privacy_continue)) }

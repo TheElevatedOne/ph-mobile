@@ -225,6 +225,7 @@ class HelperStatusReceiver : BroadcastReceiver() {
  */
 class PackageEventsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        Disguise.ensureEntry(context)
+        // An intent can also be addressed to this class, without one of the two.
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent.action == Intent.ACTION_PACKAGE_FULLY_REMOVED) Disguise.ensureEntry(context)
     }
 }
