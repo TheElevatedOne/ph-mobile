@@ -1,0 +1,1152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">ar</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">للبالغين فقط</string>
+    <string name="age_text">يعرض هذا التطبيق محتوى جنسيًا صريحًا. لا تتابع إلا إذا كان عمرك 18 عامًا على الأقل (أو بلغت سنّ الرشد القانونية في مكان إقامتك) وكان القانون يسمح لك بمشاهدته.</string>
+    <string name="age_once">سيُطرح عليك هذا السؤال مرة واحدة فقط على هذا الجهاز.</string>
+    <string name="age_confirm">عمري 18 عامًا أو أكثر – متابعة</string>
+    <string name="age_leave">مغادرة</string>
+    <string name="intro_skip">تخطّي المقدّمة</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">استكشاف</string>
+    <string name="nav_categories">الفئات</string>
+    <string name="nav_pornstars">نجوم البورن</string>
+    <string name="nav_channels">القنوات</string>
+    <string name="nav_gifs">صور GIF</string>
+    <string name="nav_photos">الصور</string>
+    <string name="nav_clips">المقاطع</string>
+    <string name="nav_community">المجتمع</string>
+    <string name="nav_downloads">التنزيلات</string>
+    <string name="nav_history">السجلّ</string>
+    <string name="nav_playlists">قوائم التشغيل</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="nav_you">أنت</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">ألبوم</string>
+    <string name="title_favorite_photos">الصور المفضّلة</string>
+    <string name="title_favorite_playlists">قوائم التشغيل المفضّلة</string>
+    <string name="title_favorites">المفضّلة</string>
+    <string name="title_filter_videos">فلترة الفيديوهات</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">فيديوهات أعجبتني</string>
+    <string name="title_pending">التغييرات المعلّقة</string>
+    <string name="title_photo">صورة</string>
+    <string name="title_playlist">قائمة تشغيل</string>
+    <string name="title_subscriptions">الاشتراكات</string>
+    <string name="title_watch_later">المشاهدة لاحقًا</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">فلترة حسب الفئة</string>
+    <string name="main_link_unsupported">لا يمكن عرض هذا الرابط في التطبيق</string>
+    <string name="main_link_browser">المتصفّح</string>
+    <string name="main_segment">المعروض: %1$s. تغيير</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">رجوع</string>
+    <string name="common_cancel">إلغاء</string>
+    <string name="common_clear">محو</string>
+    <string name="common_close">إغلاق</string>
+    <string name="common_comments">التعليقات</string>
+    <string name="common_delete">حذف</string>
+    <string name="common_download">تنزيل</string>
+    <string name="common_more">المزيد</string>
+    <string name="common_dislike">لم يعجبني</string>
+    <string name="common_full_video">الفيديو الكامل</string>
+    <string name="common_like">أعجبني</string>
+    <string name="common_mute">كتم الصوت</string>
+    <string name="common_nothing_here">لا يوجد شيء هنا.</string>
+    <string name="common_pause">إيقاف مؤقت</string>
+    <string name="common_play">تشغيل</string>
+    <string name="common_quality">الجودة</string>
+    <string name="common_remove">إزالة</string>
+    <string name="common_resume">استئناف</string>
+    <string name="common_retry">إعادة المحاولة</string>
+    <string name="common_save">حفظ</string>
+    <string name="common_search">بحث</string>
+    <string name="common_settings">الإعدادات</string>
+    <string name="common_share">مشاركة</string>
+    <string name="common_subscribe">اشتراك</string>
+    <string name="common_subscribed">مشترك</string>
+    <string name="common_undo">تراجع</string>
+    <string name="common_yes">نعم</string>
+    <string name="common_no">لا</string>
+    <string name="common_other">أخرى</string>
+    <string name="common_selected">محدَّد</string>
+    <string name="common_unmute">إلغاء كتم الصوت</string>
+    <string name="common_unsubscribed">تم إلغاء الاشتراك</string>
+    <string name="common_liked_done">تم تسجيل الإعجاب</string>
+    <string name="common_disliked_done">تم تسجيل عدم الإعجاب</string>
+    <plurals name="common_views">
+        <item quantity="zero">لا مشاهدات</item>
+        <item quantity="one">مشاهدة واحدة</item>
+        <item quantity="two">مشاهدتان</item>
+        <item quantity="few">%1$s مشاهدات</item>
+        <item quantity="many">%1$s مشاهدة</item>
+        <item quantity="other">%1$s مشاهدة</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="zero">لا فيديوهات</item>
+        <item quantity="one">فيديو واحد</item>
+        <item quantity="two">فيديوهان</item>
+        <item quantity="few">%1$s فيديوهات</item>
+        <item quantity="many">%1$s فيديو</item>
+        <item quantity="other">%1$s فيديو</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="zero">لا مشتركين</item>
+        <item quantity="one">مشترك واحد</item>
+        <item quantity="two">مشتركان</item>
+        <item quantity="few">%1$s مشتركين</item>
+        <item quantity="many">%1$s مشتركًا</item>
+        <item quantity="other">%1$s مشترك</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="zero">في المفضّلة: %1$s</item>
+        <item quantity="one">في المفضّلة: %1$s</item>
+        <item quantity="two">في المفضّلة: %1$s</item>
+        <item quantity="few">في المفضّلة: %1$s</item>
+        <item quantity="many">في المفضّلة: %1$s</item>
+        <item quantity="other">في المفضّلة: %1$s</item>
+    </plurals>
+    <string name="common_liked">أعجب %1$d%%</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">الكل</string>
+    <string name="sort_featured">المميّزة</string>
+    <string name="sort_last_online">آخر ظهور</string>
+    <string name="sort_last_subscribed">أحدث الاشتراكات</string>
+    <string name="sort_latest">الأحدث</string>
+    <string name="sort_longest">الأطول</string>
+    <string name="sort_most_popular">الأكثر شيوعًا</string>
+    <string name="sort_most_recent">الأحدث</string>
+    <string name="sort_most_relevant">الأكثر صلة</string>
+    <string name="sort_hottest">الأكثر سخونة</string>
+    <string name="sort_most_subscribed">الأكثر اشتراكًا</string>
+    <string name="sort_most_videos">الأكثر فيديوهات</string>
+    <string name="sort_most_viewed">الأكثر مشاهدة</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">الأقدم</string>
+    <string name="sort_recently_updated">المحدَّثة مؤخرًا</string>
+    <string name="search_pornstars">البحث عن نجوم البورن</string>
+    <string name="search_channels">البحث عن قنوات</string>
+    <string name="search_directory_none">لم يتم العثور على أحد باسم «%1$s».</string>
+    <string name="search_channels_none">لم يتم العثور على قناة باسم «%1$s».</string>
+    <string name="search_related">عمليات بحث ذات صلة</string>
+    <string name="sort_random">عشوائي</string>
+    <string name="sort_new_members">أحدث الأعضاء</string>
+    <string name="sort_rank">ترتيب القنوات</string>
+    <string name="sort_newest">الأحدث</string>
+    <string name="sort_popular">الشائعة</string>
+    <string name="sort_relevance">الصلة</string>
+    <string name="sort_top_rated">الأعلى تقييمًا</string>
+    <string name="sort_trending">الرائجة</string>
+    <string name="period_all">كل الأوقات</string>
+    <string name="period_today">اليوم</string>
+    <string name="period_week">هذا الأسبوع</string>
+    <string name="period_month">هذا الشهر</string>
+    <string name="period_year">هذا العام</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">مغاير</string>
+    <string name="segment_gay">مثليون</string>
+    <string name="segment_sapphic">مثليات</string>
+    <string name="segment_trans">ترانس</string>
+    <string name="segment_missing_trans_videos">لا توجد فيديوهات ترانس على الموقع · يُعرض قسم «مغاير»</string>
+    <string name="segment_missing_trans_categories">لا توجد فئات ترانس على الموقع · يُعرض قسم «مغاير»</string>
+    <string name="segment_missing_trans_pornstars">لا يوجد نجوم بورن ترانس على الموقع · يُعرض قسم «مغاير»</string>
+    <string name="segment_missing_trans_channels">لا توجد قنوات ترانس على الموقع · يُعرض قسم «مغاير»</string>
+    <string name="segment_missing">ليست لهذا القسم من الموقع صفحة كهذه · يُعرض قسم «مغاير»</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">الجميع</string>
+    <string name="performers_pornstars">نجوم البورن</string>
+    <string name="performers_amateurs">الهواة</string>
+    <string name="gender_any">أي جنس</string>
+    <string name="gender_women">نساء</string>
+    <string name="gender_men">رجال</string>
+    <string name="gender_trans_women">نساء عابرات</string>
+    <string name="gender_trans_men">رجال عابرون</string>
+    <string name="subscriptions_users">المستخدمون</string>
+    <string name="subscriptions_pornstars">نجوم البورن</string>
+    <string name="subscriptions_channels">القنوات</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s كيلوبايت</string>
+    <string name="size_mb">%1$s ميغابايت</string>
+    <string name="size_gb">%1$s غيغابايت</string>
+    <string name="size_per_second">%1$s/ث</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">يفرض الموقع حدًّا لعدد الطلبات. انتظر دقيقة ثم أعد المحاولة.</string>
+    <string name="error_session_expired">انتهت صلاحية جلستك. سجّل الدخول من جديد.</string>
+    <string name="error_not_signed_in">سجّل الدخول أولاً.</string>
+    <string name="error_private_mode">وضع الخصوصية مفعّل، لذا لا يتغيّر شيء في حسابك. أوقِفه لتنفيذ ذلك.</string>
+    <string name="error_region">غير متاح في منطقتك</string>
+    <string name="error_region_video">هذا الفيديو غير متاح في بلدك</string>
+    <string name="error_region_age_check">تتطلّب هذه المنطقة التحقّق من العمر على الموقع نفسه</string>
+    <string name="error_not_found">لم تعد هذه الصفحة موجودة.</string>
+    <string name="error_paid">هذا محتوى مدفوع، وهو مخفي في هذا التطبيق.</string>
+    <string name="error_site_changed">تغيّر الموقع (%1$s). يحتاج التطبيق إلى تحديث.</string>
+    <string name="error_not_supported">هذا غير متاح بعد.</string>
+    <string name="error_refused">رفض الموقع هذا الإجراء.</string>
+    <string name="error_http">ردّ الموقع بالرمز HTTP %1$s.</string>
+    <string name="error_network_timeout">خطأ في الشبكة (انتهت المهلة). اسحب للأسفل أو أعد المحاولة.</string>
+    <string name="error_network_offline">خطأ في الشبكة (لا يوجد DNS / بلا إنترنت). اسحب للأسفل أو أعد المحاولة.</string>
+    <string name="error_network_refused">خطأ في الشبكة (تعذّر الاتصال). اسحب للأسفل أو أعد المحاولة.</string>
+    <string name="error_network_tls">خطأ في الشبكة (TLS: %1$s). اسحب للأسفل أو أعد المحاولة.</string>
+    <string name="error_network_other">خطأ في الشبكة (%1$s). اسحب للأسفل أو أعد المحاولة.</string>
+    <string name="error_rating">تعذّر التقييم</string>
+    <string name="error_favorite">تعذّر تغيير المفضّلة</string>
+    <string name="error_watch_later_save">تعذّر الحفظ في «المشاهدة لاحقًا»</string>
+    <string name="error_watch_later_remove">تعذّرت الإزالة من «المشاهدة لاحقًا»</string>
+    <string name="error_like_remove">تعذّرت إزالة الإعجاب</string>
+    <string name="error_subscription">تعذّر تغيير الاشتراك</string>
+    <string name="error_no_subscribe_button">لا يوجد زر اشتراك في صفحة الفيديو</string>
+    <string name="error_comment">تعذّر إرسال التعليق</string>
+    <string name="error_comment_vote">تعذّر تقييم التعليق</string>
+    <string name="error_comment_delete">تعذّر حذف التعليق</string>
+    <string name="error_playlist_create">تعذّر إنشاء قائمة التشغيل</string>
+    <string name="error_playlist_rename">تعذّر تغيير الاسم</string>
+    <string name="error_playlist_delete">تعذّر حذف قائمة التشغيل</string>
+    <string name="error_playlist_remove">تعذّرت الإزالة من قائمة التشغيل</string>
+    <string name="error_playlist_not_yours">يمكنك تعديل قوائم التشغيل الخاصة بك فقط</string>
+    <string name="error_title_short">يجب ألا يقلّ العنوان عن 3 أحرف</string>
+    <string name="error_title_characters">يجب ألا يحتوي العنوان على &lt; أو ></string>
+    <string name="error_tags">وسمان على الأقل، كلّ منهما من 3 إلى 20 حرفًا</string>
+    <string name="error_cannot_write">لا يمكنك مراسلة هذا العضو.</string>
+    <string name="error_banned_words">يحتوي النص على كلمات لا يسمح بها الموقع.</string>
+    <string name="error_bad_characters">يحتوي النص على رموز لا يسمح بها الموقع.</string>
+    <string name="error_text_long">النص طويل جدًا.</string>
+    <string name="error_clip_exists">يوجد بالفعل مقطع من هذا الجزء: %1$s</string>
+    <string name="error_account_setting">لم يحفظ الموقع هذا الإعداد.</string>
+    <string name="error_message_request">لم يقبل الموقع هذا الردّ.</string>
+    <string name="error_mute">تعذّر تغيير إعداد رسائل الفيديوهات الجديدة.</string>
+    <string name="error_not_interested">لم يقبل الموقع ذلك.</string>
+    <string name="error_download_link_expired">انتهت صلاحية رابط التنزيل (HTTP %1$s). افتح الفيديو ونزّله مرة أخرى.</string>
+    <string name="error_download_no_link">لا يوجد عنوان URL للبثّ (ربما انتهت صلاحية الرابط الموقَّع)</string>
+    <string name="error_download_resume">تعذّر الاستئناف، سيبدأ التنزيل من جديد</string>
+    <string name="error_download_cut_off">انقطع الاتصال مبكرًا</string>
+    <string name="error_download_folder">لم يعد الوصول إلى مجلد التنزيل ممكنًا</string>
+    <string name="error_download_create">تعذّر إنشاء الملف في مجلد التنزيل</string>
+    <string name="error_download_write">تعذّرت الكتابة في مجلد التنزيل</string>
+    <string name="error_backup_write">تعذّرت كتابة ملف النسخة الاحتياطية</string>
+    <string name="error_backup_read">تعذّرت قراءة الملف</string>
+    <string name="error_backup_not_ours">هذه ليست نسخة احتياطية من هذا التطبيق</string>
+    <string name="error_backup_password">كلمة مرور الحسابات في هذه النسخة الاحتياطية غير صحيحة</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">حفظ في «المشاهدة لاحقًا»</string>
+    <string name="card_watch_later_saved">تم الحفظ في «المشاهدة لاحقًا»</string>
+    <string name="card_watch_later_remove">إزالة من «المشاهدة لاحقًا»</string>
+    <string name="card_watch_later_removed">تمت الإزالة من «المشاهدة لاحقًا»</string>
+    <string name="card_favorites_add">إضافة إلى المفضّلة</string>
+    <string name="card_favorites_added">تمت الإضافة إلى المفضّلة</string>
+    <string name="card_favorites_remove">إزالة من المفضّلة</string>
+    <string name="card_favorites_removed">تمت الإزالة من المفضّلة</string>
+    <string name="card_liked_remove">إزالة من الفيديوهات التي أعجبتني</string>
+    <string name="card_liked_removed">تمت الإزالة من الفيديوهات التي أعجبتك</string>
+    <string name="card_save_to_playlist">حفظ في قائمة تشغيل</string>
+    <string name="card_copy_link">نسخ الرابط</string>
+    <string name="card_link_copied">تم نسخ الرابط</string>
+    <string name="card_verified">هاوٍ موثَّق</string>
+    <string name="card_professional">قناة أو نجم بورن</string>
+    <string name="card_share_stream">مشاركة على ملفك الشخصي</string>
+    <string name="card_share_stream_about">سيظهر «%1$s» على ملفك الشخصي على الموقع، ويمكن للآخرين رؤيته هناك.</string>
+    <string name="card_share_stream_words">كلماتك (اختياري)</string>
+    <string name="card_share_stream_done">تمت المشاركة على ملفك الشخصي</string>
+    <string name="card_share_video">مشاركة الفيديو</string>
+    <string name="card_added_in_app">أُضيف في التطبيق · تجري المزامنة</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">متابعة المشاهدة</string>
+    <string name="explore_performers">نجوم البورن والموديلات</string>
+    <string name="explore_filter">فلترة الفيديوهات حسب الفئات</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">الفيديوهات</string>
+    <string name="profile_uploads">المرفوعات</string>
+    <string name="profile_clips">المقاطع</string>
+    <string name="profile_watched">تمت مشاهدتها</string>
+    <string name="profile_activity">النشاط</string>
+    <string name="profile_achievements">الإنجازات</string>
+    <string name="profile_about">نبذة</string>
+    <string name="profile_no_gifs">لا توجد صور GIF.</string>
+    <string name="profile_no_shorts">لا توجد مقاطع Shorts.</string>
+    <string name="profile_no_photos">لا توجد صور.</string>
+    <string name="profile_no_playlists">لا توجد قوائم تشغيل عامة.</string>
+    <string name="profile_no_achievements">لا توجد إنجازات.</string>
+
+    <!-- Search -->
+    <string name="search_hint">البحث عن فيديوهات</string>
+    <string name="search_filters">الفلاتر</string>
+    <string name="search_filters_active">الفلاتر (مفعّلة)</string>
+    <string name="filters_count">الفلاتر (%1$d)</string>
+    <string name="filters_reset">إعادة الضبط</string>
+    <string name="filters_apply">تطبيق</string>
+    <string name="search_use">استخدام عبارة البحث هذه</string>
+    <string name="search_recent">عمليات البحث الأخيرة</string>
+    <string name="search_removed">تمت إزالة «%1$s»</string>
+    <string name="search_filters_title">فلاتر البحث</string>
+    <string name="search_sort">الترتيب</string>
+    <string name="search_date">التاريخ</string>
+    <string name="search_production">الإنتاج</string>
+    <string name="search_production_all">الكل</string>
+    <string name="search_production_professional">احترافي</string>
+    <string name="search_production_homemade">منزلي</string>
+    <string name="search_production_homemade_about">بدون فيديوهات القنوات ونجوم البورن.</string>
+    <string name="search_production_homemade_verified">فيديوهات الهواة الموثَّقين فقط.</string>
+    <string name="search_duration">المدة (بالدقائق)</string>
+    <string name="search_duration_any">أي مدة</string>
+    <string name="search_quality">الجودة</string>
+    <string name="search_quality_hd">HD فقط</string>
+    <string name="trending_searches">عمليات البحث الرائجة</string>
+    <string name="trending_people">نجوم البورن الرائجون</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">أكثر الفيديوهات سخونة حسب البلد</string>
+    <string name="country_here">مكاني الحالي</string>
+    <string name="country_world">العالم كله</string>
+    <string name="country_find">البحث عن بلد</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">لك</string>
+    <string name="recommend_personal_about">مختارة حسب ما شوهد من خلال حسابك</string>
+    <string name="recommend_general">للجميع</string>
+    <string name="recommend_general_about">لا يعتمد على ما تشاهده. يغيّر هذا إعداد حسابك</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">لا يهمّني</string>
+    <string name="card_not_interested_done">لن يُقترح عليك هذا الفيديو بعد الآن</string>
+    <string name="not_interested_empty">تظهر هنا الفيديوهات التي تختار لها «لا يهمّني» من قائمة ⋮، لتتمكّن من التراجع عن ذلك.</string>
+    <string name="not_interested_about">لا يقترح الموقع عليك هذه الفيديوهات.</string>
+    <string name="not_interested_undo">إظهاره من جديد</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">المزيد</string>
+    <string name="list_community_about">المنشورات والأعضاء والرسائل والمسابقات</string>
+    <string name="list_clips_about">لقطات قصيرة اقتطعها الأعضاء من الفيديوهات</string>
+    <string name="list_random">فيديو عشوائي</string>
+    <string name="list_random_about">يفتح أي فيديو من الموقع</string>
+    <string name="list_random_looking">جارٍ البحث…</string>
+    <string name="list_women">الشائعة لدى النساء</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">الواقع الافتراضي</string>
+    <string name="list_interactive">تفاعلي</string>
+    <string name="list_described">مع وصف صوتي</string>
+    <string name="list_sfw">بدون عُري</string>
+    <string name="list_spoken">حسب اللغة المحكية</string>
+    <string name="list_spoken_in">اللغة المحكية: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">النوع</string>
+    <string name="performer_gender">الجنس</string>
+    <string name="performer_period">الأكثر مشاهدة خلال</string>
+    <string name="performer_ethnicity">الأصل العرقي</string>
+    <string name="performer_hair">الشعر</string>
+    <string name="performer_breasts">الصدر</string>
+    <string name="performer_natural">طبيعي</string>
+    <string name="performer_fake">مكبَّر</string>
+    <string name="performer_cup">مقاس الصدرية</string>
+    <string name="performer_tattoos">الوشوم</string>
+    <string name="performer_piercings">الثقوب</string>
+    <string name="ethnicity_asian">آسيوي</string>
+    <string name="ethnicity_black">أسود</string>
+    <string name="ethnicity_indian">هندي</string>
+    <string name="ethnicity_latin">لاتيني</string>
+    <string name="ethnicity_middle_eastern">شرق أوسطي</string>
+    <string name="ethnicity_white">أبيض</string>
+    <string name="ethnicity_mixed">مختلط</string>
+    <string name="hair_blonde">أشقر</string>
+    <string name="hair_brunette">بنّي</string>
+    <string name="hair_black">أسود</string>
+    <string name="hair_red">أحمر</string>
+    <string name="hair_auburn">كستنائي محمرّ</string>
+    <string name="hair_grey">رمادي</string>
+    <string name="hair_bald">أصلع</string>
+    <string name="hair_various">متغيّر</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">انقر مرة للتضمين (%1$d كحدّ أقصى، ويجب أن تنطبق كلها)، ومرة ثانية للاستبعاد (10 كحدّ أقصى)، ومرة ثالثة للإلغاء.</string>
+    <string name="filter_find">البحث عن فئة</string>
+    <string name="filter_show">عرض الفيديوهات</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">البحث عن صور GIF</string>
+    <string name="gifs_empty">لم يتم العثور على صور GIF.</string>
+    <string name="gifs_from_video">من الفيديو</string>
+    <string name="gifs_from_video_at">من الفيديو عند %1$s</string>
+    <string name="gifs_related">صور GIF ذات صلة</string>
+    <string name="gifs_favorite_added">تمت الإضافة إلى صور GIF المفضّلة</string>
+    <string name="gifs_favorite_removed">تمت الإزالة من صور GIF المفضّلة</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">البحث عن صور</string>
+    <string name="photos_no_albums">لم يتم العثور على ألبومات.</string>
+    <string name="photos_album_empty">لا توجد صور في هذا الألبوم.</string>
+    <string name="photos_favorites_empty">لا توجد صور مفضّلة بعد.</string>
+    <string name="photos_favorite_add">إضافة إلى المفضّلة</string>
+    <string name="photos_favorite">في المفضّلة</string>
+    <string name="photos_favorite_added">تمت الإضافة إلى الصور المفضّلة</string>
+    <string name="photos_favorite_removed">تمت الإزالة من الصور المفضّلة</string>
+    <string name="photos_favorite_remove">إزالة من المفضّلة</string>
+    <string name="photos_previous">الصورة السابقة</string>
+    <string name="photos_next">الصورة التالية</string>
+    <string name="photos_album">الألبوم: %1$s</string>
+    <string name="photos_select_hint">اضغط مطوّلاً للاختيار</string>
+    <string name="photos_select_clear">إلغاء التحديد</string>
+    <plurals name="photos_selected">
+        <item quantity="zero">تم اختيار %1$d</item>
+        <item quantity="one">تم اختيار %1$d</item>
+        <item quantity="two">تم اختيار %1$d</item>
+        <item quantity="few">تم اختيار %1$d</item>
+        <item quantity="many">تم اختيار %1$d</item>
+        <item quantity="other">تم اختيار %1$d</item>
+    </plurals>
+    <string name="photos_selected_mark">محدَّدة</string>
+    <string name="photos_columns_list">واحدة في كل صف (قائمة)</string>
+    <plurals name="photos_columns">
+        <item quantity="zero">%1$d في كل صف</item>
+        <item quantity="one">واحدة في كل صف</item>
+        <item quantity="two">اثنتان في كل صف</item>
+        <item quantity="few">%1$d في كل صف</item>
+        <item quantity="many">%1$d في كل صف</item>
+        <item quantity="other">%1$d في كل صف</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="zero">تمت إضافة %1$d إلى المفضّلة</item>
+        <item quantity="one">تمت إضافة %1$d إلى المفضّلة</item>
+        <item quantity="two">تمت إضافة %1$d إلى المفضّلة</item>
+        <item quantity="few">تمت إضافة %1$d إلى المفضّلة</item>
+        <item quantity="many">تمت إضافة %1$d إلى المفضّلة</item>
+        <item quantity="other">تمت إضافة %1$d إلى المفضّلة</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="zero">تمت إزالة %1$d من المفضّلة</item>
+        <item quantity="one">تمت إزالة %1$d من المفضّلة</item>
+        <item quantity="two">تمت إزالة %1$d من المفضّلة</item>
+        <item quantity="few">تمت إزالة %1$d من المفضّلة</item>
+        <item quantity="many">تمت إزالة %1$d من المفضّلة</item>
+        <item quantity="other">تمت إزالة %1$d من المفضّلة</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="zero">تمت إضافة %1$d إلى المفضّلة؛ وتعذّرت إضافة %2$d: %3$s</item>
+        <item quantity="one">تمت إضافة %1$d إلى المفضّلة؛ وتعذّرت إضافة %2$d: %3$s</item>
+        <item quantity="two">تمت إضافة %1$d إلى المفضّلة؛ وتعذّرت إضافة %2$d: %3$s</item>
+        <item quantity="few">تمت إضافة %1$d إلى المفضّلة؛ وتعذّرت إضافة %2$d: %3$s</item>
+        <item quantity="many">تمت إضافة %1$d إلى المفضّلة؛ وتعذّرت إضافة %2$d: %3$s</item>
+        <item quantity="other">تمت إضافة %1$d إلى المفضّلة؛ وتعذّرت إضافة %2$d: %3$s</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="zero">تمت إزالة %1$d من المفضّلة؛ وتعذّرت إزالة %2$d: %3$s</item>
+        <item quantity="one">تمت إزالة %1$d من المفضّلة؛ وتعذّرت إزالة %2$d: %3$s</item>
+        <item quantity="two">تمت إزالة %1$d من المفضّلة؛ وتعذّرت إزالة %2$d: %3$s</item>
+        <item quantity="few">تمت إزالة %1$d من المفضّلة؛ وتعذّرت إزالة %2$d: %3$s</item>
+        <item quantity="many">تمت إزالة %1$d من المفضّلة؛ وتعذّرت إزالة %2$d: %3$s</item>
+        <item quantity="other">تمت إزالة %1$d من المفضّلة؛ وتعذّرت إزالة %2$d: %3$s</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">لا توجد مقاطع Shorts هنا.</string>
+    <string name="shorts_empty_tag">لا توجد مقاطع Shorts بالوسم «%1$s».</string>
+    <string name="shorts_paused">متوقّف مؤقتًا</string>
+    <string name="shorts_find_tag">البحث عن Shorts حسب الوسم</string>
+    <string name="shorts_search">وسم أو فئة، مثل blonde</string>
+    <string name="shorts_search_close">إغلاق البحث</string>
+    <string name="shorts_all">الرجوع إلى كل مقاطع Shorts</string>
+    <string name="shorts_favorite">المفضّلة</string>
+    <string name="shorts_open_video">فتح كفيديو</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">لا يوجد بثّ قابل للتشغيل</string>
+    <string name="player_offline">بلا إنترنت: تُعرض الصفحة المحفوظة</string>
+    <string name="player_error">خطأ في التشغيل: %1$s</string>
+    <string name="player_unplayable">لا يمكن تشغيل هذا الفيديو الآن</string>
+    <string name="player_comment_posted">تم نشر التعليق</string>
+    <string name="player_reply_posted">تم نشر الردّ</string>
+    <string name="player_comment_deleted">تم حذف التعليق</string>
+    <string name="player_playlist_saved">تم الحفظ في قائمة التشغيل</string>
+    <string name="player_playlist_created">تم إنشاء «%1$s» مع هذا الفيديو</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">تصغير</string>
+    <string name="player_autoplay">التشغيل التلقائي</string>
+    <string name="player_loop_video">تكرار: هذا الفيديو</string>
+    <string name="player_loop_playlist">تكرار: قائمة التشغيل</string>
+    <string name="player_loop_off">تكرار: متوقّف</string>
+    <string name="player_pip">نافذة ضمن النافذة</string>
+    <string name="player_previous">السابق</string>
+    <string name="player_next">التالي</string>
+    <string name="player_back">رجوع %1$d ث</string>
+    <string name="player_fullscreen">ملء الشاشة</string>
+    <string name="player_fullscreen_exit">الخروج من ملء الشاشة</string>
+    <string name="player_more_videos">المزيد من الفيديوهات</string>
+    <string name="player_speed">سرعة التشغيل</string>
+    <string name="player_speed_normal">عادية</string>
+    <string name="player_auto">تلقائي</string>
+    <plurals name="player_seconds">
+        <item quantity="zero">%1$d ثانية</item>
+        <item quantity="one">ثانية واحدة</item>
+        <item quantity="two">ثانيتان</item>
+        <item quantity="few">%1$d ثوانٍ</item>
+        <item quantity="many">%1$d ثانية</item>
+        <item quantity="other">%1$d ثانية</item>
+    </plurals>
+    <string name="player_up_next">التالي بعد %1$d</string>
+    <string name="player_play_now">تشغيل الآن</string>
+
+    <!-- Video page -->
+    <string name="video_open">فتح الفيديو</string>
+    <string name="video_more">…المزيد</string>
+    <string name="video_saved">تم الحفظ</string>
+    <string name="video_downloaded_copy">النسخة المنزَّلة</string>
+    <string name="video_description">الوصف</string>
+    <string name="video_likes">الإعجابات</string>
+    <string name="video_views">المشاهدات</string>
+    <string name="video_rating">%1$d%% من التقييمات إعجابات</string>
+    <string name="video_tags">الوسوم</string>
+    <string name="video_collapse">طيّ</string>
+    <string name="video_expand">توسيع</string>
+    <string name="video_queue">قائمة التشغيل · %1$d / %2$d</string>
+    <string name="video_queue_next">قائمة التشغيل · %1$d / %2$d · التالي: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">الأفضل</string>
+    <string name="comments_empty">لا توجد تعليقات بعد.</string>
+    <string name="comments_replying">الردّ على @%1$s</string>
+    <string name="comments_reply_hint">إضافة ردّ…</string>
+    <string name="comments_hint">إضافة تعليق…</string>
+    <string name="comments_send">إرسال</string>
+    <string name="comments_like">أعجبني التعليق</string>
+    <string name="comments_dislike">لم يعجبني التعليق</string>
+    <string name="comments_reply">ردّ</string>
+    <string name="comments_delete">حذف التعليق</string>
+    <string name="comments_you">أنت</string>
+    <string name="comments_now">الآن</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">حساب</string>
+    <string name="library_accounts">الحسابات</string>
+    <string name="library_account_active">نشط</string>
+    <string name="library_switch_account">تبديل الحساب</string>
+    <string name="library_add_account">إضافة حساب</string>
+    <plurals name="library_pending_paused">
+        <item quantity="zero">المزامنة متوقّفة مؤقتًا · لا تغييرات محفوظة في التطبيق</item>
+        <item quantity="one">المزامنة متوقّفة مؤقتًا · تغيير واحد محفوظ في التطبيق</item>
+        <item quantity="two">المزامنة متوقّفة مؤقتًا · تغييران محفوظان في التطبيق</item>
+        <item quantity="few">المزامنة متوقّفة مؤقتًا · %1$d تغييرات محفوظة في التطبيق</item>
+        <item quantity="many">المزامنة متوقّفة مؤقتًا · %1$d تغييرًا محفوظًا في التطبيق</item>
+        <item quantity="other">المزامنة متوقّفة مؤقتًا · %1$d تغيير محفوظ في التطبيق</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="zero">لا تغييرات محفوظة في التطبيق فقط</item>
+        <item quantity="one">تغيير واحد محفوظ في التطبيق فقط</item>
+        <item quantity="two">تغييران محفوظان في التطبيق فقط</item>
+        <item quantity="few">%1$d تغييرات محفوظة في التطبيق فقط</item>
+        <item quantity="many">%1$d تغييرًا محفوظًا في التطبيق فقط</item>
+        <item quantity="other">%1$d تغيير محفوظ في التطبيق فقط</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="zero">لا تغييرات بانتظار المزامنة</item>
+        <item quantity="one">تغيير واحد بانتظار المزامنة</item>
+        <item quantity="two">تغييران بانتظار المزامنة</item>
+        <item quantity="few">%1$d تغييرات بانتظار المزامنة</item>
+        <item quantity="many">%1$d تغييرًا بانتظار المزامنة</item>
+        <item quantity="other">%1$d تغيير بانتظار المزامنة</item>
+    </plurals>
+    <string name="library_pending_tap">انقر لعرضها.</string>
+    <string name="library_view_all">عرض الكل</string>
+    <string name="library_history_empty">لم تتم مشاهدة أي شيء على هذا الهاتف بعد.</string>
+    <string name="library_downloads_count">التنزيلات · %1$d</string>
+    <string name="library_pending_count">التغييرات المعلّقة · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">خاصة</string>
+    <string name="playlist_private_playlist">خاصة · قائمة تشغيل</string>
+    <string name="playlist_public_playlist">عامة · قائمة تشغيل</string>
+    <string name="playlist_view_full">عرض قائمة التشغيل كاملة</string>
+    <plurals name="playlist_count">
+        <item quantity="zero">قائمة تشغيل · لا فيديوهات</item>
+        <item quantity="one">قائمة تشغيل · فيديو واحد</item>
+        <item quantity="two">قائمة تشغيل · فيديوهان</item>
+        <item quantity="few">قائمة تشغيل · %1$s فيديوهات</item>
+        <item quantity="many">قائمة تشغيل · %1$s فيديو</item>
+        <item quantity="other">قائمة تشغيل · %1$s فيديو</item>
+    </plurals>
+    <string name="playlist_play_all">تشغيل الكل</string>
+    <string name="playlist_shuffle">تشغيل عشوائي</string>
+    <string name="playlist_rename">إعادة التسمية</string>
+    <string name="playlist_rename_title">إعادة تسمية قائمة التشغيل</string>
+    <string name="playlist_renamed">تمت إعادة تسمية قائمة التشغيل</string>
+    <string name="playlist_title">العنوان</string>
+    <string name="playlist_delete">حذف قائمة التشغيل</string>
+    <string name="playlist_delete_title">هل تريد حذف قائمة التشغيل؟</string>
+    <string name="playlist_delete_text">سيتم حذف «%1$s» من حسابك.</string>
+    <string name="playlist_deleted">تم حذف قائمة التشغيل</string>
+    <string name="playlist_remove">إزالة من قائمة التشغيل</string>
+    <string name="playlist_removed">تمت الإزالة من قائمة التشغيل</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">لا توجد قوائم تشغيل هنا.</string>
+    <string name="playlists_favorites_empty">لا توجد قوائم تشغيل مفضّلة بعد.</string>
+    <string name="playlists_favorites_none_saved">لم تُحفظ أي قوائم تشغيل مفضّلة على هذا الجهاز بعد.</string>
+    <string name="playlist_sent_later">تم الحفظ هنا، وسيُرسل إلى الموقع لاحقًا (%1$s)</string>
+    <string name="playlist_like">أعجبتني قائمة التشغيل</string>
+    <string name="playlist_dislike">لم تعجبني قائمة التشغيل</string>
+    <string name="playlist_favorite">إضافة إلى المفضّلة</string>
+    <string name="playlist_favorited">في المفضّلة</string>
+    <string name="playlist_favorite_added">تمت الإضافة إلى قوائم التشغيل المفضّلة</string>
+    <string name="playlist_favorite_removed">تمت الإزالة من قوائم التشغيل المفضّلة</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">قائمة تشغيل جديدة</string>
+    <string name="playlist_none">لا توجد قوائم تشغيل بعد.</string>
+    <string name="playlist_new_title">العنوان (3 أحرف على الأقل)</string>
+    <string name="playlist_new_tags">الوسوم مفصولة بفواصل (وسمان على الأقل، من 3 إلى 20 حرفًا)</string>
+    <string name="playlist_new_description">الوصف</string>
+    <string name="playlist_new_private">خاصة</string>
+    <string name="playlist_create">إنشاء</string>
+    <string name="playlist_created">تم إنشاء «%1$s»</string>
+
+    <!-- History page -->
+    <string name="history_device">هذا الجهاز</string>
+    <string name="history_site">على الموقع</string>
+    <string name="history_signed_out">سجّل الدخول لعرض الفيديوهات التي شاهدتها على الموقع.</string>
+    <string name="history_empty">ستظهر هنا الفيديوهات التي تشاهدها.</string>
+    <plurals name="history_count">
+        <item quantity="zero">لا فيديوهات · محفوظة على هذا الجهاز</item>
+        <item quantity="one">فيديو واحد · محفوظ على هذا الجهاز</item>
+        <item quantity="two">فيديوهان · محفوظان على هذا الجهاز</item>
+        <item quantity="few">%1$d فيديوهات · محفوظة على هذا الجهاز</item>
+        <item quantity="many">%1$d فيديو · محفوظة على هذا الجهاز</item>
+        <item quantity="other">%1$d فيديو · محفوظة على هذا الجهاز</item>
+    </plurals>
+    <string name="history_yesterday">أمس</string>
+    <string name="history_remove">إزالة من السجلّ</string>
+    <string name="history_removed">تمت الإزالة من السجلّ</string>
+    <string name="history_clear_all">محو الكل</string>
+    <string name="history_clear_title">هل تريد محو سجلّ المشاهدة؟</string>
+    <string name="history_clear_text">سيؤدي ذلك إلى محو السجلّ ومواضع متابعة المشاهدة المحفوظة في التطبيق.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">اشترك في موديل أو نجم بورن أو قناة لتظهر هنا.</string>
+    <string name="subscriptions_count">الاشتراكات (%1$d)</string>
+    <string name="subscriptions_new">فيديوهات جديدة</string>
+    <string name="subscriptions_all">عرض الكل</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">المزامنة متوقّفة مؤقتًا</string>
+    <string name="sync_done">تمت مزامنة كل شيء</string>
+    <string name="sync_nothing_to_send">لا يوجد ما يُرسَل</string>
+    <plurals name="sync_about">
+        <item quantity="zero">تُطبَّق التغييرات في التطبيق فورًا وتُرسَل إلى الموقع في الخلفية. إذا طلب الموقع الانتظار أكثر من %1$d دقيقة، تتوقّف المزامنة مؤقتًا حتى تستأنفها.</item>
+        <item quantity="one">تُطبَّق التغييرات في التطبيق فورًا وتُرسَل إلى الموقع في الخلفية. إذا طلب الموقع الانتظار أكثر من دقيقة واحدة، تتوقّف المزامنة مؤقتًا حتى تستأنفها.</item>
+        <item quantity="two">تُطبَّق التغييرات في التطبيق فورًا وتُرسَل إلى الموقع في الخلفية. إذا طلب الموقع الانتظار أكثر من دقيقتين، تتوقّف المزامنة مؤقتًا حتى تستأنفها.</item>
+        <item quantity="few">تُطبَّق التغييرات في التطبيق فورًا وتُرسَل إلى الموقع في الخلفية. إذا طلب الموقع الانتظار أكثر من %1$d دقائق، تتوقّف المزامنة مؤقتًا حتى تستأنفها.</item>
+        <item quantity="many">تُطبَّق التغييرات في التطبيق فورًا وتُرسَل إلى الموقع في الخلفية. إذا طلب الموقع الانتظار أكثر من %1$d دقيقة، تتوقّف المزامنة مؤقتًا حتى تستأنفها.</item>
+        <item quantity="other">تُطبَّق التغييرات في التطبيق فورًا وتُرسَل إلى الموقع في الخلفية. إذا طلب الموقع الانتظار أكثر من %1$d دقيقة، تتوقّف المزامنة مؤقتًا حتى تستأنفها.</item>
+    </plurals>
+    <string name="sync_now">المزامنة الآن</string>
+    <string name="sync_keep_all">إبقاء الكل في التطبيق</string>
+    <string name="sync_empty">لا توجد تغييرات منتظِرة. تظهر هنا الإعجابات والمفضّلة و«المشاهدة لاحقًا» وتغييرات قوائم التشغيل والاشتراكات إلى أن تصل إلى الموقع.</string>
+    <string name="sync_change_local">محفوظ في التطبيق فقط، ولا يُرسَل إلى الموقع</string>
+    <string name="sync_change_failed">عدد المحاولات الفاشلة: %1$d (%2$s)، ستُعاد المحاولة</string>
+    <string name="sync_change_paused">قيد الانتظار (المزامنة متوقّفة مؤقتًا)</string>
+    <string name="sync_change_waiting">بانتظار المزامنة</string>
+    <string name="sync_change_send">مزامنة هذا التغيير</string>
+    <string name="sync_change_again">إعادة المحاولة</string>
+    <string name="sync_change_remove">إزالة هذا التغيير</string>
+    <string name="sync_change_removed">تمت إزالة التغيير</string>
+    <string name="sync_change_refused">رفضه الموقع: %1$s</string>
+    <string name="sync_remove_all">إزالة الكل</string>
+    <string name="sync_remove_all_title">هل تريد إزالة كل التغييرات المنتظِرة؟</string>
+    <string name="sync_remove_all_text">لن تُرسَل إلى الموقع، وسيتراجع التطبيق عمّا غيّرته على هذا الهاتف.</string>
+    <string name="sync_action_playlist_add_to">إضافة إلى «%1$s»</string>
+    <string name="sync_action_playlist_remove_from">إزالة من «%1$s»</string>
+    <string name="sync_gone_playlist">لم تعد قائمة التشغيل الخاصة بـ «%1$s» موجودة على الموقع، لذا أُلغي التغيير المنتظِر.</string>
+    <string name="sync_gone_playlist_named">لم تعد قائمة التشغيل «%1$s» موجودة على الموقع، لذا أُلغي التغيير المنتظِر لـ «%2$s».</string>
+    <string name="sync_gone_video">لم يعد «%1$s» موجودًا على الموقع، لذا أُلغي التغيير المنتظِر.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="zero">لم يُلغَ أي تغيير منتظِر.</item>
+        <item quantity="one">أُلغي تغيير واحد منتظِر: لم تعد قائمة تشغيله أو فيديوه على الموقع.</item>
+        <item quantity="two">أُلغي تغييران منتظِران: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
+        <item quantity="few">أُلغيت %1$d تغييرات منتظِرة: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
+        <item quantity="many">أُلغي %1$d تغييرًا منتظِرًا: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
+        <item quantity="other">أُلغي %1$d تغيير منتظِر: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
+    </plurals>
+    <string name="sync_change_keep">إبقاؤه في التطبيق فقط</string>
+    <string name="sync_action_favorite">إضافة إلى المفضّلة</string>
+    <string name="sync_action_unlike">إزالة الإعجاب</string>
+    <string name="sync_action_playlist">إضافة إلى قائمة تشغيل</string>
+    <string name="sync_action_subscribe">الاشتراك في %1$s</string>
+    <string name="sync_action_subscribe_channel">الاشتراك في القناة</string>
+    <string name="sync_action_unsubscribe">إلغاء الاشتراك في %1$s</string>
+    <string name="sync_action_unsubscribe_channel">إلغاء الاشتراك في القناة</string>
+    <string name="sync_status_stay">تبقى التغييرات في التطبيق حتى تنقر على «المزامنة الآن».</string>
+    <string name="sync_status_paused">المزامنة متوقّفة مؤقتًا. تبقى التغييرات في التطبيق حتى تنقر على «المزامنة الآن».</string>
+    <string name="sync_status_paused_by_you">أوقفتَ المزامنة مؤقتًا. تبقى التغييرات في التطبيق حتى تنقر على «المزامنة الآن».</string>
+    <string name="sync_status_paused_by_site">المزامنة متوقّفة مؤقتًا: طلب الموقع الانتظار %1$d د. تبقى التغييرات في التطبيق حتى تنقر على «المزامنة الآن».</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="zero">لا تغييرات للمزامنة…</item>
+        <item quantity="one">جارٍ مزامنة تغيير واحد…</item>
+        <item quantity="two">جارٍ مزامنة تغييرين…</item>
+        <item quantity="few">جارٍ مزامنة %1$d تغييرات…</item>
+        <item quantity="many">جارٍ مزامنة %1$d تغييرًا…</item>
+        <item quantity="other">جارٍ مزامنة %1$d تغيير…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="zero">انتظار %1$d ث (حدّ الموقع)، التغييرات في قائمة الانتظار: %2$d</item>
+        <item quantity="one">انتظار %1$d ث (حدّ الموقع)، التغييرات في قائمة الانتظار: %2$d</item>
+        <item quantity="two">انتظار %1$d ث (حدّ الموقع)، التغييرات في قائمة الانتظار: %2$d</item>
+        <item quantity="few">انتظار %1$d ث (حدّ الموقع)، التغييرات في قائمة الانتظار: %2$d</item>
+        <item quantity="many">انتظار %1$d ث (حدّ الموقع)، التغييرات في قائمة الانتظار: %2$d</item>
+        <item quantity="other">انتظار %1$d ث (حدّ الموقع)، التغييرات في قائمة الانتظار: %2$d</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="zero">بلا إنترنت، لا تغييرات في قائمة الانتظار</item>
+        <item quantity="one">بلا إنترنت، تغيير واحد في قائمة الانتظار</item>
+        <item quantity="two">بلا إنترنت، تغييران في قائمة الانتظار</item>
+        <item quantity="few">بلا إنترنت، %1$d تغييرات في قائمة الانتظار</item>
+        <item quantity="many">بلا إنترنت، %1$d تغييرًا في قائمة الانتظار</item>
+        <item quantity="other">بلا إنترنت، %1$d تغيير في قائمة الانتظار</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="zero">لا تغييرات تنتظر إيقاف وضع الخصوصية.</item>
+        <item quantity="one">تغيير واحد ينتظر إيقاف وضع الخصوصية.</item>
+        <item quantity="two">تغييران ينتظران إيقاف وضع الخصوصية.</item>
+        <item quantity="few">%1$d تغييرات تنتظر إيقاف وضع الخصوصية.</item>
+        <item quantity="many">%1$d تغييرًا ينتظر إيقاف وضع الخصوصية.</item>
+        <item quantity="other">%1$d تغيير ينتظر إيقاف وضع الخصوصية.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="zero">لم يتم تسجيل الدخول، لا تغييرات في الانتظار</item>
+        <item quantity="one">لم يتم تسجيل الدخول، تغيير واحد في الانتظار</item>
+        <item quantity="two">لم يتم تسجيل الدخول، تغييران في الانتظار</item>
+        <item quantity="few">لم يتم تسجيل الدخول، %1$d تغييرات في الانتظار</item>
+        <item quantity="many">لم يتم تسجيل الدخول، %1$d تغييرًا في الانتظار</item>
+        <item quantity="other">لم يتم تسجيل الدخول، %1$d تغيير في الانتظار</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="zero">انتهت صلاحية الجلسة، لا تغييرات في الانتظار</item>
+        <item quantity="one">انتهت صلاحية الجلسة، تغيير واحد في الانتظار</item>
+        <item quantity="two">انتهت صلاحية الجلسة، تغييران في الانتظار</item>
+        <item quantity="few">انتهت صلاحية الجلسة، %1$d تغييرات في الانتظار</item>
+        <item quantity="many">انتهت صلاحية الجلسة، %1$d تغييرًا في الانتظار</item>
+        <item quantity="other">انتهت صلاحية الجلسة، %1$d تغيير في الانتظار</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">في مجلدك</string>
+    <string name="downloads_failed">تعذّر التنزيل</string>
+    <string name="downloads_failed_reason">تعذّر التنزيل: %1$s</string>
+    <string name="downloads_paused">متوقّف مؤقتًا</string>
+    <string name="downloads_waiting">في الانتظار…</string>
+    <string name="downloads_metadata">جارٍ كتابة البيانات الوصفية…</string>
+    <string name="downloads_running">جارٍ التنزيل…</string>
+    <string name="downloads_running_percent">جارٍ التنزيل: %1$d%%</string>
+    <string name="downloads_open_with">فتح باستخدام…</string>
+    <string name="downloads_share_file">مشاركة الملف</string>
+    <string name="downloads_cancel">إلغاء التنزيل</string>
+    <string name="downloads_delete">حذف من التنزيلات</string>
+    <string name="downloads_delete_title">هل تريد حذف الملف المنزَّل؟</string>
+    <string name="downloads_channel_running">التنزيلات الجارية</string>
+    <string name="downloads_channel_done">التنزيلات المكتملة</string>
+    <string name="downloads_notification_video">فيديو</string>
+    <string name="downloads_notification_public">تنزيل</string>
+    <string name="downloads_notification_starting">جارٍ البدء…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s من %3$s · %4$s</string>
+    <string name="downloads_notification_done">تم التنزيل · انقر للتشغيل</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">لا يتوفّر ملف لتنزيل هذا الفيديو.</string>
+    <string name="download_file_name">اسم الملف</string>
+    <string name="download_metadata_about">العنوان والقناة والوسوم ونجوم البورن وتاريخ الرفع وعنوان URL ومعرّف الفيديو، داخل ملف MP4.</string>
+    <string name="download_container">التنسيق: MP4 (ملف الموقع الأصلي، يُنسخ بدون إعادة ترميز).</string>
+    <string name="download_save_to">الحفظ في</string>
+    <string name="download_choose">اختيار…</string>
+    <string name="download_app_storage">مساحة تخزين التطبيق</string>
+    <string name="download_folder_app">مساحة تخزين التطبيق (تُحذف مع التطبيق)</string>
+    <string name="download_folder_named">المجلد: %1$s</string>
+    <string name="download_folder_chosen">المجلد المختار</string>
+    <string name="download_started">جارٍ تنزيل %1$s…</string>
+    <string name="download_started_quiet">جارٍ تنزيل %1$s… يظهر التقدّم في صفحة «التنزيلات» (الإشعارات متوقّفة).</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">لون مخصّص</string>
+    <string name="color_lightness">الإضاءة</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">استخدام اللون</string>
+    <string name="color_wheel">عجلة الألوان: الصبغة والتشبّع</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">الحسابات</string>
+    <string name="settings_accounts_summary">تبديل الحساب أو إضافته أو تسجيل الخروج</string>
+    <string name="settings_site_title">الحساب على الموقع</string>
+    <string name="settings_site_summary">الرسائل الإلكترونية، ومن يرى ماذا، وعمليات تسجيل الدخول، والأعضاء المحظورون</string>
+    <string name="settings_appearance_title">الشكل</string>
+    <string name="settings_appearance_summary">النمط والمظهر ولون التمييز</string>
+    <string name="settings_language_title">اللغة</string>
+    <string name="settings_language_summary">نصوص التطبيق، والعناوين والفئات من الموقع</string>
+    <string name="settings_privacy_title">الخصوصية</string>
+    <string name="settings_privacy_summary">قفل التطبيق، واسم التطبيق ورمزه، وروابط الموقع</string>
+    <string name="settings_hidden_title">الفيديوهات المخفية</string>
+    <string name="settings_hidden_summary">كلمات ووسوم وناشرون لا تريد رؤيتهم</string>
+    <string name="settings_notices_title">الإشعارات</string>
+    <string name="settings_notices_summary">فيديوهات جديدة من اشتراكاتك</string>
+    <string name="settings_bar_title">الشريط السفلي</string>
+    <string name="settings_bar_summary">اختر حتى 5 أزرار ورتّبها</string>
+    <string name="settings_quality_title">جودة الفيديو</string>
+    <string name="settings_quality_summary">شبكة Wi-Fi وبيانات الجوّال</string>
+    <string name="settings_playback_title">التشغيل</string>
+    <string name="settings_playback_summary">الخلفية، ونافذة ضمن النافذة، والتشغيل التلقائي، والسرعة</string>
+    <string name="settings_streaming_title">البثّ إلى جهاز</string>
+    <string name="settings_streaming_summary">التشغيل على تلفزيون في الشبكة نفسها</string>
+    <string name="settings_gestures_title">الإيماءات</string>
+    <string name="settings_gestures_summary">النقر مرتين، والتمرير السريع، والضغط مطوّلاً للتسريع</string>
+    <string name="settings_layout_title">التخطيط</string>
+    <string name="settings_layout_summary">التعليقات والفيديوهات ذات الصلة والصور المصغّرة عند التقديم</string>
+    <string name="settings_previews_title">معاينات الصور المصغّرة</string>
+    <string name="settings_previews_summary">المعاينة بالضغط مطوّلاً، والتشغيل التلقائي عند التمرير</string>
+    <string name="settings_ads_title">حظر الإعلانات</string>
+    <string name="settings_ads_summary">قوائم الفلاتر من uBlock Origin</string>
+    <string name="settings_downloads_title">التنزيلات</string>
+    <string name="settings_downloads_summary">المجلد وأسماء الملفات والبيانات الوصفية</string>
+    <string name="settings_history_title">السجلّ والبيانات</string>
+    <string name="settings_history_summary">سجلّ المشاهدة والبحث، وإعادة الضبط</string>
+    <string name="settings_backup_title">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_backup_summary">تصدير الإعدادات والسجلّ والحسابات أو استيرادها</string>
+    <string name="settings_about_title">لمحة عن التطبيق</string>
+    <string name="settings_about_summary">الإصدار وقوائم الفلاتر والتراخيص</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">نشط</string>
+    <string name="settings_accounts_switch">انقر للتبديل</string>
+    <string name="settings_accounts_signed_out">تم تسجيل الخروج – انقر لتسجيل الدخول</string>
+    <string name="settings_accounts_forget_password">محو كلمة المرور المحفوظة</string>
+    <string name="settings_accounts_log_out">تسجيل الخروج</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">النمط</string>
+    <string name="settings_style_default">تلقائي</string>
+    <string name="settings_style_material_about">تصميم Material 3: أسطح ملوّنة، وشريط سفلي بتسميات، وألوان تتبع خلفية شاشتك أو لون التمييز.</string>
+    <string name="settings_style_default_about">شكل التطبيق الخاص. يبدّل خيار Material You إلى تصميم Material 3 من Android.</string>
+    <string name="settings_wallpaper">استخدام ألوان خلفية الشاشة</string>
+    <string name="settings_wallpaper_about">متوقّف: تُشتقّ الألوان من لون التمييز أدناه.</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="settings_theme_amoled">أسود AMOLED</string>
+    <string name="settings_theme_dark">داكن</string>
+    <string name="settings_theme_dark_grey">رمادي داكن</string>
+    <string name="settings_theme_light">فاتح</string>
+    <string name="settings_theme_system">حسب النظام</string>
+    <string name="settings_accent">لون التمييز</string>
+    <string name="settings_accent_wallpaper">لون التمييز (يُستخدم عند إيقاف ألوان خلفية الشاشة)</string>
+    <string name="color_orange">برتقالي</string>
+    <string name="color_red">أحمر</string>
+    <string name="color_pink">وردي</string>
+    <string name="color_purple">بنفسجي</string>
+    <string name="color_blue">أزرق</string>
+    <string name="color_teal">أزرق مخضرّ</string>
+    <string name="color_green">أخضر</string>
+    <string name="color_yellow">أصفر</string>
+    <string name="color_custom">مخصّص</string>
+    <string name="color_selected">%1$s (محدَّد)</string>
+    <string name="settings_outline">إطار حول العناصر الملوّنة</string>
+    <string name="settings_outline_about">إطار رفيع حول الأزرار ومفاتيح التبديل ومقبض شريط التقدّم، ليبقى لون التمييز الداكن جدًا (أسود أو رمادي داكن) مرئيًا.</string>
+    <string name="settings_colors">ألوان مخصّصة</string>
+    <string name="settings_colors_number">لون مخصّص %1$d</string>
+    <string name="settings_colors_edit">تعديل اللون</string>
+    <plurals name="settings_colors_about">
+        <item quantity="zero">يُضاف كل لون جديد إلى جانب الألوان الأخرى، وعدد الألوان الأخيرة المحفوظة: %1$d.</item>
+        <item quantity="one">يُضاف كل لون جديد إلى جانب الألوان الأخرى، وعدد الألوان الأخيرة المحفوظة: %1$d.</item>
+        <item quantity="two">يُضاف كل لون جديد إلى جانب الألوان الأخرى، وعدد الألوان الأخيرة المحفوظة: %1$d.</item>
+        <item quantity="few">يُضاف كل لون جديد إلى جانب الألوان الأخرى، وعدد الألوان الأخيرة المحفوظة: %1$d.</item>
+        <item quantity="many">يُضاف كل لون جديد إلى جانب الألوان الأخرى، وعدد الألوان الأخيرة المحفوظة: %1$d.</item>
+        <item quantity="other">يُضاف كل لون جديد إلى جانب الألوان الأخرى، وعدد الألوان الأخيرة المحفوظة: %1$d.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">لغة التطبيق</string>
+    <string name="language_phone">مثل لغة الهاتف</string>
+    <string name="language_site">العناوين والفئات من الموقع</string>
+    <string name="language_same">مثل لغة التطبيق</string>
+    <string name="language_site_other">لا يتوفّر الموقع بهذه اللغة. ستظهر باللغة: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">حتى 5 أزرار، بهذا الترتيب. يبقى زر «أنت» دائمًا (فيه حسابك والإعدادات).</string>
+    <string name="settings_bar_chosen">على الشريط</string>
+    <string name="settings_bar_add">إضافة</string>
+    <string name="settings_bar_move_left">نقل %1$s إلى اليسار</string>
+    <string name="settings_bar_move_right">نقل %1$s إلى اليمين</string>
+    <string name="settings_bar_remove">إزالة %1$s</string>
+    <string name="settings_bar_full">الشريط ممتلئ. أزِل زرًّا لإضافة آخر.</string>
+    <string name="settings_bar_reset">إعادة الضبط إلى: الرئيسية، Shorts، استكشاف، أنت</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">عبر Wi-Fi</string>
+    <string name="settings_quality_mobile">عبر بيانات الجوّال</string>
+    <string name="settings_quality_highest">الأعلى</string>
+    <string name="settings_quality_site">الإعداد التلقائي للموقع</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">التشغيل في الخلفية</string>
+    <string name="settings_background_about">يستمر التشغيل عند إطفاء الشاشة أو عندما يكون التطبيق في الخلفية (مع إشعار للتحكّم).</string>
+    <string name="settings_pip">نافذة ضمن النافذة عند المغادرة</string>
+    <string name="settings_pip_about">عند مغادرة التطبيق، يتقلّص الفيديو قيد التشغيل إلى نافذة عائمة.</string>
+    <string name="settings_autoplay">تشغيل الفيديو التالي تلقائيًا</string>
+    <string name="settings_autoplay_about">عند انتهاء فيديو، يُشغَّل أول فيديو ذي صلة.</string>
+    <string name="settings_mute">كتم صوت الفيديوهات تلقائيًا</string>
+    <string name="settings_mute_about">يبدأ كل فيديو مكتوم الصوت؛ انقر على مكبّر الصوت في المشغّل لإلغاء الكتم.</string>
+    <string name="settings_resume">المتابعة من حيث توقّفت</string>
+    <string name="settings_speed">تذكّر سرعة التشغيل</string>
+    <string name="settings_speed_about">استخدام آخر سرعة اخترتها لكل الفيديوهات.</string>
+    <string name="settings_rotate">ملء الشاشة عند التدوير</string>
+    <string name="settings_rotate_about">عند تدوير الهاتف أفقيًا، تُفتح الفيديوهات الأفقية بملء الشاشة.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">رفع شريط التقدّم فوق منطقة الإيماءات</string>
+    <string name="settings_raise_seek_about">لمقاطع Shorts والفيديوهات بملء الشاشة: يرفع شريط التقدّم من المنطقة التي يلتقط فيها الهاتف إيماءات «الشاشة الرئيسية» و«الرجوع»، إذا لم يستجب للنقر هناك.</string>
+    <string name="settings_double_tap">النقر مرتين للتقديم والترجيع</string>
+    <string name="settings_seconds">%1$d ث</string>
+    <string name="settings_swipe_brightness">التمرير لضبط السطوع</string>
+    <string name="settings_swipe_brightness_about">بملء الشاشة: مرّر عموديًا على الثلث الأيسر من الشاشة.</string>
+    <string name="settings_swipe_volume">التمرير لضبط مستوى الصوت</string>
+    <string name="settings_swipe_volume_about">بملء الشاشة: مرّر عموديًا على الثلث الأيمن من الشاشة.</string>
+    <string name="settings_hold_speed">الضغط مطوّلاً للتسريع</string>
+    <string name="settings_hold_speed_about">اضغط مطوّلاً على المشغّل لتسريع التشغيل حتى ترفع إصبعك.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">حركة المقدّمة</string>
+    <string name="settings_intro_about">تشغيل حركة الافتتاح عند بدء التطبيق. انقر عليها لتخطّيها.</string>
+    <string name="settings_seek_thumbnails">صور مصغّرة على شريط التقدّم</string>
+    <string name="settings_seek_thumbnails_about">عرض معاينة للموضع أثناء سحب شريط التقدّم.</string>
+    <string name="settings_hide_comments">إخفاء التعليقات</string>
+    <string name="settings_hide_related">إخفاء الفيديوهات ذات الصلة</string>
+    <string name="settings_marks">علامات بجانب الناشرين</string>
+    <string name="settings_marks_about">شارة للهواة الموثَّقين، وتلفزيون للقنوات ونجوم البورن.</string>
+    <string name="settings_homemade">الفيديوهات المنزلية</string>
+    <string name="settings_homemade_about">ما يعرضه الفلتر «منزلي» والبحث عن الفيديوهات المنزلية.</string>
+    <string name="homemade_no_professionals">بدون قنوات أو نجوم بورن</string>
+    <string name="homemade_verified_only">الهواة الموثَّقون فقط</string>
+    <string name="homemade_as_listed">كل ما يعرضه الموقع</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">الضغط مطوّلاً للمعاينة</string>
+    <string name="settings_previews_scroll">التشغيل التلقائي عند التمرير</string>
+    <string name="settings_previews_off">متوقّف</string>
+    <string name="settings_previews_wifi">المعاينات عبر Wi-Fi فقط</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">تُقرأ الصفحات ولا تُعرض، لذا لا تُحمَّل إعلانات الموقع أبدًا. وتُحذف أماكن الإعلانات وPremium والروابط الخارجية (الكاميرات والشركاء). صفحة تسجيل الدخول، وهي المكان الوحيد الذي يظهر فيه الموقع الحقيقي، تستخدم قوائم الفلاتر التلقائية من uBlock Origin.</string>
+    <string name="settings_ads_updating">جارٍ تحديث قوائم الفلاتر…</string>
+    <string name="settings_ads_missing">لم يتم تنزيل قوائم الفلاتر بعد</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="zero">لا قواعد، تاريخ التحديث: %2$s</item>
+        <item quantity="one">قاعدة واحدة، تاريخ التحديث: %2$s</item>
+        <item quantity="two">قاعدتان، تاريخ التحديث: %2$s</item>
+        <item quantity="few">%1$s قواعد، تاريخ التحديث: %2$s</item>
+        <item quantity="many">%1$s قاعدة، تاريخ التحديث: %2$s</item>
+        <item quantity="other">%1$s قاعدة، تاريخ التحديث: %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="zero">القوائم التي تعذّر تنزيلها: %1$d من %2$d</item>
+        <item quantity="one">القوائم التي تعذّر تنزيلها: %1$d من %2$d</item>
+        <item quantity="two">القوائم التي تعذّر تنزيلها: %1$d من %2$d</item>
+        <item quantity="few">القوائم التي تعذّر تنزيلها: %1$d من %2$d</item>
+        <item quantity="many">القوائم التي تعذّر تنزيلها: %1$d من %2$d</item>
+        <item quantity="other">القوائم التي تعذّر تنزيلها: %1$d من %2$d</item>
+    </plurals>
+    <string name="settings_ads_update">تحديث قوائم الفلاتر</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">مجلد التنزيل</string>
+    <string name="settings_folder_about">اختر أي مجلد (مثل Download/Pornhub) لتتمكّن التطبيقات الأخرى ومدير الملفات من رؤية الفيديوهات. لا يحصل التطبيق إلا على إذن الوصول إلى هذا المجلد.</string>
+    <string name="settings_folder_choose">اختيار مجلد…</string>
+    <string name="settings_folder_app">استخدام مساحة تخزين التطبيق</string>
+    <string name="settings_folder_find">البحث عن الفيديوهات الموجودة في المجلد</string>
+    <string name="settings_folder_finding">جارٍ البحث…</string>
+    <string name="settings_folder_find_about">تُضاف الفيديوهات التي نُزّلت هناك سابقًا (حتى من تثبيت سابق للتطبيق) إلى التنزيلات من جديد.</string>
+    <string name="settings_folder_none_found">لم يتم العثور على فيديوهات جديدة في المجلد</string>
+    <plurals name="settings_folder_found">
+        <item quantity="zero">لم تتم إضافة أي فيديو من المجلد إلى التنزيلات</item>
+        <item quantity="one">تمت إضافة فيديو واحد من المجلد إلى التنزيلات</item>
+        <item quantity="two">تمت إضافة فيديوهين من المجلد إلى التنزيلات</item>
+        <item quantity="few">تمت إضافة %1$d فيديوهات من المجلد إلى التنزيلات</item>
+        <item quantity="many">تمت إضافة %1$d فيديو من المجلد إلى التنزيلات</item>
+        <item quantity="other">تمت إضافة %1$d فيديو من المجلد إلى التنزيلات</item>
+    </plurals>
+    <string name="settings_folder_app_about">تُمحى مساحة تخزين التطبيق عند إلغاء تثبيته. للاحتفاظ بالتنزيلات بعد إعادة التثبيت، اختر مجلدًا.</string>
+    <string name="settings_notifications">الإشعارات</string>
+    <string name="settings_notifications_on">يظهر تقدّم التنزيل في إشعار يتضمّن «إيقاف مؤقت» و«إلغاء».</string>
+    <string name="settings_notifications_off">الإشعارات متوقّفة، لذا يظهر تقدّم التنزيل في صفحة «التنزيلات» فقط.</string>
+    <string name="settings_notifications_open">إعدادات الإشعارات…</string>
+    <string name="settings_names">أسماء الملفات</string>
+    <string name="settings_names_keep">الاحتفاظ بالمسافات</string>
+    <string name="settings_names_underscores">المسافات ← _</string>
+    <string name="settings_names_dashes">المسافات ← -</string>
+    <string name="settings_metadata">كتابة البيانات الوصفية</string>
+    <string name="settings_metadata_about">العنوان والقناة والوسوم ونجوم البورن وتاريخ الرفع وعنوان URL ومعرّف الفيديو داخل ملف MP4 (بدون إعادة ترميز).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">الاحتفاظ بسجلّ المشاهدة</string>
+    <string name="settings_history_clear">محو سجلّ المشاهدة</string>
+    <string name="settings_searches_clear">محو سجلّ البحث</string>
+    <string name="settings_reset">إعادة ضبط التطبيق</string>
+    <string name="settings_reset_about">تزيل إعادة الضبط كل الحسابات والسجلّ والإعدادات، بما في ذلك تأكيد بلوغ 18 عامًا.</string>
+    <string name="settings_reset_title">هل تريد إعادة ضبط التطبيق؟</string>
+    <string name="settings_reset_text">سيتم حذف كل الحسابات وكلمات المرور المحفوظة والسجلّ والإعدادات.</string>
+    <string name="settings_reset_confirm">إعادة الضبط</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">تصدير</string>
+    <string name="backup_export_about">يحفظ في ملف تختاره: الإعدادات، وسجلّ المشاهدة والبحث، والقوائم على الهاتف (المفضّلة و«المشاهدة لاحقًا» والإعجابات)، والتغييرات التي تنتظر المزامنة، وصور الملفات الشخصية المحفوظة.</string>
+    <string name="backup_accounts">تضمين الحسابات</string>
+    <string name="backup_accounts_about">جلسات تسجيل الدخول (وكلمات المرور المحفوظة)، مشفّرة بكلمة المرور أدناه. يمكن لأي شخص لديه الملف وكلمة المرور استخدام الحسابات.</string>
+    <string name="backup_password_new">كلمة مرور النسخة الاحتياطية (8 أحرف على الأقل)</string>
+    <string name="backup_export_button">تصدير…</string>
+    <string name="backup_saved">تم حفظ النسخة الاحتياطية</string>
+    <string name="backup_failed">تعذّر النسخ الاحتياطي: %1$s</string>
+    <string name="backup_import">استيراد</string>
+    <string name="backup_import_about">يدمج نسخة احتياطية في هذا التطبيق: تُستبدل الإعدادات، ويُدمج السجلّ والحسابات.</string>
+    <string name="backup_import_button">استيراد…</string>
+    <string name="backup_unreadable">تتعذّر قراءة هذا الملف: %1$s</string>
+    <string name="backup_restore_title">هل تريد استعادة الحسابات؟</string>
+    <string name="backup_restore_text">تحتوي هذه النسخة الاحتياطية على حسابات. أدخل كلمة مرورها لاستعادتها أيضًا، أو تخطَّها.</string>
+    <string name="backup_password">كلمة مرور النسخة الاحتياطية</string>
+    <string name="backup_restore_all">استعادة الكل</string>
+    <string name="backup_restore_skip">تخطّي الحسابات</string>
+    <string name="backup_restored">تمت استعادة النسخة الاحتياطية</string>
+    <string name="backup_restore_failed">تعذّرت الاستعادة: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">تطبيق غير رسمي للاستخدام الشخصي. لا يرتبط بالموقع ولا يحظى بموافقته.</string>
+    <string name="about_filters">قوائم فلاتر حظر الإعلانات (تُنزَّل أثناء الاستخدام، وليست مضمَّنة في التطبيق)</string>
+    <string name="about_filters_easylist">EasyList وEasyPrivacy – GPL-3.0 أو CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">قائمة خوادم الإعلانات من Peter Lowe – الشروط على pgl.yoyo.org</string>
+    <string name="about_diagnostics">التشخيص</string>
+    <string name="about_log_about">يحتفظ التطبيق بسجلّ صغير (بدون رموز مميّزة أو ملفات تعريف ارتباط أو كلمات مرور أو عناوين بريد إلكتروني) للعثور على حالات التجمّد والأخطاء.</string>
+    <string name="about_log_view">عرض السجلّ</string>
+    <string name="about_log_share">مشاركة السجلّ</string>
+    <string name="about_log_title">سجلّ التطبيق</string>
+    <string name="about_log_empty">فارغ.</string>
+    <string name="about_libraries">المكتبات</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">وضع الخصوصية</string>
+    <string name="private_on">وضع الخصوصية مفعّل</string>
+    <string name="private_about">تُرسَل الطلبات إلى الموقع بدون حسابك، فلا يمكنه تسجيل ما تشاهده أو تبحث عنه. ولا يحتفظ التطبيق أيضًا بالسجلّ أو مواضع التشغيل أو عمليات البحث. تبقى الإعجابات والمفضّلة وقوائم التشغيل والاشتراكات والتعليقات والرسائل كما هي إلى أن توقف هذا الوضع. يبقى حسابك مسجّل الدخول ويمكنك فتح قوائمك.</string>
+    <string name="private_short_on">لا يُسجَّل شيء، ولا يتغيّر شيء في حسابك</string>
+    <string name="private_short_off">شاهِد بدون ترك أي أثر</string>
+    <string name="private_stay">إبقاؤه مفعّلاً</string>
+    <string name="private_turn_off">إيقاف</string>
+    <string name="privacy_lock">قفل التطبيق</string>
+    <string name="privacy_lock_off">متوقّف. اقفل التطبيق برقم تعريف شخصي أو كلمة مرور، ويمكن إضافة الفتح ببصمة الإصبع أو الوجه.</string>
+    <string name="privacy_lock_on_pin">مفعّل (رقم تعريف شخصي).</string>
+    <string name="privacy_lock_on_password">مفعّل (كلمة مرور).</string>
+    <string name="privacy_set_pin">ضبط رقم تعريف شخصي</string>
+    <string name="privacy_set_password">ضبط كلمة مرور</string>
+    <string name="privacy_change">تغيير</string>
+    <string name="privacy_turn_off">إيقاف</string>
+    <string name="privacy_biometrics">الفتح ببصمة الإصبع أو الوجه</string>
+    <string name="privacy_biometrics_pin">يُطلب أولاً؛ ويعيدك «استخدام رقم التعريف الشخصي» إلى إدخال الرقم.</string>
+    <string name="privacy_biometrics_password">يُطلب أولاً؛ ويعيدك «استخدام كلمة المرور» إلى إدخال كلمة المرور.</string>
+    <string name="privacy_biometrics_missing">لم يتم إعداده على هذا الهاتف (أضِف بصمة إصبع أو وجهًا في إعدادات الهاتف).</string>
+    <string name="privacy_lock_again">القفل مجددًا</string>
+    <string name="privacy_lock_leaving">عند مغادرة التطبيق</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="zero">بعد %1$d دقيقة</item>
+        <item quantity="one">بعد دقيقة واحدة</item>
+        <item quantity="two">بعد دقيقتين</item>
+        <item quantity="few">بعد %1$d دقائق</item>
+        <item quantity="many">بعد %1$d دقيقة</item>
+        <item quantity="other">بعد %1$d دقيقة</item>
+    </plurals>
+    <string name="privacy_lock_start">عند بدء التطبيق فقط</string>
+    <string name="privacy_lock_about">أثناء القفل، يتوقّف الفيديو مؤقتًا وتكون بطاقة التطبيق في التطبيقات المستخدَمة مؤخرًا فارغة. ولا تعرض إشعارات التنزيل العناوين أو الصور المصغّرة ما دام القفل مضبوطًا.</string>
+    <string name="privacy_screenshots">حظر لقطات الشاشة</string>
+    <string name="privacy_screenshots_about">لا لقطات شاشة ولا تسجيل لشاشة التطبيق، وبطاقة فارغة في التطبيقات المستخدَمة مؤخرًا.</string>
+    <string name="privacy_links">روابط الموقع</string>
+    <string name="privacy_links_about">يمكن فتح روابط الموقع من التطبيقات الأخرى هنا. يسألك Android عن التطبيق الذي تريد استخدامه، أو يمكنك تفعيل ذلك بشكل دائم: الفتح تلقائيًا ← إضافة رابط ← اختر عناوين الموقع.</string>
+    <string name="privacy_links_open">الفتح تلقائيًا…</string>
+    <string name="privacy_set_pin_title">ضبط رقم تعريف شخصي</string>
+    <string name="privacy_set_password_title">ضبط كلمة مرور</string>
+    <string name="privacy_pin_label">رقم التعريف الشخصي (من 4 إلى 12 رقمًا)</string>
+    <string name="privacy_password_label">كلمة المرور (6 أحرف على الأقل)</string>
+    <string name="privacy_type_again">أعد الإدخال</string>
+    <string name="privacy_forget_warning">إذا نسيته، فالطريقة الوحيدة للعودة هي محو بيانات التطبيق (إعدادات الهاتف ← التطبيقات ← هذا التطبيق ← مساحة التخزين). ويزيل ذلك الحسابات والسجلّ والإعدادات وقائمة التنزيلات. إذا أردت الاحتفاظ بها، فصدِّر نسخة احتياطية أولاً.</string>
+    <string name="privacy_lock_on">تم تفعيل قفل التطبيق</string>
+    <string name="privacy_current_pin">رقم التعريف الشخصي الحالي</string>
+    <string name="privacy_current_password">كلمة المرور الحالية</string>
+    <string name="privacy_wait">محاولات خاطئة كثيرة. انتظر قليلاً.</string>
+    <string name="privacy_continue">متابعة</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">فتح قفل %1$s</string>
+    <string name="lock_use_pin">استخدام رقم التعريف الشخصي</string>
+    <string name="lock_use_password">استخدام كلمة المرور</string>
+    <string name="lock_enter_pin">أدخل رقم التعريف الشخصي</string>
+    <string name="lock_enter_password">أدخل كلمة المرور</string>
+    <string name="lock_wrong_pin">رقم تعريف شخصي خاطئ</string>
+    <string name="lock_wrong_password">كلمة مرور خاطئة</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="zero">رقم تعريف شخصي خاطئ · لا محاولات متبقّية قبل الانتظار</item>
+        <item quantity="one">رقم تعريف شخصي خاطئ · محاولة واحدة متبقّية قبل الانتظار</item>
+        <item quantity="two">رقم تعريف شخصي خاطئ · محاولتان متبقّيتان قبل الانتظار</item>
+        <item quantity="few">رقم تعريف شخصي خاطئ · %1$d محاولات متبقّية قبل الانتظار</item>
+        <item quantity="many">رقم تعريف شخصي خاطئ · %1$d محاولة متبقّية قبل الانتظار</item>
+        <item quantity="other">رقم تعريف شخصي خاطئ · %1$d محاولة متبقّية قبل الانتظار</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="zero">كلمة مرور خاطئة · لا محاولات متبقّية قبل الانتظار</item>
+        <item quantity="one">كلمة مرور خاطئة · محاولة واحدة متبقّية قبل الانتظار</item>
+        <item quantity="two">كلمة مرور خاطئة · محاولتان متبقّيتان قبل الانتظار</item>
+        <item quantity="few">كلمة مرور خاطئة · %1$d محاولات متبقّية قبل الانتظار</item>
+        <item quantity="many">كلمة مرور خاطئة · %1$d محاولة متبقّية قبل الانتظار</item>
+        <item quantity="other">كلمة مرور خاطئة · %1$d محاولة متبقّية قبل الانتظار</item>
+    </plurals>
+    <string name="lock_blocked">محاولات خاطئة كثيرة</string>
+    <string name="lock_wait_seconds">أعد المحاولة بعد %1$d ث</string>
+    <string name="lock_wait_minutes">أعد المحاولة بعد %1$d د و%2$d ث</string>
+    <string name="lock_checking">جارٍ التحقّق…</string>
+    <string name="lock_unlock">فتح القفل</string>
+    <string name="lock_use_biometrics">استخدام بصمة الإصبع أو الوجه</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">اسم التطبيق ورمزه</string>
+    <string name="disguise_about">اعرض التطبيق باسم ورمز آخرين. انقر على رمز مضمَّن، أو استخدم رمزًا من حزمة رموز أو صورة من عندك، ثم اكتب أي اسم.</string>
+    <string name="disguise_name">اسم التطبيق</string>
+    <string name="disguise_icon">الرمز</string>
+    <string name="disguise_icon_pack">حزمة رموز</string>
+    <string name="disguise_icon_packs">حزم الرموز</string>
+    <string name="disguise_icon_packs_none">لا توجد حزم رموز مثبَّتة.</string>
+    <string name="disguise_icon_pack_empty">لا تعرض هذه الحزمة قائمة رموزها.</string>
+    <string name="disguise_icon_search">البحث عن رموز</string>
+    <string name="disguise_image">صورة</string>
+    <string name="disguise_image_unreadable">تعذّر فتح هذه الصورة.</string>
+    <string name="disguise_helper_about">لا يمكن لنظام Android إعادة تسمية تطبيق مثبَّت. لذا يوضع اسمك ورمزك على تطبيق مساعد صغير يفتح هذا التطبيق، ويختفي إدخال هذا التطبيق نفسه من قائمة التطبيقات. وسيطلب منك Android السماح بالتثبيت.</string>
+    <string name="disguise_name_missing">اكتب اسمًا أولاً.</string>
+    <string name="disguise_apply">تطبيق</string>
+    <string name="disguise_done">تم. تستغرق بعض الشاشات الرئيسية لحظات حتى تتحدّث. قد يختفي رمز التطبيق من الشاشة الرئيسية؛ أضِفه مجددًا من قائمة التطبيقات.</string>
+    <string name="disguise_done_confirm">تم. أكّد إزالة الإدخال القديم.</string>
+    <string name="disguise_done_helper">تم. يظهر «%1$s» في قائمة التطبيقات ويفتح هذا التطبيق، واختفى إدخال هذا التطبيق نفسه. للتراجع، اختر رمزًا مضمَّنًا باسمه الأصلي أو ألغِ تثبيت «%1$s».</string>
+    <string name="disguise_done_removed">تم. أُزيل الإدخال القديم.</string>
+    <string name="disguise_working">جارٍ إنشاء إدخال التطبيق…</string>
+    <string name="disguise_confirm">أكّد ذلك في نافذة Android. إذا سألك Android، فاسمح لهذا التطبيق بتثبيت التطبيقات ثم ارجع.</string>
+    <string name="disguise_failed">تعذّر إنشاء إدخال التطبيق (%1$s).</string>
+    <string name="disguise_not_installed">لم يتم التثبيت، لذا لم يتغيّر شيء.</string>
+    <string name="disguise_kept">بقي الإدخال القديم.</string>
+    <string name="disguise_refused">رفض Android ذلك.</string>
+    <string name="disguise_refused_reason">رفض Android ذلك: %1$s</string>
+    <string name="disguise_refused_question">رفض Android ذلك: تعذّر عرض سؤاله</string>
+    <string name="disguise_shortcut_removed">تمت الإزالة. أزِل هذا الاختصار من الشاشة الرئيسية.</string>
+    <string name="disguise_calculator">الآلة الحاسبة</string>
+    <string name="disguise_camera">الكاميرا</string>
+    <string name="disguise_gallery">المعرض</string>
+    <string name="disguise_notes">الملاحظات</string>
+</resources>

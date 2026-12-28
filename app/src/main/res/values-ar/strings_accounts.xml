@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">صورة %1$s</string>
+    <string name="account_picture_hint">تساعدك على التمييز بين حساباتك. تبقى على هذا الهاتف، ولا يراها الموقع ولا الآخرون أبدًا.</string>
+    <string name="account_picture_choose">اختيار صورة</string>
+    <string name="account_picture_replace">اختيار صورة أخرى</string>
+    <string name="account_picture_remove">إزالة الصورة</string>
+    <string name="account_picture_color">أو لون مع الأحرف الأولى</string>
+    <string name="account_picture_color_n">اللون %1$d</string>
+    <string name="account_picture_color_own">لون من اختيارك</string>
+    <string name="account_picture_color_reset">الرجوع إلى اللون الأول</string>
+    <string name="account_picture_done">تم</string>
+    <string name="account_picture_crop">التحريك والتكبير</string>
+    <string name="account_picture_crop_hint">اسحب الصورة، وقرّب بإصبعين للتكبير. يُحتفظ بالجزء الموجود داخل الدائرة.</string>
+    <string name="account_picture_zoom">التكبير</string>
+    <string name="account_picture_use">استخدام الصورة</string>
+    <string name="account_picture_cancel">إلغاء</string>
+    <string name="account_picture_error">تعذّر فتح هذه الصورة.</string>
+    <string name="account_picture_change">تغيير الصورة</string>
+    <string name="account_profile">ملفك الشخصي</string>
+    <string name="account_comments">تعليقاتك</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">تخصّ هذه الإعدادات حسابك على الموقع، وتسري في كل مكان سجّلت الدخول فيه.</string>
+    <string name="site_account_private">وضع الخصوصية مفعّل: يمكنك الاطّلاع على إعدادات حسابك، لكن لا يمكنك تغييرها.</string>
+    <string name="site_account_group_account">الحساب</string>
+    <string name="site_account_username">اسم المستخدم</string>
+    <string name="site_account_email">عنوان البريد الإلكتروني</string>
+    <string name="site_account_password">كلمة المرور</string>
+    <string name="site_account_preference">المحتوى المفضّل</string>
+    <string name="site_account_change">تغيير على الموقع</string>
+    <string name="site_account_group_emails">الرسائل الإلكترونية من الموقع</string>
+    <string name="site_account_group_profile">ما يراه الآخرون على ملفك الشخصي</string>
+    <string name="site_account_group_stream">المنشورات على ملفك الشخصي</string>
+    <string name="site_account_group_other">المزيد</string>
+    <string name="site_account_not_changed">لم يتغيّر «%1$s». %2$s</string>
+    <string name="site_account_renamed">أصبح اسم هذا الحساب في التطبيق أيضًا %1$s.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">الأجهزة المسجّلة الدخول</string>
+    <string name="site_account_session_here">هذا الجهاز</string>
+    <string name="site_account_session_since">منذ %1$s</string>
+    <string name="site_account_session_unknown">بلد غير معروف</string>
+    <string name="site_account_session_end">تسجيل الخروج</string>
+    <string name="site_account_sessions_end_all">تسجيل خروج كل الأجهزة الأخرى</string>
+    <string name="site_account_session_question">هل تريد تسجيل خروج هذا الجهاز؟</string>
+    <string name="site_account_sessions_question">هل تريد تسجيل خروج كل الأجهزة الأخرى؟</string>
+    <string name="site_account_session_next">لاستخدام حسابك هناك، يجب تسجيل الدخول من جديد.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="zero">لم يتم تسجيل خروج أي جهاز.</item>
+        <item quantity="one">تم تسجيل خروج جهاز واحد.</item>
+        <item quantity="two">تم تسجيل خروج جهازين.</item>
+        <item quantity="few">تم تسجيل خروج %1$d أجهزة.</item>
+        <item quantity="many">تم تسجيل خروج %1$d جهازًا.</item>
+        <item quantity="other">تم تسجيل خروج %1$d جهاز.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">الأعضاء المحظورون</string>
+    <string name="site_account_blocked_none">لم تحظر أحدًا.</string>
+    <string name="site_account_unblock">إلغاء الحظر</string>
+    <string name="site_account_unblocked">لم يعد %1$s محظورًا.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="zero">عرض %1$d آخرين</item>
+        <item quantity="one">عرض واحد آخر</item>
+        <item quantity="two">عرض اثنين آخرين</item>
+        <item quantity="few">عرض %1$d آخرين</item>
+        <item quantity="many">عرض %1$d آخرين</item>
+        <item quantity="other">عرض %1$d آخرين</item>
+    </plurals>
+    <string name="site_account_deactivate">إيقاف الحساب</string>
+    <string name="site_account_deactivate_about">فقط إذا أردت مغادرة الموقع. لا يؤثّر تسجيل الخروج أو إزالة الحساب من التطبيق في الحساب نفسه.</string>
+    <string name="site_account_deactivate_button">إيقاف الحساب…</string>
+    <string name="site_account_deactivate_question">هل تريد إيقاف حسابك؟</string>
+    <string name="site_account_deactivate_next">الصفحة التالية تابعة للموقع نفسه. توضّح ما سيحدث لملفك الشخصي، ولن يتغيّر شيء حتى تؤكّد ذلك هناك.</string>
+    <string name="site_account_continue">متابعة</string>
+</resources>
