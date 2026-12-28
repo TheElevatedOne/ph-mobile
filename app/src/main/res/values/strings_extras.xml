@@ -18,8 +18,6 @@
     <string name="sleep_stopped">The sleep timer paused the video.</string>
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
-    <string name="hide_title">Hidden videos</string>
-    <string name="hide_subtitle">By word, tag or uploader</string>
     <string name="hide_intro">Videos that match are left out of every list. This stays on your phone; the site is not told.</string>
     <string name="hide_switch">Hide matching videos</string>
     <string name="hide_kind_word">Word</string>
