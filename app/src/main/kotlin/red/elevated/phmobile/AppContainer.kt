@@ -4,6 +4,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import android.content.Context
 import android.webkit.CookieManager
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
@@ -222,6 +224,7 @@ class AppContainer(private val context: Context) {
     }
 
     private var previewCacheCreated = false
+    @OptIn(UnstableApi::class)
     val previewCache: SimpleCache by lazy {
         previewCacheCreated = true
         SimpleCache(File(context.cacheDir, "previews"), LeastRecentlyUsedCacheEvictor(256L * 1024 * 1024), StandaloneDatabaseProvider(context))
@@ -329,6 +332,7 @@ class AppContainer(private val context: Context) {
     }
 
     /** "Reset app": accounts, history, settings (incl. 18+ confirmation), caches. */
+    @OptIn(UnstableApi::class)
     suspend fun resetApp() {
         withContext(Dispatchers.Main) { playback.close() }
         accounts.wipe()

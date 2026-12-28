@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
@@ -93,9 +94,10 @@ private fun DownloadPill(label: String, choices: List<Pair<String, () -> Unit>>)
 @Composable
 private fun rememberPictureDownload(): (title: String, enqueue: DownloadRepository.(Settings) -> Boolean) -> Unit {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     var started by rememberSaveable { mutableStateOf("") }
-    fun tell(title: String) = c.playback.message(context.getString(if (DownloadNotifications.allowed(context)) R.string.download_started else R.string.download_started_quiet, title))
+    fun tell(title: String) = c.playback.message(resources.getString(if (DownloadNotifications.allowed(context)) R.string.download_started else R.string.download_started_quiet, title))
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tell(started) }
     return { title, enqueue ->
         c.userAction {
@@ -103,7 +105,7 @@ private fun rememberPictureDownload(): (title: String, enqueue: DownloadReposito
             val new = withContext(Dispatchers.IO) { c.downloads.enqueue(settings) }
             withContext(Dispatchers.Main) {
                 when {
-                    !new -> c.playback.message(context.getString(R.string.media_download_there))
+                    !new -> c.playback.message(resources.getString(R.string.media_download_there))
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED -> {
                         started = title

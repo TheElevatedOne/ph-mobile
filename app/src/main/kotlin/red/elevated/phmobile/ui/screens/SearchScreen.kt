@@ -49,6 +49,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -78,6 +79,7 @@ fun SearchScreen(
     val suggestions by vm.suggestions.collectAsState()
     val history by vm.history.collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val filters by vm.filters.collectAsState()
     var showFilters by remember { mutableStateOf(false) }
@@ -189,7 +191,7 @@ fun SearchScreen(
                             IconButton(onClick = {
                                 vm.removeHistory(q)
                                 // Undo puts the query back (at the top of the list).
-                                c.playback.undoable(context.getString(R.string.search_removed, q)) { c.settings.addSearch(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value), q) }
+                                c.playback.undoable(resources.getString(R.string.search_removed, q)) { c.settings.addSearch(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value), q) }
                             }) { Icon(Icons.Default.Close, stringResource(R.string.common_remove)) }
                             IconButton(onClick = { vm.query.value = "$q " }) { Icon(Icons.Default.NorthWest, stringResource(R.string.search_use), Modifier.mirroredInRtl()) }
                         }

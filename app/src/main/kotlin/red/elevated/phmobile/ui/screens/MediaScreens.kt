@@ -72,6 +72,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -217,6 +218,7 @@ private fun SearchAndSort(
  * Waits a moment for the page's surface. A decoder that starts without one has to be moved over to it afterwards, which
  * takes longer and stays black on some devices.
  */
+@OptIn(UnstableApi::class)
 private suspend fun Player.awaitSurface() {
     kotlinx.coroutines.withTimeoutOrNull(400) { while (surfaceSize.width <= 0) kotlinx.coroutines.delay(16) }
 }
@@ -290,7 +292,7 @@ private val GIF_SORTS = listOf(GifSort.NEWEST to R.string.sort_newest, GifSort.M
 fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "gifs:${initialQuery.orEmpty()}")
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var sort by rememberSaveable { mutableStateOf(0) }
+    var sort by rememberSaveable { mutableIntStateOf(0) }
     val items = vm.gifs(GIF_SORTS[sort].first, query.ifBlank { null }).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -320,6 +322,7 @@ internal fun GifTile(g: GifSummary, onClick: () -> Unit) {
     }
 }
 
+@OptIn(UnstableApi::class)
 @Composable
 fun GifScreen(
     id: Long,
@@ -393,7 +396,7 @@ fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "albums:${initialQuery.orEmpty()}")
     val c = LocalContext.current.container
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
-    var sort by rememberSaveable { mutableStateOf(0) }
+    var sort by rememberSaveable { mutableIntStateOf(0) }
     // Empty until something is chosen here: until then a search looks through more kinds than the list shows.
     var chosen by rememberSaveable { mutableStateOf(emptySet<PhotoSegment>()) }
     val part = c.api.segment
@@ -662,7 +665,7 @@ fun ShortsScreen(
                 // otherwise loading more would replay the one being watched from the start.
                 var playingKey by remember { mutableStateOf<String?>(null) }
                 // When a Short loops it comes back after the site's branded intro, not into it.
-                var introMs by remember { mutableStateOf(0L) }
+                var introMs by remember { mutableLongStateOf(0L) }
                 DisposableEffect(player) {
                     val l = object : Player.Listener {
                         override fun onPositionDiscontinuity(old: Player.PositionInfo, new: Player.PositionInfo, reason: Int) {
@@ -778,8 +781,8 @@ fun ShortsScreen(
  */
 @Composable
 private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (String?) -> Unit) {
-    var pos by remember { mutableStateOf(0L) }
-    var dur by remember { mutableStateOf(0L) }
+    var pos by remember { mutableLongStateOf(0L) }
+    var dur by remember { mutableLongStateOf(0L) }
     var scrub by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(player) {
         while (true) {

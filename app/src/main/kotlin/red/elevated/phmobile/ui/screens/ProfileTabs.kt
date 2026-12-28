@@ -29,6 +29,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -78,7 +79,7 @@ private sealed interface Loaded<out T> { data object Loading : Loaded<Nothing>; 
 
 @Composable
 private fun <T> rememberLoad(vararg keys: Any?, load: suspend () -> T): Pair<Loaded<T>, () -> Unit> {
-    var attempt by rememberSaveable { mutableStateOf(0) }
+    var attempt by rememberSaveable { mutableIntStateOf(0) }
     val c = androidx.compose.ui.platform.LocalContext.current.container
     val state = produceState<Loaded<T>>(Loaded.Loading, *keys, attempt) {
         value = Loaded.Loading

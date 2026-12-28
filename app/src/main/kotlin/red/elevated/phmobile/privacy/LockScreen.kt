@@ -51,6 +51,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -105,6 +106,7 @@ fun showBiometricPrompt(activity: Activity, fallback: String, onSuccess: () -> U
 @Composable
 fun LockScreen() {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val activity = context as? Activity
     val lock = context.container.lock
     val config by lock.config.collectAsState()
@@ -137,9 +139,9 @@ fun LockScreen() {
             checking = false
             message = when (r) {
                 AppLock.Result.Ok -> null
-                is AppLock.Result.Wrong -> if (r.attemptsBeforeWait > 2) context.getString(if (isPin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
-                    else context.resources.getQuantityString(if (isPin) R.plurals.lock_wrong_pin_tries else R.plurals.lock_wrong_password_tries, r.attemptsBeforeWait, r.attemptsBeforeWait)
-                is AppLock.Result.Blocked -> { blockedUntil = r.untilMs; context.getString(R.string.lock_blocked) }
+                is AppLock.Result.Wrong -> if (r.attemptsBeforeWait > 2) resources.getString(if (isPin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
+                    else resources.getQuantityString(if (isPin) R.plurals.lock_wrong_pin_tries else R.plurals.lock_wrong_password_tries, r.attemptsBeforeWait, r.attemptsBeforeWait)
+                is AppLock.Result.Blocked -> { blockedUntil = r.untilMs; resources.getString(R.string.lock_blocked) }
             }
         }
     }

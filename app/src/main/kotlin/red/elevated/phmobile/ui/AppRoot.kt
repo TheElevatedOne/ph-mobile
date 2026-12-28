@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.rememberTooltipState
@@ -295,11 +296,12 @@ private fun MainNavContent(settings: Settings) {
     val title = entry?.arguments?.getString("title")?.ifBlank { null } ?: pageTitle(route, entry?.arguments)?.let { stringResource(it) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val resources = LocalResources.current
     LaunchedEffect(Unit) { pb.messages.collect { snackbar.showSnackbar(it) } }
     LaunchedEffect(Unit) { c.warmDirectory() }
     LaunchedEffect(Unit) {
         pb.undoables.collect { u ->
-            val r = snackbar.showSnackbar(u.text, actionLabel = context.getString(R.string.common_undo), duration = androidx.compose.material3.SnackbarDuration.Short)
+            val r = snackbar.showSnackbar(u.text, actionLabel = resources.getString(R.string.common_undo), duration = androidx.compose.material3.SnackbarDuration.Short)
             if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) {
                 runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { u.undo() } }
                     .onFailure { pb.message(context.errorText(it)) }
@@ -355,7 +357,7 @@ private fun MainNavContent(settings: Settings) {
                 PendingOpen.Subscriptions -> nav.navigate("subscriptions") { launchSingleTop = true }
                 is PendingOpen.Page -> nav.navigate(p.route)
                 is PendingOpen.Unsupported -> {
-                    val r = snackbar.showSnackbar(context.getString(R.string.main_link_unsupported), actionLabel = context.getString(R.string.main_link_browser), duration = androidx.compose.material3.SnackbarDuration.Long)
+                    val r = snackbar.showSnackbar(resources.getString(R.string.main_link_unsupported), actionLabel = resources.getString(R.string.main_link_browser), duration = androidx.compose.material3.SnackbarDuration.Long)
                     if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) Links.browser(context, p.url)
                 }
                 is PendingOpen.Link -> when (val l = p.link) {

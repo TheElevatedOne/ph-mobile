@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -288,10 +289,11 @@ private fun PlaylistCardGrid(
 @Composable
 fun PlaylistActions(playlistId: Long, title: String) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val marks by c.playlistMarks.marks.collectAsState()
     val m = marks[playlistId]
-    val onError: (Throwable) -> Unit = { c.playback.message(context.getString(R.string.playlist_sent_later, context.errorText(it))) }
+    val onError: (Throwable) -> Unit = { c.playback.message(resources.getString(R.string.playlist_sent_later, context.errorText(it))) }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
         OutlinedButton(onClick = { c.playlistMarks.vote(playlistId, true, onError) }) {
             Icon(if (m?.vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, stringResource(R.string.playlist_like), tint = if (m?.vote == 1) Accent else MaterialTheme.colorScheme.onSurface)
@@ -302,7 +304,7 @@ fun PlaylistActions(playlistId: Long, title: String) {
         OutlinedButton(onClick = {
             val fav = m?.favourite != true
             c.playlistMarks.setFavourite(m?.card ?: PlaylistCard(playlistId, title, null, null, null, null), playlistId, fav, onError)
-            c.playback.message(context.getString(if (fav) R.string.playlist_favorite_added else R.string.playlist_favorite_removed))
+            c.playback.message(resources.getString(if (fav) R.string.playlist_favorite_added else R.string.playlist_favorite_removed))
         }) {
             Icon(if (m?.favourite == true) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, null, tint = if (m?.favourite == true) Accent else MaterialTheme.colorScheme.onSurface)
             Text(stringResource(if (m?.favourite == true) R.string.playlist_favorited else R.string.playlist_favorite), Modifier.padding(start = 8.dp))

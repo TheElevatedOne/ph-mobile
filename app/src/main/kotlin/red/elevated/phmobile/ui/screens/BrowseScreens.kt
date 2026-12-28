@@ -42,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +57,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
@@ -138,7 +140,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
         // "Continue watching": partly watched videos from local history, only on the default tab.
         val history by c.library.history.collectAsState()
         // A video leaves the row 24 hours after it was last opened; it stays in the watch history.
-        var now by remember { mutableStateOf(System.currentTimeMillis()) }
+        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
         LaunchedEffect(Unit) {
             while (true) {
                 now = System.currentTimeMillis()
@@ -449,6 +451,7 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
     val compact = kind in setOf(ListKind.FAVORITES, ListKind.LIKED, ListKind.WATCH_LATER, ListKind.PLAYLIST)
     val items = flow.collectAsLazyPagingItems()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Local-first (SyncQueue): rows disappear at once, the change is queued for the site, Undo puts it back.
@@ -498,14 +501,14 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
         rowTrailing = { v ->
             when (kind) {
                 ListKind.WATCH_LATER -> RowMenu(v, stringResource(R.string.card_watch_later_remove)) {
-                    removeLocally(v, context.getString(R.string.card_watch_later_removed), { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
+                    removeLocally(v, resources.getString(R.string.card_watch_later_removed), { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
                 }
                 ListKind.FAVORITES -> RowMenu(v, stringResource(R.string.card_favorites_remove)) {
-                    removeLocally(v, context.getString(R.string.card_favorites_removed), { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
+                    removeLocally(v, resources.getString(R.string.card_favorites_removed), { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
                 }
                 // widgets-rating-like-fav.js: liking an already-liked video again is the site's "unlike".
                 ListKind.LIKED -> RowMenu(v, stringResource(R.string.card_liked_remove)) {
-                    removeLocally(v, context.getString(R.string.card_liked_removed), { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
+                    removeLocally(v, resources.getString(R.string.card_liked_removed), { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
                 }
                 else -> RowMenu(v, null, null)
             }

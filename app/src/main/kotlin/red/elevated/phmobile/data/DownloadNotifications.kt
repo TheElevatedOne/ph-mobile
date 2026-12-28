@@ -151,7 +151,11 @@ object DownloadNotifications {
     private fun post(context: Context, id: String, n: Notification) {
         ensureChannels(context)
         if (!allowed(context)) return
-        runCatching { NotificationManagerCompat.from(context).notify(statusId(id), n) }
+        try {
+            NotificationManagerCompat.from(context).notify(statusId(id), n)
+        } catch (e: SecurityException) {
+            AppLog.w("download", "no notification", e)
+        }
     }
 
     /** "3.4 MB" */
