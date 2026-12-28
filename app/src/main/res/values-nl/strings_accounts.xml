@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">Afbeelding voor %1$s</string>
+    <string name="account_picture_hint">Zo houd je je accounts uit elkaar. De afbeelding blijft op deze telefoon: de site en andere mensen zien hem nooit.</string>
+    <string name="account_picture_choose">Een afbeelding kiezen</string>
+    <string name="account_picture_replace">Een andere afbeelding kiezen</string>
+    <string name="account_picture_remove">De afbeelding verwijderen</string>
+    <string name="account_picture_color">Of een kleur met initialen</string>
+    <string name="account_picture_color_n">Kleur %1$d</string>
+    <string name="account_picture_color_own">Eigen kleur</string>
+    <string name="account_picture_color_reset">Terug naar de eerste kleur</string>
+    <string name="account_picture_done">Klaar</string>
+    <string name="account_picture_crop">Verplaatsen en zoomen</string>
+    <string name="account_picture_crop_hint">Sleep de afbeelding en zoom met twee vingers. Het deel in de cirkel blijft over.</string>
+    <string name="account_picture_zoom">Zoom</string>
+    <string name="account_picture_use">Afbeelding gebruiken</string>
+    <string name="account_picture_cancel">Annuleren</string>
+    <string name="account_picture_error">Deze afbeelding kon niet worden geopend.</string>
+    <string name="account_picture_change">De afbeelding wijzigen</string>
+    <string name="account_profile">Je profiel</string>
+    <string name="account_comments">Je reacties</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">Deze instellingen horen bij je account op de site en gelden overal waar je bent ingelogd.</string>
+    <string name="site_account_private">De privémodus staat aan: je kunt de instellingen van je account bekijken, maar niet wijzigen.</string>
+    <string name="site_account_group_account">Account</string>
+    <string name="site_account_username">Gebruikersnaam</string>
+    <string name="site_account_email">E-mailadres</string>
+    <string name="site_account_password">Wachtwoord</string>
+    <string name="site_account_preference">Voorkeur voor content</string>
+    <string name="site_account_change">Wijzigen op de site</string>
+    <string name="site_account_group_emails">E-mails van de site</string>
+    <string name="site_account_group_profile">Wat anderen op je profiel zien</string>
+    <string name="site_account_group_stream">Posts op je profiel</string>
+    <string name="site_account_group_other">Meer</string>
+    <string name="site_account_not_changed">“%1$s” is niet gewijzigd. %2$s</string>
+    <string name="site_account_renamed">De app noemt dit account nu ook %1$s.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">Ingelogd op</string>
+    <string name="site_account_session_here">Dit apparaat</string>
+    <string name="site_account_session_since">sinds %1$s</string>
+    <string name="site_account_session_unknown">Onbekend land</string>
+    <string name="site_account_session_end">Uitloggen</string>
+    <string name="site_account_sessions_end_all">Alle andere apparaten uitloggen</string>
+    <string name="site_account_session_question">Dit apparaat uitloggen?</string>
+    <string name="site_account_sessions_question">Alle andere apparaten uitloggen?</string>
+    <string name="site_account_session_next">Om je account daar te gebruiken, moet iemand opnieuw inloggen.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">%1$d apparaat is uitgelogd.</item>
+        <item quantity="other">%1$d apparaten zijn uitgelogd.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">Geblokkeerde leden</string>
+    <string name="site_account_blocked_none">Je hebt niemand geblokkeerd.</string>
+    <string name="site_account_unblock">Deblokkeren</string>
+    <string name="site_account_unblocked">%1$s is niet meer geblokkeerd.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Nog %1$d tonen</item>
+        <item quantity="other">Nog %1$d tonen</item>
+    </plurals>
+    <string name="site_account_deactivate">Het account deactiveren</string>
+    <string name="site_account_deactivate_about">Alleen als je de site wilt verlaten. Uitloggen of het account uit de app verwijderen verandert niets aan het account zelf.</string>
+    <string name="site_account_deactivate_button">Deactiveren…</string>
+    <string name="site_account_deactivate_question">Je account deactiveren?</string>
+    <string name="site_account_deactivate_next">De volgende pagina is van de site zelf. Daar staat wat er met je profiel gebeurt, en er verandert niets tot je het daar bevestigt.</string>
+    <string name="site_account_continue">Doorgaan</string>
+</resources>
