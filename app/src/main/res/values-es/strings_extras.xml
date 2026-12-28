@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sleep_title">Temporizador de apagado</string>
+    <string name="sleep_title">Apagado automático</string>
     <string name="sleep_off">Desactivado</string>
     <plurals name="sleep_minutes">
         <item quantity="one">%1$d minuto</item>
@@ -14,7 +14,7 @@
         <item quantity="many">Añadir %1$d minutos</item>
         <item quantity="other">Añadir %1$d minutos</item>
     </plurals>
-    <string name="sleep_stopped">El temporizador pausó el video.</string>
+    <string name="sleep_stopped">El apagado automático pausó el video.</string>
     <plurals name="library_pending_refused">
         <item quantity="one">El sitio rechazó %1$d cambio</item>
         <item quantity="many">El sitio rechazó %1$d de cambios</item>

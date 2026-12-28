@@ -38,7 +38,7 @@
     <string name="site_account_session_since">desde %1$s</string>
     <string name="site_account_session_unknown">País desconhecido</string>
     <string name="site_account_session_end">Encerrar sessão</string>
-    <string name="site_account_sessions_end_all">Encerrar a sessão em todos os outros dispositivos</string>
+    <string name="site_account_sessions_end_all">Encerrar todas as outras sessões</string>
     <string name="site_account_session_question">Encerrar a sessão nesse dispositivo?</string>
     <string name="site_account_sessions_question">Encerrar a sessão em todos os outros dispositivos?</string>
     <string name="site_account_session_next">Para usar a sua conta ali, alguém precisa entrar de novo.</string>
