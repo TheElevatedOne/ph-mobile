@@ -97,6 +97,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -257,14 +258,15 @@ internal fun <T : Any> LazyGridScope.pagingStates(items: LazyPagingItems<T>, @St
     }
 }
 
+/** [description]: what the icon says for screen readers, where the [label] is only a number. */
 @Composable
-internal fun ActionPill(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
+internal fun ActionPill(icon: ImageVector, label: String, active: Boolean = false, description: String? = null, onClick: () -> Unit) {
     Row(
-        Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+        Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).semantics { if (active) selected = true }
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(18.dp), tint = if (active) Accent else MaterialTheme.colorScheme.onSurface)
+        Icon(icon, description, Modifier.size(18.dp), tint = if (active) Accent else MaterialTheme.colorScheme.onSurface)
         Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 6.dp))
     }
 }
@@ -373,8 +375,8 @@ fun GifScreen(
                     if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
-                        ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
+                        ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1, stringResource(R.string.common_like)) { vm.rate(true) }
+                        ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0, stringResource(R.string.common_dislike)) { vm.rate(false) }
                         ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (g.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), g.isFavourite) { vm.toggleFavourite() }
                         MediaComments(CommentOn.GIF, g.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
                         GifDownload(g)
@@ -633,8 +635,8 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
-                    ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
+                    ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1, stringResource(R.string.common_like)) { vm.rate(true) }
+                    ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0, stringResource(R.string.common_dislike)) { vm.rate(false) }
                     ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (it.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), it.isFavourite) { vm.toggleFavourite() }
                     MediaComments(CommentOn.PHOTO, it.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
                     PhotoDownload(it)
@@ -929,7 +931,8 @@ private fun ShortOverlay(
 @Composable
 private fun ShortButton(icon: ImageVector, label: String, active: Boolean, description: String, onClick: () -> Unit) {
     val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(56.dp, 96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 2.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(56.dp, 96.dp).clip(RoundedCornerShape(12.dp)).semantics { if (active) selected = true }
+        .clickable(role = Role.Button, onClick = onClick).padding(vertical = 2.dp)) {
         Icon(icon, description.takeIf { it != label }, tint = if (active) Accent else Color.White, modifier = Modifier.size(30.dp))
         Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
