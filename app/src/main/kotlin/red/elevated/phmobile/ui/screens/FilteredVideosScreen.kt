@@ -66,7 +66,7 @@ class FilteredVideosViewModel(app: Application) : SiteViewModel(app) {
     private var initialised = false
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val videos: Flow<PagingData<VideoSummary>> = _filters.flatMapLatest { f -> sitePager(c::report) { c.api.browse(f, it) } }.cachedIn(viewModelScope)
+    val videos: Flow<PagingData<VideoSummary>> = _filters.flatMapLatest { f -> sitePager(c::report) { c.api.browse(f, it) } }.cachedIn(viewModelScope).withoutHidden()
 
     fun init(includeIds: List<Int>) {
         if (initialised) return

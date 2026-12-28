@@ -45,6 +45,7 @@ import red.elevated.phmobile.container
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -215,7 +216,7 @@ private fun SuggestionRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.search_filters_title), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         Text(stringResource(R.string.search_sort), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -250,5 +251,7 @@ private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
                     onClick = { onChange(f.copy(minDuration = min, maxDuration = max)) }, label = { Text(l) })
             }
         }
+        Text(stringResource(R.string.search_quality), style = MaterialTheme.typography.titleSmall)
+        FilterChip(selected = f.hd, onClick = { onChange(f.copy(hd = !f.hd)) }, label = { Text(stringResource(R.string.search_quality_hd)) })
     }
 }

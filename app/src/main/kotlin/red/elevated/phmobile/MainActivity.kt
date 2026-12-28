@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
         addOnPictureInPictureModeChangedListener(pipListener)
         val c = container
         if (intent?.getBooleanExtra("demo", false) == true) c.enableDemo()
-        if (savedInstanceState == null) handleIntent(intent)
+        if (savedInstanceState == null) { handleIntent(intent); red.elevated.phmobile.ui.web.WebCookies.cleanUp(applicationContext) }
         red.elevated.phmobile.privacy.Disguise.applyTaskDescription(this)
         val pb = c.playback
 
@@ -175,6 +175,7 @@ class MainActivity : ComponentActivity() {
             }
             red.elevated.phmobile.data.DownloadNotifications.ACTION_OPEN_DOWNLOADS ->
                 c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Downloads(intent.getStringExtra(red.elevated.phmobile.data.DownloadNotifications.EXTRA_PLAY))
+            red.elevated.phmobile.data.NewVideos.ACTION_OPEN -> c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Subscriptions
         }
     }
 

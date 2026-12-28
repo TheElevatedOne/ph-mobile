@@ -34,7 +34,15 @@ import red.elevated.phmobile.ui.components.VideoGrid
 
 class SubscriptionsViewModel(app: Application) : SiteViewModel(app) {
     /** New videos from subscriptions, kept on the device once loaded. */
-    val feed by lazy { savedVideos("subscriptions", perAccount = true) { c.api.subscriptionFeed(it) } }
+    val feed by lazy {
+        savedVideos("subscriptions", perAccount = true) { page ->
+            c.api.subscriptionFeed(page).also { list ->
+                val account = c.accounts.active.value
+                // These are seen now: no notification about them.
+                if (page == 1 && account != null) red.elevated.phmobile.data.NewVideos.markSeen(context, account, list.items)
+            }
+        }
+    }
 }
 
 /** "Bella-Rose" from `/model/bella-rose` until a real name is known. */

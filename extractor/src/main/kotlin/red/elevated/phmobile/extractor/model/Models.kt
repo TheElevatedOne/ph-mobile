@@ -338,6 +338,8 @@ data class SearchFilters(
     val minDuration: Int? = null,
     /** Minutes. */
     val maxDuration: Int? = null,
+    /** Only videos in HD. */
+    val hd: Boolean = false,
 )
 
 @Serializable

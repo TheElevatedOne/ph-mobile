@@ -9,6 +9,8 @@ import androidx.paging.cachedIn
 import androidx.paging.filter
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.errorText
+import red.elevated.phmobile.data.hideRules
+import red.elevated.phmobile.data.hiding
 import red.elevated.phmobile.data.sitePager
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
@@ -45,19 +47,26 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
     protected val c = app.container
     /** For messages, in the language the app has at that moment. */
     protected val context: Context get() = getApplication<Application>()
-    protected fun videos(fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> =
-        sitePager(c::report, fetch).cachedIn(viewModelScope).combine(c.notInterested) { data, hidden -> if (hidden.isEmpty()) data else data.filter { it.viewKey !in hidden } }
+    /** [own]: a list the user made (favourites, a playlist, …). It is shown whole; others leave out what the user hides. */
+    protected fun videos(own: Boolean = false, fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> {
+        val all = sitePager(c::report, fetch).cachedIn(viewModelScope)
+        return if (own) all else all.withoutHidden()
+    }
+
+    /** Without the videos the user hides by word, tag or uploader, and those just marked "Not interested". Behind `cachedIn`. */
+    protected fun Flow<PagingData<VideoSummary>>.withoutHidden() = hiding(context.hideRules)
+        .combine(c.notInterested) { data, hidden -> if (hidden.isEmpty()) data else data.filter { it.viewKey !in hidden } }
 
     /**
      * A list that is kept on the device once loaded (first pages): shown again when the site can't be reached.
      * [key] names the list; the current site part (Straight / Gay / …) is part of it. [perAccount]: the list
      * depends on who is signed in (recommended, subscriptions), so each account keeps its own copy.
      */
-    protected fun savedVideos(key: String, perAccount: Boolean = false, fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> {
+    protected fun savedVideos(key: String, perAccount: Boolean = false, own: Boolean = false, fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> {
         val ser = red.elevated.phmobile.extractor.model.Page.serializer(VideoSummary.serializer())
         val owner = if (perAccount) "_u" + (c.accounts.active.value ?: "").hashCode().toUInt().toString(16) else ""
         val full = "list_${c.api.segment.name.lowercase()}${owner}_$key"
-        return videos { page ->
+        return videos(own) { page ->
             try {
                 fetch(page).also { if (page <= 5 && !c.privateMode.on.value) withContext(Dispatchers.IO) { c.savedPages.put("${full}_$page", ser, it) } }
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -118,7 +127,7 @@ class VideoListViewModel(app: Application) : SiteViewModel(app) {
     fun performerVideos(path: String) = flow ?: savedVideos("perf_$path") { c.api.performerVideos(path, it) }.also { flow = it }
     // Favourites and Watch later keep a local mirror: it backs the list up and is shown when the site
     // can't be reached (rate limit, offline), instead of an error.
-    fun favorites(username: String) = flow ?: videos { page ->
+    fun favorites(username: String) = flow ?: videos(own = true) { page ->
         try {
             c.api.favorites(username, page).also { c.sync.mirrorFavourites(page, it.items) }
         } catch (e: red.elevated.phmobile.extractor.ExtractorException) {
@@ -128,7 +137,7 @@ class VideoListViewModel(app: Application) : SiteViewModel(app) {
             red.elevated.phmobile.extractor.model.Page(local, 1, null)
         }
     }.also { flow = it }
-    fun liked() = flow ?: videos { page ->
+    fun liked() = flow ?: videos(own = true) { page ->
         try {
             c.api.likedVideos(page).also { c.sync.mirrorLiked(page, it.items) }
         } catch (e: red.elevated.phmobile.extractor.ExtractorException) {
@@ -139,9 +148,9 @@ class VideoListViewModel(app: Application) : SiteViewModel(app) {
         }
     }.also { flow = it }
     /** The account's watch history on the site. */
-    fun watched(username: String) = flow ?: videos { c.api.recentlyWatched(username, it) }.also { flow = it }
-    fun playlist(id: Long) = flow ?: savedVideos("playlist_$id", perAccount = true) { c.api.playlistVideos(id, it) }.also { flow = it }
-    fun watchLater() = flow ?: videos {
+    fun watched(username: String) = flow ?: videos(own = true) { c.api.recentlyWatched(username, it) }.also { flow = it }
+    fun playlist(id: Long) = flow ?: savedVideos("playlist_$id", perAccount = true, own = true) { c.api.playlistVideos(id, it) }.also { flow = it }
+    fun watchLater() = flow ?: videos(own = true) {
         try {
             c.api.watchLaterVideos().also { c.sync.mirrorWatchLater(it.items) }
         } catch (e: red.elevated.phmobile.extractor.ExtractorException) {
@@ -280,7 +289,7 @@ class SearchViewModel(app: Application) : SiteViewModel(app) {
     val results: Flow<PagingData<VideoSummary>> = _submitted.flatMapLatest { s ->
         if (s == null) kotlinx.coroutines.flow.flowOf(PagingData.empty())
         else sitePager(c::report) { page -> c.api.search(s.first, s.second, page) }
-    }.cachedIn(viewModelScope)
+    }.cachedIn(viewModelScope).withoutHidden()
 
     fun submit(q: String = query.value) {
         val text = q.trim().ifEmpty { return }

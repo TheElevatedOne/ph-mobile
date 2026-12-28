@@ -231,9 +231,16 @@ class LiveSiteTest {
         val home = check("home", ::videos) { api.home() }
         check("home 2", ::videos) { api.home(2) }
         home?.items?.firstOrNull()?.let { v -> check<VideoDetail>("video", { "streams=${it.streams.map { s -> s.height }}, comments=${it.comments.size}, related=${it.related.size}" }) { api.video(v.viewKey) }
-            ?.let { d -> check<List<StreamVariant>>("MP4 streams", { l -> "${l.map { it.height }}" }) { api.progressiveStreams(d) } } }
+            ?.let { d ->
+                check<List<StreamVariant>>("MP4 streams", { l -> "${l.map { it.height }}" }) { api.progressiveStreams(d) }
+            } }
         check<HottestList>("hottest here", { "${it.country}: ${videos(it.videos)}" }) { api.hottest() }
         check("browse", ::videos) { api.browse(BrowseFilters(sort = BrowseSort.MOST_VIEWED)) }
+        // A video everybody has seen has comments, a new one may have none.
+        check("most viewed ever", ::videos) { api.browse(BrowseFilters(sort = BrowseSort.MOST_VIEWED, period = Period.ALL)) }?.items?.firstOrNull()?.let { v ->
+            check<VideoDetail>("old video", { "comments=${it.comments.size}/${it.commentCount}" }) { api.video(v.viewKey) }
+                ?.let { d -> check<List<Comment>>("comments", { l -> "${l.size}" }) { api.comments(d, true) } }
+        }
         check("search", ::videos) { api.search("massage") }
         check<List<Category>>("categories", { "${it.size}" }) { api.categories() }
         check("category", ::videos) { api.categoryVideos("/categories/teen") }
