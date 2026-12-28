@@ -264,5 +264,5 @@ private fun About(d: PlaylistDetail, onOwner: () -> Unit, onTag: (String) -> Uni
         Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = if (whole) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clickable { whole = !whole }.padding(vertical = 4.dp))
     }
-    TagChips(d.tags.map { it to it }, onTag)
+    TagChips(d.tags.map { it to it }, onTag, inset = 0.dp)
 }

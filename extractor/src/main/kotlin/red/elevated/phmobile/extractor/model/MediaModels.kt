@@ -17,14 +17,20 @@ data class GifSummary(
     val path: String get() = "/gif/$id"
 }
 
-/** `/gifs?o=`. */
+/** `/gifs?o=`, with [usualPeriod] as in [BrowseSort]. */
 @Serializable
-enum class GifSort(val param: String?, val supportsPeriod: Boolean = false) { NEWEST(null), MOST_VIEWED("mv", true), TOP_RATED("tr", true) }
+enum class GifSort(val param: String?, val usualPeriod: Period? = null) {
+    NEWEST(null), MOST_VIEWED("mv", Period.WEEK), TOP_RATED("tr", Period.MONTH);
+
+    val supportsPeriod: Boolean get() = usualPeriod != null
+}
 
 /** `/gifs/search?o=`. */
 @Serializable
-enum class GifSearchSort(val param: String?, val supportsPeriod: Boolean = false) {
-    RELEVANCE(null), NEWEST("mr"), MOST_VIEWED("mv", true), TOP_RATED("tr", true)
+enum class GifSearchSort(val param: String?, val usualPeriod: Period? = null) {
+    RELEVANCE(null), NEWEST("mr"), MOST_VIEWED("mv", Period.WEEK), TOP_RATED("tr", Period.MONTH);
+
+    val supportsPeriod: Boolean get() = usualPeriod != null
 }
 
 /** What GIFs can be narrowed to. The site doesn't know this year here: `t=y` shows today's. */

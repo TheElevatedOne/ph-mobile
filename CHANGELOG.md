@@ -17,12 +17,15 @@ The whole site in the app: community, clips, account settings and 16 languages.
 - **Stream to a device**: play on a Chromecast or a DLNA TV. Off until you switch it on in the settings.
 - **Sign in** with Google, X or Discord; create an account; get a forgotten password reset.
 - **Downloads** for photos, whole albums and GIFs (as GIF or MP4), beside videos.
-- **Home** shows what is hottest in your country or another one, and recommendations with or without your history.
+- **Home** shows what is hottest in your country or another one, the most viewed and top rated of a day, a week, a month, a
+  year or all time, and recommendations with or without your history.
   **Not interested** in the ⋮ menu takes a video out of all lists.
 - **Search**: related searches above the results, what is trending before you type, only HD. Pornstars and channels can
   be looked up by name in Explore.
 - **Explore**: pornstars by hair, body, ethnicity and more; a random video; lists for women, HD, VR, interactive, audio
-  description, no nudity, and by spoken language. Photos by 8 kinds that can be combined, and by tag.
+  description, no nudity, and by spoken language. Photos by 8 kinds that can be combined, by tag, and by verified members
+  only. GIFs of a period, and your favorite GIFs under **You**.
+- **Category filters** have date, length and production too.
 - **Profiles** also show co-stars and the clips that others made of their videos.
 - **Marks beside a name**: a badge for verified amateurs, a TV for channels and pornstars. Settings → Layout decides what
   counts as **Homemade**.
@@ -44,7 +47,9 @@ The whole site in the app: community, clips, account settings and 16 languages.
 - Links: pages of the site open in the app, others in a browser tab over it. Advertising links are gone.
 - Waiting changes are sent even if you close the app right away. Each one can be removed, one the site refuses holds up
   nothing else, and one whose playlist or video was deleted is dropped with a message.
-- Favorites can be sorted. Sapphic has its own Shorts.
+- Favorites can be sorted. Sapphic has its own Shorts, and Gay and Sapphic their own clips.
+- Fixed: the most viewed playlists of all time were those of this month, the most viewed pornstars of this month those of
+  all time, and the GIFs of a profile ended after the first page.
 
 ## 1.3.0
 

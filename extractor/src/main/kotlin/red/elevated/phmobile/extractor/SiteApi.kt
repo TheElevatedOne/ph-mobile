@@ -1118,8 +1118,6 @@ class PornhubApi private constructor(
     private inline fun <T> ownList(page: Int, block: () -> Page<T>): Page<T> =
         try { block() } catch (e: ExtractorException.ParseFailure) { Page(emptyList(), page, null) }
 
-    /** Token from the most recent page; the site's tokens are not page-specific. Secret. */
-
     private fun videoUrl(vkey: String) = base + pagePath(vkey)
 
     private fun absolute(href: String) = core.absolute(href)
@@ -1138,7 +1136,7 @@ class PornhubApi private constructor(
             fetchDoc(pathAndQuery, pageName).first.let { more(it, VideoListParser.parse(it, pageName, page)) }
         }
 
-    /** [mobile]: fetch the site's mobile markup (GIF / photo / Shorts pages, see PlatformOverrideInterceptor). */
+    /** [mobile]: fetch the site's mobile markup (GIF / photo / Shorts pages, see CookieOverrideInterceptor). */
     private suspend fun fetchDoc(pathAndQuery: String, pageName: String, mobile: Boolean = false, country: String? = null) =
         core.fetchDoc(pathAndQuery, pageName, mobile, country)
 

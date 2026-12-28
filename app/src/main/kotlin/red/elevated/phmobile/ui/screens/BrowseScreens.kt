@@ -136,7 +136,8 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
         val sort = HOME_TABS[tab].first
         val personal by vm.personal.collectAsState()
         var newest by rememberSaveable { mutableStateOf(false) }
-        var period by rememberSaveable { mutableStateOf(Period.ALL) }
+        var chosenPeriod by rememberSaveable { mutableStateOf<Period?>(null) }
+        val period = chosenPeriod ?: sort?.usualPeriod ?: Period.ALL
         val detected by vm.country.collectAsState()
         val items = when (sort) {
             null -> vm.recommended(newest)
@@ -192,7 +193,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
             })
             else -> if (sort.supportsPeriod) ({
                 Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)) {
-                    ChoiceChip(Period.entries, period, Period.ALL, { stringResource(it.labelRes) }) { period = it }
+                    ChoiceChip(Period.entries, period, sort.usualPeriod, { stringResource(it.labelRes) }) { chosenPeriod = it }
                 }
             }) else null
         })

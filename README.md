@@ -29,14 +29,17 @@ The site has no public API, so the app reads the website itself, with its own Ko
 - **Straight / Gay / Sapphic / Trans**: the site's switch, in the top bar. Each section loads from the chosen part of the
   site when it exists there; otherwise the straight one is shown with a line saying so (trans has its home page, Shorts,
   photos, GIFs and playlists, but no video, category, pornstar or channel lists).
-- **Home** has chips for the site's lists: All, Home, Hottest (in your country, in another one or worldwide), Most viewed,
-  Top rated, Newest and Longest. **All** is picked **For you** from what your account watched, or the same **For everyone**.
-  **Continue watching** lists partly watched videos and drops each one 24 hours after you last opened it.
+- **Home** has chips for the site's lists: All, Home, Hottest (in your country, in another one or worldwide), Most viewed and
+  Top rated (of today, this week, this month, this year or all time), Newest and Longest. **All** is picked **For you**
+  from what your account watched, or the same **For everyone**. **Continue watching** lists partly watched videos and drops
+  each one 24 hours after you last opened it.
 - **Explore**: categories; pornstars and models by popularity, ethnicity, hair, body, tattoos and more; channels;
-  playlists; GIFs; photos by 8 kinds that can be combined, and by tag; a random video; lists for women, HD, VR,
-  interactive, audio description, no nudity, and by spoken language. Pornstars and channels can be looked up by name.
+  playlists; GIFs, also the most viewed and top rated of a period; photos by 8 kinds that can be combined, by tag, and by
+  verified members only; a random video; lists for women, HD, VR, interactive, audio description, no nudity, and by spoken
+  language. Pornstars and channels can be looked up by name.
 - **Search** with sort, date, length, production and HD filters, autocomplete, history, what is trending before you type,
-  and related searches above the results. **Category filters** include up to 6 categories and exclude up to 10.
+  and related searches above the results. **Category filters** include up to 6 categories and exclude up to 10, with the
+  same date, length and production filters.
 - **Marks beside a name**: a badge for verified amateurs, a TV for channels and pornstars, nothing for other models.
   **Settings → Layout** turns them off, and decides whether **Homemade** (the filter or the word) leaves out channels and
   pornstars, shows only verified amateurs, or shows everything the site lists there.
@@ -90,7 +93,7 @@ The site has no public API, so the app reads the website itself, with its own Ko
 - **Account on the site** (Settings): e-mails, who sees what, signed-in devices and blocked members. Password, e-mail
   address and username open the site's page inside the app, because it asks for a captcha.
 - **Account pictures**: each account can have its own picture or color in the app, to tell them apart. Nothing is uploaded.
-- **Library**: Favorites, Liked, Watch later, playlists (yours and others'), favorite photos, your comments,
+- **Library**: Favorites, Liked, Watch later, playlists (yours and others'), favorite photos and GIFs, your comments,
   subscriptions with their new videos, and history. Rows can be removed, with Undo. Favorites, Liked and Watch later play
   in one go or shuffled, like a playlist.
 - **History** has two lists: what you watched on this phone, and what the site remembers. The site's list can be searched,

@@ -378,10 +378,15 @@ enum class PerformerBreasts(val param: String) { NATURAL("natural"), FAKE("fake"
 @Serializable
 enum class PerformerCup(val label: String, val param: String) { A("A", "a"), B("B", "b"), C("C", "c"), D("D", "d"), E("E", "e"), F_AND_MORE("F–Z", "f-z") }
 
-/** Sort orders for `/video`. `param` is the `o` query value (null = site default). */
+/**
+ * Sort orders for `/video`. `param` is the `o` query value (null = site default). [usualPeriod]: only the orders with a period have
+ * one, it is what the site shows by itself, so that the list is not the same every day.
+ */
 @Serializable
-enum class BrowseSort(val param: String?, val supportsPeriod: Boolean = false) {
-    FEATURED(null), HOTTEST("ht"), MOST_VIEWED("mv", true), TOP_RATED("tr", true), NEWEST("cm"), LONGEST("lg")
+enum class BrowseSort(val param: String?, val usualPeriod: Period? = null) {
+    FEATURED(null), HOTTEST("ht"), MOST_VIEWED("mv", Period.WEEK), TOP_RATED("tr", Period.MONTH), NEWEST("cm"), LONGEST("lg");
+
+    val supportsPeriod: Boolean get() = usualPeriod != null
 }
 
 @Serializable

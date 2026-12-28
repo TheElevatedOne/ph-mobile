@@ -105,6 +105,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -285,9 +286,9 @@ private fun SharePill(path: String, title: String) {
 }
 
 @Composable
-internal fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) {
+internal fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit, inset: Dp = 12.dp) {
     if (tags.isEmpty()) return
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = inset), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         tags.forEach { (label, term) ->
             AssistChip(onClick = { onTag(term) }, label = { Text("#$label") }, border = null,
                 colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh))
@@ -323,20 +324,21 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     val searching = query.isNotBlank()
     var sort by rememberSaveable { mutableIntStateOf(0) }
     var searchSort by rememberSaveable { mutableIntStateOf(0) }
-    var period by rememberSaveable { mutableStateOf(Period.ALL) }
+    var chosenPeriod by rememberSaveable { mutableStateOf<Period?>(null) }
     // The trans GIFs have no orders of their own; searched there, they have them.
     val sorts = when {
         searching -> GIF_SEARCH_SORTS.map { it.second }
         LocalContext.current.container.api.segment == Segment.TRANS -> emptyList()
         else -> GIF_SORTS.map { it.second }
     }
-    val timed = sorts.isNotEmpty() && if (searching) GIF_SEARCH_SORTS[searchSort].first.supportsPeriod else GIF_SORTS[sort].first.supportsPeriod
+    val usualPeriod = (if (searching) GIF_SEARCH_SORTS[searchSort].first.usualPeriod else GIF_SORTS[sort].first.usualPeriod).takeIf { sorts.isNotEmpty() }
+    val period = chosenPeriod ?: usualPeriod ?: Period.ALL
     val items = (if (searching) vm.searchGifs(query, GIF_SEARCH_SORTS[searchSort].first, period) else vm.gifs(GIF_SORTS[sort].first, period)).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, sorts, if (searching) searchSort else sort,
-                { if (searching) searchSort = it else sort = it }, belowSorts = if (timed) ({ PeriodChips(GIF_PERIODS, period) { period = it } }) else null)
+                { if (searching) searchSort = it else sort = it }, belowSorts = if (usualPeriod != null) ({ PeriodChips(GIF_PERIODS, period) { chosenPeriod = it } }) else null)
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
