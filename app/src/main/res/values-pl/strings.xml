@@ -1,0 +1,1082 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">pl</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">Tylko dla dorosłych</string>
+    <string name="age_text">Ta aplikacja pokazuje treści o charakterze jednoznacznie seksualnym. Kontynuuj tylko wtedy, gdy masz co najmniej 18 lat (lub wiek pełnoletności obowiązujący tam, gdzie mieszkasz), a ich oglądanie jest dla ciebie legalne.</string>
+    <string name="age_once">Na tym urządzeniu zapytamy o to tylko raz.</string>
+    <string name="age_confirm">Mam 18 lat lub więcej – dalej</string>
+    <string name="age_leave">Wyjdź</string>
+    <string name="intro_skip">Pomiń intro</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">Główna</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">Odkrywaj</string>
+    <string name="nav_categories">Kategorie</string>
+    <string name="nav_pornstars">Gwiazdy porno</string>
+    <string name="nav_channels">Kanały</string>
+    <string name="nav_gifs">GIF-y</string>
+    <string name="nav_photos">Zdjęcia</string>
+    <string name="nav_clips">Klipy</string>
+    <string name="nav_community">Społeczność</string>
+    <string name="nav_downloads">Pobrane</string>
+    <string name="nav_history">Historia</string>
+    <string name="nav_playlists">Playlisty</string>
+    <string name="nav_settings">Ustawienia</string>
+    <string name="nav_you">Ty</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">Album</string>
+    <string name="title_favorite_photos">Ulubione zdjęcia</string>
+    <string name="title_favorite_playlists">Ulubione playlisty</string>
+    <string name="title_favorites">Ulubione</string>
+    <string name="title_filter_videos">Filtruj filmy</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">Filmy, które mi się podobają</string>
+    <string name="title_pending">Oczekujące zmiany</string>
+    <string name="title_photo">Zdjęcie</string>
+    <string name="title_playlist">Playlista</string>
+    <string name="title_subscriptions">Subskrypcje</string>
+    <string name="title_watch_later">Do obejrzenia</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">Filtruj według kategorii</string>
+    <string name="main_link_unsupported">Tego linku nie da się pokazać w aplikacji</string>
+    <string name="main_link_browser">Przeglądarka</string>
+    <string name="main_segment">Widok: %1$s. Zmień</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">Wstecz</string>
+    <string name="common_cancel">Anuluj</string>
+    <string name="common_clear">Wyczyść</string>
+    <string name="common_close">Zamknij</string>
+    <string name="common_comments">Komentarze</string>
+    <string name="common_delete">Usuń</string>
+    <string name="common_download">Pobierz</string>
+    <string name="common_more">Więcej</string>
+    <string name="common_dislike">Nie podoba mi się</string>
+    <string name="common_full_video">Cały film</string>
+    <string name="common_like">Podoba mi się</string>
+    <string name="common_mute">Wycisz</string>
+    <string name="common_nothing_here">Nic tu nie ma.</string>
+    <string name="common_pause">Wstrzymaj</string>
+    <string name="common_play">Odtwórz</string>
+    <string name="common_quality">Jakość</string>
+    <string name="common_remove">Usuń</string>
+    <string name="common_resume">Wznów</string>
+    <string name="common_retry">Spróbuj ponownie</string>
+    <string name="common_save">Zapisz</string>
+    <string name="common_search">Szukaj</string>
+    <string name="common_settings">Ustawienia</string>
+    <string name="common_share">Udostępnij</string>
+    <string name="common_subscribe">Subskrybuj</string>
+    <string name="common_subscribed">Subskrybujesz</string>
+    <string name="common_undo">Cofnij</string>
+    <string name="common_yes">Tak</string>
+    <string name="common_no">Nie</string>
+    <string name="common_other">Inne</string>
+    <string name="common_selected">Wybrano</string>
+    <string name="common_unmute">Włącz dźwięk</string>
+    <string name="common_unsubscribed">Anulowano subskrypcję</string>
+    <string name="common_liked_done">Oceniono: Podoba mi się</string>
+    <string name="common_disliked_done">Oceniono: Nie podoba mi się</string>
+    <plurals name="common_views">
+        <item quantity="one">%1$s wyświetlenie</item>
+        <item quantity="few">%1$s wyświetlenia</item>
+        <item quantity="many">%1$s wyświetleń</item>
+        <item quantity="other">%1$s wyświetlenia</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="one">%1$s film</item>
+        <item quantity="few">%1$s filmy</item>
+        <item quantity="many">%1$s filmów</item>
+        <item quantity="other">%1$s filmu</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="one">%1$s subskrybent</item>
+        <item quantity="few">%1$s subskrybentów</item>
+        <item quantity="many">%1$s subskrybentów</item>
+        <item quantity="other">%1$s subskrybenta</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="one">%1$s× w ulubionych</item>
+        <item quantity="few">%1$s× w ulubionych</item>
+        <item quantity="many">%1$s× w ulubionych</item>
+        <item quantity="other">%1$s× w ulubionych</item>
+    </plurals>
+    <string name="common_liked">Podoba się %1$d%%</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">Wszystko</string>
+    <string name="sort_featured">Polecane</string>
+    <string name="sort_latest">Najnowsze</string>
+    <string name="sort_longest">Najdłuższe</string>
+    <string name="sort_most_popular">Najpopularniejsze</string>
+    <string name="sort_most_recent">Najnowsze</string>
+    <string name="sort_most_relevant">Najtrafniejsze</string>
+    <string name="sort_hottest">Najgorętsze</string>
+    <string name="sort_most_subscribed">Najwięcej subskrybentów</string>
+    <string name="sort_most_videos">Najwięcej filmów</string>
+    <string name="sort_most_viewed">Najczęściej oglądane</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">Najstarsze</string>
+    <string name="sort_recently_updated">Ostatnio zaktualizowane</string>
+    <string name="search_pornstars">Szukaj gwiazd porno</string>
+    <string name="search_channels">Szukaj kanałów</string>
+    <string name="search_directory_none">Nie znaleziono nikogo dla „%1$s”.</string>
+    <string name="search_channels_none">Nie znaleziono kanału dla „%1$s”.</string>
+    <string name="search_related">Podobne wyszukiwania</string>
+    <string name="sort_random">Losowo</string>
+    <string name="sort_newest">Najnowsze</string>
+    <string name="sort_popular">Popularne</string>
+    <string name="sort_relevance">Trafność</string>
+    <string name="sort_top_rated">Najwyżej oceniane</string>
+    <string name="sort_trending">Na czasie</string>
+    <string name="period_all">Cały okres</string>
+    <string name="period_today">Dzisiaj</string>
+    <string name="period_week">Ten tydzień</string>
+    <string name="period_month">Ten miesiąc</string>
+    <string name="period_year">Ten rok</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">Hetero</string>
+    <string name="segment_gay">Gay</string>
+    <string name="segment_sapphic">Lesbijskie</string>
+    <string name="segment_trans">Trans</string>
+    <string name="segment_missing_trans_videos">W serwisie nie ma filmów trans · widok: Hetero</string>
+    <string name="segment_missing_trans_categories">W serwisie nie ma kategorii trans · widok: Hetero</string>
+    <string name="segment_missing_trans_pornstars">W serwisie nie ma gwiazd porno trans · widok: Hetero</string>
+    <string name="segment_missing_trans_channels">W serwisie nie ma kanałów trans · widok: Hetero</string>
+    <string name="segment_missing">Ta część serwisu nie ma takiej strony · widok: Hetero</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">Wszyscy</string>
+    <string name="performers_pornstars">Gwiazdy porno</string>
+    <string name="performers_amateurs">Amatorzy</string>
+    <string name="gender_any">Każda płeć</string>
+    <string name="gender_women">Kobiety</string>
+    <string name="gender_men">Mężczyźni</string>
+    <string name="gender_trans_women">Trans kobiety</string>
+    <string name="gender_trans_men">Trans mężczyźni</string>
+    <string name="subscriptions_users">Użytkownicy</string>
+    <string name="subscriptions_pornstars">Gwiazdy porno</string>
+    <string name="subscriptions_channels">Kanały</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_per_second">%1$s/s</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">Serwis ogranicza liczbę zapytań. Odczekaj minutę i spróbuj ponownie.</string>
+    <string name="error_session_expired">Sesja wygasła. Zaloguj się ponownie.</string>
+    <string name="error_not_signed_in">Najpierw się zaloguj.</string>
+    <string name="error_private_mode">Tryb prywatny jest włączony, więc na twoim koncie nic się nie zmienia. Aby to zrobić, wyłącz go.</string>
+    <string name="error_region">Niedostępne w twoim regionie</string>
+    <string name="error_region_video">Ten film nie jest dostępny w twoim kraju</string>
+    <string name="error_region_age_check">W tym regionie serwis wymaga własnej weryfikacji wieku</string>
+    <string name="error_not_found">Ta strona już nie istnieje.</string>
+    <string name="error_paid">To treść płatna, ukryta w tej aplikacji.</string>
+    <string name="error_site_changed">Serwis się zmienił (%1$s). Aplikacja wymaga aktualizacji.</string>
+    <string name="error_not_supported">To jeszcze nie jest obsługiwane.</string>
+    <string name="error_refused">Serwis odrzucił tę czynność.</string>
+    <string name="error_http">Serwis odpowiedział HTTP %1$s.</string>
+    <string name="error_network_timeout">Błąd sieci (przekroczono czas). Przeciągnij w dół lub spróbuj ponownie.</string>
+    <string name="error_network_offline">Błąd sieci (brak DNS / offline). Przeciągnij w dół lub spróbuj ponownie.</string>
+    <string name="error_network_refused">Błąd sieci (nie udało się połączyć). Przeciągnij w dół lub spróbuj ponownie.</string>
+    <string name="error_network_tls">Błąd sieci (TLS: %1$s). Przeciągnij w dół lub spróbuj ponownie.</string>
+    <string name="error_network_other">Błąd sieci (%1$s). Przeciągnij w dół lub spróbuj ponownie.</string>
+    <string name="error_rating">Nie udało się ocenić</string>
+    <string name="error_favorite">Nie udało się zmienić ulubionych</string>
+    <string name="error_watch_later_save">Nie udało się zapisać na liście Do obejrzenia</string>
+    <string name="error_watch_later_remove">Nie udało się usunąć z listy Do obejrzenia</string>
+    <string name="error_like_remove">Nie udało się cofnąć oceny Podoba mi się</string>
+    <string name="error_subscription">Nie udało się zmienić subskrypcji</string>
+    <string name="error_no_subscribe_button">Na stronie filmu nie ma przycisku subskrypcji</string>
+    <string name="error_comment">Nie udało się wysłać komentarza</string>
+    <string name="error_comment_vote">Nie udało się ocenić komentarza</string>
+    <string name="error_comment_delete">Nie udało się usunąć komentarza</string>
+    <string name="error_playlist_create">Nie udało się utworzyć playlisty</string>
+    <string name="error_playlist_rename">Nie udało się zmienić nazwy</string>
+    <string name="error_playlist_delete">Nie udało się usunąć playlisty</string>
+    <string name="error_playlist_remove">Nie udało się usunąć z playlisty</string>
+    <string name="error_playlist_not_yours">Możesz edytować tylko własne playlisty</string>
+    <string name="error_title_short">Tytuł musi mieć co najmniej 3 znaki</string>
+    <string name="error_title_characters">Tytuł nie może zawierać &lt; ani ></string>
+    <string name="error_tags">Co najmniej 2 tagi, każdy od 3 do 20 znaków</string>
+    <string name="error_cannot_write">Nie możesz pisać do tego użytkownika.</string>
+    <string name="error_banned_words">Tekst zawiera słowa, na które serwis nie pozwala.</string>
+    <string name="error_bad_characters">Tekst zawiera znaki, na które serwis nie pozwala.</string>
+    <string name="error_text_long">Tekst jest za długi.</string>
+    <string name="error_clip_exists">Klip z tego fragmentu już istnieje: %1$s</string>
+    <string name="error_account_setting">Serwis nie zapisał tego ustawienia.</string>
+    <string name="error_message_request">Serwis nie przyjął tej odpowiedzi.</string>
+    <string name="error_mute">Nie udało się przełączyć wiadomości o nowych filmach.</string>
+    <string name="error_not_interested">Serwis tego nie przyjął.</string>
+    <string name="error_download_link_expired">Link do pobrania wygasł (HTTP %1$s). Otwórz film i pobierz go ponownie.</string>
+    <string name="error_download_no_link">Brak adresu strumienia (podpisany link mógł wygasnąć)</string>
+    <string name="error_download_resume">Nie udało się wznowić, pobieranie zaczyna się od nowa</string>
+    <string name="error_download_cut_off">Połączenie zakończyło się za wcześnie</string>
+    <string name="error_download_folder">Folder pobierania nie jest już dostępny</string>
+    <string name="error_download_create">Nie udało się utworzyć pliku w folderze pobierania</string>
+    <string name="error_download_write">Nie udało się zapisać w folderze pobierania</string>
+    <string name="error_backup_write">Nie udało się zapisać pliku kopii zapasowej</string>
+    <string name="error_backup_read">Nie udało się odczytać pliku</string>
+    <string name="error_backup_not_ours">To nie jest kopia zapasowa z tej aplikacji</string>
+    <string name="error_backup_password">Nieprawidłowe hasło do kont w tej kopii zapasowej</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">Zapisz na liście Do obejrzenia</string>
+    <string name="card_watch_later_saved">Zapisano na liście Do obejrzenia</string>
+    <string name="card_watch_later_remove">Usuń z listy Do obejrzenia</string>
+    <string name="card_watch_later_removed">Usunięto z listy Do obejrzenia</string>
+    <string name="card_favorites_add">Dodaj do ulubionych</string>
+    <string name="card_favorites_added">Dodano do ulubionych</string>
+    <string name="card_favorites_remove">Usuń z ulubionych</string>
+    <string name="card_favorites_removed">Usunięto z ulubionych</string>
+    <string name="card_liked_remove">Usuń z filmów, które mi się podobają</string>
+    <string name="card_liked_removed">Usunięto z filmów, które mi się podobają</string>
+    <string name="card_save_to_playlist">Zapisz na playliście</string>
+    <string name="card_copy_link">Kopiuj link</string>
+    <string name="card_link_copied">Skopiowano link</string>
+    <string name="card_verified">Zweryfikowany amator</string>
+    <string name="card_professional">Kanał lub gwiazda porno</string>
+    <string name="card_share_video">Udostępnij film</string>
+    <string name="card_added_in_app">Dodano w aplikacji · trwa synchronizacja</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">Oglądaj dalej</string>
+    <string name="explore_performers">Gwiazdy porno i amatorzy</string>
+    <string name="explore_filter">Filtruj filmy według kategorii</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">Filmy</string>
+    <string name="profile_uploads">Przesłane</string>
+    <string name="profile_clips">Klipy</string>
+    <string name="profile_watched">Obejrzane</string>
+    <string name="profile_activity">Aktywność</string>
+    <string name="profile_achievements">Osiągnięcia</string>
+    <string name="profile_about">Informacje</string>
+    <string name="profile_no_gifs">Brak GIF-ów.</string>
+    <string name="profile_no_shorts">Brak filmów Shorts.</string>
+    <string name="profile_no_photos">Brak zdjęć.</string>
+    <string name="profile_no_playlists">Brak publicznych playlist.</string>
+    <string name="profile_no_activity">Brak aktywności.</string>
+    <string name="profile_no_achievements">Brak osiągnięć.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Szukaj filmów</string>
+    <string name="search_filters">Filtry</string>
+    <string name="search_filters_active">Filtry (aktywne)</string>
+    <string name="filters_count">Filtry (%1$d)</string>
+    <string name="filters_reset">Resetuj</string>
+    <string name="filters_apply">Zastosuj</string>
+    <string name="search_use">Użyj tego wyszukiwania</string>
+    <string name="search_recent">Ostatnie wyszukiwania</string>
+    <string name="search_removed">Usunięto „%1$s”</string>
+    <string name="search_filters_title">Filtry wyszukiwania</string>
+    <string name="search_sort">Sortuj</string>
+    <string name="search_date">Data</string>
+    <string name="search_production">Produkcja</string>
+    <string name="search_production_all">Wszystko</string>
+    <string name="search_production_professional">Profesjonalna</string>
+    <string name="search_production_homemade">Domowa</string>
+    <string name="search_production_homemade_about">Bez filmów kanałów i gwiazd porno.</string>
+    <string name="search_production_homemade_verified">Tylko filmy zweryfikowanych amatorów.</string>
+    <string name="search_duration">Długość (minuty)</string>
+    <string name="search_duration_any">Dowolna</string>
+    <string name="search_quality">Jakość</string>
+    <string name="search_quality_hd">Tylko HD</string>
+    <string name="trending_searches">Czego teraz szukają inni</string>
+    <string name="trending_people">Gwiazdy porno na czasie</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Najgorętsze filmy w kraju</string>
+    <string name="country_here">Tam, gdzie jestem</string>
+    <string name="country_world">Cały świat</string>
+    <string name="country_find">Znajdź kraj</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">Dla ciebie</string>
+    <string name="recommend_personal_about">Wybrane na podstawie tego, co oglądano na twoim koncie</string>
+    <string name="recommend_general">Dla wszystkich</string>
+    <string name="recommend_general_about">Nie zależy od tego, co oglądasz. Zmienia ustawienie twojego konta</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Nie interesuje mnie</string>
+    <string name="card_not_interested_done">Ten film nie będzie ci już polecany</string>
+    <string name="not_interested_empty">Tu znajdziesz filmy, przy których wybierzesz „Nie interesuje mnie” w menu ⋮, i możesz to cofnąć.</string>
+    <string name="not_interested_about">Serwis nie poleca ci tych filmów.</string>
+    <string name="not_interested_undo">Pokazuj ponownie</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">Inne</string>
+    <string name="list_community_about">Posty, użytkownicy, wiadomości i konkursy</string>
+    <string name="list_clips_about">Krótkie fragmenty, które użytkownicy wycięli z filmów</string>
+    <string name="list_random">Losowy film</string>
+    <string name="list_random_about">Otwiera dowolny film z serwisu</string>
+    <string name="list_random_looking">Szukanie…</string>
+    <string name="list_women">Popularne wśród kobiet</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Wirtualna rzeczywistość</string>
+    <string name="list_interactive">Interaktywne</string>
+    <string name="list_described">Z audiodeskrypcją</string>
+    <string name="list_sfw">Bez nagości</string>
+    <string name="list_spoken">Według języka mówionego</string>
+    <string name="list_spoken_in">Język w filmie: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Rodzaj</string>
+    <string name="performer_gender">Płeć</string>
+    <string name="performer_period">Najczęściej oglądane w okresie</string>
+    <string name="performer_ethnicity">Etniczność</string>
+    <string name="performer_hair">Włosy</string>
+    <string name="performer_breasts">Piersi</string>
+    <string name="performer_natural">Naturalne</string>
+    <string name="performer_fake">Powiększone</string>
+    <string name="performer_cup">Rozmiar miseczki</string>
+    <string name="performer_tattoos">Tatuaże</string>
+    <string name="performer_piercings">Piercing</string>
+    <string name="ethnicity_asian">Azjatycka</string>
+    <string name="ethnicity_black">Czarnoskóra</string>
+    <string name="ethnicity_indian">Indyjska</string>
+    <string name="ethnicity_latin">Latynoska</string>
+    <string name="ethnicity_middle_eastern">Bliskowschodnia</string>
+    <string name="ethnicity_white">Biała</string>
+    <string name="ethnicity_mixed">Mieszana</string>
+    <string name="hair_blonde">Blond</string>
+    <string name="hair_brunette">Brązowe</string>
+    <string name="hair_black">Czarne</string>
+    <string name="hair_red">Rude</string>
+    <string name="hair_auburn">Kasztanowe</string>
+    <string name="hair_grey">Siwe</string>
+    <string name="hair_bald">Bez włosów</string>
+    <string name="hair_various">Różne</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">Pierwsze dotknięcie dodaje kategorię (najwyżej %1$d, muszą pasować wszystkie), drugie ją wyklucza (najwyżej 10), trzecie cofa wybór.</string>
+    <string name="filter_find">Znajdź kategorię</string>
+    <string name="filter_show">Pokaż filmy</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">Szukaj GIF-ów</string>
+    <string name="gifs_empty">Nie znaleziono GIF-ów.</string>
+    <string name="gifs_from_video">Z filmu</string>
+    <string name="gifs_from_video_at">Z filmu, czas %1$s</string>
+    <string name="gifs_related">Podobne GIF-y</string>
+    <string name="gifs_favorite_added">Dodano do ulubionych GIF-ów</string>
+    <string name="gifs_favorite_removed">Usunięto z ulubionych GIF-ów</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">Szukaj zdjęć</string>
+    <string name="photos_no_albums">Nie znaleziono albumów.</string>
+    <string name="photos_album_empty">W tym albumie nie ma zdjęć.</string>
+    <string name="photos_favorites_empty">Nie masz jeszcze ulubionych zdjęć.</string>
+    <string name="photos_favorite_add">Dodaj do ulubionych</string>
+    <string name="photos_favorite">W ulubionych</string>
+    <string name="photos_favorite_added">Dodano do ulubionych zdjęć</string>
+    <string name="photos_favorite_removed">Usunięto z ulubionych zdjęć</string>
+    <string name="photos_favorite_remove">Usuń z ulubionych</string>
+    <string name="photos_previous">Poprzednie zdjęcie</string>
+    <string name="photos_next">Następne zdjęcie</string>
+    <string name="photos_album">Album: %1$s</string>
+    <string name="photos_select_hint">Przytrzymaj, aby zaznaczyć</string>
+    <string name="photos_select_clear">Wyczyść zaznaczenie</string>
+    <plurals name="photos_selected">
+        <item quantity="one">Zaznaczono %1$d</item>
+        <item quantity="few">Zaznaczono %1$d</item>
+        <item quantity="many">Zaznaczono %1$d</item>
+        <item quantity="other">Zaznaczono %1$d</item>
+    </plurals>
+    <string name="photos_selected_mark">Zaznaczone</string>
+    <string name="photos_columns_list">Jedno w wierszu (lista)</string>
+    <plurals name="photos_columns">
+        <item quantity="one">%1$d w wierszu</item>
+        <item quantity="few">%1$d w wierszu</item>
+        <item quantity="many">%1$d w wierszu</item>
+        <item quantity="other">%1$d w wierszu</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="one">Dodano do ulubionych: %1$d</item>
+        <item quantity="few">Dodano do ulubionych: %1$d</item>
+        <item quantity="many">Dodano do ulubionych: %1$d</item>
+        <item quantity="other">Dodano do ulubionych: %1$d</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="one">Usunięto z ulubionych: %1$d</item>
+        <item quantity="few">Usunięto z ulubionych: %1$d</item>
+        <item quantity="many">Usunięto z ulubionych: %1$d</item>
+        <item quantity="other">Usunięto z ulubionych: %1$d</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="one">Dodano do ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+        <item quantity="few">Dodano do ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+        <item quantity="many">Dodano do ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+        <item quantity="other">Dodano do ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="one">Usunięto z ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+        <item quantity="few">Usunięto z ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+        <item quantity="many">Usunięto z ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+        <item quantity="other">Usunięto z ulubionych: %1$d; nie udało się: %2$d (%3$s)</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">Nie ma tu filmów Shorts.</string>
+    <string name="shorts_empty_tag">Brak filmów Shorts z tagiem „%1$s”.</string>
+    <string name="shorts_paused">Wstrzymano</string>
+    <string name="shorts_find_tag">Szukaj Shorts według tagu</string>
+    <string name="shorts_search">Tag lub kategoria, np. blonde</string>
+    <string name="shorts_search_close">Zamknij wyszukiwanie</string>
+    <string name="shorts_all">Wróć do wszystkich Shorts</string>
+    <string name="shorts_favorite">Ulubione</string>
+    <string name="shorts_open_video">Otwórz jako film</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">Brak strumienia, który da się odtworzyć</string>
+    <string name="player_offline">Offline: widzisz zapisaną stronę</string>
+    <string name="player_error">Błąd odtwarzania: %1$s</string>
+    <string name="player_unplayable">Nie można teraz odtworzyć tego filmu</string>
+    <string name="player_comment_posted">Dodano komentarz</string>
+    <string name="player_reply_posted">Dodano odpowiedź</string>
+    <string name="player_comment_deleted">Usunięto komentarz</string>
+    <string name="player_playlist_saved">Zapisano na playliście</string>
+    <string name="player_playlist_created">Utworzono playlistę „%1$s” z tym filmem</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">Minimalizuj</string>
+    <string name="player_autoplay">Autoodtwarzanie</string>
+    <string name="player_loop_video">Powtarzanie: ten film</string>
+    <string name="player_loop_playlist">Powtarzanie: playlista</string>
+    <string name="player_loop_off">Powtarzanie: wyłączone</string>
+    <string name="player_pip">Obraz w obrazie</string>
+    <string name="player_previous">Poprzedni</string>
+    <string name="player_next">Następny</string>
+    <string name="player_back">%1$d s wstecz</string>
+    <string name="player_fullscreen">Pełny ekran</string>
+    <string name="player_fullscreen_exit">Zamknij pełny ekran</string>
+    <string name="player_more_videos">Więcej filmów</string>
+    <string name="player_speed">Szybkość odtwarzania</string>
+    <string name="player_speed_normal">Normalna</string>
+    <string name="player_auto">Automatycznie</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekund</item>
+        <item quantity="other">%1$d sekundy</item>
+    </plurals>
+    <string name="player_up_next">Następny za %1$d s</string>
+    <string name="player_play_now">Odtwórz teraz</string>
+
+    <!-- Video page -->
+    <string name="video_open">Otwórz film</string>
+    <string name="video_more">…więcej</string>
+    <string name="video_saved">Zapisano</string>
+    <string name="video_downloaded_copy">Pobrana kopia</string>
+    <string name="video_description">Opis</string>
+    <string name="video_likes">Podoba mi się</string>
+    <string name="video_views">Wyświetlenia</string>
+    <string name="video_rating">%1$d%% ocen to Podoba mi się</string>
+    <string name="video_tags">Tagi</string>
+    <string name="video_collapse">Zwiń</string>
+    <string name="video_expand">Rozwiń</string>
+    <string name="video_queue">Playlista · %1$d / %2$d</string>
+    <string name="video_queue_next">Playlista · %1$d / %2$d · Następny: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">Najlepsze</string>
+    <string name="comments_empty">Nie ma jeszcze komentarzy.</string>
+    <string name="comments_replying">Odpowiedź dla @%1$s</string>
+    <string name="comments_reply_hint">Dodaj odpowiedź…</string>
+    <string name="comments_hint">Dodaj komentarz…</string>
+    <string name="comments_send">Wyślij</string>
+    <string name="comments_like">Komentarz mi się podoba</string>
+    <string name="comments_dislike">Komentarz mi się nie podoba</string>
+    <string name="comments_reply">Odpowiedz</string>
+    <string name="comments_delete">Usuń komentarz</string>
+    <string name="comments_you">Ty</string>
+    <string name="comments_now">teraz</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">konto</string>
+    <string name="library_accounts">Konta</string>
+    <string name="library_account_active">Aktywne</string>
+    <string name="library_switch_account">Przełącz konto</string>
+    <string name="library_add_account">Dodaj konto</string>
+    <plurals name="library_pending_paused">
+        <item quantity="one">Synchronizacja wstrzymana · %1$d zmiana zapisana w aplikacji</item>
+        <item quantity="few">Synchronizacja wstrzymana · %1$d zmiany zapisane w aplikacji</item>
+        <item quantity="many">Synchronizacja wstrzymana · %1$d zmian zapisanych w aplikacji</item>
+        <item quantity="other">Synchronizacja wstrzymana · %1$d zmiany zapisanej w aplikacji</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="one">%1$d zmiana zapisana tylko w aplikacji</item>
+        <item quantity="few">%1$d zmiany zapisane tylko w aplikacji</item>
+        <item quantity="many">%1$d zmian zapisanych tylko w aplikacji</item>
+        <item quantity="other">%1$d zmiany zapisanej tylko w aplikacji</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="one">%1$d zmiana czeka na synchronizację</item>
+        <item quantity="few">%1$d zmiany czekają na synchronizację</item>
+        <item quantity="many">%1$d zmian czeka na synchronizację</item>
+        <item quantity="other">%1$d zmiany czeka na synchronizację</item>
+    </plurals>
+    <string name="library_pending_tap">Dotknij, aby je zobaczyć.</string>
+    <string name="library_view_all">Pokaż wszystko</string>
+    <string name="library_history_empty">Na tym telefonie nic jeszcze nie oglądano.</string>
+    <string name="library_downloads_count">Pobrane · %1$d</string>
+    <string name="library_pending_count">Oczekujące zmiany · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">Prywatna</string>
+    <string name="playlist_private_playlist">Prywatna · Playlista</string>
+    <string name="playlist_public_playlist">Publiczna · Playlista</string>
+    <string name="playlist_view_full">Pokaż całą playlistę</string>
+    <plurals name="playlist_count">
+        <item quantity="one">Playlista · %1$s film</item>
+        <item quantity="few">Playlista · %1$s filmy</item>
+        <item quantity="many">Playlista · %1$s filmów</item>
+        <item quantity="other">Playlista · %1$s filmu</item>
+    </plurals>
+    <string name="playlist_play_all">Odtwórz wszystko</string>
+    <string name="playlist_shuffle">Odtwórz losowo</string>
+    <string name="playlist_rename">Zmień nazwę</string>
+    <string name="playlist_rename_title">Zmień nazwę playlisty</string>
+    <string name="playlist_renamed">Zmieniono nazwę playlisty</string>
+    <string name="playlist_title">Tytuł</string>
+    <string name="playlist_delete">Usuń playlistę</string>
+    <string name="playlist_delete_title">Usunąć playlistę?</string>
+    <string name="playlist_delete_text">„%1$s” zniknie z twojego konta.</string>
+    <string name="playlist_deleted">Usunięto playlistę</string>
+    <string name="playlist_remove">Usuń z playlisty</string>
+    <string name="playlist_removed">Usunięto z playlisty</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">Nie ma tu playlist.</string>
+    <string name="playlists_favorites_empty">Nie masz jeszcze ulubionych playlist.</string>
+    <string name="playlists_favorites_none_saved">Na tym urządzeniu nie ma jeszcze zapisanych ulubionych playlist.</string>
+    <string name="playlist_sent_later">Zapisano tutaj; do serwisu trafi później (%1$s)</string>
+    <string name="playlist_like">Playlista mi się podoba</string>
+    <string name="playlist_dislike">Playlista mi się nie podoba</string>
+    <string name="playlist_favorite">Do ulubionych</string>
+    <string name="playlist_favorited">W ulubionych</string>
+    <string name="playlist_favorite_added">Dodano do ulubionych playlist</string>
+    <string name="playlist_favorite_removed">Usunięto z ulubionych playlist</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">Nowa playlista</string>
+    <string name="playlist_none">Nie masz jeszcze playlist.</string>
+    <string name="playlist_new_title">Tytuł (co najmniej 3 znaki)</string>
+    <string name="playlist_new_tags">Tagi po przecinku (co najmniej 2, każdy 3–20 znaków)</string>
+    <string name="playlist_new_description">Opis</string>
+    <string name="playlist_new_private">Prywatna</string>
+    <string name="playlist_create">Utwórz</string>
+    <string name="playlist_created">Utworzono „%1$s”</string>
+
+    <!-- History page -->
+    <string name="history_device">To urządzenie</string>
+    <string name="history_site">W serwisie</string>
+    <string name="history_signed_out">Zaloguj się, aby zobaczyć filmy obejrzane w serwisie.</string>
+    <string name="history_empty">Tu pojawią się filmy, które obejrzysz.</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d film · zapisany na tym urządzeniu</item>
+        <item quantity="few">%1$d filmy · zapisane na tym urządzeniu</item>
+        <item quantity="many">%1$d filmów · zapisanych na tym urządzeniu</item>
+        <item quantity="other">%1$d filmu · zapisane na tym urządzeniu</item>
+    </plurals>
+    <string name="history_yesterday">Wczoraj</string>
+    <string name="history_remove">Usuń z historii</string>
+    <string name="history_removed">Usunięto z historii</string>
+    <string name="history_clear_all">Wyczyść wszystko</string>
+    <string name="history_clear_title">Wyczyścić historię oglądania?</string>
+    <string name="history_clear_text">Zniknie historia zapisana w aplikacji i miejsca, od których można wznowić filmy.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">Zasubskrybuj amatora, gwiazdę porno lub kanał, a pojawią się tutaj.</string>
+    <string name="subscriptions_count">Subskrybowane (%1$d)</string>
+    <string name="subscriptions_new">Nowe filmy</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">Synchronizacja wstrzymana</string>
+    <string name="sync_done">Wszystko jest zsynchronizowane</string>
+    <string name="sync_nothing_to_send">Nie ma nic do wysłania</string>
+    <plurals name="sync_about">
+        <item quantity="one">Zmiany działają w aplikacji od razu, a do serwisu są wysyłane w tle. Jeśli serwis każe czekać dłużej niż %1$d minutę, synchronizacja wstrzyma się, dopóki jej nie wznowisz.</item>
+        <item quantity="few">Zmiany działają w aplikacji od razu, a do serwisu są wysyłane w tle. Jeśli serwis każe czekać dłużej niż %1$d minuty, synchronizacja wstrzyma się, dopóki jej nie wznowisz.</item>
+        <item quantity="many">Zmiany działają w aplikacji od razu, a do serwisu są wysyłane w tle. Jeśli serwis każe czekać dłużej niż %1$d minut, synchronizacja wstrzyma się, dopóki jej nie wznowisz.</item>
+        <item quantity="other">Zmiany działają w aplikacji od razu, a do serwisu są wysyłane w tle. Jeśli serwis każe czekać dłużej niż %1$d minuty, synchronizacja wstrzyma się, dopóki jej nie wznowisz.</item>
+    </plurals>
+    <string name="sync_now">Synchronizuj teraz</string>
+    <string name="sync_keep_all">Zostaw wszystko w aplikacji</string>
+    <string name="sync_empty">Żadne zmiany nie czekają. Oceny Podoba mi się, ulubione, lista Do obejrzenia, playlisty i subskrypcje są tu widoczne, dopóki nie trafią do serwisu.</string>
+    <string name="sync_change_local">Tylko w aplikacji, nie jest wysyłane do serwisu</string>
+    <string name="sync_change_failed">Nie udało się %1$d× (%2$s), kolejna próba trwa</string>
+    <string name="sync_change_paused">Czeka (synchronizacja wstrzymana)</string>
+    <string name="sync_change_waiting">Czeka na synchronizację</string>
+    <string name="sync_change_send">Synchronizuj tę zmianę</string>
+    <string name="sync_change_again">Spróbuj ponownie</string>
+    <string name="sync_change_remove">Usuń tę zmianę</string>
+    <string name="sync_change_removed">Usunięto zmianę</string>
+    <string name="sync_change_refused">Serwis to odrzucił: %1$s</string>
+    <string name="sync_remove_all">Usuń wszystkie</string>
+    <string name="sync_remove_all_title">Usunąć wszystkie oczekujące zmiany?</string>
+    <string name="sync_remove_all_text">Nie trafią do serwisu, a aplikacja cofnie to, co zmieniły na tym telefonie.</string>
+    <string name="sync_action_playlist_add_to">Dodaj do „%1$s”</string>
+    <string name="sync_action_playlist_remove_from">Usuń z „%1$s”</string>
+    <string name="sync_gone_playlist">Playlisty dla „%1$s” nie ma już w serwisie, więc oczekująca zmiana przepadła.</string>
+    <string name="sync_gone_playlist_named">Playlisty „%1$s” nie ma już w serwisie, więc oczekująca zmiana dla „%2$s” przepadła.</string>
+    <string name="sync_gone_video">„%1$s” nie ma już w serwisie, więc oczekująca zmiana przepadła.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="one">Przepadła %1$d oczekująca zmiana: jej playlisty lub filmu nie ma już w serwisie.</item>
+        <item quantity="few">Przepadły %1$d oczekujące zmiany: ich playlist lub filmów nie ma już w serwisie.</item>
+        <item quantity="many">Przepadło %1$d oczekujących zmian: ich playlist lub filmów nie ma już w serwisie.</item>
+        <item quantity="other">Przepadło %1$d oczekującej zmiany: ich playlist lub filmów nie ma już w serwisie.</item>
+    </plurals>
+    <string name="sync_change_keep">Zostaw tylko w aplikacji</string>
+    <string name="sync_action_favorite">Dodaj do ulubionych</string>
+    <string name="sync_action_unlike">Cofnij ocenę Podoba mi się</string>
+    <string name="sync_action_playlist">Dodaj do playlisty</string>
+    <string name="sync_action_subscribe">Subskrybuj: %1$s</string>
+    <string name="sync_action_subscribe_channel">Subskrybuj kanał</string>
+    <string name="sync_action_unsubscribe">Anuluj subskrypcję: %1$s</string>
+    <string name="sync_action_unsubscribe_channel">Anuluj subskrypcję kanału</string>
+    <string name="sync_status_stay">Zmiany zostają w aplikacji, dopóki nie dotkniesz „Synchronizuj teraz”.</string>
+    <string name="sync_status_paused">Synchronizacja jest wstrzymana. Zmiany zostają w aplikacji, dopóki nie dotkniesz „Synchronizuj teraz”.</string>
+    <string name="sync_status_paused_by_you">Synchronizacja jest wstrzymana na twoje polecenie. Zmiany zostają w aplikacji, dopóki nie dotkniesz „Synchronizuj teraz”.</string>
+    <string name="sync_status_paused_by_site">Synchronizacja jest wstrzymana: serwis każe czekać %1$d min. Zmiany zostają w aplikacji, dopóki nie dotkniesz „Synchronizuj teraz”.</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="one">Synchronizowanie %1$d zmiany…</item>
+        <item quantity="few">Synchronizowanie %1$d zmian…</item>
+        <item quantity="many">Synchronizowanie %1$d zmian…</item>
+        <item quantity="other">Synchronizowanie %1$d zmiany…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="one">Jeszcze %1$d s (limit serwisu), w kolejce jest %2$d zmiana</item>
+        <item quantity="few">Jeszcze %1$d s (limit serwisu), w kolejce są %2$d zmiany</item>
+        <item quantity="many">Jeszcze %1$d s (limit serwisu), w kolejce jest %2$d zmian</item>
+        <item quantity="other">Jeszcze %1$d s (limit serwisu), w kolejce jest %2$d zmiany</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="one">Offline, w kolejce jest %1$d zmiana</item>
+        <item quantity="few">Offline, w kolejce są %1$d zmiany</item>
+        <item quantity="many">Offline, w kolejce jest %1$d zmian</item>
+        <item quantity="other">Offline, w kolejce jest %1$d zmiany</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d zmiana czeka, aż wyłączysz tryb prywatny.</item>
+        <item quantity="few">%1$d zmiany czekają, aż wyłączysz tryb prywatny.</item>
+        <item quantity="many">%1$d zmian czeka, aż wyłączysz tryb prywatny.</item>
+        <item quantity="other">%1$d zmiany czeka, aż wyłączysz tryb prywatny.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="one">Bez logowania, czeka %1$d zmiana</item>
+        <item quantity="few">Bez logowania, czekają %1$d zmiany</item>
+        <item quantity="many">Bez logowania, czeka %1$d zmian</item>
+        <item quantity="other">Bez logowania, czeka %1$d zmiany</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="one">Sesja wygasła, czeka %1$d zmiana</item>
+        <item quantity="few">Sesja wygasła, czekają %1$d zmiany</item>
+        <item quantity="many">Sesja wygasła, czeka %1$d zmian</item>
+        <item quantity="other">Sesja wygasła, czeka %1$d zmiany</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">w twoim folderze</string>
+    <string name="downloads_failed">Nie udało się pobrać</string>
+    <string name="downloads_failed_reason">Nie udało się pobrać: %1$s</string>
+    <string name="downloads_paused">Wstrzymano</string>
+    <string name="downloads_waiting">Oczekiwanie…</string>
+    <string name="downloads_metadata">Zapisywanie metadanych…</string>
+    <string name="downloads_running">Pobieranie…</string>
+    <string name="downloads_running_percent">Pobieranie %1$d%%</string>
+    <string name="downloads_open_with">Otwórz w aplikacji…</string>
+    <string name="downloads_share_file">Udostępnij plik</string>
+    <string name="downloads_cancel">Anuluj pobieranie</string>
+    <string name="downloads_delete">Usuń z pobranych</string>
+    <string name="downloads_delete_title">Usunąć pobrany plik?</string>
+    <string name="downloads_channel_running">Trwające pobieranie</string>
+    <string name="downloads_channel_done">Ukończone pobieranie</string>
+    <string name="downloads_notification_video">Film</string>
+    <string name="downloads_notification_public">Pobieranie</string>
+    <string name="downloads_notification_starting">Rozpoczynanie…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s z %3$s · %4$s</string>
+    <string name="downloads_notification_done">Pobrano · dotknij, aby odtworzyć</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">Ten film nie ma pliku do pobrania.</string>
+    <string name="download_file_name">Nazwa pliku</string>
+    <string name="download_metadata_about">Tytuł, kanał, tagi, gwiazdy porno, data przesłania, URL i ID filmu zapisane w pliku MP4.</string>
+    <string name="download_container">Format: MP4 (oryginalny plik z serwisu, kopiowany bez ponownego kodowania).</string>
+    <string name="download_save_to">Zapisz w</string>
+    <string name="download_choose">Wybierz…</string>
+    <string name="download_app_storage">Pamięć aplikacji</string>
+    <string name="download_folder_app">Pamięć aplikacji (znika razem z aplikacją)</string>
+    <string name="download_folder_named">Folder: %1$s</string>
+    <string name="download_folder_chosen">Wybrany folder</string>
+    <string name="download_started">Pobieranie %1$s…</string>
+    <string name="download_started_quiet">Pobieranie %1$s… Postęp znajdziesz na stronie Pobrane (powiadomienia są wyłączone).</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">Własny kolor</string>
+    <string name="color_lightness">Jasność</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">Użyj koloru</string>
+    <string name="color_wheel">Koło barw: odcień i nasycenie</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">Konta</string>
+    <string name="settings_accounts_summary">Przełącz, dodaj lub wyloguj</string>
+    <string name="settings_site_title">Konto w serwisie</string>
+    <string name="settings_site_summary">E-maile, kto co widzi, logowania, zablokowani użytkownicy</string>
+    <string name="settings_appearance_title">Wygląd</string>
+    <string name="settings_appearance_summary">Styl, motyw, kolor akcentu</string>
+    <string name="settings_language_title">Język</string>
+    <string name="settings_language_summary">Teksty aplikacji, tytuły i kategorie z serwisu</string>
+    <string name="settings_privacy_title">Prywatność</string>
+    <string name="settings_privacy_summary">Blokada, nazwa i ikona aplikacji, linki do serwisu</string>
+    <string name="settings_hidden_title">Ukryte filmy</string>
+    <string name="settings_hidden_summary">Słowa, tagi i autorzy, których nie chcesz widzieć</string>
+    <string name="settings_notices_title">Powiadomienia</string>
+    <string name="settings_notices_summary">Nowe filmy z twoich subskrypcji</string>
+    <string name="settings_bar_title">Dolny pasek</string>
+    <string name="settings_bar_summary">Wybierz i ułóż do 5 przycisków</string>
+    <string name="settings_quality_title">Jakość filmów</string>
+    <string name="settings_quality_summary">Wi-Fi i dane mobilne</string>
+    <string name="settings_playback_title">Odtwarzanie</string>
+    <string name="settings_playback_summary">Tło, obraz w obrazie, autoodtwarzanie, szybkość</string>
+    <string name="settings_streaming_title">Przesyłanie na urządzenie</string>
+    <string name="settings_streaming_summary">Odtwarzanie na telewizorze w tej samej sieci</string>
+    <string name="settings_gestures_title">Gesty</string>
+    <string name="settings_gestures_summary">Dwukrotne dotknięcie, przesunięcia, przytrzymanie przyspiesza</string>
+    <string name="settings_layout_title">Układ</string>
+    <string name="settings_layout_summary">Komentarze, podobne filmy, miniatury przy przewijaniu</string>
+    <string name="settings_previews_title">Podgląd na miniaturach</string>
+    <string name="settings_previews_summary">Podgląd po przytrzymaniu, autoodtwarzanie przy przewijaniu</string>
+    <string name="settings_ads_title">Blokowanie reklam</string>
+    <string name="settings_ads_summary">Listy filtrów uBlock Origin</string>
+    <string name="settings_downloads_title">Pobieranie</string>
+    <string name="settings_downloads_summary">Folder, nazwy plików, metadane</string>
+    <string name="settings_history_title">Historia i dane</string>
+    <string name="settings_history_summary">Historia oglądania i wyszukiwania, resetowanie</string>
+    <string name="settings_backup_title">Kopia zapasowa</string>
+    <string name="settings_backup_summary">Eksport lub import ustawień, historii i kont</string>
+    <string name="settings_about_title">O aplikacji</string>
+    <string name="settings_about_summary">Wersja, listy filtrów i licencje</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">Aktywne</string>
+    <string name="settings_accounts_switch">Dotknij, aby przełączyć</string>
+    <string name="settings_accounts_signed_out">Wylogowane – dotknij, aby się zalogować</string>
+    <string name="settings_accounts_forget_password">Zapomnij hasło</string>
+    <string name="settings_accounts_log_out">Wyloguj</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">Styl</string>
+    <string name="settings_style_default">Domyślny</string>
+    <string name="settings_style_material_about">Material 3: tonowane powierzchnie, dolny pasek z podpisami, kolory według tapety lub akcentu.</string>
+    <string name="settings_style_default_about">Własny wygląd aplikacji. Material You przełącza na Material 3 z Androida.</string>
+    <string name="settings_wallpaper">Użyj kolorów tapety</string>
+    <string name="settings_wallpaper_about">Wyłączone: kolory powstają z koloru akcentu poniżej.</string>
+    <string name="settings_theme">Motyw</string>
+    <string name="settings_theme_amoled">Czarny AMOLED</string>
+    <string name="settings_theme_dark">Ciemny</string>
+    <string name="settings_theme_dark_grey">Ciemnoszary</string>
+    <string name="settings_theme_light">Jasny</string>
+    <string name="settings_theme_system">Systemowy</string>
+    <string name="settings_accent">Kolor akcentu</string>
+    <string name="settings_accent_wallpaper">Kolor akcentu (gdy kolory tapety są wyłączone)</string>
+    <string name="color_orange">Pomarańczowy</string>
+    <string name="color_red">Czerwony</string>
+    <string name="color_pink">Różowy</string>
+    <string name="color_purple">Fioletowy</string>
+    <string name="color_blue">Niebieski</string>
+    <string name="color_teal">Morski</string>
+    <string name="color_green">Zielony</string>
+    <string name="color_yellow">Żółty</string>
+    <string name="color_custom">Własny</string>
+    <string name="color_selected">%1$s (wybrany)</string>
+    <string name="settings_outline">Obrys kolorowych elementów</string>
+    <string name="settings_outline_about">Cienki obrys wokół przycisków, przełączników i uchwytu paska postępu, dzięki któremu widać nawet bardzo ciemny akcent (czarny, ciemnoszary).</string>
+    <string name="settings_colors">Własne kolory</string>
+    <string name="settings_colors_number">Własny kolor %1$d</string>
+    <string name="settings_colors_edit">Edytuj kolor</string>
+    <plurals name="settings_colors_about">
+        <item quantity="one">Każdy nowy kolor trafia obok pozostałych; zostaje %1$d ostatni.</item>
+        <item quantity="few">Każdy nowy kolor trafia obok pozostałych; zostają %1$d ostatnie.</item>
+        <item quantity="many">Każdy nowy kolor trafia obok pozostałych; zostaje %1$d ostatnich.</item>
+        <item quantity="other">Każdy nowy kolor trafia obok pozostałych; zostaje %1$d ostatniego.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">Język aplikacji</string>
+    <string name="language_phone">Taki jak w telefonie</string>
+    <string name="language_site">Tytuły i kategorie z serwisu</string>
+    <string name="language_same">Taki jak w aplikacji</string>
+    <string name="language_site_other">Serwis nie ma tego języka. Zobaczysz język: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">Do 5 przycisków w tej kolejności. „Ty” zostaje zawsze (są tam twoje konto i Ustawienia).</string>
+    <string name="settings_bar_chosen">Na pasku</string>
+    <string name="settings_bar_add">Dodaj</string>
+    <string name="settings_bar_move_left">Przesuń w lewo: %1$s</string>
+    <string name="settings_bar_move_right">Przesuń w prawo: %1$s</string>
+    <string name="settings_bar_remove">Usuń: %1$s</string>
+    <string name="settings_bar_full">Pasek jest pełny. Usuń przycisk, aby dodać inny.</string>
+    <string name="settings_bar_reset">Przywróć: Główna, Shorts, Odkrywaj, Ty</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">Przez Wi-Fi</string>
+    <string name="settings_quality_mobile">Przez dane mobilne</string>
+    <string name="settings_quality_highest">Najwyższa</string>
+    <string name="settings_quality_site">Domyślna serwisu</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">Odtwarzanie w tle</string>
+    <string name="settings_background_about">Film gra dalej przy wygaszonym ekranie lub z aplikacją w tle (sterujesz nim z powiadomienia).</string>
+    <string name="settings_pip">Obraz w obrazie przy wyjściu</string>
+    <string name="settings_pip_about">Gdy wyjdziesz z aplikacji, odtwarzany film zmniejszy się do pływającego okna.</string>
+    <string name="settings_autoplay">Automatycznie odtwarzaj następny film</string>
+    <string name="settings_autoplay_about">Gdy film się skończy, włączy się pierwszy z podobnych.</string>
+    <string name="settings_mute">Domyślnie wyciszaj filmy</string>
+    <string name="settings_mute_about">Każdy film zaczyna się bez dźwięku; włączysz go, dotykając głośnika w odtwarzaczu.</string>
+    <string name="settings_resume">Wznawiaj od ostatniego miejsca</string>
+    <string name="settings_speed">Zapamiętaj szybkość odtwarzania</string>
+    <string name="settings_speed_about">Ostatnio wybrana szybkość działa w każdym filmie.</string>
+    <string name="settings_rotate">Pełny ekran po obróceniu</string>
+    <string name="settings_rotate_about">Obrócenie telefonu na bok otwiera poziome filmy na pełnym ekranie.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">Pasek postępu nad obszarem gestów</string>
+    <string name="settings_raise_seek_about">Dla Shorts i filmów na pełnym ekranie: przesuwa pasek postępu ponad miejsce, w którym telefon wykrywa gesty ekranu głównego i powrotu, jeśli dotknięcia tam nie działają.</string>
+    <string name="settings_double_tap">Przewijanie dwukrotnym dotknięciem</string>
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_swipe_brightness">Jasność przesunięciem</string>
+    <string name="settings_swipe_brightness_about">Na pełnym ekranie: pionowe przesunięcie w lewej jednej trzeciej ekranu.</string>
+    <string name="settings_swipe_volume">Głośność przesunięciem</string>
+    <string name="settings_swipe_volume_about">Na pełnym ekranie: pionowe przesunięcie w prawej jednej trzeciej ekranu.</string>
+    <string name="settings_hold_speed">Szybciej po przytrzymaniu</string>
+    <string name="settings_hold_speed_about">Przytrzymaj palec na odtwarzaczu, a film przyspieszy, dopóki go nie puścisz.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">Animacja startowa</string>
+    <string name="settings_intro_about">Odtwarzana przy uruchamianiu aplikacji. Dotknij, aby ją pominąć.</string>
+    <string name="settings_seek_thumbnails">Miniatury na pasku postępu</string>
+    <string name="settings_seek_thumbnails_about">Podczas przeciągania paska postępu widać podgląd danego miejsca.</string>
+    <string name="settings_hide_comments">Ukryj komentarze</string>
+    <string name="settings_hide_related">Ukryj podobne filmy</string>
+    <string name="settings_marks">Znaczki przy autorach</string>
+    <string name="settings_marks_about">Odznaka przy zweryfikowanych amatorach, telewizor przy kanałach i gwiazdach porno.</string>
+    <string name="settings_homemade">Domowe filmy</string>
+    <string name="settings_homemade_about">Co pokazuje filtr „Domowa” i wyszukiwanie domowych filmów.</string>
+    <string name="homemade_no_professionals">Bez kanałów i gwiazd porno</string>
+    <string name="homemade_verified_only">Tylko zweryfikowani amatorzy</string>
+    <string name="homemade_as_listed">Wszystko, co podaje serwis</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">Podgląd po przytrzymaniu</string>
+    <string name="settings_previews_scroll">Autoodtwarzanie przy przewijaniu</string>
+    <string name="settings_previews_off">Wyłączone</string>
+    <string name="settings_previews_wifi">Podgląd tylko przez Wi-Fi</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">Strony są tylko odczytywane, a nie wyświetlane, więc reklamy serwisu w ogóle się nie ładują. Miejsca na reklamy, Premium i linki do obcych stron (kamerki, partnerzy) są pomijane. Strona logowania, jedyne miejsce, w którym widać prawdziwy serwis, używa domyślnych list filtrów uBlock Origin.</string>
+    <string name="settings_ads_updating">Aktualizowanie list filtrów…</string>
+    <string name="settings_ads_missing">Listy filtrów nie są jeszcze pobrane</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="one">%1$s reguła, zaktualizowano %2$s</item>
+        <item quantity="few">%1$s reguły, zaktualizowano %2$s</item>
+        <item quantity="many">%1$s reguł, zaktualizowano %2$s</item>
+        <item quantity="other">%1$s reguły, zaktualizowano %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="one">Nie udało się pobrać %1$d z %2$d list</item>
+        <item quantity="few">Nie udało się pobrać %1$d z %2$d list</item>
+        <item quantity="many">Nie udało się pobrać %1$d z %2$d list</item>
+        <item quantity="other">Nie udało się pobrać %1$d z %2$d list</item>
+    </plurals>
+    <string name="settings_ads_update">Zaktualizuj listy filtrów</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">Folder pobierania</string>
+    <string name="settings_folder_about">Wybierz dowolny folder (np. Download/Pornhub), aby filmy widziały też inne aplikacje i menedżer plików. Aplikacja dostanie dostęp tylko do tego folderu.</string>
+    <string name="settings_folder_choose">Wybierz folder…</string>
+    <string name="settings_folder_app">Użyj pamięci aplikacji</string>
+    <string name="settings_folder_find">Znajdź filmy, które już są w folderze</string>
+    <string name="settings_folder_finding">Szukanie…</string>
+    <string name="settings_folder_find_about">Filmy pobrane tam wcześniej (także przed ponowną instalacją aplikacji) wrócą na stronę Pobrane.</string>
+    <string name="settings_folder_none_found">W folderze nie ma nowych filmów</string>
+    <plurals name="settings_folder_found">
+        <item quantity="one">Do strony Pobrane dodano %1$d film z folderu</item>
+        <item quantity="few">Do strony Pobrane dodano %1$d filmy z folderu</item>
+        <item quantity="many">Do strony Pobrane dodano %1$d filmów z folderu</item>
+        <item quantity="other">Do strony Pobrane dodano %1$d filmu z folderu</item>
+    </plurals>
+    <string name="settings_folder_app_about">Odinstalowanie aplikacji usuwa jej pamięć. Aby zachować pobrane filmy po ponownej instalacji, wybierz folder.</string>
+    <string name="settings_notifications">Powiadomienia</string>
+    <string name="settings_notifications_on">Postęp pobierania widać w powiadomieniu z przyciskami Wstrzymaj i Anuluj.</string>
+    <string name="settings_notifications_off">Powiadomienia są wyłączone, więc postęp pobierania widać tylko na stronie Pobrane.</string>
+    <string name="settings_notifications_open">Ustawienia powiadomień…</string>
+    <string name="settings_names">Nazwy plików</string>
+    <string name="settings_names_keep">Zostaw spacje</string>
+    <string name="settings_names_underscores">Spacje → _</string>
+    <string name="settings_names_dashes">Spacje → -</string>
+    <string name="settings_metadata">Zapisuj metadane</string>
+    <string name="settings_metadata_about">Tytuł, kanał, tagi, gwiazdy porno, data przesłania, URL i ID filmu trafiają do pliku MP4 (bez ponownego kodowania).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">Zapisuj historię oglądania</string>
+    <string name="settings_history_clear">Wyczyść historię oglądania</string>
+    <string name="settings_searches_clear">Wyczyść historię wyszukiwania</string>
+    <string name="settings_reset">Zresetuj aplikację</string>
+    <string name="settings_reset_about">Usuwa wszystkie konta, historię i ustawienia, także potwierdzenie wieku 18+.</string>
+    <string name="settings_reset_title">Zresetować aplikację?</string>
+    <string name="settings_reset_text">Znikną wszystkie konta, zapisane hasła, historia i ustawienia.</string>
+    <string name="settings_reset_confirm">Resetuj</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">Eksport</string>
+    <string name="backup_export_about">Zapisuje w wybranym pliku ustawienia, historię oglądania i wyszukiwania, listy z telefonu (ulubione, Do obejrzenia, Podoba mi się), zmiany czekające na synchronizację i zapamiętane zdjęcia profilowe.</string>
+    <string name="backup_accounts">Dołącz konta</string>
+    <string name="backup_accounts_about">Sesje logowania (i zapamiętane hasła) zaszyfrowane poniższym hasłem. Kto ma plik i hasło, może używać tych kont.</string>
+    <string name="backup_password_new">Hasło do kopii (co najmniej 8 znaków)</string>
+    <string name="backup_export_button">Eksportuj…</string>
+    <string name="backup_saved">Zapisano kopię zapasową</string>
+    <string name="backup_failed">Nie udało się utworzyć kopii zapasowej: %1$s</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_import_about">Łączy kopię z tą aplikacją: ustawienia zostają zastąpione, a historia i konta dołączone do obecnych.</string>
+    <string name="backup_import_button">Importuj…</string>
+    <string name="backup_unreadable">Nie można odczytać tego pliku: %1$s</string>
+    <string name="backup_restore_title">Przywrócić konta?</string>
+    <string name="backup_restore_text">Ta kopia zawiera konta. Podaj jej hasło, aby przywrócić także je, albo je pomiń.</string>
+    <string name="backup_password">Hasło do kopii</string>
+    <string name="backup_restore_all">Przywróć wszystko</string>
+    <string name="backup_restore_skip">Pomiń konta</string>
+    <string name="backup_restored">Przywrócono kopię zapasową</string>
+    <string name="backup_restore_failed">Nie udało się przywrócić: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">Nieoficjalny klient do użytku osobistego. Nie jest powiązany z serwisem ani przez niego zatwierdzony.</string>
+    <string name="about_filters">Listy filtrów do blokowania reklam (pobierane podczas działania, nie są częścią aplikacji)</string>
+    <string name="about_filters_easylist">EasyList i EasyPrivacy – GPL-3.0 lub CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">Lista serwerów reklamowych Petera Lowe’a – warunki znajdziesz na pgl.yoyo.org</string>
+    <string name="about_diagnostics">Diagnostyka</string>
+    <string name="about_log_about">Aplikacja prowadzi mały dziennik (bez tokenów, plików cookie, haseł i adresów e-mail), aby można było znaleźć zawieszenia i błędy.</string>
+    <string name="about_log_view">Pokaż dziennik</string>
+    <string name="about_log_share">Udostępnij dziennik</string>
+    <string name="about_log_title">Dziennik aplikacji</string>
+    <string name="about_log_empty">Pusty.</string>
+    <string name="about_libraries">Biblioteki</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">Tryb prywatny</string>
+    <string name="private_on">Tryb prywatny jest włączony</string>
+    <string name="private_about">Serwis dostaje zapytania bez twojego konta, więc nie może zapisać, co oglądasz i czego szukasz. Aplikacja też nie zapisuje historii, miejsc w filmach ani wyszukiwań. Oceny Podoba mi się, ulubione, playlisty, subskrypcje, komentarze i wiadomości pozostają bez zmian, dopóki go nie wyłączysz. Nadal jesteś na swoim koncie i możesz otwierać własne listy.</string>
+    <string name="private_short_on">Nic nie jest zapisywane, na koncie nic się nie zmienia</string>
+    <string name="private_short_off">Oglądaj, nie zostawiając śladów</string>
+    <string name="private_stay">Zostaw włączony</string>
+    <string name="private_turn_off">Wyłącz</string>
+    <string name="privacy_lock">Blokada aplikacji</string>
+    <string name="privacy_lock_off">Wyłączona. Zablokuj aplikację kodem PIN lub hasłem; do tego możesz dodać odblokowanie odciskiem palca lub twarzą.</string>
+    <string name="privacy_lock_on_pin">Włączona (PIN).</string>
+    <string name="privacy_lock_on_password">Włączona (hasło).</string>
+    <string name="privacy_set_pin">Ustaw PIN</string>
+    <string name="privacy_set_password">Ustaw hasło</string>
+    <string name="privacy_change">Zmień</string>
+    <string name="privacy_turn_off">Wyłącz</string>
+    <string name="privacy_biometrics">Odblokowanie odciskiem palca lub twarzą</string>
+    <string name="privacy_biometrics_pin">Pojawia się najpierw; „Użyj kodu PIN” wraca do wpisywania kodu.</string>
+    <string name="privacy_biometrics_password">Pojawia się najpierw; „Użyj hasła” wraca do wpisywania hasła.</string>
+    <string name="privacy_biometrics_missing">Nieskonfigurowane na tym telefonie (dodaj odcisk palca lub twarz w ustawieniach telefonu).</string>
+    <string name="privacy_lock_again">Zablokuj ponownie</string>
+    <string name="privacy_lock_leaving">Po wyjściu z aplikacji</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="one">Po %1$d minucie</item>
+        <item quantity="few">Po %1$d minutach</item>
+        <item quantity="many">Po %1$d minutach</item>
+        <item quantity="other">Po %1$d minuty</item>
+    </plurals>
+    <string name="privacy_lock_start">Tylko przy uruchomieniu aplikacji</string>
+    <string name="privacy_lock_about">Po zablokowaniu film się wstrzymuje, a karta aplikacji wśród ostatnio używanych jest pusta. Gdy blokada jest ustawiona, powiadomienia o pobieraniu nie pokazują tytułów ani miniatur.</string>
+    <string name="privacy_screenshots">Blokuj zrzuty ekranu</string>
+    <string name="privacy_screenshots_about">Brak zrzutów i nagrywania ekranu aplikacji oraz pusta karta wśród ostatnio używanych aplikacji.</string>
+    <string name="privacy_links">Linki do serwisu</string>
+    <string name="privacy_links_about">Linki do serwisu z innych aplikacji mogą otwierać się tutaj. Android zapyta, której aplikacji użyć. Możesz też włączyć to na stałe: Otwieranie domyślne → Dodaj link → wybierz adresy serwisu.</string>
+    <string name="privacy_links_open">Otwieranie domyślne…</string>
+    <string name="privacy_set_pin_title">Ustaw kod PIN</string>
+    <string name="privacy_set_password_title">Ustaw hasło</string>
+    <string name="privacy_pin_label">PIN (4–12 cyfr)</string>
+    <string name="privacy_password_label">Hasło (co najmniej 6 znaków)</string>
+    <string name="privacy_type_again">Wpisz jeszcze raz</string>
+    <string name="privacy_forget_warning">Jeśli go zapomnisz, wrócisz tylko po wyczyszczeniu danych aplikacji (Ustawienia telefonu → Aplikacje → ta aplikacja → Pamięć wewnętrzna). To usuwa konta, historię, ustawienia i listę pobranych. Jeśli chcesz je zachować, najpierw zrób kopię zapasową.</string>
+    <string name="privacy_lock_on">Blokada aplikacji jest włączona</string>
+    <string name="privacy_current_pin">Obecny PIN</string>
+    <string name="privacy_current_password">Obecne hasło</string>
+    <string name="privacy_wait">Za dużo błędnych prób. Odczekaj chwilę.</string>
+    <string name="privacy_continue">Dalej</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">Odblokuj %1$s</string>
+    <string name="lock_use_pin">Użyj kodu PIN</string>
+    <string name="lock_use_password">Użyj hasła</string>
+    <string name="lock_enter_pin">Wpisz swój PIN</string>
+    <string name="lock_enter_password">Wpisz swoje hasło</string>
+    <string name="lock_wrong_pin">Nieprawidłowy PIN</string>
+    <string name="lock_wrong_password">Nieprawidłowe hasło</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="one">Nieprawidłowy PIN · jeszcze %1$d próba, potem trzeba czekać</item>
+        <item quantity="few">Nieprawidłowy PIN · jeszcze %1$d próby, potem trzeba czekać</item>
+        <item quantity="many">Nieprawidłowy PIN · jeszcze %1$d prób, potem trzeba czekać</item>
+        <item quantity="other">Nieprawidłowy PIN · jeszcze %1$d próby, potem trzeba czekać</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="one">Nieprawidłowe hasło · jeszcze %1$d próba, potem trzeba czekać</item>
+        <item quantity="few">Nieprawidłowe hasło · jeszcze %1$d próby, potem trzeba czekać</item>
+        <item quantity="many">Nieprawidłowe hasło · jeszcze %1$d prób, potem trzeba czekać</item>
+        <item quantity="other">Nieprawidłowe hasło · jeszcze %1$d próby, potem trzeba czekać</item>
+    </plurals>
+    <string name="lock_blocked">Za dużo błędnych prób</string>
+    <string name="lock_wait_seconds">Spróbuj ponownie za %1$d s</string>
+    <string name="lock_wait_minutes">Spróbuj ponownie za %1$d min %2$d s</string>
+    <string name="lock_checking">Sprawdzanie…</string>
+    <string name="lock_unlock">Odblokuj</string>
+    <string name="lock_use_biometrics">Użyj odcisku palca lub twarzy</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">Nazwa i ikona aplikacji</string>
+    <string name="disguise_about">Aplikacja może mieć inną nazwę i ikonę. Dotknij wbudowanej ikony albo użyj ikony z pakietu ikon lub własnego obrazu, a potem wpisz dowolną nazwę.</string>
+    <string name="disguise_name">Nazwa aplikacji</string>
+    <string name="disguise_icon">Ikona</string>
+    <string name="disguise_icon_pack">Pakiet ikon</string>
+    <string name="disguise_icon_packs">Pakiety ikon</string>
+    <string name="disguise_icon_packs_none">Brak zainstalowanych pakietów ikon.</string>
+    <string name="disguise_icon_pack_empty">Ten pakiet nie podaje listy swoich ikon.</string>
+    <string name="disguise_icon_search">Szukaj ikon</string>
+    <string name="disguise_image">Obraz</string>
+    <string name="disguise_image_unreadable">Nie udało się otworzyć tego obrazu.</string>
+    <string name="disguise_helper_about">Android nie potrafi zmienić nazwy zainstalowanej aplikacji. Dlatego twoją nazwę i ikonę dostanie mała aplikacja pomocnicza, która otwiera tę, a pierwotna pozycja tej aplikacji zniknie z listy aplikacji. Android poprosi o zgodę na instalację.</string>
+    <string name="disguise_name_missing">Najpierw wpisz nazwę.</string>
+    <string name="disguise_apply">Zastosuj</string>
+    <string name="disguise_done">Gotowe. Niektóre ekrany główne pokazują zmianę dopiero po chwili. Ikona aplikacji na ekranie głównym może zniknąć; dodaj ją ponownie z listy aplikacji.</string>
+    <string name="disguise_done_confirm">Gotowe. Potwierdź jeszcze usunięcie starej pozycji.</string>
+    <string name="disguise_done_helper">Gotowe. „%1$s” jest na liście aplikacji i otwiera tę aplikację; jej pierwotna pozycja zniknęła. Aby to cofnąć, wybierz wbudowaną ikonę z jej nazwą albo odinstaluj „%1$s”.</string>
+    <string name="disguise_done_removed">Gotowe. Stara pozycja jest usunięta.</string>
+    <string name="disguise_working">Tworzenie pozycji na liście aplikacji…</string>
+    <string name="disguise_confirm">Potwierdź to w oknie Androida. Jeśli o to poprosi, zezwól tej aplikacji na instalowanie aplikacji, a potem wróć.</string>
+    <string name="disguise_failed">Nie udało się utworzyć pozycji na liście aplikacji (%1$s).</string>
+    <string name="disguise_not_installed">Nic nie zainstalowano, więc nic się nie zmieniło.</string>
+    <string name="disguise_kept">Stara pozycja została.</string>
+    <string name="disguise_refused">Android odmówił.</string>
+    <string name="disguise_refused_reason">Android odmówił: %1$s</string>
+    <string name="disguise_refused_question">Android odmówił: nie udało się pokazać jego pytania</string>
+    <string name="disguise_shortcut_removed">Usunięto. Usuń ten skrót z ekranu głównego.</string>
+    <string name="disguise_calculator">Kalkulator</string>
+    <string name="disguise_camera">Aparat</string>
+    <string name="disguise_gallery">Galeria</string>
+    <string name="disguise_notes">Notatki</string>
+</resources>

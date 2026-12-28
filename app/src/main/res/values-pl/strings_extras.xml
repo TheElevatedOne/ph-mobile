@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Wyłącznik czasowy</string>
+    <string name="sleep_off">Wyłączony</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minuty</item>
+    </plurals>
+    <string name="sleep_end">Koniec tego filmu</string>
+    <string name="sleep_left">Zostało %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Dodaj %1$d minutę</item>
+        <item quantity="few">Dodaj %1$d minuty</item>
+        <item quantity="many">Dodaj %1$d minut</item>
+        <item quantity="other">Dodaj %1$d minuty</item>
+    </plurals>
+    <string name="sleep_stopped">Wyłącznik czasowy wstrzymał film.</string>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">Pasujące filmy są pomijane na wszystkich listach. To zostaje na twoim telefonie, serwis się o tym nie dowie.</string>
+    <string name="hide_switch">Ukrywaj pasujące filmy</string>
+    <string name="hide_kind_word">Słowo</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Autor</string>
+    <string name="hide_words">Słowa w tytule</string>
+    <string name="hide_tags">Tagi</string>
+    <string name="hide_uploaders">Autorzy</string>
+    <string name="hide_field_word">Słowo lub słowa w tytule</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Nazwa kanału, amatora lub użytkownika</string>
+    <string name="hide_hint_word">Liczą się tylko całe słowa. Z * na końcu także dłuższe: śnieg* ukrywa też „śniegowiec”.</string>
+    <string name="hide_hint_tag">Listy nie podają, jakie tagi ma film. Od teraz aplikacja zapamiętuje tagi filmów, które otwierasz. W pozostałych szuka tagu w tytule.</string>
+    <string name="hide_hint_uploader">Cała nazwa, tak jak stoi pod filmem.</string>
+    <string name="hide_add">Ukryj</string>
+    <string name="hide_empty">Nic jeszcze nie jest ukryte.</string>
+    <string name="hide_menu_uploader">Ukryj filmy od %1$s</string>
+    <string name="hide_remove">Pokazuj ponownie „%1$s”</string>
+    <string name="hide_added">Ukryto: %1$s</string>
+    <string name="hide_removed">Już nie ukryte: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">Nowe filmy</string>
+    <string name="new_videos_switch">Powiadamiaj o nowych filmach</string>
+    <string name="new_videos_switch_hint">Powiadomienie, gdy subskrybowane przez ciebie kanały lub osoby dodadzą nowe filmy. Aplikacja pyta serwis co kilka godzin, gdy telefon jest online.</string>
+    <string name="new_videos_names">Pokazuj nazwy</string>
+    <string name="new_videos_names_hint">Wyłączone: powiadomienie podaje tylko liczbę.</string>
+    <string name="new_videos_names_locked">Przy włączonej blokadzie aplikacji powiadomienie nigdy nie pokazuje nazw.</string>
+    <string name="new_videos_every">Jak często</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Co %1$d godzinę</item>
+        <item quantity="few">Co %1$d godziny</item>
+        <item quantity="many">Co %1$d godzin</item>
+        <item quantity="other">Co %1$d godziny</item>
+    </plurals>
+    <string name="new_videos_off">Powiadomienia tej aplikacji są wyłączone.</string>
+    <string name="new_videos_settings">Ustawienia powiadomień</string>
+    <string name="new_videos_channel">Nowe filmy</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d nowy film</item>
+        <item quantity="few">%1$d nowe filmy</item>
+        <item quantity="many">%1$d nowych filmów</item>
+        <item quantity="other">%1$d nowego filmu</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">Co najmniej %1$d nowy film</item>
+        <item quantity="few">Co najmniej %1$d nowe filmy</item>
+        <item quantity="many">Co najmniej %1$d nowych filmów</item>
+        <item quantity="other">Co najmniej %1$d nowego filmu</item>
+    </plurals>
+    <string name="new_videos_from">Od: %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">Od: %1$s i jeszcze %2$d</item>
+        <item quantity="few">Od: %1$s i jeszcze %2$d</item>
+        <item quantity="many">Od: %1$s i jeszcze %2$d</item>
+        <item quantity="other">Od: %1$s i jeszcze %2$d</item>
+    </plurals>
+</resources>
