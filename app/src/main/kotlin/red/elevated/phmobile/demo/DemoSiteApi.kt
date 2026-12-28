@@ -103,7 +103,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun categories() = listOf("Category A", "Category B", "Category C", "Category D", "Category E", "Category F", "Category G", "Category H", "Category I", "Category J")
         .mapIndexed { i, n -> Category(i, n, "/video?c=$i", thumb(i + 3), 1000L + i * 12345) }
     override suspend fun performers(page: Int, filters: red.elevated.phmobile.extractor.model.PerformerFilters) = Page(
-        (0 until 24).map { Performer("${models[it % models.size]} ${(page - 1) * 24 + it + 1}", "/model/demo$it", thumb(it + 5), it + 1, "${40 + it} Videos", "${it + 1}.2M Views", it % 3 == 0) },
+        (0 until 24).map { Performer("${models[it % models.size]} ${(page - 1) * 24 + it + 1}", if (it % 3 == 0) "/pornstar/demo$it" else "/model/demo$it", thumb(it + 5), it + 1, "${40 + it} Videos", "${it + 1}.2M Views", it % 3 == 0) },
         page, if (page < 3) page + 1 else null,
     )
     override suspend fun performerVideos(performerPath: String, page: Int) = page(performerPath.length + 5, page)
@@ -111,7 +111,8 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         Channel("Model Four", performerPath, 2, false, page(performerPath.length + 5, page), null, Subscription(2, false, "/x", "/y"),
             avatarUrl = thumb(5), coverUrl = thumb(10), subscriberCount = 1_334_022, videoViews = 1_842_945_865, userId = 2,
             about = "Sample profile text.", facts = listOf("Gender: Female", "Career Start: 2019"),
-            sections = if (performerPath.startsWith("/users/")) setOf("/videos/recent", "/playlists", "/photos", "/subscriptions", "/stream")
+            links = listOf(LinkRef("Official Site", "https://example.com/"), LinkRef("Twitter", "https://example.org/")),
+            sections = if (performerPath.startsWith("/users/")) setOf("/videos/recent", "/playlists", "/photos", "/subscriptions", "/stream", "/myachievements")
             else setOf("/videos/upload", "/clips", "/playlists", "/gifs", "/photos", "/stream", "/achievements"))
     override suspend fun channel(channelPath: String, sort: ChannelSort, page: Int) =
         Channel("Demo Studio", channelPath, 1, false, page(sort.ordinal + 7, page), null, Subscription(1, false, "/x", "/y"),

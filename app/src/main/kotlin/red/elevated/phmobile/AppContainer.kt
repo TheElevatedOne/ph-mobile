@@ -332,6 +332,7 @@ class AppContainer(private val context: Context) {
         withContext(Dispatchers.Main) { playback.close() }
         accounts.wipe()
         library.wipeAll()
+        sync.wipeAll()
         settings.wipe()
         lock.disable()
         setPrivateMode(false)
@@ -348,6 +349,8 @@ class AppContainer(private val context: Context) {
         frames.clear()
         directory.clear()
         savedPages.clear()
+        avatars.clear()
+        red.elevated.phmobile.ui.screens.community.forgetSeenNotifications(context)
         context.accountPictures.wipe()
         context.hideRules.wipe()
         notInterested.value = emptySet()

@@ -161,6 +161,13 @@ class SyncQueue(
         }
     }
 
+    /** Forgets the lists and waiting changes of all accounts. */
+    suspend fun wipeAll() = mutex.withLock {
+        worker?.cancel()
+        _state.value = LocalState()
+        withContext(io) { dir.listFiles { f -> f.name.startsWith("local_") }?.forEach { it.delete() } }
+    }
+
     fun remember(detail: VideoDetail) = synchronized(details) {
         details[detail.viewKey] = detail to System.currentTimeMillis()
         while (details.size > 30) details.remove(details.keys.first())

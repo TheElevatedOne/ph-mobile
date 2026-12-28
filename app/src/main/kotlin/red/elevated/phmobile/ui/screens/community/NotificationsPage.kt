@@ -53,7 +53,7 @@ internal val SiteNotification.mark: String get() = "$text|$path".hashCode().toUI
  * which ones are new. Only on this phone, separately for each account.
  */
 private class SeenNotifications(context: Context, account: String?) {
-    private val prefs = context.getSharedPreferences("community", Context.MODE_PRIVATE)
+    private val prefs = seenPrefs(context)
     private val key = "seen_" + AccountKey.of(account)
 
     /** Null: this account never looked. */
@@ -63,6 +63,11 @@ private class SeenNotifications(context: Context, account: String?) {
 
     private companion object { const val MOST = 120 }
 }
+
+private fun seenPrefs(context: Context) = context.getSharedPreferences("community", Context.MODE_PRIVATE)
+
+/** For all accounts. */
+internal fun forgetSeenNotifications(context: Context) = seenPrefs(context).edit { clear() }
 
 internal data class NotificationsState(
     val items: List<SiteNotification> = emptyList(),
