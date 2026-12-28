@@ -16,6 +16,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Socket
 
 /** Waits until [condition] holds; most things here happen on other threads. The limit is for a very busy computer. */
 internal fun eventually(what: String = "it never happened", limitMs: Long = 15_000, condition: () -> Boolean) {
@@ -184,7 +186,7 @@ class ChromecastSessionTest {
         session.device.first { it.phase == Phase.PAUSED }
         device.home()
         assertEquals(Link.Down(CastProblem.STOPPED_THERE), session.link.first { it is Link.Down })
-        assertEquals(Phase.STOPPED, state.phase)
+        session.device.first { it.phase == Phase.STOPPED } // comes right after the reason
         session.close()
         assertFalse("nothing of others is stopped", "STOP" in device.commands)
     }
@@ -219,11 +221,12 @@ class ChromecastSessionTest {
     }
 
     @Test fun nobodyAnswers() = test {
-        val port = device.port
-        device.close()
-        val other = newSession(port)
-        val e = runCatching { other.open() }.exceptionOrNull()
-        assertEquals("$e", CastProblem.UNREACHABLE, (e as? CastException)?.problem)
+        // A port that is taken but not listened at. One that was only closed could belong to somebody else by now.
+        Socket().use { taken ->
+            taken.bind(InetSocketAddress(device.address, 0))
+            val e = runCatching { newSession(taken.localPort).open() }.exceptionOrNull()
+            assertEquals("$e", CastProblem.UNREACHABLE, (e as? CastException)?.problem)
+        }
         // Something else listens there, and it speaks no TLS.
         TinyServer { _, _, out -> out.reply("200 OK", ByteArray(0)) }.use { web ->
             val wrong = newSession(web.port, times(connect = 1_000))
