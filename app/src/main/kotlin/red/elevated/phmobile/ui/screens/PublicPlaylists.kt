@@ -294,7 +294,7 @@ fun PlaylistActions(playlistId: Long, title: String) {
     val marks by c.playlistMarks.marks.collectAsState()
     val m = marks[playlistId]
     val onError: (Throwable) -> Unit = { c.playback.message(resources.getString(R.string.playlist_sent_later, context.errorText(it))) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
         OutlinedButton(onClick = { c.playlistMarks.vote(playlistId, true, onError) }) {
             Icon(if (m?.vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, stringResource(R.string.playlist_like), tint = if (m?.vote == 1) Accent else MaterialTheme.colorScheme.onSurface)
         }

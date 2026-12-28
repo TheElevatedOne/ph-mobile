@@ -152,7 +152,7 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
                     )
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { vm.set(f.copy(include = emptyList(), exclude = emptyList())) }) { Text(stringResource(R.string.common_clear)) }
                 TextButton(onClick = { picking = false }) { Text(stringResource(R.string.filter_show)) }
             }

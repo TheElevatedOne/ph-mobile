@@ -306,7 +306,7 @@
     <string name="search_duration">المدة (بالدقائق)</string>
     <string name="search_duration_any">أي مدة</string>
     <string name="search_quality">الجودة</string>
-    <string name="search_quality_hd">HD فقط</string>
+    <string name="search_quality_hd">\u200FHD فقط</string>
     <string name="trending_searches">عمليات البحث الرائجة</string>
     <string name="trending_people">نجوم البورن الرائجون</string>
 
@@ -1027,7 +1027,7 @@
     <string name="about_site_report">الإبلاغ عن محتوى</string>
     <string name="about_site_terms">الشروط والخصوصية</string>
     <string name="about_filters">قوائم فلاتر حظر الإعلانات (تُنزَّل أثناء الاستخدام، وليست مضمَّنة في التطبيق)</string>
-    <string name="about_filters_easylist">EasyList وEasyPrivacy – GPL-3.0 أو CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_easylist">\u200FEasyList وEasyPrivacy – GPL-3.0 أو CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">قائمة خوادم الإعلانات من Peter Lowe – الشروط على pgl.yoyo.org</string>
     <string name="about_diagnostics">التشخيص</string>
     <string name="about_log_about">يحتفظ التطبيق بسجلّ صغير (بدون رموز مميّزة أو ملفات تعريف ارتباط أو كلمات مرور أو عناوين بريد إلكتروني) للعثور على حالات التجمّد والأخطاء.</string>

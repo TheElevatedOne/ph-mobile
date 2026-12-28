@@ -11,6 +11,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
@@ -44,7 +45,8 @@ fun namesFit(names: List<String>): Boolean {
 @Composable
 fun BarName(name: String, index: Int, count: Int) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Text(name, maxLines = 1, softWrap = false, modifier = Modifier.layout { measurable, constraints ->
+    // Not read aloud: the button has the name already.
+    Text(name, maxLines = 1, softWrap = false, modifier = Modifier.clearAndSetSemantics { }.layout { measurable, constraints ->
         val text = measurable.measure(Constraints())
         val place = constraints.maxWidth
         val gap = GAP.roundToPx()

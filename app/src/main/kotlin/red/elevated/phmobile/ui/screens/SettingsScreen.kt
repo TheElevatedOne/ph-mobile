@@ -1,6 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
 import red.elevated.phmobile.extractor.model.HomemadeRule
+import red.elevated.phmobile.ui.components.TextAndActions
 import red.elevated.phmobile.ui.labelRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,8 +28,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,12 +47,10 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -109,23 +106,26 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AccountPicture(acc.username, 40.dp, Modifier.clickable(onClickLabel = stringResource(R.string.account_picture_title, acc.username)) { picture = acc.username })
-                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                        Text(acc.username)
-                        Text(
-                            when {
-                                acc.username == active -> stringResource(R.string.settings_accounts_active)
-                                acc.hasSession -> stringResource(R.string.settings_accounts_switch)
-                                else -> stringResource(R.string.settings_accounts_signed_out)
-                            },
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                    TextAndActions(Modifier.weight(1f).padding(start = 12.dp), actions = {
+                        if (acc.hasPassword) TextButton(onClick = { c.accounts.forgetPassword(acc.username) }) { Text(stringResource(R.string.settings_accounts_forget_password)) }
+                        if (acc.username != active) TextButton(onClick = { c.removeAccount(acc.username) }) { Text(stringResource(R.string.common_remove)) }
+                    }) {
+                        Column {
+                            Text(acc.username)
+                            Text(
+                                when {
+                                    acc.username == active -> stringResource(R.string.settings_accounts_active)
+                                    acc.hasSession -> stringResource(R.string.settings_accounts_switch)
+                                    else -> stringResource(R.string.settings_accounts_signed_out)
+                                },
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                    if (acc.username == active) Icon(Icons.Default.Check, stringResource(R.string.settings_accounts_active), tint = MaterialTheme.colorScheme.primary)
-                    if (acc.hasPassword) TextButton(onClick = { c.accounts.forgetPassword(acc.username) }) { Text(stringResource(R.string.settings_accounts_forget_password)) }
-                    if (acc.username != active) TextButton(onClick = { c.removeAccount(acc.username) }) { Text(stringResource(R.string.common_remove)) }
+                    if (acc.username == active) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(onClick = { c.addAccount() }) { Text(stringResource(R.string.library_add_account)) }
                 OutlinedButton(onClick = { c.logout() }) { Text(stringResource(R.string.settings_accounts_log_out)) }
             }
@@ -319,7 +319,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
             Label(stringResource(R.string.settings_folder))
             Text(red.elevated.phmobile.ui.components.folderLabel(context, settings.downloadDir), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.settings_folder_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(onClick = { pick.launch(null) }) { Text(stringResource(R.string.settings_folder_choose)) }
                 if (settings.downloadDir != null) OutlinedButton(onClick = { set { s.setDownloadDir(null) } }) { Text(stringResource(R.string.settings_folder_app)) }
             }
@@ -357,7 +357,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
             )
             Label(stringResource(R.string.about_site))
             val nav = red.elevated.phmobile.ui.LocalAppNav.current
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 listOf(
                     R.string.about_site_support to "/support",
                     R.string.about_site_report to "/content-removal",
@@ -377,7 +377,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
             Text(stringResource(R.string.about_log_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             var showLog by remember { mutableStateOf(false) }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(onClick = { showLog = true }) { Text(stringResource(R.string.about_log_view)) }
                 OutlinedButton(onClick = {
                     val f = red.elevated.phmobile.data.AppLog.file ?: return@OutlinedButton
@@ -410,7 +410,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
         }
         if (page == SettingsPage.HISTORY) {
             Toggle(stringResource(R.string.settings_history_keep), null, settings.saveHistory) { set { s.setSaveHistory(it) } }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedButton(onClick = { c.library.clear() }) { Text(stringResource(R.string.settings_history_clear)) }
                 OutlinedButton(onClick = { set { s.clearSearches(red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)) } }) { Text(stringResource(R.string.settings_searches_clear)) }
             }
@@ -462,19 +462,7 @@ internal fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T
 }
 
 @Composable
-private fun Toggle(label: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(label)
-            description?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        Switch(
-            checked = checked, onCheckedChange = onChange,
-            colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary, checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                checkedBorderColor = red.elevated.phmobile.ui.theme.accentBorder()?.let { MaterialTheme.colorScheme.onBackground } ?: Color.Transparent),
-        )
-    }
-}
+private fun Toggle(label: String, description: String?, checked: Boolean, onChange: (Boolean) -> Unit) = SwitchRow(label, description, checked, onChange = onChange)
 
 /** Accent presets (ARGB, name). Orange is the default. */
 private val ACCENTS = listOf(

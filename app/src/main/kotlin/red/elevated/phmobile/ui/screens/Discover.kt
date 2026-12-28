@@ -290,7 +290,7 @@ private fun PerformerFilterSheet(start: PerformerFilters, onDismiss: () -> Unit,
             YesNo(R.string.performer_tattoos, f.tattoos) { f = f.copy(tattoos = it) }
             YesNo(R.string.performer_piercings, f.piercings) { f = f.copy(piercings = it) }
         }
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+        FlowRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
             TextButton(onClick = { f = PerformerFilters(sort = f.sort) }) { Text(stringResource(R.string.filters_reset)) }
             Button(onClick = { onApply(f) }) { Text(stringResource(R.string.filters_apply)) }
         }

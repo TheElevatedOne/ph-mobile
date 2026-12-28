@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -65,8 +66,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.rememberTooltipState
@@ -104,6 +107,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import red.elevated.phmobile.login.LoginScreen
 import red.elevated.phmobile.playback.SheetState
+import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.PrivateModeButton
 import red.elevated.phmobile.ui.web.SiteForm
 import red.elevated.phmobile.ui.screens.clips.clipPages
@@ -409,7 +413,11 @@ private fun MainNavContent(settings: Settings) {
                         scrollBehavior = topScroll,
                     )
                     else -> TopAppBar(
-                        title = { Text(title.orEmpty(), maxLines = 1) },
+                        // A long one gets smaller, down to the size of the texts below, before it is cut.
+                        title = {
+                            Text(title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = LocalTextStyle.current.fontSize))
+                        },
                         navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                         actions = {
                             PrivateModeButton()
@@ -445,18 +453,20 @@ private fun MainNavContent(settings: Settings) {
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = { nav.navigateTop(d.route) },
+                                // The button itself has the name for TalkBack. Its icon would be a second stop beside it, because of the tooltip.
+                                modifier = Modifier.semantics { contentDescription = names[i] },
                                 // Icons only, the "You" tab is the account avatar (current YouTube).
                                 icon = {
                                     // Long-press shows the button's name, like YouTube's bottom bar.
                                     TooltipBox(
+                                        modifier = Modifier.clearAndSetSemantics { },
                                         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                                         tooltip = { PlainTooltip { Text(stringResource(d.label)) } },
                                         state = rememberTooltipState(),
                                     ) {
                                     if (d.route == "library") {
                                         val user by c.accounts.active.collectAsState()
-                                        // The circle shows a picture or initials; read aloud it has the button's name like the others.
-                                        Box(Modifier.clearAndSetSemantics { contentDescription = names[i] }.then(if (selected && !material) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier).padding(if (material) 0.dp else 2.dp)) {
+                                        Box(Modifier.then(if (selected && !material) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier).padding(if (material) 0.dp else 2.dp)) {
                                             red.elevated.phmobile.ui.components.AccountPicture(user ?: stringResource(R.string.nav_you), if (material) 24.dp else 28.dp)
                                         }
                                     } else {
@@ -690,13 +700,16 @@ internal fun Wordmark(tile: androidx.compose.ui.unit.Dp = 30.dp) {
     val textWidth = cap * (6278f / 1409f)
     val light = MaterialTheme.colorScheme.background.luminance() > 0.5f
     val name = stringResource(R.string.app_client_name)
-    Row(Modifier.semantics(mergeDescendants = true) { contentDescription = name }, verticalAlignment = Alignment.Bottom) {
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(red.elevated.phmobile.R.drawable.ph_logo), null, Modifier.size(tile))
-        androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(red.elevated.phmobile.R.drawable.wordmark_mobile), null,
-            Modifier.padding(start = tile * 0.2f, bottom = baseline).size(width = textWidth, height = textHeight),
-            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(if (light) Color(0xFF111111) else Color.White),
-        )
+    // A name in Latin letters: "PH" stands before "Mobile" in every language.
+    LeftToRight {
+        Row(Modifier.semantics(mergeDescendants = true) { contentDescription = name }, verticalAlignment = Alignment.Bottom) {
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(red.elevated.phmobile.R.drawable.ph_logo), null, Modifier.size(tile))
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(red.elevated.phmobile.R.drawable.wordmark_mobile), null,
+                Modifier.padding(start = tile * 0.2f, bottom = baseline).size(width = textWidth, height = textHeight),
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(if (light) Color(0xFF111111) else Color.White),
+            )
+        }
     }
 }
 

@@ -138,7 +138,7 @@ internal fun AppNameAndIcon() {
         }
     }
 
-    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedButton(onClick = { showPacks = true }, enabled = !packs.isNullOrEmpty()) {
             Icon(Icons.Default.Apps, null, Modifier.size(18.dp)); Text(stringResource(R.string.disguise_icon_pack), Modifier.padding(start = 8.dp))
         }

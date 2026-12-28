@@ -3,6 +3,7 @@ package red.elevated.phmobile.ui.screens
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +42,7 @@ import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.ui.components.TextAndActions
 import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.VideoRow
@@ -57,7 +59,7 @@ import android.icu.text.DateFormat
 fun HistoryScreen(settings: Settings, onOpen: (VideoSummary) -> Unit) {
     var site by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(false to stringResource(R.string.history_device), true to stringResource(R.string.history_site)).forEach { (s, label) ->
                 FilterChip(selected = site == s, onClick = { site = s }, label = { Text(label) }, shape = CircleShape, border = null,
                     colors = red.elevated.phmobile.ui.theme.tabChipColors())
@@ -92,10 +94,11 @@ private fun DeviceHistory(onOpen: (VideoSummary) -> Unit) {
     if (history.isEmpty()) { EmptyBox(stringResource(R.string.history_empty)); return }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(pluralStringResource(R.plurals.history_count, history.size, history.size), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            TextAndActions(Modifier.padding(start = 16.dp, end = 8.dp), actions = {
                 TextButton(onClick = { confirmClear = true }) { Text(stringResource(R.string.history_clear_all)) }
+            }) {
+                Text(pluralStringResource(R.plurals.history_count, history.size, history.size), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         groups.forEach { (day, entries) ->

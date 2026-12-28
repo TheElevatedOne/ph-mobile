@@ -4,14 +4,16 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -115,39 +118,38 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
                 error != null -> Text(error!!, color = MaterialTheme.colorScheme.error)
                 streams == null -> LoadingBox()
                 else -> streams!!.forEach { s ->
-                    Row(Modifier.fillMaxWidth().height(44.dp).clickable { chosen = s }, verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = chosen == s, onClick = { chosen = s })
+                    Row(Modifier.fillMaxWidth().selectable(chosen == s, role = Role.RadioButton) { chosen = s }, verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = chosen == s, onClick = null, modifier = Modifier.padding(12.dp))
                         Text("${s.height}p · MP4")
                     }
                 }
             }
 
             Text(stringResource(R.string.download_file_name), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NameStyle.entries.forEach { st -> FilterChip(selected = style == st, onClick = { style = st }, label = { Text(stringResource(st.label)) }) }
             }
             Text(DownloadRepository.fileName(video.title, video.viewKey, chosen?.height ?: 720, style),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
 
-            Row(Modifier.fillMaxWidth().clickable { metadata = !metadata }, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth().toggleable(metadata, role = Role.Switch) { metadata = it }, verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
                     Text(stringResource(R.string.settings_metadata), style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.download_metadata_about),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Switch(metadata, { metadata = it })
+                Switch(metadata, null)
             }
             Text(stringResource(R.string.download_container),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Text(stringResource(R.string.download_save_to), style = MaterialTheme.typography.titleSmall)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(folderLabel(context, tree), modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            TextAndActions(actions = {
                 TextButton(onClick = { pickFolder.launch(null) }) { Text(stringResource(R.string.download_choose)) }
                 if (tree != null) TextButton(onClick = { tree = null }) { Text(stringResource(R.string.download_app_storage)) }
-            }
+            }) { Text(folderLabel(context, tree), maxLines = 2, overflow = TextOverflow.Ellipsis) }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), 
                     enabled = detail != null && chosen != null,
                     onClick = {

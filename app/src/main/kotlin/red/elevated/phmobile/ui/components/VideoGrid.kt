@@ -66,14 +66,17 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.ContentFrame
@@ -269,24 +272,14 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
             if (avatar == null) LaunchedEffect(video.uploader?.path) { c.avatars.want(video.uploader?.path) }
             val openUploader = LocalOpenUploader.current
             val uploaderClick = video.uploader?.takeIf { it.path != null && openUploader != null }?.let { u -> { openUploader!!(u) } }
-            Box(if (uploaderClick != null) Modifier.clip(CircleShape).clickable(onClick = uploaderClick) else Modifier) {
+            // Not for TalkBack: the name beside it opens the same page.
+            Box(if (uploaderClick != null) Modifier.clearAndSetSemantics { }.clip(CircleShape).clickable(onClick = uploaderClick) else Modifier) {
                 InitialAvatar(video.uploader?.name ?: video.title, 36.dp, avatar)
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(video.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.ownTap(press) { onOpen(video) })
-                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    video.uploader?.let { u ->
-                        Text(u.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false).then(if (uploaderClick != null) Modifier.clickable(onClick = uploaderClick) else Modifier))
-                        UploaderBadges(u)
-                    }
-                    video.views?.let {
-                        Text((if (video.uploader != null) " · " else "") + viewsText(it), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-                    }
-                }
+                UploaderAndViews(video, uploaderClick)
             }
             Box {
                 var saving by remember { mutableStateOf(false) }
@@ -311,7 +304,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.card_not_interested)) }, onClick = { menu = false; notInterested(c, context, id, video.viewKey) })
                     }
                     video.uploader?.let { u ->
-                        DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = {
                             menu = false
                             context.hideRules.add(u)?.let { rule -> c.playback.undoable(resources.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
                         })
@@ -345,7 +338,7 @@ fun ShareToStreamDialog(video: VideoSummary, onClose: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.card_share_stream_about, video.title))
-                androidx.compose.material3.OutlinedTextField(text, { text = it.take(300) }, label = { Text(stringResource(R.string.card_share_stream_words)) }, maxLines = 4)
+                androidx.compose.material3.OutlinedTextField(text, { text = it.take(300) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.card_share_stream_words)) }, maxLines = 4)
             }
         },
         confirmButton = {
@@ -372,6 +365,41 @@ private fun notInterested(c: red.elevated.phmobile.AppContainer, context: androi
     c.playback.undoable(context.getString(R.string.card_not_interested_done)) {
         c.api.setNotInterested(id, false)
         c.notInterested.value -= viewKey
+    }
+}
+
+/** Uploader and views on one line, or the views below when the name would have to be cut for them: long names, large text. */
+@Composable
+private fun UploaderAndViews(video: VideoSummary, onUploader: (() -> Unit)?) {
+    val style = MaterialTheme.typography.bodySmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Layout(contents = listOf(
+        {
+            video.uploader?.let { u ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(u.name, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).then(if (onUploader != null) Modifier.clickable(onClick = onUploader) else Modifier))
+                    UploaderBadges(u)
+                }
+            }
+        },
+        { if (video.uploader != null && video.views != null) Text(" · ", style = style, color = color) },
+        { video.views?.let { Text(viewsText(it), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
+    ), modifier = Modifier.padding(top = 2.dp)) { (names, dots, numbers), constraints ->
+        val free = constraints.copy(minWidth = 0, minHeight = 0)
+        val dot = dots.map { it.measure(free) }
+        val views = numbers.map { it.measure(free) }
+        val room = constraints.maxWidth - dot.sumOf { it.width } - views.sumOf { it.width }
+        val oneLine = names.all { it.maxIntrinsicWidth(Constraints.Infinity) <= room }
+        val name = names.map { it.measure(free) }
+        val line = if (oneLine) name + dot + views else name
+        val lineHeight = line.maxOfOrNull { it.height } ?: 0
+        val width = if (oneLine) line.sumOf { it.width } else (name + views).maxOf { it.width }
+        layout(width.coerceAtLeast(constraints.minWidth), if (oneLine) lineHeight else lineHeight + views.sumOf { it.height }) {
+            var x = 0
+            line.forEach { it.placeRelative(x, (lineHeight - it.height) / 2); x += it.width }
+            if (!oneLine) views.forEach { it.placeRelative(0, lineHeight) }
+        }
     }
 }
 

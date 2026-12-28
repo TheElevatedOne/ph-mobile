@@ -42,6 +42,7 @@ import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.SubscriptionKind
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.InitialAvatar
+import red.elevated.phmobile.ui.components.TextAndActions
 import red.elevated.phmobile.ui.components.VideoGrid
 
 class SubscriptionsViewModel(app: Application) : SiteViewModel(app) {
@@ -96,10 +97,9 @@ fun SubscriptionsScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onUp
     val paths = (local.subscriptions.filterValues { it }.keys + fromFeed.keys.filterNot { it.startsWith("/users/") } + names.keys).filter { it !in unsubscribed }.distinct()
     VideoGrid(items, settings, onOpen, header = {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-            Row(Modifier.padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextAndActions(Modifier.padding(start = 16.dp, end = 8.dp), actions = { if (names.isNotEmpty()) TextButton(onClick = onAll) { Text(stringResource(R.string.subscriptions_all)) } }) {
                 Text(if (paths.isEmpty()) stringResource(R.string.subscriptions_empty) else stringResource(R.string.subscriptions_count, paths.size),
-                    style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                if (names.isNotEmpty()) TextButton(onClick = onAll) { Text(stringResource(R.string.subscriptions_all)) }
+                    style = MaterialTheme.typography.titleMedium)
             }
             if (paths.isNotEmpty()) LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.padding(top = 10.dp)) {

@@ -126,7 +126,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         val vertical = n % 5 == 4
         return VideoDetail(
             id = s.id!!, viewKey = viewKey, title = s.title, durationSeconds = if (vertical) 12 else 20,
-            views = s.views, likes = 812 + n, dislikes = 37, addedText = "${n % 11 + 1} days ago", uploadDate = "2026-10-0${n % 9 + 1}T12:00:00+00:00",
+            views = s.views, likes = 812 + n, dislikes = 37, addedText = if (n % 11 == 0) "1 day ago" else "${n % 11 + 1} days ago", uploadDate = "2026-10-0${n % 9 + 1}T12:00:00+00:00",
             thumbnailUrl = s.thumbnailUrl, uploader = s.uploader, commentAddUrl = "/demo/comment?token=t",
             categories = listOf(LinkRef("Category A", "/video?c=0"), LinkRef("Category C", "/video?c=2")),
             tags = listOf(LinkRef("timelapse", "/video/search?search=timelapse"), LinkRef("4k", "/video/search?search=4k"), LinkRef("nature", "/video/search?search=nature")),
@@ -135,7 +135,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
             streamsExpireAt = null, isVertical = vertical, width = if (vertical) 720 else 1280, height = if (vertical) 1280 else 720,
             seekThumbnails = null, isFavourite = n % 4 == 0, commentCount = 4,
             comments = listOf(
-                Comment("viewer_one", "/users/viewer_one", "2 days ago", "Great colours in this one.", 12, id = "c0", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
+                Comment("viewer_one", "/users/viewer_one", "2 days ago", "Great colors in this one.", 12, id = "c0", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
                 Comment("someone", null, "5 days ago", "The pacing is perfect. Another good one: https://www.pornhub.com/view_video.php?viewkey=demo7", 4, id = "c1", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
                 Comment("demo_user", null, "1 week ago", "Saved to my playlist.", 1, id = "c2", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
                 Comment("tester", null, "2 weeks ago", "Works fine in the mini player too.", 0, id = "c3", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
@@ -188,7 +188,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun setSubscribed(subscription: Subscription, subscribed: Boolean, referer: String) = if (subscribed) "Subscription added." else "Subscription removed."
     override suspend fun watchLaterVideos() = Page((0 until 7).map { video(it, 23) }, 1, null)
     override suspend fun playlists(username: String) = listOf(
-        Playlist(1, "Evening favourites", 24, thumb(2), isPrivate = true),
+        Playlist(1, "Evening favorites", 24, thumb(2), isPrivate = true),
         Playlist(2, "Timelapses", 11, thumb(6), isPrivate = false),
         Playlist(3, "Watch again", 5, thumb(9), isPrivate = true),
     )

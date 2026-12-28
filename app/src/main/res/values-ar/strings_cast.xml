@@ -67,7 +67,7 @@
     <string name="cast_problem_lost">انقطع الاتصال بـ %1$s.</string>
     <string name="cast_problem_stopped_there">تم إيقاف البثّ على %1$s.</string>
     <string name="cast_problem_taken_over">يشغّل هاتف آخر شيئًا على %1$s الآن.</string>
-    <string name="cast_problem_bad_address">«%1$s» ليس عنوانًا. يجب أن يبدو هكذا: 192.168.1.20</string>
+    <string name="cast_problem_bad_address">\u200F«%1$s» ليس عنوانًا. يجب أن يبدو هكذا: 192.168.1.20</string>
     <string name="cast_problem_nobody_there">لا يوجد Chromecast أو تلفزيون DLNA على العنوان %1$s.</string>
     <string name="cast_the_device">الجهاز</string>
 </resources>
