@@ -136,6 +136,7 @@ class LiveSiteTest {
         val lists = check<List<Playlist>>("own playlists", { l -> "${l.size}, counts=${l.map { it.videoCount }}, private=${l.count { it.isPrivate }}" }) { api.playlists(name) }.orEmpty()
         lists.maxByOrNull { it.videoCount ?: 0 }?.let { l -> check("own largest playlist", ::videos) { api.playlistVideos(l.id) }?.nextPage?.let { n -> check("own largest playlist 2", ::videos) { api.playlistVideos(l.id, n) } } }
         SubscriptionKind.entries.forEach { k -> check<List<ProfileCard>>("own subscriptions ${k.label}", { "${it.size}" }) { api.userSubscriptions("/users/$name", k) } }
+        SubscriptionSort.entries.forEach { o -> check<List<ProfileCard>>("own subscriptions $o", { "${it.size}" }) { api.userSubscriptions("/users/$name", o.kind, o) } }
         fun cards(p: Page<PlaylistCard>) = "${p.items.size}, next=${p.nextPage}, count=${p.items.count { it.videoCount != null }}, thumb=${p.items.count { it.thumbnailUrl != null }}"
         check("own favourite playlists", ::cards) { api.favouritePlaylists(name) }
         check<Page<PhotoSummary>>("own favourite photos", { "${it.items.size}, next=${it.nextPage}" }) { api.favouritePhotos(name) }

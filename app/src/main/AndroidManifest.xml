@@ -22,6 +22,12 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
+    <!-- Streaming to a TV: Android 17 asks the user before an app may reach other devices in the home network. The app asks
+         when the list of devices is opened, and not before streaming was turned on in the settings. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Up to Android 12 a phone drops the TVs' answers to the search without this. -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
     <queries>
         <!-- The helper app (see above): lets this app see whether it is still installed. -->
         <intent><action android:name="app.entry.OPEN" /></intent>

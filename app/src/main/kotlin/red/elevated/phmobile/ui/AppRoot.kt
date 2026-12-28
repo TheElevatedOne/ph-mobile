@@ -217,7 +217,7 @@ private fun pageTitle(route: String?, arguments: Bundle?): Int? = when (route) {
     "downloads" -> R.string.nav_downloads
     "pending" -> R.string.title_pending
     "history" -> R.string.nav_history
-    "subscriptions" -> R.string.title_subscriptions
+    "subscriptions", "following" -> R.string.title_subscriptions
     "notinterested" -> R.string.card_not_interested
     "sitepage" -> SiteForm.entries.firstOrNull { it.name == arguments?.getString("form") }?.title
     "list" -> arguments?.getString("kind")?.let { ListKind.valueOf(it).title }
@@ -602,7 +602,7 @@ private fun MainNavContent(settings: Settings) {
                         publicPlaylist = e.arguments!!.getBoolean("pub")) { nav.popBackStack() }
                 }
                 composable("subscriptions") {
-                    red.elevated.phmobile.ui.screens.SubscriptionsScreen(settings, open, openUploaderPath)
+                    red.elevated.phmobile.ui.screens.SubscriptionsScreen(settings, open, openUploaderPath, onAll = { nav.navigate("following") })
                 }
                 composable("t_playlists") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS) { red.elevated.phmobile.ui.screens.PublicPlaylistsScreen(openPublicPlaylist) } }
                 composable("pubplaylists") { SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.PLAYLISTS) {
@@ -611,6 +611,7 @@ private fun MainNavContent(settings: Settings) {
                 composable("favplaylists") {
                     red.elevated.phmobile.ui.screens.FavouritePlaylistsScreen(c.accounts.active.collectAsState().value.orEmpty(), openPublicPlaylist)
                 }
+                composable("following") { red.elevated.phmobile.ui.screens.FollowingScreen(openUploaderPath) }
                 composable("notinterested") { red.elevated.phmobile.ui.screens.NotInterestedScreen(open) }
                 communityPages(settings)
                 clipPages(settings)

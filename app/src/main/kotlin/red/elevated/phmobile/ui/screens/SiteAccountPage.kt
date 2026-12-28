@@ -135,6 +135,7 @@ class SiteAccountViewModel(app: Application) : SiteViewModel(app) {
             c.api.unblock(settings, member)
             update { s -> s.copy(blocked = s.blocked - member) }
             c.playback.undoable(context.getString(R.string.site_account_unblocked, member.name)) {
+                if (!c.mayChange()) return@undoable
                 c.api.blockMember(member.id, true)
                 update { s -> if (member in s.blocked) s else s.copy(blocked = s.blocked.toMutableList().apply { add(at.coerceIn(0, size), member) }) }
             }

@@ -58,7 +58,8 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override suspend fun recentlyWatched(username: String, page: Int) = of(username).recentlyWatched(username, page)
     override suspend fun favouritePlaylists(username: String, page: Int, sort: FavouritePlaylistSort) = of(username).favouritePlaylists(username, page, sort)
     override suspend fun favouritePhotos(username: String, page: Int) = of(username).favouritePhotos(username, page)
-    override suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind) = of(profilePath.substringAfterLast('/')).userSubscriptions(profilePath, kind)
+    override suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind, sort: red.elevated.phmobile.extractor.model.SubscriptionSort?) =
+        of(profilePath.substringAfterLast('/')).userSubscriptions(profilePath, kind, sort)
 
     /** The account's own playlists, which may be private. */
     @Volatile private var mine: Set<Long> = emptySet()

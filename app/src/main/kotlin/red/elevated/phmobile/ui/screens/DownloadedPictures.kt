@@ -33,8 +33,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,6 +81,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.AppLog
 import red.elevated.phmobile.data.DownloadMeta
 import red.elevated.phmobile.data.DownloadNames
 import red.elevated.phmobile.data.DownloadedVideo
@@ -112,7 +113,8 @@ internal fun DownloadedPictures(d: DownloadedVideo, onClose: () -> Unit) {
     BackHandler { back() }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = ::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
+            // Not an arrow: the one in the bar above leads out of Downloads.
+            IconButton(onClick = ::back) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }
             Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                 Text(d.meta.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val at = alone
@@ -251,5 +253,9 @@ internal fun handOff(context: Context, files: List<Uri>, meta: DownloadMeta, act
     }
     if (action == Intent.ACTION_SEND) intent.putExtra(Intent.EXTRA_SUBJECT, meta.title)
     intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    runCatching { context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    runCatching { context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.onFailure { e ->
+        // The addresses of several thousand photos are more than Android passes on at once.
+        AppLog.w("download", "${open.size} files not handed over", e)
+        context.container.playback.message(context.getString(R.string.media_hand_over_failed))
+    }
 }

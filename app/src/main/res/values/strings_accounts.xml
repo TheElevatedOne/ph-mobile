@@ -23,6 +23,10 @@
     <string name="account_picture_error">This picture could not be opened.</string>
     <!-- Edit mark on the picture of an account in the Library, and in the list of accounts. -->
     <string name="account_picture_change">Change the picture</string>
+    <!-- Library: opens the account's own page, as other members see it. -->
+    <string name="account_profile">Your profile</string>
+    <!-- Library: the comments the account has written, a page of the site. -->
+    <string name="account_comments">Your comments</string>
 
     <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
          settings come from the site and are not in here. -->

@@ -67,11 +67,12 @@ internal class AlbumDownload(
         if (gone || (e.problem == Problem.DOWNLOAD_NO_LINK && othersAreFine(meta))) null else throw e
     }
 
-    /** One page without a picture does not stop an album whose other photos were there. If none was, the site has changed. */
-    private fun othersAreFine(meta: DownloadMeta) = meta.photosDone > meta.photosMissing
+    /** A page without a picture here and there does not stop an album. If the first few all have none, the site has changed. */
+    private fun othersAreFine(meta: DownloadMeta) = meta.photosMissing < FEW || meta.photosDone > meta.photosMissing
 
     companion object {
         private const val PAUSE_MS = 250L
+        private const val FEW = 3
         private val GONE = setOf("404", "410")
     }
 }

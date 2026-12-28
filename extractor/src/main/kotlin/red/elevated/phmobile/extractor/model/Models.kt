@@ -480,3 +480,14 @@ data class StreamItem(val text: String, val videos: List<VideoSummary>, val peop
 enum class SubscriptionKind(val label: String, val pathSuffix: String) {
     USERS("Users", "/subscriptions"), PORNSTARS("Pornstars", "/pornstar_subscriptions"), CHANNELS("Channels", "/channel_subscriptions")
 }
+
+/** The order of the lists of [SubscriptionKind] (`?orderby=`). The site has different ones for each kind. */
+enum class SubscriptionSort(val kind: SubscriptionKind, val param: String) {
+    NEWEST_USERS(SubscriptionKind.USERS, "recent_subscribers"), LAST_ONLINE(SubscriptionKind.USERS, "recent_logins"), NEW_MEMBERS(SubscriptionKind.USERS, "recent_users"),
+    NEWEST_PORNSTARS(SubscriptionKind.PORNSTARS, "recent_subscriptions"), NAME(SubscriptionKind.PORNSTARS, "alphabetical"), MOST_VIDEOS(SubscriptionKind.PORNSTARS, "number_of_videos"),
+    NEWEST_CHANNELS(SubscriptionKind.CHANNELS, "recent_subscribers"), RANK(SubscriptionKind.CHANNELS, "channel_rank");
+
+    companion object {
+        fun of(kind: SubscriptionKind) = entries.filter { it.kind == kind }
+    }
+}

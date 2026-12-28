@@ -16,6 +16,7 @@ import red.elevated.phmobile.extractor.model.PlaylistSort
 import red.elevated.phmobile.extractor.model.Segment
 import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.SubscriptionKind
+import red.elevated.phmobile.extractor.model.SubscriptionSort
 
 // Names for the choices of :extractor, which has no resources: its own labels are English and only for logs and demo data.
 
@@ -100,6 +101,17 @@ val SubscriptionKind.labelRes: Int
         SubscriptionKind.USERS -> R.string.subscriptions_users
         SubscriptionKind.PORNSTARS -> R.string.subscriptions_pornstars
         SubscriptionKind.CHANNELS -> R.string.subscriptions_channels
+    }
+
+@get:StringRes
+val SubscriptionSort.labelRes: Int
+    get() = when (this) {
+        SubscriptionSort.NEWEST_USERS, SubscriptionSort.NEWEST_PORNSTARS, SubscriptionSort.NEWEST_CHANNELS -> R.string.sort_last_subscribed
+        SubscriptionSort.LAST_ONLINE -> R.string.sort_last_online
+        SubscriptionSort.NEW_MEMBERS -> R.string.sort_new_members
+        SubscriptionSort.NAME -> R.string.sort_name
+        SubscriptionSort.MOST_VIDEOS -> R.string.sort_most_videos
+        SubscriptionSort.RANK -> R.string.sort_rank
     }
 
 @get:StringRes

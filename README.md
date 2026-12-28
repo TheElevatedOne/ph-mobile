@@ -9,132 +9,124 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 
 > [!IMPORTANT]
 > Using an unofficial client may break the site's terms of service, and your account could be banned. You need an
-> account to use the app. The app hides Premium, paid and external content. It does not unlock anything.
+> account to use the app. The app hides Premium and paid content. It does not unlock anything.
 
 | Part | Path | Use it for |
 |---|---|---|
 | Extractor | `extractor/` | Pure Kotlin/JVM library: HTTP client, page parsers, `ContentFilter`, unit tests against fixtures |
 | App | `app/` | Jetpack Compose app: login, browse, search, player, previews, library, settings |
 | Helper app | `stub/` | Template of the helper app behind a custom name and icon; built unsigned into the app's assets |
-| HAR tools | `tools/` | `har_analyze.py` (site map from HAR captures) and `make_fixtures.py` (redacted test fixtures) |
+| Tools | `tools/` | `har_analyze.py` (site map from HAR captures), `make_fixtures.py` (redacted test fixtures) and `fake_receivers.py` (a pretend Chromecast and DLNA TV for trying out streaming) |
 | Site map | `docs/site-map.md` | Endpoints, selectors, tokens, filter markers, and the captures that are still missing |
 
 ![Home feed, video page, You page and the player settings sheet, shown in demo mode](docs/screenshots/overview_2026-12.png)
 
 ## Features
 
+### Sections, lists and search
+
 - **Straight / Gay / Sapphic / Trans**: the site's switch, in the top bar. Each section loads from the chosen part of the
-  site when it exists there; otherwise the straight one is shown with a line saying so (sapphic has no Shorts; trans has
-  its home page, Shorts, photos, GIFs and playlists, but no video, category, pornstar or channel lists).
-- **Profiles**: pornstar, model, channel and user pages with Videos (Latest / Popular / Top rated / Longest), Uploads,
-  Shorts, Clips, GIFs, Photos, Playlists, Watched, Subscriptions, Activity, Achievements and About, depending on what the
-  site has for that profile.
-- **Comments** on videos and Shorts: read all of them, post, reply and vote.
-- **Clips**: short cuts other users made from a video. They play like videos and link to the full one.
-- **Opening animation**: on a cold start the app plays a ~3.9 s intro redrawn in code after the site's community-upload
-  intro (REC, laptop upload, play button and cursor, wordmark without the clip's "community" line). It runs at the
-  same speed whatever the system animation scale. Tap to skip; turn it off under **Settings → Layout**.
-  It is skipped when the app is disguised, opened from a link, or when system animations are off.
+  site when it exists there; otherwise the straight one is shown with a line saying so (trans has its home page, Shorts,
+  photos, GIFs and playlists, but no video, category, pornstar or channel lists).
+- **Home** has chips for the site's lists: For you, Trending, Most viewed, Top rated, Newest, Longest and what is hottest
+  in your country or in another one. **For you** can be what your account watched or the same for everybody.
+  **Continue watching** lists partly watched videos and drops each one 24 hours after you last opened it.
+- **Explore**: categories; pornstars and models by popularity, age, ethnicity, hair, body, tattoos and more; channels;
+  playlists; GIFs; photos by 8 kinds that can be combined, and by tag; a random video; lists for women, HD, VR, audio
+  description, no nudity, and by spoken language. Pornstars and channels can be looked up by name.
+- **Search** with sort, date, length, production and HD filters, autocomplete, history, what is trending before you type,
+  and related searches above the results. **Category filters** include up to 6 categories and exclude up to 10.
+- **Marks beside a name**: a badge for verified amateurs, a TV for channels and pornstars, nothing for other models.
+  **Settings → Layout** turns them off, and decides whether **Homemade** (the filter or the word) leaves out channels and
+  pornstars, shows only verified amateurs, or shows everything the site lists there.
+- **Not interested** in a video's ⋮ menu takes it out of all lists and tells the site. **Hidden videos** (Settings) leaves
+  out words, tags and uploaders on this phone only.
+- **Profiles**: pornstar, model, channel and user pages with Videos, Uploads, Shorts, Clips, GIFs, Photos, Playlists,
+  Watched, Subscriptions, Activity, Achievements and About, depending on what the site has for that profile.
+
+### Player
+
+- **One player for the whole app**: the video page shrinks into a mini player in one continuous motion, so you can keep
+  browsing. Drag it down to minimize, up to reopen, down again to close. Picture-in-picture, background playback with
+  lock-screen controls.
+- **Gestures**: hold to play faster (2× by default), double-tap to seek 5/10/15/30 s, swipe for brightness and volume,
+  swipe up for fullscreen.
+- **Seek bar** with storyboard pictures and a line that shows which parts are watched most.
+- **Options**: quality per network (Wi-Fi or mobile data), speed that is remembered, loop, autoplay with an "Up next"
+  countdown, a sleep timer, resume where you left off, fullscreen when rotated.
+- **Stream to a device**: plays on a Chromecast or a DLNA TV in your Wi-Fi, and the normal controls steer the TV. Off by
+  default: **Settings → Stream to a device**.
+- **Shorts** start at the action, as on the site, skip the site's intro when they loop, and have a seek bar and comments.
+- **Clips**: watch, sort and filter them, and cut your own out of a video: section, shape, cover and title.
+- **Hold-to-preview**: long-press a thumbnail to play its muted clip. The other modes are autoplay-on-scroll, Wi-Fi only
+  and off.
+- **Comments** on videos and Shorts: read all of them, sort, post, reply and vote.
+
+### Community
+
+- **Your feed and everyone's**, with filters; posts with comments and votes; writing posts; sharing a video to your stream.
+- **Members**: search by name, age, gender and more, and the site's lists (most viewed, top commenters and others).
+- **Messages** with requests, **notifications**, **contests** and the hall of fame.
+- Community has its own page in **You** and in Explore, and can have a button in the bottom bar.
+
+### Your account and lists
+
+- **Sign in** with e-mail or username through the app's own form, or with Google, X or Discord through the site's page.
+  A site page also appears when it asks for a code or a captcha. **Create an account** and **Forgot password** open the
+  site's own forms. Several accounts are supported; **Remember password** is off by default. Cookies are kept encrypted
+  (AES-GCM, key in the Android Keystore).
+- **Account on the site** (Settings): e-mails, who sees what, signed-in devices and blocked members. Password, e-mail
+  address and username open the site's page inside the app, because it asks for a captcha.
+- **Account pictures**: each account can have its own picture or color in the app, to tell them apart. Nothing is uploaded.
+- **Library**: Favorites, Liked, Watch later, playlists (yours and others'), subscriptions with their new videos, and
+  history (what you watched on this phone, and what the site remembers). Rows can be removed, with Undo.
+- **Offline-first**: likes, favorites, Watch later, playlists and subscriptions change at once and are sent by a queue that
+  waits out rate limits, also after you close the app. Each waiting change can be removed; one whose playlist or video
+  was deleted meanwhile is dropped with a message.
+- **Per account**: history, lists, search history, downloads and waiting changes are kept separately for each account.
+  Only images and settings are shared.
+- **Notifications** for new videos of your subscriptions, off by default, without names or titles.
+
+### Downloads
+
+- **Videos** with a chosen quality, file name and metadata (title, channel, tags, pornstars, URL, video ID written into the
+  MP4 without re-encoding); **photos**, whole **albums**, and **GIFs** as GIF or MP4.
+- Saved in the app or in a folder you choose. A picked folder gets a hidden index (`.phmobile-downloads.json`), so after
+  reinstalling, choosing the same folder brings the old downloads back.
+- The app downloads by itself and shows a notification with progress, size and speed, Pause, Resume and Cancel. A
+  downloaded video keeps its whole page: channel, comments and related videos.
+
+### Privacy
+
+- **Privacy mode**: a switch in **You** and in **Settings → Privacy**. Videos, search and lists load without your login, so
+  the site logs nothing, and the phone keeps no history, position or search. Likes, favorites, playlists, subscriptions,
+  comments and posts are blocked and say why. Your own lists stay readable.
+- **App lock**: PIN or password (only a salted PBKDF2 hash is kept), fingerprint or face unlock, re-lock timing, optional
+  screenshot blocking.
+- **Disguise** (**Settings → Privacy → App name and icon**): show the app as Calculator, Camera, Gallery or Notes, or give it
+  any name with an icon from an installed icon pack or your own image. Android has no call that renames an installed app,
+  so a custom name or icon goes on a small helper app that PH Mobile builds and signs on the phone. To undo, pick a
+  built-in icon under its own name, or uninstall the helper app.
+- **No ads**: the app parses pages instead of showing them, so banners, pop-unders and overlays never load. Premium, paid,
+  partner and advertising links are dropped. Where a site page is shown, it runs with **uBlock Origin's default filter
+  lists**, refreshed weekly. Details are in [docs/site-map.md §7](docs/site-map.md).
+- **Links**: pages of the site open in the app, others in a browser tab over it. Links to the site from other apps open in
+  PH Mobile if you turn that on under **Settings → Privacy → Open by default**.
+
+### Look and language
+
+- **Two styles**: the app's own in pure AMOLED black with an orange accent (also dark grey, light, or follow system), or
+  **Material You** with colors from the wallpaper (Android 12+) or from the accent. Eight preset accents or one of your own.
+- **Languages**: the app in 16 languages (English, German, French, Italian, Portuguese, Spanish, Russian, Polish, Japanese,
+  Dutch, Filipino, Arabic, Romanian, Czech, Chinese and Slovak), and titles and categories in the 15 the site has.
+- **Bottom bar**: up to 5 buttons of your choice, in your order.
+- **Opening animation**: a ~3.9 s intro on a cold start, redrawn in code after the site's. Tap to skip; turn it off under
+  **Settings → Layout**.
 
   ![The intro's stages: REC, laptop upload, play button and cursor, wordmark](docs/screenshots/intro.png)
 
-- **YouTube-style layout** in pure AMOLED black with an orange accent (also dark grey, light, or follow system).
-  Eight preset accents or a custom one from an HSL colour wheel (the last 4 custom colours are kept), with an
-  optional outline for very dark accents; the bottom-bar icons follow the accent.
-- **Material You style** (Settings → Appearance → Style): Material 3 instead of the app's own look. Tinted surfaces,
-  a labelled bottom bar with a pill behind the selected tab, tonal chips and buttons. Colours come from the wallpaper
-  (Android 12+) or are built from the accent colour; "AMOLED black" still gives a black background.
-  It has a home feed with chips (For you, Home, Trending, Most viewed, Top rated, Newest, Longest), full-width
-  video cards, Explore (categories, pornstars and models, channels) and a "You" page.
-- **One player for the whole app**:
-  - The video page shrinks into a mini player above the navigation bar in one continuous motion, so you can keep
-    browsing. Drag the player down to minimize, drag the mini player up to reopen it or down to close it.
-  - While a video loads, its page shows placeholder shapes instead of a spinner.
-  - Picture-in-picture when you leave the app.
-  - Background playback with a media notification and lock-screen controls.
-- **Player options** (Morphe/ReVanced-style "patches", each one switchable in Settings):
-  - Quality per network (Wi-Fi or mobile data), speed menu with remembered speed.
-  - Hold the player to play faster (2× by default), double-tap to seek 5/10/15/30 s.
-  - Swipe for brightness and volume, seek-bar storyboard thumbnails.
-  - Loop, autoplay next, resume where you left off, fullscreen when rotated.
-  - Hide comments, hide related videos.
-- **Video page**:
-  - Like/dislike, favorite, save to playlist (or create one), watch later, share, download.
-  - Subscribe to the uploader (channel or model).
-  - Comments sorted by Top or Newest.
-- **Downloads**: the progressive MP4 is saved to the app's private folder and plays offline from the "You" page.
-- **YouTube-style pages**: a 56 dp icon bar, a top bar that hides while scrolling, a floating mini player, channel and
-  pornstar pages (banner, avatar, stats, Subscribe), a playlist page (Play all, Shuffle, Rename, Delete, remove videos),
-  full History, Playlists and Downloads pages, a description sheet behind "…more", a comments sheet, an account
-  switcher, pull-to-refresh, watch-progress lines under thumbnails, and settings split into categories.
-  Sizes follow the current YouTube app; colours stay black and orange.
-- **Player**: double-tap seek with a side overlay, an ⚙ sheet (quality, speed, loop), an autoplay switch, an "Up next"
-  countdown, playlist queues with a panel on the video page, swipe up for fullscreen and swipe down to leave it, and
-  brightness/volume swipes on the outer thirds in fullscreen.
-- **Library actions**: every video's ⋮ menu has Save to playlist (Watch later first), Download, Copy link and Share;
-  Watch later, Favorites, Liked and playlist rows can be removed, with Undo.
-- **Offline-first**: favourites, Watch later, likes, playlist adds/removes and subscriptions change at once in the
-  app and are sent to the site by a background queue that waits out rate limits. Favorites and Watch later keep a
-  local copy that is shown when the site can't be reached.
-- **Downloads**: pick quality, file-name style and metadata (title, channel, tags, pornstars, URL, video ID written
-  into the MP4 without re-encoding); save to app storage or any folder you choose; downloads keep the whole video
-  page so they can be watched offline with channel, comments and related videos. The app downloads by itself (not
-  Android's download manager) and shows its own notification with the thumbnail, progress, size and speed, Pause /
-  Resume and Cancel, then "Downloaded" (tap to play) or an error with Retry. A picked folder gets a hidden index
-  (`.phmobile-downloads.json`), so after reinstalling, choosing the same folder brings the old downloads back; MP4s
-  without an index entry are added too.
-- **App lock**: PIN or password (only a salted PBKDF2 hash is kept, in a Keystore-encrypted file), fingerprint or face
-  unlock on top with the PIN as fallback, re-lock timing, slow-down after wrong tries, optional screenshot blocking.
-- **Disguise** (**Settings → Privacy → App name and icon**): show the app as Calculator, Camera, Gallery or Notes, with
-  the app's own icons for each, or give it any name with an icon from an installed icon pack (ADW/Nova-style) or your
-  own image. Android has no call that renames an installed app, so a custom name or icon goes on a small helper app:
-  PH Mobile builds it on the phone (name, icon, a random package name), signs it with a key made on the phone, and
-  asks Android to install it. Tapping it opens PH Mobile, and PH Mobile's own entry leaves the app list. To undo,
-  pick a built-in icon under its own name, or uninstall the helper app; PH Mobile's entry then comes back.
-- **Site links**: links to the site from other apps open in the app (videos, Shorts, GIFs, albums, photos, channels,
-  performers, playlists, categories, searches). Turn it on under Settings → Privacy → Open by default.
-- **Shorts** start at the action, as on the site (its `pre_seek_time`, else the hottest point, else the poster
-  frame for long scenes), skip the site's 3 s intro when they loop, follow "mute by default", and have a seek bar
-  (tap or drag to jump). An option lifts the Shorts / fullscreen seek bar above the phone's gesture strip.
-- **Continue watching** on Home lists partly watched videos. A video leaves the row 24 hours after you last opened
-  it; it stays in the watch history.
-- **Fullscreen** has like / dislike / comments / save / share along the bottom and a "More videos" panel with the
-  uploader and related videos; volume and brightness swipes show a level pill.
-- **Per account**: everything that is data is kept separately for each account (and for signed out): watch
-  history and Continue watching, favourites, Watch later, likes, subscriptions, liked / favourite playlists, search
-  history, the Downloads list, saved video pages and lists, and changes waiting to sync. Only images (thumbnails,
-  avatars, frames) and settings are shared. A queued change is only ever sent while the account that made it is signed in; switching accounts starts
-  the app fresh.
-- **Explore**: categories, pornstars and models (by popularity, views, subscribers and more; pornstars or amateurs;
-  gender), channels (popular, trending, newest, A–Z), playlists, GIFs and photos.
-- **History**: what you watched on this device, and in a second tab what the site itself remembers.
-- **Subscriptions** (You → Subscriptions): the models, pornstars and channels you follow, and their new videos.
-- **Playlists by other people**: Explore → Playlists (or a bottom-bar button), sorted by most viewed / most recent /
-  top rated, with a time period on the straight site; like, dislike and favorite them; favorites are listed in the
-  Library and kept on the device.
-- **Sharper thumbnails**: video lists come from the site's mobile pages (480×270 instead of 320×180); watched videos
-  use a frame from their middle as the thumbnail.
-- **Kept on the device**: images (thumbnails, avatars) are stored under a key without the CDN's expiring signature,
-  video pages and the first pages of lists are saved, so what was loaded once still shows offline; likes, favorites
-  and playlist changes made offline are sent when the connection is back. Uploader avatars on cards are looked up in
-  the background.
-- **Category filters**: include up to 6 categories and exclude up to 10.
-- **Backup**: export / import settings, history, local lists, queued changes and, encrypted with a password, accounts.
-- **Diagnostics**: a small redacted log with a watchdog for a frozen UI, viewable and shareable from Settings → About.
-- **18+ confirmation, once**: an in-app screen before the first login. It is stored in DataStore and cleared only by
-  **Settings → Reset app** or by clearing the app's data.
-- **Native login**: a Compose form posts straight to the site's sign-in endpoint, the same request the site's own
-  form sends. A WebView on the site's mobile sign-in page appears only when the site asks for 2FA or a captcha. Cookies are kept in a jar encrypted with AES-GCM using a key in the Android Keystore.
-  Multiple accounts are supported, and **Remember password** is off by default.
-- **Search** with sort, date, production and duration filters, autocomplete and search history. **Homemade** (the filter
-  or the word) leaves out videos made by channels and pornstars, which the site lists there too.
-- **Hold-to-preview**: long-press a thumbnail to play its muted clip on loop. One shared player handles all
-  previews, with a 256 MB disk cache. The other modes are autoplay-on-scroll, off, and Wi-Fi only.
-- **No ads**: the app parses pages instead of showing them, so the site's banners, pop-unders and overlays never load.
-  Premium, gateway/upsell, external (cam/affiliate) links, interstitial ad gates and in-list ad slots are dropped in one
-  place, `ContentFilter`. The sign-in WebView, the only place the real site is rendered, blocks every host except the
-  site, its CDN and reCAPTCHA. It also applies **uBlock Origin's default filter lists**, downloaded at runtime and
-  refreshed weekly. Details are in [docs/site-map.md §7](docs/site-map.md).
+- **Backup**: export and import settings, history, local lists, waiting changes, account pictures and, encrypted with a
+  password, accounts. **Diagnostics**: a small redacted log to view and share (Settings → About).
 
 ## Known limitations
 
@@ -146,6 +138,10 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 
 - **A dislike can't be checked.** The site answers most ratings with an error page and takes them anyway. For a like the
   app looks at your liked videos; a dislike shows up nowhere on the site, so the app sends it once and counts it as done.
+- **Google may refuse to sign you in** inside an app. Then use **Forgot password** to give the account a password of its own,
+  and sign in with that.
+- **Privacy mode hides you from the site's history, not from the network.** Your provider and the site still see your
+  address. A video the site only shows to signed-in members does not open.
 - **Cosmetic filtering is partial.** uBO scriptlets (`+js()`) and procedural cosmetic filters (`:has-text`, `:style`, …) need
   uBO's own runtime and are skipped. Network rules, exceptions and plain CSS rules are applied.
 - Thumbnails: the CDN serves JPEG XL to browsers that accept it. The app asks for WebP/JPEG instead, and this is

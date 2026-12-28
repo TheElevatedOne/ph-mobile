@@ -42,6 +42,11 @@ class AvatarCache(dir: File, private val scope: CoroutineScope) {
         scope.launch(Dispatchers.IO) { runCatching { file.writeText(Json.encodeToString(ser, next)) } }
     }
 
+    fun clear() {
+        _map.value = emptyMap()
+        file.delete()
+    }
+
     @Volatile private var fetcher: (suspend (String) -> String?)? = null
     private val queue = kotlinx.coroutines.channels.Channel<String>(kotlinx.coroutines.channels.Channel.UNLIMITED)
     private val asked = java.util.Collections.synchronizedSet(HashSet<String>())

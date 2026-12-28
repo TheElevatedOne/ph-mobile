@@ -22,8 +22,8 @@ internal class SwitchPlayer(private val local: Player, private val remote: Remot
     fun toRemote() {
         if (isRemote) return
         remote.takeOver(local)
-        local.stop()
         player = remote
+        local.stop() // after the change, so that nobody sees the video stop
     }
 
     /** The phone goes on where the device was. Without [play] it only stands ready there and makes no sound. */
@@ -31,6 +31,7 @@ internal class SwitchPlayer(private val local: Player, private val remote: Remot
         if (!isRemote) return
         remote.handBack(local, play)
         player = local
+        remote.clear()
     }
 
     /** The picture on the phone stays connected to the phone's own player all the time. */

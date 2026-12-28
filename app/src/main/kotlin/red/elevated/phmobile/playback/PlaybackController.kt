@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.Uri
+import android.os.PowerManager
 import androidx.annotation.OptIn
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -16,12 +17,17 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.R
+import red.elevated.phmobile.cast.CastManager
+import red.elevated.phmobile.cast.CastProblem
+import red.elevated.phmobile.cast.CastVideo
+import red.elevated.phmobile.cast.PhoneVideo
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.Comment
@@ -39,6 +45,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -56,6 +64,8 @@ data class NowPlaying(
     val quality: StreamVariant? = null,
     /** Streams offered in the quality menu (HLS, or progressive MP4 after a fallback). */
     val streams: List<StreamVariant> = emptyList(),
+    /** Unix seconds by the phone's clock after which their addresses no longer work. */
+    val expiresAt: Long? = null,
     val voted: Boolean? = null,
     val subscribed: Boolean? = null,
     val popularComments: Boolean = true,
@@ -75,11 +85,14 @@ data class NowPlaying(
     val isLocal: Boolean get() = localFile != null || localUri != null
     val viewKey: String? get() = detail?.viewKey ?: summary?.viewKey
     val isVertical: Boolean get() = detail?.isVertical == true
+    val thumbnailUrl: String? get() = detail?.thumbnailUrl ?: summary?.thumbnailUrl
+    val isExpired: Boolean get() = expiresAt != null && System.currentTimeMillis() / 1000 > expiresAt - 60
 }
 
 /**
  * One player for the whole app (YouTube-style): it keeps playing while the user browses (mini player),
- * in picture-in-picture, and in the background via [PlaybackService] (notification + lock-screen controls).
+ * in picture-in-picture, in the background via [PlaybackService] (notification + lock-screen controls), and on a TV
+ * while [cast] is connected to one.
  */
 @OptIn(UnstableApi::class)
 class PlaybackController(private val context: Context, private val c: AppContainer) {
@@ -103,12 +116,28 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     private val mediaSourceFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, OkHttpDataSource.Factory(c.mediaClient)))
 
-    val player: ExoPlayer = ExoPlayer.Builder(context)
+    private val phone: ExoPlayer = ExoPlayer.Builder(context)
         .setMediaSourceFactory(mediaSourceFactory)
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         .setHandleAudioBecomingNoisy(true)
         .setWakeMode(C.WAKE_MODE_NETWORK)
         .build()
+
+    /** Streaming to a Chromecast or TV (Settings → Stream to a device). */
+    val cast = CastManager(context, scope, c.mediaClient)
+
+    /** What plays the video: the phone, or the TV it is streamed to. The same object in both cases. */
+    val player: Player = cast.attach(phone, ::castVideo)
+
+    private val isPlaying = MutableStateFlow(false)
+    /** The video runs on the phone's own screen, not on a TV: what picture-in-picture is for. */
+    val playingHere: StateFlow<Boolean> = combine(isPlaying, cast.connection) { playing, _ -> playing && !cast.isStreaming }
+        .stateIn(scope, SharingStarted.Eagerly, false)
+
+    private val _castSheet = MutableStateFlow(false)
+    /** The list of devices is open. */
+    val castSheet: StateFlow<Boolean> = _castSheet.asStateFlow()
+    fun showCastSheet(on: Boolean) { _castSheet.value = on }
 
     private var loadJob: Job? = null
     private var triedMp4 = false
@@ -124,9 +153,17 @@ class PlaybackController(private val context: Context, private val c: AppContain
                 }
             }
         }
+        scope.launch(Dispatchers.Main) {
+            c.settings.settings.map { it.streaming }.distinctUntilChanged().collect { on ->
+                if (!on) { showCastSheet(false); cast.disconnect(); cast.memory.forget() }
+            }
+        }
+        // Why streaming failed or ended. While the list of devices is open it says so itself.
+        scope.launch(Dispatchers.Main) { cast.notice.collect { n -> if (n != null && !castSheet.value) message(n.text(context)) } }
         player.addListener(object : Player.Listener {
             override fun onPlayerError(error: PlaybackException) = handleError(error)
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                this@PlaybackController.isPlaying.value = isPlaying
                 if (!isPlaying) savePosition()
             }
             override fun onPlaybackStateChanged(state: Int) {
@@ -138,20 +175,41 @@ class PlaybackController(private val context: Context, private val c: AppContain
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
                 savePosition()
-                if (!settings.backgroundPlayback) player.pause()
+                if (!settings.backgroundPlayback) pauseHere()
             }
-            override fun onStart(owner: LifecycleOwner) = ensureFreshStreams()
+            // A TV needs no new address as long as it plays; when it does, its error says so.
+            override fun onStart(owner: LifecycleOwner) { if (!cast.isStreaming) ensureFreshStreams() }
         })
+    }
+
+    /** Pauses what the phone plays itself, for example because the app is locked or something else makes sound. A TV goes on. */
+    fun pauseHere() { if (!cast.isStreaming) player.pause() }
+
+    /** The play button. After the end it starts the video again, after an error it tries again. */
+    fun playOrPause() {
+        if (!Util.shouldShowPlayButton(player)) return player.pause()
+        val n = _now.value
+        // Until the page is there the player still holds the video before, and that one must not start again.
+        if (n.viewKey?.let(::holds) == false) { if (!n.loading) retry(); return }
+        ensureFreshStreams()
+        Util.handlePlayButtonAction(player)
     }
 
     // ---- sheet ----
 
     fun expand() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.EXPANDED }
-    fun minimize() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.MINIMIZED }
+    fun minimize() {
+        showCastSheet(false)
+        if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.MINIMIZED
+    }
 
+    /** Closes the video. It also ends streaming: nothing the user forgot about may play on a TV later. */
     fun close() {
         savePosition()
+        cancelUpNext()
         loadJob?.cancel()
+        showCastSheet(false)
+        cast.disconnect()
         player.stop()
         player.clearMediaItems()
         _now.value = NowPlaying()
@@ -174,9 +232,12 @@ class PlaybackController(private val context: Context, private val c: AppContain
         // "Mute videos by default": every newly opened video starts muted.
         player.volume = if (settings.muteByDefault) 0f else 1f
         _now.value = NowPlaying(summary = summary, loading = true, popularComments = true)
-        val start = if (settings.resumePlayback) c.library.resumePosition(viewKey) else 0
-        fetch(viewKey, start, autoplay = true)
+        fetch(viewKey, resumePosition(viewKey), autoplay = true)
     }
+
+    private fun resumePosition(viewKey: String): Long = if (settings.resumePlayback) c.library.resumePosition(viewKey) else 0
+    /** While a page loads, the player still holds the video before. */
+    private fun holds(viewKey: String): Boolean = player.currentMediaItem?.mediaId == viewKey
 
     /**
      * Plays a download. Its saved page (channel, tags, comments, related) is shown as the video page, so
@@ -210,7 +271,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         clearQueue()
         _sheet.value = SheetState.EXPANDED
         _now.value = NowPlaying(localFile = file, summary = title?.let { VideoSummary(null, file.nameWithoutExtension, it, null, null, null, null, null) })
-        player.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file)).setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
+        player.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file)).setMediaId(_now.value.viewKey ?: file.name).setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
         player.prepare()
         player.play()
     }
@@ -227,10 +288,11 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     fun retry() {
         val key = _now.value.viewKey ?: return
-        fetch(key, player.currentPosition.coerceAtLeast(0), autoplay = true)
+        fetch(key, if (holds(key)) null else resumePosition(key), autoplay = true)
     }
 
-    private fun fetch(viewKey: String, startPosition: Long, autoplay: Boolean) {
+    /** Loads the page and plays its video. Null for [startPosition] or [autoplay]: where the player is by then, and if it plays. */
+    private fun fetch(viewKey: String, startPosition: Long?, autoplay: Boolean?) {
         loadJob?.cancel()
         _now.value = _now.value.copy(loading = true, error = null)
         loadJob = scope.launch {
@@ -246,19 +308,19 @@ class PlaybackController(private val context: Context, private val c: AppContain
                         val keep = _now.value
                         val q = pickQuality(d.streams, keep.quality?.height ?: preferredQuality())
                         _now.value = keep.copy(
-                            loading = false, detail = local, quality = q, streams = d.streams,
+                            loading = false, detail = local, quality = q, streams = d.streams, expiresAt = expiry(d.streamsExpireAt),
                             subscribed = c.sync.subscribed(d.uploader?.path) ?: d.subscription?.subscribed,
                             voted = c.sync.vote(d.viewKey), inWatchLater = c.sync.inWatchLater(d.viewKey),
                         )
-                        if (q != null) prepare(q, startPosition, autoplay) else _messages.tryEmit(context.getString(R.string.player_no_stream))
+                        if (q != null) prepare(q, startPosition ?: player.currentPosition, autoplay ?: player.playWhenReady) else _messages.tryEmit(context.getString(R.string.player_no_stream))
                     }
                     if (settings.saveHistory && !private) {
                         c.library.recordWatch(d.toSummary())
                         captureFrame(d)
                     }
-                    // Kept for offline use; stream links expire, so they are not stored.
+                    // Kept for offline use; stream links expire and tokens are secret, so they are not stored.
                     if (!private) withContext(Dispatchers.IO) {
-                        c.savedPages.put("video_${red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)}_${d.viewKey}", red.elevated.phmobile.extractor.model.VideoDetail.serializer(), d.copy(streams = emptyList(), commentAddUrl = null, comments = d.comments.map { it.withoutLinks() }))
+                        c.savedPages.put("video_${red.elevated.phmobile.data.AccountKey.of(c.accounts.active.value)}_${d.viewKey}", red.elevated.phmobile.extractor.model.VideoDetail.serializer(), d.withoutSecrets())
                     }
                 }
                 .onFailure { e ->
@@ -308,22 +370,57 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     /** Called before resuming: the signed stream URLs expire 1 h after the page was loaded. */
     fun ensureFreshStreams() {
-        val exp = _now.value.detail?.streamsExpireAt ?: return
-        val key = _now.value.viewKey ?: return
-        if (!_now.value.isLocal && System.currentTimeMillis() / 1000 > exp - 60) {
-            fetch(key, player.currentPosition, autoplay = player.playWhenReady)
-        }
+        val n = _now.value
+        val key = n.viewKey ?: return
+        if (!n.isLocal && !n.loading && n.isExpired) fetch(key, null, null)
     }
 
     private fun handleError(error: PlaybackException) {
         val n = _now.value
-        val expired = n.detail?.streamsExpireAt?.let { System.currentTimeMillis() / 1000 > it - 60 } == true
+        if (n.loading) return // a new address is on its way already
+        val there = cast.problem(error)
         when {
-            expired -> n.viewKey?.let { fetch(it, player.currentPosition, true) }
+            // Not again and again, in case the site's new address does not work either.
+            (there == CastProblem.EXPIRED || there == null && n.isExpired) && now() - reloadedAt > RELOAD_PAUSE_MS -> n.viewKey?.let { reloadedAt = now(); fetch(it, null, null) }
+            there != null -> refusedThere(error, there)
             n.quality?.format == StreamFormat.HLS && !triedMp4 -> fallbackToMp4()
             else -> _messages.tryEmit(context.getString(R.string.player_error, error.errorCodeName))
         }
     }
+
+    private var reloadedAt = -RELOAD_PAUSE_MS
+    private fun now() = android.os.SystemClock.elapsedRealtime()
+
+    /** The TV doesn't play the video. Many can't show more than 1080p, so that is tried before giving up. */
+    private fun refusedThere(error: PlaybackException, problem: CastProblem) {
+        val n = _now.value
+        val lower = n.quality?.takeIf { problem == CastProblem.CANNOT_PLAY && it.height > TV_HEIGHT }
+            ?.let { q -> n.streams.filter { it.format == q.format && it.height <= TV_HEIGHT }.maxByOrNull { it.height } }
+        if (lower != null) selectQuality(lower) else cast.words(error)?.let(::message)
+    }
+
+    // ---- for a TV ----
+
+    /** What a TV needs to know to play [item]; null if that is not the open video. */
+    private fun castVideo(item: MediaItem): CastVideo? {
+        val n = _now.value
+        if (item.mediaId.isEmpty() || item.mediaId != n.viewKey) return null
+        val d = n.detail
+        val q = n.quality
+        val uri = item.localConfiguration?.uri
+        val duration = (d?.durationSeconds ?: n.summary?.durationSeconds)?.let { it * 1000L }
+        // A download, or the demo's file.
+        if (uri != null && PhoneVideo.reads(uri)) return CastVideo(n.title, duration, d?.width, d?.height, file = PhoneVideo(context, uri))
+        if (d == null || q == null) return null
+        return CastVideo(
+            n.title, duration, q.width, q.width?.let { q.height },
+            hls = q.url.takeIf { q.format == StreamFormat.HLS }, hlsExpiresAt = n.expiresAt,
+            // The site ties these addresses to the phone, so the TV gets the file through it.
+            mp4 = { fresh -> if (!fresh && q.format == StreamFormat.MP4) q.url else mp4Address(if (fresh) c.api.video(d.viewKey) else d, q.height) },
+        )
+    }
+
+    private suspend fun mp4Address(d: VideoDetail, height: Int): String? = pickQuality(c.api.progressiveStreams(d), height)?.url
 
     /** HLS failed → try the progressive MP4s (`get_media`) once. */
     private fun fallbackToMp4() {
@@ -414,8 +511,12 @@ class PlaybackController(private val context: Context, private val c: AppContain
     val upNext: StateFlow<UpNext?> = _upNext.asStateFlow()
     private var upNextJob: kotlinx.coroutines.Job? = null
 
+    /** From the end of one video until the next one plays, nothing else keeps the phone awake, and the screen may be off. */
+    private val awake = context.getSystemService(PowerManager::class.java)?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "playback:next")?.apply { setReferenceCounted(false) }
+
     private fun startUpNext() {
         val next = nextCandidate() ?: return
+        awake?.acquire(AWAKE_MS)
         upNextJob?.cancel()
         // Main thread: open() touches the player, which must only be used from the main thread.
         upNextJob = scope.launch(kotlinx.coroutines.Dispatchers.Main) {
@@ -444,7 +545,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     fun savePosition() {
         val key = _now.value.viewKey ?: return
-        if (_now.value.isLocal || c.privateMode.on.value) return
+        if (_now.value.isLocal || c.privateMode.on.value || !holds(key)) return
         val dur = player.duration.takeIf { it != C.TIME_UNSET && it > 0 } ?: return
         c.library.savePosition(key, player.currentPosition, dur)
     }
@@ -611,6 +712,17 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     companion object {
         private const val UP_NEXT_SECONDS = 5
+        private const val AWAKE_MS = 30_000L
+        private const val RELOAD_PAUSE_MS = 20_000L
+        /** What practically every TV can show. */
+        private const val TV_HEIGHT = 1080
+
+        /**
+         * When addresses that were loaded just now stop working, by the phone's clock. The site says it by its own clock
+         * ([until], unix seconds). If that isn't within two hours from now, the phone's clock is wrong, and its usual hour counts.
+         */
+        internal fun expiry(until: Long?, now: Long = System.currentTimeMillis() / 1000): Long? = until?.let { if (it - now in 0..7200) it else now + 3600 }
+
         /** 0 = site default, -1 = highest, otherwise the best stream not above the wanted height. */
         fun pickQuality(streams: List<StreamVariant>, wanted: Int): StreamVariant? = when {
             streams.isEmpty() -> null
@@ -622,5 +734,11 @@ class PlaybackController(private val context: Context, private val c: AppContain
 }
 
 fun VideoDetail.toSummary() = VideoSummary(id, viewKey, title, thumbnailUrl, null, durationSeconds, views, uploader)
+
+/** The page without anything that only works, or is only allowed, while it is open. */
+internal fun VideoDetail.withoutSecrets() = copy(
+    streams = emptyList(), streamsExpireAt = null, actionToken = null, commentAddUrl = null, clipSource = null,
+    subscription = subscription?.copy(subscribeUrl = "", unsubscribeUrl = ""), comments = comments.map { it.withoutLinks() },
+)
 
 enum class LoopMode { OFF, PLAYLIST, VIDEO }

@@ -47,7 +47,11 @@ internal class DlnaSession(
     )
 
     /** The video the TV was given, and what is known about it beyond the TV's reports. */
-    private class Playing {
+    private class Playing(address: String) {
+        /** The end of the video's address, which nothing else on the TV has. */
+        val mark = address.substringAfter("://").substringAfter('/')
+        /** The TV tells the address of what it plays, so another one means another video. */
+        @Volatile var isRecognised = false
         /** Loaded but not started; the TV is only told to play when the user wants it to. */
         @Volatile var parkedAt: Long? = null
         @Volatile var startedAt = 0L
@@ -117,7 +121,7 @@ internal class DlnaSession(
     private suspend fun watch() {
         var silentSince = 0L
         var round = 0
-        while (true) {
+        while (_link.value !is Link.Down) {
             delay(times.poll)
             round++
             // Nothing to follow: now and then a look whether it is still there.
@@ -145,6 +149,13 @@ internal class DlnaSession(
         if (mine == null) return
         val place = try { transport("GetPositionInfo") } catch (_: DeviceRefused) { emptyMap() }
         if (playing !== mine) return // it was given another video meanwhile
+        val address = place["TrackURI"].orEmpty()
+        if (mine.mark in address) mine.isRecognised = true
+        else if (mine.isRecognised && address.startsWith("http")) {
+            log("the TV plays something else")
+            _link.value = Link.Down(CastProblem.TAKEN_OVER)
+            return _device.update { it.copy(phase = Phase.STOPPED, positionMs = it.positionAt(now()), at = now()) }
+        }
         val time = now()
         val before = _device.value
         val duration = Upnp.millis(place["TrackDuration"])?.takeIf { it > 0 } ?: before.durationMs
@@ -219,7 +230,7 @@ internal class DlnaSession(
                 runCatching { transport("Stop") } // another app's video may be in the way
                 give(media)
             }
-            val mine = Playing().apply { parkedAt = positionMs }
+            val mine = Playing(media.url).apply { parkedAt = positionMs }
             playing = mine
             if (play) start(mine, positionMs) else _device.update { it.copy(phase = Phase.PAUSED) }
         } finally {

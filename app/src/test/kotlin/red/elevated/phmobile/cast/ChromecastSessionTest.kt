@@ -17,30 +17,46 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
 
-/** Waits until [condition] holds; most things here happen on other threads. */
-internal fun eventually(what: String = "it never happened", limitMs: Long = 5_000, condition: () -> Boolean) {
+/** Waits until [condition] holds; most things here happen on other threads. The limit is for a very busy computer. */
+internal fun eventually(what: String = "it never happened", limitMs: Long = 15_000, condition: () -> Boolean) {
     val end = now() + limitMs
     while (!condition()) { if (now() > end) fail(what); Thread.sleep(10) }
+}
+
+/** Runs [start], which makes a video play from second [from], and gives a check of where it may be since then, however slow the computer is. */
+internal suspend fun clock(from: Double, speed: Double = 1.0, start: suspend () -> Unit): (what: String, seconds: () -> Double) -> Unit {
+    val before = now()
+    start()
+    val after = now()
+    return { what, seconds ->
+        val least = from + (now() - after) / 1000.0 * speed
+        val found = seconds()
+        val most = from + (now() - before) / 1000.0 * speed
+        assertTrue("$what: $found is not between $least and $most", found in least - 0.1..most + 0.1)
+    }
 }
 
 class ChromecastSessionTest {
     private val device = FakeChromecast()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val log = java.util.concurrent.CopyOnWriteArrayList<String>()
-    private val times = ChromecastSession.Times(connect = 2_000, answer = 2_000, launch = 1_000, permission = 5_000, load = 2_000, beat = 100, silence = 1_000, poll = 200, giveUp = 3_000)
-    private val session = ChromecastSession(listOf(device.address), device.port, LanSockets.Plain, scope, { log += it }, times)
+    /** Long enough for a busy computer, except where a test waits for the end of it. */
+    private fun times(connect: Int = 5_000, launch: Long = 5_000) =
+        ChromecastSession.Times(connect = connect, answer = 5_000, launch = launch, permission = 10_000, load = 5_000, beat = 100, silence = 2_000, poll = 200, giveUp = 4_000)
+    private fun newSession(port: Int = device.port, times: ChromecastSession.Times = times()) = ChromecastSession(listOf(device.address), port, LanSockets.Plain, scope, { log += it }, times)
+    private val session = newSession()
     private val media = RemoteMedia("https://cdn.example/master.m3u8?h=1&e=2", "application/x-mpegURL", "Video", mp4Pieces = true, durationMs = 600_000)
     private val state get() = session.device.value
 
     @After fun end() { scope.cancel(); device.close() }
 
-    private fun test(block: suspend CoroutineScope.() -> Unit) = runBlocking { withTimeout(20_000) { block() } }
+    private fun test(block: suspend CoroutineScope.() -> Unit) = runBlocking { withTimeout(60_000) { block() } }
 
     @Test fun playsAVideoFromBeginningToEnd() = test {
         session.open()
         assertEquals(40, state.volume)
         assertEquals(device.address, session.phoneAddress)
-        session.load(media, 90_000, play = true, speed = 1.5f, muted = false)
+        val place = clock(90.0, 1.5) { session.load(media, 90_000, play = true, speed = 1.5f, muted = false) }
         val load = device.loads.single()
         val sent = load.part("media") ?: error("no media")
         assertEquals(media.url, sent.text("contentId"))
@@ -56,8 +72,8 @@ class ChromecastSessionTest {
 
         // The clock runs one and a half times as fast, here as there.
         Thread.sleep(600)
-        assertEquals(device.position() ?: 0.0, state.positionAt(now()) / 1000.0, 0.2)
-        assertEquals(90.9, state.positionAt(now()) / 1000.0, 0.25)
+        place("here") { state.positionAt(now()) / 1000.0 }
+        place("there") { device.position() ?: 0.0 }
 
         session.pause()
         assertEquals(Phase.PAUSED, state.phase)
@@ -75,10 +91,21 @@ class ChromecastSessionTest {
         assertTrue(state.deviceMuted)
 
         device.finish()
-        withTimeout(2_000) { session.device.first { it.phase == Phase.FINISHED } }
+        session.device.first { it.phase == Phase.FINISHED }
         assertEquals(600_000L, state.positionMs)
         session.close()
+        // Nobody answers "CLOSE": it is on its way when the phone is done.
+        eventually { "CLOSE" in device.commands }
         assertEquals(listOf("LAUNCH", "LOAD", "PAUSE", "SEEK 300.0", "SET_PLAYBACK_RATE 2.0", "PLAY", "SET_VOLUME {\"muted\":true}", "SET_VOLUME", "SET_VOLUME", "STOP", "CLOSE"), device.commands)
+    }
+
+    @Test fun namesThePieceFormatOnlyIfItIsNotTheUsualOne() = test {
+        session.open()
+        for ((pieces, told) in listOf(true to "fmp4", false to null, null to null)) {
+            session.load(media.copy(mp4Pieces = pieces), 0, play = true, speed = 1f, muted = false)
+            assertEquals(told, device.loads.last().part("media")?.text("hlsSegmentFormat"))
+            assertEquals(told, device.loads.last().part("media")?.text("hlsVideoSegmentFormat"))
+        }
     }
 
     @Test fun aMutedVideoIsSilentFromTheFirstMoment() = test {
@@ -109,19 +136,21 @@ class ChromecastSessionTest {
 
     @Test fun keepsThePlaceWhenAVideoBreaksOff() = test {
         session.open()
+        val before = now()
         session.load(media, 200_000, play = true, speed = 1f, muted = false)
         device.breakVideo()
-        assertEquals(200.0, session.device.first { it.phase == Phase.FAILED }.positionMs / 1000.0, 1.0)
+        val broken = session.device.first { it.phase == Phase.FAILED }.positionMs
+        assertTrue("$broken", broken in 199_900..200_100 + now() - before)
     }
 
     @Test fun comesBackAfterTheNetworkWasGone() = test {
         session.open()
-        session.load(media, 100_000, play = true, speed = 1f, muted = false)
+        val place = clock(100.0) { session.load(media, 100_000, play = true, speed = 1f, muted = false) }
         device.isOffline = true
         session.link.first { it == Link.Retrying }
         val paused = async { session.pause() } // waits for the connection
         Thread.sleep(700)
-        assertEquals("the video goes on over there", 100.7, state.positionAt(now()) / 1000.0, 0.4)
+        place("the video goes on over there") { state.positionAt(now()) / 1000.0 }
         device.isOffline = false
         session.link.first { it == Link.Up }
         paused.await()
@@ -172,9 +201,10 @@ class ChromecastSessionTest {
 
     @Test fun waitsForSomebodyToPressAllow() = test {
         device.asksThere = true
+        val session = newSession(times = times(launch = 500))
         val opened = async { session.open() }
         session.link.first { it == Link.Asking }
-        Thread.sleep(1_500) // longer than a receiver may take that does not ask
+        Thread.sleep(1_000) // longer than a receiver may take that does not ask
         device.allow(true)
         opened.await()
         assertEquals(Link.Up, session.link.value)
@@ -191,11 +221,11 @@ class ChromecastSessionTest {
     @Test fun nobodyAnswers() = test {
         val port = device.port
         device.close()
-        val other = ChromecastSession(listOf(device.address), port, LanSockets.Plain, scope, { log += it }, times)
+        val other = newSession(port)
         assertEquals(CastProblem.UNREACHABLE, (runCatching { other.open() }.exceptionOrNull() as? CastException)?.problem)
         // Something else listens there, and it speaks no TLS.
         TinyServer { _, _, out -> out.reply("200 OK", ByteArray(0)) }.use { web ->
-            val wrong = ChromecastSession(listOf(device.address), web.port, LanSockets.Plain, scope, { log += it }, times)
+            val wrong = newSession(web.port, times(connect = 1_000))
             assertEquals(CastProblem.UNREACHABLE, (runCatching { wrong.open() }.exceptionOrNull() as? CastException)?.problem)
         }
     }

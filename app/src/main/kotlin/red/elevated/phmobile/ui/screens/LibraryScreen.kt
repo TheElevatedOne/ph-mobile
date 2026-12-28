@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Close
@@ -126,9 +128,11 @@ fun LibraryScreen(
                             modifier = Modifier.align(Alignment.BottomEnd).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(5.dp).size(14.dp))
                     }
                 } ?: InitialAvatar(stringResource(R.string.nav_you), 72.dp)
-                Column(Modifier.padding(start = 16.dp)) {
+                val profile = active?.let { name -> Modifier.clickable { nav.profile("/users/${Uri.encode(name)}", name) } } ?: Modifier
+                Column(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(12.dp)).then(profile).padding(8.dp)) {
                     Text(active ?: stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("@${active ?: stringResource(R.string.library_account)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (active != null) Text(stringResource(R.string.account_profile) + "  ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -157,11 +161,14 @@ fun LibraryScreen(
             ) {
                 Icon(Icons.Default.Sync, null, tint = MaterialTheme.colorScheme.primary)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    val queued = local.pending.count { !it.localOnly }
+                    val queued = local.pending.count { it.waits }
+                    // These wait for the user: to try again, or to remove them.
+                    val refused = local.pending.count { it.failed && !it.localOnly }
                     Text(when {
                         local.paused && queued > 0 -> pluralStringResource(R.plurals.library_pending_paused, queued, queued)
-                        queued == 0 -> pluralStringResource(R.plurals.library_pending_local, local.pending.size, local.pending.size)
-                        else -> pluralStringResource(R.plurals.library_pending_waiting, queued, queued)
+                        queued > 0 -> pluralStringResource(R.plurals.library_pending_waiting, queued, queued)
+                        refused > 0 -> pluralStringResource(R.plurals.library_pending_refused, refused, refused)
+                        else -> pluralStringResource(R.plurals.library_pending_local, local.pending.size, local.pending.size)
                     }, style = MaterialTheme.typography.titleSmall)
                     Text(status?.text() ?: stringResource(R.string.library_pending_tap), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -227,6 +234,11 @@ fun LibraryScreen(
         item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, stringResource(R.string.title_favorite_playlists), onFavouritePlaylists) }
         item { LibraryRow(Icons.Default.Forum, stringResource(R.string.nav_community)) { nav.page("community") } }
         item { LibraryRow(Icons.Default.ContentCut, stringResource(R.string.nav_clips)) { nav.page("clips") } }
+        if (active != null) item {
+            // Every comment one has written, with the site's own buttons to delete them.
+            val title = stringResource(R.string.account_comments)
+            LibraryRow(Icons.AutoMirrored.Filled.Comment, title) { if (c.mayChange()) nav.page("sitepage?url=${Uri.encode("/user/comments?order=mr&type=all")}&title=${Uri.encode(title)}") }
+        }
         item { LibraryRow(Icons.Default.ThumbDownOffAlt, stringResource(R.string.card_not_interested)) { nav.page("notinterested") } }
 
         item {

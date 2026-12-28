@@ -15,6 +15,8 @@ import org.junit.Test
 import red.elevated.phmobile.extractor.http.HttpConfig
 import red.elevated.phmobile.extractor.http.HttpEngine
 import red.elevated.phmobile.extractor.http.InMemoryCookieJar
+import red.elevated.phmobile.extractor.model.SubscriptionSort
+import red.elevated.phmobile.extractor.model.SubscriptionKind
 import red.elevated.phmobile.extractor.model.ChannelSearchSort
 import red.elevated.phmobile.extractor.model.FavouritePlaylistSort
 import red.elevated.phmobile.extractor.model.FavouriteSort
@@ -97,6 +99,16 @@ class DirectoryTest {
         page("""<div class="videoSection"><ul>${clip("c1")}${clip("c2")}</ul></div>""")
         assertEquals(listOf("c1", "c2"), api.communityClips("/pornstar/ada-test", 2).items.map { it.viewKey })
         assertEquals("/pornstar/ada-test/clips/by-community?page=2", server.takeRequest().target)
+    }
+
+    @Test fun subscriptionsCanBeSorted() = runTest {
+        page("""<ul id="moreData"><li><a href="/pornstar/ada-test">Ada Test</a></li></ul>""")
+        assertEquals(listOf("Ada Test"), api.userSubscriptions("/users/me", SubscriptionKind.PORNSTARS, SubscriptionSort.NAME).map { it.name })
+        assertEquals("/users/me/pornstar_subscriptions?orderby=alphabetical", server.takeRequest().target)
+        page("""<ul id="moreData"></ul>""")
+        assertTrue(api.userSubscriptions("/users/me", SubscriptionKind.USERS).isEmpty())
+        assertEquals("/users/me/subscriptions", server.takeRequest().target)
+        assertTrue(SubscriptionKind.entries.all { SubscriptionSort.of(it).isNotEmpty() })
     }
 
     @Test fun ownAchievementsAreOnAnotherPage() = runTest {

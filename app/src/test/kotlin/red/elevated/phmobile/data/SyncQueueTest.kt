@@ -159,6 +159,16 @@ class SyncQueueTest {
         assertTrue(q.status.value is SyncStatus.SessionExpired)
     }
 
+    @Test fun resettingTheAppLeavesNothing() = runTest {
+        val q = queue()
+        q.pause(); q.addToPlaylist(video("a"), 1); q.setFavourite(video("b"), true); runCurrent()
+        assertTrue(folder.root.listFiles().orEmpty().any { it.name.startsWith("local_") })
+        q.wipeAll(); wait(60)
+        assertEquals(LocalState(), q.state.value)
+        assertTrue(folder.root.listFiles().orEmpty().none { it.name.startsWith("local_") })
+        assertTrue("nothing was sent", site.got.isEmpty())
+    }
+
     @Test fun aDamagedFileIsPutAside() = runTest {
         val q = queue()
         q.pause(); q.addToPlaylist(video("a"), 1); runCurrent()

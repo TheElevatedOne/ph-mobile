@@ -118,6 +118,8 @@
     <!-- Orders and periods, on buttons above lists -->
     <string name="sort_all">All</string>
     <string name="sort_featured">Featured</string>
+    <string name="sort_last_online">Last online</string>
+    <string name="sort_last_subscribed">Last subscribed</string>
     <string name="sort_latest">Latest</string>
     <string name="sort_longest">Longest</string>
     <string name="sort_most_popular">Most popular</string>
@@ -138,6 +140,8 @@
     <string name="search_channels_none">No channel found for “%1$s”.</string>
     <string name="search_related">Related searches</string>
     <string name="sort_random">Random</string>
+    <string name="sort_new_members">Newest members</string>
+    <string name="sort_rank">Channel rank</string>
     <string name="sort_newest">Newest</string>
     <string name="sort_popular">Popular</string>
     <string name="sort_relevance">Relevance</string>
@@ -260,6 +264,10 @@
     <string name="card_verified">Verified amateur</string>
     <string name="card_professional">Channel or pornstar</string>
     <!-- Title of Android's share sheet. -->
+    <string name="card_share_stream">Share to your stream</string>
+    <string name="card_share_stream_about">“%1$s” appears on your stream on the site. Others can see it there.</string>
+    <string name="card_share_stream_words">Your words (optional)</string>
+    <string name="card_share_stream_done">Shared to your stream</string>
     <string name="card_share_video">Share video</string>
     <!-- Above videos that were added in the app and are not on the site's list yet. -->
     <string name="card_added_in_app">Added in the app · syncing</string>
@@ -282,7 +290,6 @@
     <string name="profile_no_shorts">No Shorts.</string>
     <string name="profile_no_photos">No photos.</string>
     <string name="profile_no_playlists">No public playlists.</string>
-    <string name="profile_no_activity">No activity.</string>
     <string name="profile_no_achievements">No achievements.</string>
 
     <!-- Search -->
@@ -629,6 +636,7 @@
     <!-- %1$d: how many the user follows. -->
     <string name="subscriptions_count">Subscribed (%1$d)</string>
     <string name="subscriptions_new">New videos</string>
+    <string name="subscriptions_all">Show all</string>
 
     <!-- Pending changes page: what was changed in the app and the site does not know yet -->
     <string name="sync_paused">Sync paused</string>
