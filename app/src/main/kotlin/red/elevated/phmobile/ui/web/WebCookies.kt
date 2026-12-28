@@ -49,9 +49,32 @@ object CookieText {
     }
 }
 
+/** Who has something that only one can have at a time. Main thread only. */
+internal class Turns {
+    private var onTaken: () -> Unit = {}
+    /** The turn that is going on, or the last one; they count up from 1. */
+    var now = 0; private set
+
+    /** A new turn. Whoever has the present one is told first, while everything is still in its place. */
+    fun next(onTaken: () -> Unit): Int {
+        val before = this.onTaken
+        this.onTaken = {}
+        before()
+        this.onTaken = onTaken
+        return ++now
+    }
+
+    /** Ends [turn]; false when it is not the present one, so that nobody clears away what belongs to the next. */
+    fun end(turn: Int): Boolean {
+        if (turn == 0 || turn != now) return false
+        onTaken = {}
+        return true
+    }
+}
+
 /**
  * The cookies of the app's WebViews. Android has one unencrypted store for all of them, so it only holds something while
- * a page is open, and only one page is open at a time. Main thread only, and only once there is a WebView: on a phone
+ * a page is open, and it belongs to one page at a time. Main thread only, and only once there is a WebView: on a phone
  * without one, asking for the store throws.
  */
 object WebCookies {
@@ -62,42 +85,48 @@ object WebCookies {
 
     /** Exists while the store holds something: tells [cleanUp] that the app ended before it could clear the store. */
     private fun marker(context: Context) = File(context.filesDir, "web-cookies-in-use")
-    /** Counts the pages opened: clearing takes a moment, and the next page may be open by then. Main thread only. */
-    private var visits = 0
+    private val turns = Turns()
 
     /** The site's own number for "only the cookies it needs"; the least one can agree to. */
     const val ESSENTIAL = 2
 
     /**
      * Starts with an empty store plus [session], the cookies of the signed-in account. [consent]: what the site's cookie
-     * banner would ask, answered here.
+     * banner would ask, answered here. [onTaken]: another page needs the store before this one has ended (one page of
+     * the app slides over the other); what is to be kept has to be read right then. Returns the number for [end].
      */
-    fun begin(context: Context, session: List<Cookie> = emptyList(), consent: Int = ESSENTIAL) {
-        visits++
+    fun begin(context: Context, session: () -> List<Cookie> = { emptyList() }, consent: Int = ESSENTIAL, onTaken: () -> Unit = {}): Int {
+        val turn = turns.next(onTaken)
         runCatching { marker(context).createNewFile() }
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.removeAllCookies(null)
-        session.filter { it.name != "cookieConsent" }.forEach { c -> cm.setCookie(if (c.hostOnly) "https://${c.domain}/" else site, c.toString()) }
+        session().filter { it.name != "cookieConsent" }.forEach { c -> cm.setCookie(if (c.hostOnly) "https://${c.domain}/" else site, c.toString()) }
         // No 18+ question: it was answered in the app to get here.
         for (c in listOf("accessAgeDisclaimerPH=1", "cookieConsent=$consent")) cm.setCookie(site, "$c; Domain=.${SessionCookieJar.SITE_DOMAIN}; Path=/; Secure")
+        return turn
     }
 
     fun read(): Map<String, String> = CookieText.parse(CookieManager.getInstance().getCookie(site))
 
     fun hasLogin(): Boolean = !read()[SessionCookieJar.LOGIN_COOKIE].isNullOrEmpty()
 
-    /** Nothing of the visit stays: no session of the site, of Google, X or Discord, and nothing their pages stored. */
-    fun end(context: Context) {
-        val visit = visits
+    /** Nothing of the page stays: no session of the site, of Google, X or Discord, and nothing their pages stored. [turn]: what [begin] returned. */
+    fun end(context: Context, turn: Int) {
+        if (turns.end(turn)) clear(context)
+    }
+
+    private fun clear(context: Context) {
+        // It takes a moment, and the next page may be open by then.
+        val turn = turns.now
         runCatching {
-            CookieManager.getInstance().run { removeAllCookies { if (visit == visits) marker(context).delete() }; flush() }
+            CookieManager.getInstance().run { removeAllCookies { if (turn == turns.now) marker(context).delete() }; flush() }
             WebStorage.getInstance().deleteAllData()
         }.onFailure { AppLog.w("web", "cookies not cleared", it) }
     }
 
     /** Call when the app starts. Clears what a page left behind when the app was closed or ended by Android meanwhile. */
     fun cleanUp(context: Context) {
-        if (marker(context).exists()) end(context)
+        if (marker(context).exists()) clear(context)
     }
 }

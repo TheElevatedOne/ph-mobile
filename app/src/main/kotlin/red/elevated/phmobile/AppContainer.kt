@@ -281,6 +281,11 @@ class AppContainer(private val context: Context) {
         }
     }
 
+    /** Something hints that the session is over. The site's answer decides, see [report]. */
+    fun checkSession() {
+        appScope.launch { runCatching { api.currentUser() }.onFailure(::report) }
+    }
+
     /** Ends the session on the site first (GET /user/logout?token=…, needs the cookies), then locally. */
     fun logout() {
         appScope.launch {

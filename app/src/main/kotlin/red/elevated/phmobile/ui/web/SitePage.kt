@@ -104,8 +104,9 @@ private class SitePageState(
     private var failed = false
     /** The site sent us to its sign-in page: the session it was given is over. */
     private var signedOut = false
-    /** The WebView's cookie store holds this account's session. */
+    /** The WebView's cookie store holds this account's session, put there for this page. */
     private var open = false
+    private var turn = 0
     private var job: Job? = null
 
     /** Demo mode never asks the site: a page of its own stands in for it. */
@@ -178,7 +179,7 @@ private class SitePageState(
             _step.value = Step.NoWebView
             return
         }
-        WebCookies.begin(context, if (demo) emptyList() else container.accounts.cookieJar.all())
+        turn = WebCookies.begin(context, { if (demo) emptyList() else container.accounts.cookieJar.all() }, onTaken = ::leave)
         open = true
         cookies = WebCookies.read()
         v.webChromeClient = WebChromeClient() // the site's "are you sure?" boxes
@@ -216,16 +217,23 @@ private class SitePageState(
 
     fun close() {
         job?.cancel()
+        leave()
+        _view.value?.let { it.clearCache(true); it.destroySoon() }
+        _view.value = null
+        WebCookies.end(context, turn)
+    }
+
+    /** The cookie store is needed no more, or needed by another page: what the site did to the session counts from now on. */
+    private fun leave() {
         if (!open) return
         open = false
         val signedIn = SessionCookieJar.LOGIN_COOKIE in cookies
         keepCookies()
-        _view.value?.let { it.clearCache(true); it.destroySoon() }
-        _view.value = null
-        WebCookies.end(context)
-        // The site ended the session: a deactivated account, or one that was signed out there.
-        val over = signedOut || (signedIn && !container.accounts.cookieJar.hasLoginCookie())
-        if (over && container.accounts.active.value == account) container.report(ExtractorException.SessionExpired())
+        if (container.accounts.active.value != account) return
+        // It took the login away: a deactivated account, or one that was signed out there.
+        if (signedIn && !container.accounts.cookieJar.hasLoginCookie()) container.report(ExtractorException.SessionExpired())
+        // It only asked for the password: whether the session is over, it says itself.
+        else if (signedOut) container.checkSession()
     }
 
     private companion object {

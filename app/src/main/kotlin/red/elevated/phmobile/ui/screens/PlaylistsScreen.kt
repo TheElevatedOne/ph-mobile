@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.WatchLater
 import androidx.compose.material3.Icon
@@ -30,12 +31,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import red.elevated.phmobile.R
+import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.theme.ThumbShape
@@ -45,9 +48,15 @@ import red.elevated.phmobile.ui.theme.ThumbShape
 fun PlaylistsScreen(onPlaylist: (id: Long, title: String) -> Unit, onList: (ListKind) -> Unit) {
     val vm: PlaylistsViewModel = viewModel()
     val state by vm.state.collectAsState()
+    val local by LocalContext.current.container.sync.state.collectAsState()
     LazyColumn(Modifier.fillMaxSize()) {
-        item { PlaylistRow(stringResource(R.string.title_watch_later), stringResource(R.string.playlist_private), null, Icons.Default.WatchLater, null) { onList(ListKind.WATCH_LATER) } }
-        item { PlaylistRow(stringResource(R.string.title_liked), stringResource(R.string.playlist_private), null, Icons.Default.ThumbUp, null) { onList(ListKind.LIKED) } }
+        // Covers come from the local mirrors, as on the You page.
+        item {
+            PlaylistRow(stringResource(R.string.title_watch_later), stringResource(R.string.playlist_private), local.watchLater.firstOrNull()?.thumbnailUrl, Icons.Default.WatchLater,
+                local.watchLater.size.takeIf { it > 0 }) { onList(ListKind.WATCH_LATER) }
+        }
+        item { PlaylistRow(stringResource(R.string.title_favorites), stringResource(R.string.playlist_private), local.favourites.firstOrNull()?.thumbnailUrl, Icons.Default.Favorite, null) { onList(ListKind.FAVORITES) } }
+        item { PlaylistRow(stringResource(R.string.title_liked), stringResource(R.string.playlist_private), local.liked.firstOrNull()?.thumbnailUrl, Icons.Default.ThumbUp, null) { onList(ListKind.LIKED) } }
         when {
             state.loading -> item { LoadingBox() }
             state.error != null -> item { ErrorBox(state.error!!) { vm.load() } }

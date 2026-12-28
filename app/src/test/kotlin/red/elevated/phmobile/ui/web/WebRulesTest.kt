@@ -103,4 +103,19 @@ class WebRulesTest {
         jar.saveFromResponse(WebCookies.storeUrl, CookieText.forStore(CookieText.changes(mapOf("il" to "1"), emptyMap()), jar.all(), now))
         assertFalse(jar.hasLoginCookie())
     }
+
+    @Test
+    fun onePageAtATimeHasTheCookies() {
+        val turns = Turns()
+        val told = mutableListOf<String>()
+        assertFalse("nobody has begun", turns.end(0))
+        val first = turns.next { told += "first" }
+        // The next page opens while the first one still slides out of sight.
+        val second = turns.next { told += "second" }
+        assertEquals(listOf("first"), told)
+        assertFalse("the second one keeps its cookies", turns.end(first))
+        assertTrue(turns.end(second))
+        turns.next {}
+        assertEquals("whoever has ended is not told", listOf("first"), told)
+    }
 }

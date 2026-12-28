@@ -10,6 +10,8 @@ class SiteLinksTest {
     @Test fun videos() {
         assertEquals(SiteLink.Video("ph5f1a2b3c4d5e6"), p("https://www.pornhub.com/view_video.php?viewkey=ph5f1a2b3c4d5e6&pkey=1"))
         assertEquals(SiteLink.Video("abc123def"), p("http://de.pornhub.com/view_video.php?viewkey=abc123def"))
+        assertEquals(SiteLink.Video("abc123def", 130), p("https://www.pornhub.com/view_video.php?viewkey=abc123def&t=130"))
+        assertEquals(SiteLink.Video("abc123def"), p("https://www.pornhub.com/view_video.php?viewkey=abc123def&t=later"))
         assertEquals(SiteLink.Video("abc123def"), p("https://m.pornhub.com/embed/abc123def"))
         assertEquals(SiteLink.Short("67a0b1c2d3e4f"), p("https://www.pornhub.com/shorties/67a0b1c2d3e4f"))
         assertEquals(SiteLink.Video("p6a0b1c2d3e4f"), p("https://www.pornhub.com/view_clip.php?viewkey=p6a0b1c2d3e4f"))

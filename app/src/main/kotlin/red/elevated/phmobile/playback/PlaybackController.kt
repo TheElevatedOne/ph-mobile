@@ -291,12 +291,16 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     fun open(video: VideoSummary) = open(video.viewKey, video)
 
-    fun open(viewKey: String, summary: VideoSummary? = null) {
+    /** [startSeconds]: begin there instead of where it was left, as a link can ask for it. */
+    fun open(viewKey: String, summary: VideoSummary? = null, startSeconds: Int? = null) {
         cancelUpNext()
         // Opening a video that is not part of the playlist queue leaves the playlist.
         if (_queue.value?.videos?.none { it.viewKey == viewKey } == true) clearQueue()
         _sheet.value = SheetState.EXPANDED
-        if (_now.value.viewKey == viewKey && _now.value.error == null && !_now.value.isLocal) return
+        if (_now.value.viewKey == viewKey && _now.value.error == null && !_now.value.isLocal) {
+            if (startSeconds != null) player.seekTo(startSeconds * 1000L)
+            return
+        }
         closeClip()
         savePosition()
         triedMp4 = false
@@ -305,7 +309,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         player.volume = if (settings.muteByDefault) 0f else 1f
         _now.value = NowPlaying(summary = summary, loading = true, popularComments = true)
         player.play() // as soon as there is something to play, unless it is paused until then
-        fetch(viewKey, resumePosition(viewKey))
+        fetch(viewKey, startSeconds?.let { it * 1000L } ?: resumePosition(viewKey))
     }
 
     private fun resumePosition(viewKey: String): Long = if (settings.resumePlayback) c.library.resumePosition(viewKey) else 0
