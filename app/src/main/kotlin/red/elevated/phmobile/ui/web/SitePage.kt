@@ -112,8 +112,9 @@ private class SitePageState(
     private val demo = container.api is DemoSiteApi
 
     private val rules = WebGuard({ container.filters.engine.value })
-    // The app has the title and the way back. On wide screens the site puts its whole settings list beside the form.
-    private val client = object : SiteWebClient(container, rules, if (form != null) "$SITE_CHROME, .subpage-header, .desktop-column-1, .desktop-column-2" else SITE_CHROME) {
+    // The app has the title and the way back. On wide screens the site puts its whole settings list beside the form, and beside
+    // a list of comments or posts whom one could follow, partners among them.
+    private val client = object : SiteWebClient(container, rules, if (form != null) "$SITE_CHROME, .subpage-header, .desktop-column-1, .desktop-column-2" else "$SITE_CHROME, .feedSideBar") {
         /** A video, a profile and so on: the app has a screen for it. */
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url.toString()
