@@ -10,10 +10,10 @@
     <string name="site_form_username">Изменить имя пользователя</string>
     <string name="site_form_deactivate">Деактивировать аккаунт</string>
     <string name="site_page_loading">Загрузка формы сайта…</string>
-    <string name="site_page_error">Не удалось загрузить страницу сайта. Проверь соединение и попробуй ещё раз.</string>
-    <string name="site_page_error_code">Сайт ответил ошибкой %1$d. Попробуй позже.</string>
+    <string name="site_page_error">Не удалось загрузить страницу сайта. Проверьте соединение и повторите попытку.</string>
+    <string name="site_page_error_code">Сайт ответил ошибкой %1$d. Повторите позже.</string>
     <string name="site_page_no_webview">Для этого нужен Android System WebView, а на этом телефоне он отключён или отсутствует.</string>
-    <string name="site_page_retry">Попробовать ещё раз</string>
+    <string name="site_page_retry">Повторить попытку</string>
     <string name="site_page_elsewhere">Следующая страница находится на %1$s, вне приложения.</string>
     <string name="site_page_browser">Открыть в браузере</string>
     <string name="site_page_stay">Остаться здесь</string>

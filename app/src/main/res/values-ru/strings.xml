@@ -5,7 +5,7 @@
 
     <!-- First start: 18+ confirmation, and the opening animation -->
     <string name="age_title">Только для взрослых</string>
-    <string name="age_text">В этом приложении есть откровенные материалы сексуального характера. Продолжай, только если тебе уже есть 18 лет (или возраст совершеннолетия, принятый там, где ты живёшь) и смотреть их по закону можно.</string>
+    <string name="age_text">В этом приложении есть откровенные материалы сексуального характера. Продолжайте, только если вам уже есть 18 лет (или вы достигли совершеннолетия там, где живёте) и закон разрешает вам их смотреть.</string>
     <string name="age_once">На этом устройстве вопрос появится только один раз.</string>
     <string name="age_confirm">Мне 18 или больше — продолжить</string>
     <string name="age_leave">Выйти</string>
@@ -26,7 +26,7 @@
     <string name="nav_history">История</string>
     <string name="nav_playlists">Плейлисты</string>
     <string name="nav_settings">Настройки</string>
-    <string name="nav_you">Ты</string>
+    <string name="nav_you">Вы</string>
 
     <!-- Titles of other pages -->
     <string name="title_album">Альбом</string>
@@ -112,6 +112,8 @@
     <!-- Orders and periods, on buttons above lists -->
     <string name="sort_all">Все</string>
     <string name="sort_featured">Рекомендуемые</string>
+    <string name="sort_last_online">Недавно в сети</string>
+    <string name="sort_last_subscribed">Последние подписки</string>
     <string name="sort_latest">Новые</string>
     <string name="sort_longest">Самые длинные</string>
     <string name="sort_most_popular">Самые популярные</string>
@@ -131,6 +133,8 @@
     <string name="search_channels_none">По запросу «%1$s» каналов не найдено.</string>
     <string name="search_related">Похожие запросы</string>
     <string name="sort_random">Случайные</string>
+    <string name="sort_new_members">Новые участники</string>
+    <string name="sort_rank">Рейтинг каналов</string>
     <string name="sort_newest">Новые</string>
     <string name="sort_popular">Популярные</string>
     <string name="sort_relevance">По релевантности</string>
@@ -173,12 +177,12 @@
     <string name="size_per_second">%1$s/с</string>
 
     <!-- Errors. What the site itself answers is shown in its own words. -->
-    <string name="error_rate_limited">Сайт ограничивает число запросов. Подожди минуту и повтори.</string>
-    <string name="error_session_expired">Сеанс истёк. Войди снова.</string>
-    <string name="error_not_signed_in">Сначала войди в аккаунт.</string>
-    <string name="error_private_mode">Включён приватный режим, поэтому в аккаунте ничего не меняется. Для этого действия выключи его.</string>
-    <string name="error_region">Недоступно в твоём регионе</string>
-    <string name="error_region_video">Это видео недоступно в твоей стране</string>
+    <string name="error_rate_limited">Сайт ограничивает число запросов. Подождите минуту и повторите попытку.</string>
+    <string name="error_session_expired">Сеанс истёк. Войдите снова.</string>
+    <string name="error_not_signed_in">Сначала войдите в аккаунт.</string>
+    <string name="error_private_mode">Включён приватный режим, поэтому в аккаунте ничего не меняется. Для этого действия выключите его.</string>
+    <string name="error_region">Недоступно в вашем регионе</string>
+    <string name="error_region_video">Это видео недоступно в вашей стране</string>
     <string name="error_region_age_check">В этом регионе сайт сам проверяет возраст</string>
     <string name="error_not_found">Этой страницы больше нет.</string>
     <string name="error_paid">Это платный контент, в приложении он скрыт.</string>
@@ -186,11 +190,11 @@
     <string name="error_not_supported">Это пока не поддерживается.</string>
     <string name="error_refused">Сайт отклонил действие.</string>
     <string name="error_http">Сайт ответил HTTP %1$s.</string>
-    <string name="error_network_timeout">Ошибка сети (истекло время ожидания). Потяни вниз или повтори.</string>
-    <string name="error_network_offline">Ошибка сети (нет DNS / интернета). Потяни вниз или повтори.</string>
-    <string name="error_network_refused">Ошибка сети (не удалось подключиться). Потяни вниз или повтори.</string>
-    <string name="error_network_tls">Ошибка сети (TLS: %1$s). Потяни вниз или повтори.</string>
-    <string name="error_network_other">Ошибка сети (%1$s). Потяни вниз или повтори.</string>
+    <string name="error_network_timeout">Ошибка сети (истекло время ожидания). Потяните вниз или повторите попытку.</string>
+    <string name="error_network_offline">Ошибка сети (нет DNS / интернета). Потяните вниз или повторите попытку.</string>
+    <string name="error_network_refused">Ошибка сети (не удалось подключиться). Потяните вниз или повторите попытку.</string>
+    <string name="error_network_tls">Ошибка сети (TLS: %1$s). Потяните вниз или повторите попытку.</string>
+    <string name="error_network_other">Ошибка сети (%1$s). Потяните вниз или повторите попытку.</string>
     <string name="error_rating">Не удалось поставить оценку</string>
     <string name="error_favorite">Не удалось изменить избранное</string>
     <string name="error_watch_later_save">Не удалось сохранить в «Смотреть позже»</string>
@@ -218,8 +222,8 @@
     <string name="error_message_request">Сайт не принял этот ответ.</string>
     <string name="error_mute">Не удалось переключить сообщения о новых видео.</string>
     <string name="error_not_interested">Сайт это не принял.</string>
-    <string name="error_download_link_expired">Ссылка на скачивание истекла (HTTP %1$s). Открой видео и скачай его снова.</string>
-    <string name="error_download_no_link">Нет адреса потока (подписанная ссылка могла истечь)</string>
+    <string name="error_download_link_expired">Срок действия ссылки на скачивание истёк (HTTP %1$s). Откройте видео и скачайте его снова.</string>
+    <string name="error_download_no_link">Нет адреса потока (возможно, срок действия подписанной ссылки истёк)</string>
     <string name="error_download_resume">Не удалось продолжить, скачивание начнётся заново</string>
     <string name="error_download_cut_off">Соединение закрылось раньше времени</string>
     <string name="error_download_folder">Папка для скачивания больше недоступна</string>
@@ -246,6 +250,10 @@
     <string name="card_link_copied">Ссылка скопирована</string>
     <string name="card_verified">Проверенный любитель</string>
     <string name="card_professional">Канал или порнозвезда</string>
+    <string name="card_share_stream">Поделиться в своём профиле</string>
+    <string name="card_share_stream_about">«%1$s» появится в вашем профиле на сайте. Там это увидят и другие.</string>
+    <string name="card_share_stream_words">Ваш текст (необязательно)</string>
+    <string name="card_share_stream_done">Опубликовано в вашем профиле</string>
     <string name="card_share_video">Поделиться видео</string>
     <string name="card_added_in_app">Добавлено в приложении · синхронизируется</string>
 
@@ -266,7 +274,6 @@
     <string name="profile_no_shorts">Нет Shorts.</string>
     <string name="profile_no_photos">Нет фото.</string>
     <string name="profile_no_playlists">Нет открытых плейлистов.</string>
-    <string name="profile_no_activity">Нет активности.</string>
     <string name="profile_no_achievements">Нет достижений.</string>
 
     <!-- Search -->
@@ -302,16 +309,16 @@
     <string name="country_find">Найти страну</string>
 
     <!-- Recommendations -->
-    <string name="recommend_personal">Для тебя</string>
-    <string name="recommend_personal_about">Подобрано по тому, что смотрели в твоём аккаунте</string>
+    <string name="recommend_personal">Для вас</string>
+    <string name="recommend_personal_about">Подобрано по тому, что смотрели в вашем аккаунте</string>
     <string name="recommend_general">Для всех</string>
-    <string name="recommend_general_about">Не зависит от того, что ты смотришь. Меняет настройку твоего аккаунта</string>
+    <string name="recommend_general_about">Не зависит от того, что вы смотрите. Меняет настройку вашего аккаунта</string>
 
     <!-- Not interested -->
     <string name="card_not_interested">Не интересует</string>
     <string name="card_not_interested_done">Это видео больше не будет в рекомендациях</string>
     <string name="not_interested_empty">Здесь видео, для которых в меню ⋮ выбрано «Не интересует», чтобы это можно было отменить.</string>
-    <string name="not_interested_about">Эти видео сайт тебе не рекомендует.</string>
+    <string name="not_interested_about">Эти видео сайт вам не рекомендует.</string>
     <string name="not_interested_undo">Показывать снова</string>
 
     <!-- Explore: lists that are neither a category nor a search -->
@@ -385,7 +392,7 @@
     <string name="photos_previous">Предыдущее фото</string>
     <string name="photos_next">Следующее фото</string>
     <string name="photos_album">Альбом: %1$s</string>
-    <string name="photos_select_hint">Удерживай, чтобы выбрать</string>
+    <string name="photos_select_hint">Удерживайте, чтобы выбрать</string>
     <string name="photos_select_clear">Снять выбор</string>
     <plurals name="photos_selected">
         <item quantity="one">Выбрано: %1$d</item>
@@ -492,14 +499,14 @@
     <string name="comments_top">Лучшие</string>
     <string name="comments_empty">Комментариев пока нет.</string>
     <string name="comments_replying">Ответ для @%1$s</string>
-    <string name="comments_reply_hint">Напиши ответ…</string>
-    <string name="comments_hint">Напиши комментарий…</string>
+    <string name="comments_reply_hint">Введите ответ…</string>
+    <string name="comments_hint">Введите комментарий…</string>
     <string name="comments_send">Отправить</string>
     <string name="comments_like">Комментарий нравится</string>
     <string name="comments_dislike">Комментарий не нравится</string>
     <string name="comments_reply">Ответить</string>
     <string name="comments_delete">Удалить комментарий</string>
-    <string name="comments_you">Ты</string>
+    <string name="comments_you">Вы</string>
     <string name="comments_now">сейчас</string>
 
     <!-- You page: account, changes that wait for the site, history, lists -->
@@ -526,7 +533,7 @@
         <item quantity="many">%1$d изменений ждут синхронизации</item>
         <item quantity="other">%1$d изменения ждёт синхронизации</item>
     </plurals>
-    <string name="library_pending_tap">Коснись, чтобы посмотреть.</string>
+    <string name="library_pending_tap">Нажмите, чтобы посмотреть.</string>
     <string name="library_view_all">Показать все</string>
     <string name="library_history_empty">На этом телефоне пока ничего не смотрели.</string>
     <string name="library_downloads_count">Скачанное · %1$d</string>
@@ -551,7 +558,7 @@
     <string name="playlist_title">Название</string>
     <string name="playlist_delete">Удалить плейлист</string>
     <string name="playlist_delete_title">Удалить плейлист?</string>
-    <string name="playlist_delete_text">«%1$s» будет удалён из твоего аккаунта.</string>
+    <string name="playlist_delete_text">«%1$s» будет удалён из вашего аккаунта.</string>
     <string name="playlist_deleted">Плейлист удалён</string>
     <string name="playlist_remove">Убрать из плейлиста</string>
     <string name="playlist_removed">Убрано из плейлиста</string>
@@ -581,8 +588,8 @@
     <!-- History page -->
     <string name="history_device">Это устройство</string>
     <string name="history_site">На сайте</string>
-    <string name="history_signed_out">Войди, чтобы увидеть видео, просмотренные на сайте.</string>
-    <string name="history_empty">Здесь появятся видео, которые ты посмотришь.</string>
+    <string name="history_signed_out">Войдите, чтобы увидеть видео, просмотренные на сайте.</string>
+    <string name="history_empty">Здесь появятся видео, которые вы посмотрите.</string>
     <plurals name="history_count">
         <item quantity="one">%1$d видео · хранится на этом устройстве</item>
         <item quantity="few">%1$d видео · хранятся на этом устройстве</item>
@@ -597,19 +604,20 @@
     <string name="history_clear_text">Удалятся история, сохранённая в приложении, и места, с которых можно продолжить просмотр.</string>
 
     <!-- Subscriptions page -->
-    <string name="subscriptions_empty">Подпишись на модель, порнозвезду или канал, и они появятся здесь.</string>
+    <string name="subscriptions_empty">Подпишитесь на модель, порнозвезду или канал, и они появятся здесь.</string>
     <string name="subscriptions_count">В подписках (%1$d)</string>
     <string name="subscriptions_new">Новые видео</string>
+    <string name="subscriptions_all">Показать все</string>
 
     <!-- Pending changes page: what was changed in the app and the site does not know yet -->
     <string name="sync_paused">Синхронизация на паузе</string>
     <string name="sync_done">Всё синхронизировано</string>
     <string name="sync_nothing_to_send">Отправлять нечего</string>
     <plurals name="sync_about">
-        <item quantity="one">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минуты, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
-        <item quantity="few">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минут, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
-        <item quantity="many">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минут, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
-        <item quantity="other">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минуты, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
+        <item quantity="one">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минуты, синхронизация встаёт на паузу, пока вы её не продолжите.</item>
+        <item quantity="few">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минут, синхронизация встаёт на паузу, пока вы её не продолжите.</item>
+        <item quantity="many">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минут, синхронизация встаёт на паузу, пока вы её не продолжите.</item>
+        <item quantity="other">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минуты, синхронизация встаёт на паузу, пока вы её не продолжите.</item>
     </plurals>
     <string name="sync_now">Синхронизировать</string>
     <string name="sync_keep_all">Оставить всё в приложении</string>
@@ -645,10 +653,10 @@
     <string name="sync_action_subscribe_channel">Подписаться на канал</string>
     <string name="sync_action_unsubscribe">Отменить подписку: %1$s</string>
     <string name="sync_action_unsubscribe_channel">Отменить подписку на канал</string>
-    <string name="sync_status_stay">Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
-    <string name="sync_status_paused">Синхронизация на паузе. Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
-    <string name="sync_status_paused_by_you">Синхронизация на паузе по твоей команде. Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
-    <string name="sync_status_paused_by_site">Синхронизация на паузе: сайт просит подождать %1$d мин. Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
+    <string name="sync_status_stay">Изменения остаются в приложении, пока вы не нажмёте «Синхронизировать».</string>
+    <string name="sync_status_paused">Синхронизация на паузе. Изменения остаются в приложении, пока вы не нажмёте «Синхронизировать».</string>
+    <string name="sync_status_paused_by_you">Вы поставили синхронизацию на паузу. Изменения остаются в приложении, пока вы не нажмёте «Синхронизировать».</string>
+    <string name="sync_status_paused_by_site">Синхронизация на паузе: сайт просит подождать %1$d мин. Изменения остаются в приложении, пока вы не нажмёте «Синхронизировать».</string>
     <plurals name="sync_status_syncing">
         <item quantity="one">Синхронизируется %1$d изменение…</item>
         <item quantity="few">Синхронизируются %1$d изменения…</item>
@@ -687,7 +695,7 @@
     </plurals>
 
     <!-- Downloads: the page, the notifications -->
-    <string name="downloads_in_your_folder">в твоей папке</string>
+    <string name="downloads_in_your_folder">в вашей папке</string>
     <string name="downloads_failed">Не удалось скачать</string>
     <string name="downloads_failed_reason">Не удалось скачать: %1$s</string>
     <string name="downloads_paused">На паузе</string>
@@ -706,7 +714,7 @@
     <string name="downloads_notification_public">Скачивание</string>
     <string name="downloads_notification_starting">Начинается…</string>
     <string name="downloads_notification_progress">%1$d%% · %2$s из %3$s · %4$s</string>
-    <string name="downloads_notification_done">Скачано · коснись, чтобы смотреть</string>
+    <string name="downloads_notification_done">Скачано · нажмите, чтобы смотреть</string>
 
     <!-- Download options over a video -->
     <string name="download_no_file">У этого видео нет файла для скачивания.</string>
@@ -741,11 +749,11 @@
     <string name="settings_privacy_title">Конфиденциальность</string>
     <string name="settings_privacy_summary">Блокировка, название и значок приложения, ссылки на сайт</string>
     <string name="settings_hidden_title">Скрытые видео</string>
-    <string name="settings_hidden_summary">Слова, теги и авторы, которых ты не хочешь видеть</string>
+    <string name="settings_hidden_summary">Слова, теги и авторы, которых вы не хотите видеть</string>
     <string name="settings_notices_title">Уведомления</string>
-    <string name="settings_notices_summary">Новые видео из твоих подписок</string>
+    <string name="settings_notices_summary">Новые видео из ваших подписок</string>
     <string name="settings_bar_title">Нижняя панель</string>
-    <string name="settings_bar_summary">Выбери и расставь до 5 кнопок</string>
+    <string name="settings_bar_summary">Выберите и расставьте до 5 кнопок</string>
     <string name="settings_quality_title">Качество видео</string>
     <string name="settings_quality_summary">Wi-Fi и мобильный интернет</string>
     <string name="settings_playback_title">Воспроизведение</string>
@@ -771,8 +779,8 @@
 
     <!-- Settings: Accounts -->
     <string name="settings_accounts_active">Активный</string>
-    <string name="settings_accounts_switch">Коснись, чтобы переключиться</string>
-    <string name="settings_accounts_signed_out">Вход не выполнен — коснись, чтобы войти</string>
+    <string name="settings_accounts_switch">Нажмите, чтобы переключиться</string>
+    <string name="settings_accounts_signed_out">Вход не выполнен — нажмите, чтобы войти</string>
     <string name="settings_accounts_forget_password">Забыть пароль</string>
     <string name="settings_accounts_log_out">Выйти</string>
 
@@ -821,14 +829,14 @@
     <string name="language_site_other">На сайте нет этого языка. Будет показан: %1$s</string>
 
     <!-- Settings: Bottom bar -->
-    <string name="settings_bar_about">До 5 кнопок в этом порядке. «Ты» остаётся всегда (там твой аккаунт и настройки).</string>
+    <string name="settings_bar_about">До 5 кнопок в этом порядке. «Вы» остаётся всегда (там ваш аккаунт и настройки).</string>
     <string name="settings_bar_chosen">На панели</string>
     <string name="settings_bar_add">Добавить</string>
     <string name="settings_bar_move_left">Сдвинуть влево: %1$s</string>
     <string name="settings_bar_move_right">Сдвинуть вправо: %1$s</string>
     <string name="settings_bar_remove">Убрать: %1$s</string>
-    <string name="settings_bar_full">Панель заполнена. Убери кнопку, чтобы добавить другую.</string>
-    <string name="settings_bar_reset">Вернуть: Главная, Shorts, Обзор, Ты</string>
+    <string name="settings_bar_full">Панель заполнена. Уберите кнопку, чтобы добавить другую.</string>
+    <string name="settings_bar_reset">Вернуть: Главная, Shorts, Обзор, Вы</string>
 
     <!-- Settings: Video quality -->
     <string name="settings_quality_wifi">По Wi-Fi</string>
@@ -840,11 +848,11 @@
     <string name="settings_background">Воспроизведение в фоне</string>
     <string name="settings_background_about">Видео играет и с выключенным экраном, и когда приложение в фоне (управление в уведомлении).</string>
     <string name="settings_pip">Картинка в картинке при выходе</string>
-    <string name="settings_pip_about">Когда выходишь из приложения, видео уменьшается до плавающего окна.</string>
+    <string name="settings_pip_about">Когда вы выходите из приложения, видео уменьшается до плавающего окна.</string>
     <string name="settings_autoplay">Автоматически включать следующее видео</string>
     <string name="settings_autoplay_about">Когда видео заканчивается, включается первое из похожих.</string>
     <string name="settings_mute">Видео по умолчанию без звука</string>
-    <string name="settings_mute_about">Каждое видео начинается без звука; чтобы включить его, коснись динамика в плеере.</string>
+    <string name="settings_mute_about">Каждое видео начинается без звука; чтобы включить его, нажмите на динамик в плеере.</string>
     <string name="settings_resume">Продолжать с того же места</string>
     <string name="settings_speed">Запоминать скорость воспроизведения</string>
     <string name="settings_speed_about">Последняя выбранная скорость действует для всех видео.</string>
@@ -861,11 +869,11 @@
     <string name="settings_swipe_volume">Громкость свайпом</string>
     <string name="settings_swipe_volume_about">На полном экране: вертикальный свайп в правой трети экрана.</string>
     <string name="settings_hold_speed">Ускорение удержанием</string>
-    <string name="settings_hold_speed_about">Удерживай палец на плеере, и видео пойдёт быстрее, пока не отпустишь.</string>
+    <string name="settings_hold_speed_about">Удерживайте палец на плеере, и видео пойдёт быстрее, пока вы его не отпустите.</string>
 
     <!-- Settings: Layout -->
     <string name="settings_intro">Заставка</string>
-    <string name="settings_intro_about">Показывать анимацию при запуске приложения. Коснись её, чтобы пропустить.</string>
+    <string name="settings_intro_about">Показывать анимацию при запуске приложения. Нажмите на неё, чтобы пропустить.</string>
     <string name="settings_seek_thumbnails">Миниатюры на полосе перемотки</string>
     <string name="settings_seek_thumbnails_about">При перемотке показывается кадр из этого места.</string>
     <string name="settings_hide_comments">Скрыть комментарии</string>
@@ -904,7 +912,7 @@
 
     <!-- Settings: Downloads -->
     <string name="settings_folder">Папка для скачивания</string>
-    <string name="settings_folder_about">Выбери любую папку (например, Download/Pornhub), чтобы видео видели другие приложения и файловый менеджер. Приложение получит доступ только к этой папке.</string>
+    <string name="settings_folder_about">Выберите любую папку (например, Download/Pornhub), чтобы видео видели другие приложения и файловый менеджер. Приложение получит доступ только к этой папке.</string>
     <string name="settings_folder_choose">Выбрать папку…</string>
     <string name="settings_folder_app">Использовать память приложения</string>
     <string name="settings_folder_find">Найти видео, которые уже есть в папке</string>
@@ -917,7 +925,7 @@
         <item quantity="many">В «Скачанное» добавлено %1$d видео из папки</item>
         <item quantity="other">В «Скачанное» добавлено %1$d видео из папки</item>
     </plurals>
-    <string name="settings_folder_app_about">Память приложения стирается при его удалении. Чтобы скачанные видео пережили переустановку, выбери папку.</string>
+    <string name="settings_folder_app_about">Память приложения стирается при его удалении. Чтобы скачанные видео пережили переустановку, выберите папку.</string>
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_notifications_on">Ход скачивания виден в уведомлении с кнопками «Пауза» и «Отмена».</string>
     <string name="settings_notifications_off">Уведомления выключены, поэтому ход скачивания виден только на странице «Скачанное».</string>
@@ -953,7 +961,7 @@
     <string name="backup_import_button">Импортировать…</string>
     <string name="backup_unreadable">Не удалось прочитать этот файл: %1$s</string>
     <string name="backup_restore_title">Восстановить аккаунты?</string>
-    <string name="backup_restore_text">В этой копии есть аккаунты. Введи её пароль, чтобы восстановить и их, или пропусти.</string>
+    <string name="backup_restore_text">В этой копии есть аккаунты. Введите её пароль, чтобы восстановить и их, или пропустите.</string>
     <string name="backup_password">Пароль копии</string>
     <string name="backup_restore_all">Восстановить всё</string>
     <string name="backup_restore_skip">Пропустить аккаунты</string>
@@ -976,9 +984,9 @@
     <!-- Settings: Privacy -->
     <string name="private_title">Приватный режим</string>
     <string name="private_on">Приватный режим включён</string>
-    <string name="private_about">Сайт получает запросы без твоего аккаунта и не может записать, что ты смотришь и ищешь. Приложение тоже не хранит историю, места в видео и запросы. Отметки «Нравится», избранное, плейлисты, подписки, комментарии и сообщения остаются как есть, пока ты его не выключишь. Из аккаунта ты не выходишь и можешь открывать свои списки.</string>
+    <string name="private_about">Сайт получает запросы без вашего аккаунта и не может записать, что вы смотрите и ищете. Приложение тоже не хранит историю, места в видео и запросы. Отметки «Нравится», избранное, плейлисты, подписки, комментарии и сообщения остаются как есть, пока вы его не выключите. Из аккаунта вы не выходите и можете открывать свои списки.</string>
     <string name="private_short_on">Ничего не записывается, в аккаунте ничего не меняется</string>
-    <string name="private_short_off">Смотри, не оставляя следов</string>
+    <string name="private_short_off">Смотрите, не оставляя следов</string>
     <string name="private_stay">Оставить включённым</string>
     <string name="private_turn_off">Выключить</string>
     <string name="privacy_lock">Блокировка приложения</string>
@@ -992,7 +1000,7 @@
     <string name="privacy_biometrics">Вход по отпечатку пальца или лицу</string>
     <string name="privacy_biometrics_pin">Предлагается сначала; кнопка «Ввести PIN-код» возвращает к вводу кода.</string>
     <string name="privacy_biometrics_password">Предлагается сначала; кнопка «Ввести пароль» возвращает к вводу пароля.</string>
-    <string name="privacy_biometrics_missing">На этом телефоне не настроено (добавь отпечаток пальца или лицо в настройках телефона).</string>
+    <string name="privacy_biometrics_missing">На этом телефоне не настроено (добавьте отпечаток пальца или лицо в настройках телефона).</string>
     <string name="privacy_lock_again">Блокировать снова</string>
     <string name="privacy_lock_leaving">При выходе из приложения</string>
     <plurals name="privacy_lock_minutes">
@@ -1006,26 +1014,26 @@
     <string name="privacy_screenshots">Запретить скриншоты</string>
     <string name="privacy_screenshots_about">Никаких скриншотов и записи экрана приложения, пустая карточка среди недавних приложений.</string>
     <string name="privacy_links">Ссылки на сайт</string>
-    <string name="privacy_links_about">Ссылки на сайт из других приложений могут открываться здесь. Android спросит, какое приложение использовать. Можно включить это и насовсем: Открывать по умолчанию → Добавить ссылку → выбери адреса сайта.</string>
+    <string name="privacy_links_about">Ссылки на сайт из других приложений могут открываться здесь. Android спросит, какое приложение использовать. Можно включить это и насовсем: Открывать по умолчанию → Добавить ссылку → выберите адреса сайта.</string>
     <string name="privacy_links_open">Открывать по умолчанию…</string>
-    <string name="privacy_set_pin_title">Задай PIN-код</string>
-    <string name="privacy_set_password_title">Задай пароль</string>
+    <string name="privacy_set_pin_title">Задайте PIN-код</string>
+    <string name="privacy_set_password_title">Задайте пароль</string>
     <string name="privacy_pin_label">PIN-код (4–12 цифр)</string>
     <string name="privacy_password_label">Пароль (от 6 символов)</string>
-    <string name="privacy_type_again">Введи ещё раз</string>
-    <string name="privacy_forget_warning">Если забудешь его, вернуться можно будет, только стерев данные приложения (Настройки телефона → Приложения → это приложение → Хранилище). При этом удалятся аккаунты, история, настройки и список скачанного. Чтобы их не потерять, сначала сделай резервную копию.</string>
+    <string name="privacy_type_again">Введите ещё раз</string>
+    <string name="privacy_forget_warning">Если вы забудете его, вернуться можно будет, только стерев данные приложения (Настройки телефона → Приложения → это приложение → Хранилище). При этом удалятся аккаунты, история, настройки и список скачанного. Чтобы их не потерять, сначала сделайте резервную копию.</string>
     <string name="privacy_lock_on">Блокировка приложения включена</string>
     <string name="privacy_current_pin">Текущий PIN-код</string>
     <string name="privacy_current_password">Текущий пароль</string>
-    <string name="privacy_wait">Слишком много неверных попыток. Подожди немного.</string>
+    <string name="privacy_wait">Слишком много неверных попыток. Подождите немного.</string>
     <string name="privacy_continue">Продолжить</string>
 
     <!-- Lock screen -->
     <string name="lock_title">Разблокировать %1$s</string>
     <string name="lock_use_pin">Ввести PIN-код</string>
     <string name="lock_use_password">Ввести пароль</string>
-    <string name="lock_enter_pin">Введи свой PIN-код</string>
-    <string name="lock_enter_password">Введи свой пароль</string>
+    <string name="lock_enter_pin">Введите PIN-код</string>
+    <string name="lock_enter_password">Введите пароль</string>
     <string name="lock_wrong_pin">Неверный PIN-код</string>
     <string name="lock_wrong_password">Неверный пароль</string>
     <plurals name="lock_wrong_pin_tries">
@@ -1041,15 +1049,15 @@
         <item quantity="other">Неверный пароль · ещё %1$d попытки, потом придётся ждать</item>
     </plurals>
     <string name="lock_blocked">Слишком много неверных попыток</string>
-    <string name="lock_wait_seconds">Повтори через %1$d с</string>
-    <string name="lock_wait_minutes">Повтори через %1$d мин %2$d с</string>
+    <string name="lock_wait_seconds">Повторите через %1$d с</string>
+    <string name="lock_wait_minutes">Повторите через %1$d мин %2$d с</string>
     <string name="lock_checking">Проверка…</string>
     <string name="lock_unlock">Разблокировать</string>
     <string name="lock_use_biometrics">Использовать отпечаток пальца или лицо</string>
 
     <!-- Settings: Privacy, App name and icon -->
     <string name="disguise_title">Название и значок приложения</string>
-    <string name="disguise_about">У приложения может быть другое название и значок. Коснись встроенного значка или возьми значок из набора либо своё изображение, а затем введи любое название.</string>
+    <string name="disguise_about">У приложения может быть другое название и значок. Нажмите на встроенный значок или возьмите значок из набора либо своё изображение, а затем введите любое название.</string>
     <string name="disguise_name">Название приложения</string>
     <string name="disguise_icon">Значок</string>
     <string name="disguise_icon_pack">Набор значков</string>
@@ -1059,22 +1067,22 @@
     <string name="disguise_icon_search">Поиск значков</string>
     <string name="disguise_image">Изображение</string>
     <string name="disguise_image_unreadable">Не удалось открыть это изображение.</string>
-    <string name="disguise_helper_about">Android не умеет переименовывать установленные приложения. Поэтому твои название и значок получит маленькое вспомогательное приложение, которое открывает это, а собственная запись этого приложения исчезнет из списка. Android попросит разрешить установку.</string>
-    <string name="disguise_name_missing">Сначала введи название.</string>
+    <string name="disguise_helper_about">Android не умеет переименовывать установленные приложения. Поэтому ваши название и значок получит маленькое вспомогательное приложение, которое открывает это, а собственная запись этого приложения исчезнет из списка. Android попросит разрешить установку.</string>
+    <string name="disguise_name_missing">Сначала введите название.</string>
     <string name="disguise_apply">Применить</string>
-    <string name="disguise_done">Готово. На некоторых главных экранах изменения появляются не сразу. Значок приложения на главном экране может исчезнуть; добавь его снова из списка приложений.</string>
-    <string name="disguise_done_confirm">Готово. Подтверди ещё удаление старой записи.</string>
-    <string name="disguise_done_helper">Готово. «%1$s» есть в списке приложений и открывает это приложение; его собственной записи больше нет. Чтобы отменить, выбери встроенный значок с его названием или удали «%1$s».</string>
+    <string name="disguise_done">Готово. На некоторых главных экранах изменения появляются не сразу. Значок приложения на главном экране может исчезнуть; добавьте его снова из списка приложений.</string>
+    <string name="disguise_done_confirm">Готово. Подтвердите ещё удаление старой записи.</string>
+    <string name="disguise_done_helper">Готово. «%1$s» есть в списке приложений и открывает это приложение; его собственной записи больше нет. Чтобы отменить, выберите встроенный значок с его названием или удалите «%1$s».</string>
     <string name="disguise_done_removed">Готово. Старая запись удалена.</string>
     <string name="disguise_working">Создаётся запись приложения…</string>
-    <string name="disguise_confirm">Подтверди это в окне Android. Если Android спросит, разреши этому приложению устанавливать приложения, а потом вернись.</string>
+    <string name="disguise_confirm">Подтвердите это в окне Android. Если Android спросит, разрешите этому приложению устанавливать приложения, а потом вернитесь.</string>
     <string name="disguise_failed">Не удалось создать запись приложения (%1$s).</string>
     <string name="disguise_not_installed">Ничего не установлено, поэтому ничего не изменилось.</string>
     <string name="disguise_kept">Старая запись осталась.</string>
     <string name="disguise_refused">Android отказал.</string>
     <string name="disguise_refused_reason">Android отказал: %1$s</string>
     <string name="disguise_refused_question">Android отказал: не удалось показать его вопрос</string>
-    <string name="disguise_shortcut_removed">Удалено. Убери этот ярлык с главного экрана.</string>
+    <string name="disguise_shortcut_removed">Удалено. Уберите этот ярлык с главного экрана.</string>
     <string name="disguise_calculator">Калькулятор</string>
     <string name="disguise_camera">Камера</string>
     <string name="disguise_gallery">Галерея</string>

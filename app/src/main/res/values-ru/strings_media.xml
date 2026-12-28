@@ -11,6 +11,12 @@
     <string name="photo_kind_uncategorized">Без категории</string>
     <string name="photo_kinds_one">Хотя бы один вид остаётся включённым.</string>
 
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Партнёры по съёмкам</string>
+    <string name="profile_no_co_stars">Партнёры по съёмкам неизвестны.</string>
+    <string name="profile_clips_by">От: %1$s</string>
+    <string name="profile_clips_others">От других участников</string>
+
     <!-- Downloads of photos, GIFs and albums -->
     <plurals name="media_album_progress">
         <item quantity="one">%1$d из %2$d фото</item>
@@ -18,7 +24,7 @@
         <item quantity="many">%1$d из %2$d фото</item>
         <item quantity="other">%1$d из %2$d фото</item>
     </plurals>
-    <string name="media_notification_done">Скачано · коснись, чтобы открыть</string>
+    <string name="media_notification_done">Скачано · нажмите, чтобы открыть</string>
     <string name="media_download_photo">Это фото</string>
     <string name="media_download_album">Весь альбом</string>
     <string name="media_download_gif">GIF (больше)</string>
@@ -33,7 +39,7 @@
         <item quantity="many">Скачано %1$d элементов · %2$s в памяти приложения · новые сохраняются сюда: %3$s</item>
         <item quantity="other">Скачано %1$d элемента · %2$s в памяти приложения · новые сохраняются сюда: %3$s</item>
     </plurals>
-    <string name="media_downloads_empty">Нажми «Скачать» у видео, фото, альбома или GIF, чтобы они были доступны без сети.</string>
+    <string name="media_downloads_empty">Нажмите «Скачать» у видео, фото, альбома или GIF, чтобы они были доступны без сети.</string>
     <plurals name="media_photos">
         <item quantity="one">%1$d фото</item>
         <item quantity="few">%1$d фото</item>
@@ -53,4 +59,5 @@
     <string name="media_files_gone">Этих файлов там больше нет.</string>
     <string name="media_cannot_show">Этот файл нельзя показать.</string>
     <string name="media_share_album">Поделиться фото</string>
+    <string name="media_hand_over_failed">Не удалось передать это другому приложению.</string>
 </resources>

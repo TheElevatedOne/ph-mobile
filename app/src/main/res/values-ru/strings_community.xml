@@ -17,7 +17,6 @@
     <string name="community_contests">Конкурсы</string>
     <string name="community_write">Написать пост</string>
     <string name="community_no_undo">Это нельзя отменить.</string>
-    <string name="community_activity">Активность</string>
 
     <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Вся активность</string>
@@ -31,10 +30,10 @@
     <string name="feed_favorites">Избранное</string>
 
     <!-- Lists of entries without anything in them -->
-    <string name="feed_following_empty">Здесь пока ничего нет. Тут появится то, что делают на сайте люди и каналы из твоих подписок.</string>
+    <string name="feed_following_empty">Здесь пока ничего нет. Тут появится то, что делают на сайте люди и каналы из ваших подписок.</string>
     <string name="feed_everyone_empty">Под эти фильтры ничего не подходит.</string>
     <string name="feed_member_empty">Здесь ничего нет. Возможно, участник скрыл свою активность.</string>
-    <string name="feed_all_hidden">Всё, что могло бы быть здесь, у тебя скрыто.</string>
+    <string name="feed_all_hidden">Всё, что могло бы быть здесь, у вас скрыто.</string>
     <string name="feed_load_more">Загрузить ещё</string>
 
     <!-- Filters, for "Everyone" and for the member search -->
@@ -80,21 +79,21 @@
     <string name="feed_copy_text">Копировать текст</string>
     <string name="feed_copied">Скопировано</string>
     <string name="feed_delete_title">Удалить этот пост?</string>
-    <string name="feed_delete_text">Он исчезнет из твоего профиля для всех. Это нельзя отменить.</string>
+    <string name="feed_delete_text">Он исчезнет из вашего профиля для всех. Это нельзя отменить.</string>
     <string name="feed_deleted">Пост удалён</string>
 
     <!-- A link in a text that leads away from the site -->
     <string name="community_link_title">Открыть эту ссылку?</string>
-    <string name="community_link_text">Она ведёт не на сайт. Будь осторожнее со ссылками от незнакомых людей.</string>
+    <string name="community_link_text">Она ведёт не на сайт. Будьте осторожнее со ссылками от незнакомых людей.</string>
     <string name="community_link_open">Открыть в браузере</string>
 
     <!-- Writing a post -->
     <string name="post_title_hint">Заголовок</string>
     <string name="post_title_count">%1$s/%2$s</string>
-    <string name="post_text_hint">Что хочешь сказать?</string>
+    <string name="post_text_hint">Что хотите сказать?</string>
     <string name="post_public">Это сможет прочитать каждый в профиле %1$s.</string>
     <string name="post_send">Опубликовать</string>
-    <string name="post_sent">Твой пост опубликован</string>
+    <string name="post_sent">Ваш пост опубликован</string>
 
     <!-- The list of messages -->
     <string name="messages_people">Люди</string>
@@ -102,10 +101,10 @@
     <string name="messages_chip_count">%1$s (%2$s)</string>
     <string name="messages_requests">Запросы на переписку</string>
     <plurals name="messages_request_count">
-        <item quantity="one">%1$s человек хочет написать тебе</item>
-        <item quantity="few">%1$s человека хотят написать тебе</item>
-        <item quantity="many">%1$s человек хотят написать тебе</item>
-        <item quantity="other">%1$s человека хочет написать тебе</item>
+        <item quantity="one">%1$s человек хочет написать вам</item>
+        <item quantity="few">%1$s человека хотят написать вам</item>
+        <item quantity="many">%1$s человек хотят написать вам</item>
+        <item quantity="other">%1$s человека хочет написать вам</item>
     </plurals>
     <string name="messages_empty">Сообщений нет.</string>
     <string name="messages_notices_empty">Сообщений о новых видео нет.</string>
@@ -124,7 +123,7 @@
     <string name="chat_profile">Открыть профиль</string>
     <string name="chat_delete">Удалить переписку</string>
     <string name="chat_delete_title">Удалить эту переписку?</string>
-    <string name="chat_delete_text">Все сообщения с %1$s удалятся из твоего аккаунта. Это нельзя отменить.</string>
+    <string name="chat_delete_text">Все сообщения с %1$s удалятся из вашего аккаунта. Это нельзя отменить.</string>
     <string name="chat_deleted">Переписка удалена</string>
     <string name="chat_mute">Не сообщать о новых видео</string>
     <string name="chat_unmute">Сообщать о новых видео</string>
@@ -132,13 +131,13 @@
     <string name="chat_unmute_done">Снова будут сообщения о новых видео: %1$s</string>
     <string name="chat_block">Заблокировать</string>
     <string name="chat_block_title">Заблокировать %1$s?</string>
-    <string name="chat_block_text">%1$s больше не сможет тебе писать и не узнает об этом. Отменить это можно в настройках аккаунта.</string>
+    <string name="chat_block_text">%1$s больше не сможет вам писать и не узнает об этом. Отменить это можно в настройках аккаунта.</string>
     <string name="chat_block_done">Заблокировано: %1$s</string>
     <string name="chat_private">Включён приватный режим: можно читать, но не писать.</string>
     <string name="chat_read_only">Здесь нельзя писать.</string>
-    <string name="chat_request">%1$s хочет тебе написать.</string>
+    <string name="chat_request">%1$s хочет вам написать.</string>
     <string name="chat_request_accept">Принять</string>
-    <string name="chat_request_accepted">Теперь ты и %1$s можете переписываться</string>
+    <string name="chat_request_accepted">Теперь вы и %1$s можете переписываться</string>
     <string name="chat_request_delete_title">Удалить этот запрос?</string>
     <string name="chat_request_deleted">Запрос удалён</string>
 

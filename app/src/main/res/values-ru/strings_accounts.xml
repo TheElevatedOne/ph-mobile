@@ -12,16 +12,18 @@
     <string name="account_picture_color_reset">Вернуть первый цвет</string>
     <string name="account_picture_done">Готово</string>
     <string name="account_picture_crop">Сдвинуть и приблизить</string>
-    <string name="account_picture_crop_hint">Перетащи картинку, приблизь её двумя пальцами. Останется то, что в круге.</string>
+    <string name="account_picture_crop_hint">Перетащите картинку, приблизьте её двумя пальцами. Останется то, что в круге.</string>
     <string name="account_picture_zoom">Масштаб</string>
     <string name="account_picture_use">Использовать картинку</string>
     <string name="account_picture_cancel">Отмена</string>
     <string name="account_picture_error">Не удалось открыть эту картинку.</string>
     <string name="account_picture_change">Сменить картинку</string>
+    <string name="account_profile">Ваш профиль</string>
+    <string name="account_comments">Ваши комментарии</string>
 
     <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
          settings come from the site and are not in here. -->
-    <string name="site_account_about">Эти настройки относятся к твоему аккаунту на сайте и действуют везде, где в него выполнен вход.</string>
+    <string name="site_account_about">Эти настройки относятся к вашему аккаунту на сайте и действуют везде, где в него выполнен вход.</string>
     <string name="site_account_private">Включён приватный режим: настройки аккаунта можно посмотреть, но не изменить.</string>
     <string name="site_account_group_account">Аккаунт</string>
     <string name="site_account_username">Имя пользователя</string>
@@ -30,7 +32,7 @@
     <string name="site_account_preference">Предпочитаемый контент</string>
     <string name="site_account_change">Изменить на сайте</string>
     <string name="site_account_group_emails">Письма от сайта</string>
-    <string name="site_account_group_profile">Что видят другие в твоём профиле</string>
+    <string name="site_account_group_profile">Что видят другие в вашем профиле</string>
     <string name="site_account_group_stream">Посты в профиле</string>
     <string name="site_account_group_other">Ещё</string>
     <string name="site_account_not_changed">Настройка «%1$s» не изменена. %2$s</string>
@@ -45,7 +47,7 @@
     <string name="site_account_sessions_end_all">Выйти на всех других устройствах</string>
     <string name="site_account_session_question">Выйти на этом устройстве?</string>
     <string name="site_account_sessions_question">Выйти на всех других устройствах?</string>
-    <string name="site_account_session_next">Чтобы пользоваться там твоим аккаунтом, нужно будет войти снова.</string>
+    <string name="site_account_session_next">Чтобы пользоваться там вашим аккаунтом, нужно будет войти снова.</string>
     <plurals name="site_account_sessions_ended">
         <item quantity="one">Выполнен выход на %1$d устройстве.</item>
         <item quantity="few">Выполнен выход на %1$d устройствах.</item>
@@ -55,7 +57,7 @@
 
     <!-- Members the user has blocked -->
     <string name="site_account_group_blocked">Заблокированные участники</string>
-    <string name="site_account_blocked_none">Ты никого не блокируешь.</string>
+    <string name="site_account_blocked_none">Вы никого не блокируете.</string>
     <string name="site_account_unblock">Разблокировать</string>
     <string name="site_account_unblocked">Блокировка снята: %1$s</string>
     <plurals name="site_account_blocked_more">
@@ -65,9 +67,9 @@
         <item quantity="other">Показать ещё %1$d</item>
     </plurals>
     <string name="site_account_deactivate">Деактивировать аккаунт</string>
-    <string name="site_account_deactivate_about">Только если хочешь уйти с сайта. Выход или удаление аккаунта из приложения сам аккаунт не затрагивает.</string>
+    <string name="site_account_deactivate_about">Только если хотите уйти с сайта. Выход или удаление аккаунта из приложения сам аккаунт не затрагивает.</string>
     <string name="site_account_deactivate_button">Деактивировать…</string>
-    <string name="site_account_deactivate_question">Деактивировать твой аккаунт?</string>
-    <string name="site_account_deactivate_next">Следующая страница принадлежит сайту. Там сказано, что будет с твоим профилем, и ничего не изменится, пока ты не подтвердишь это там.</string>
+    <string name="site_account_deactivate_question">Деактивировать ваш аккаунт?</string>
+    <string name="site_account_deactivate_next">Следующая страница принадлежит сайту. Там сказано, что будет с вашим профилем, и ничего не изменится, пока вы не подтвердите это там.</string>
     <string name="site_account_continue">Продолжить</string>
 </resources>

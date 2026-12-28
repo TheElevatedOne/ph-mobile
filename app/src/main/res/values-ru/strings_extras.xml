@@ -19,8 +19,16 @@
     </plurals>
     <string name="sleep_stopped">Таймер сна поставил видео на паузу.</string>
 
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="one">Сайт отклонил %1$d изменение</item>
+        <item quantity="few">Сайт отклонил %1$d изменения</item>
+        <item quantity="many">Сайт отклонил %1$d изменений</item>
+        <item quantity="other">Сайт отклонил %1$d изменения</item>
+    </plurals>
+
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
-    <string name="hide_intro">Подходящие видео убираются из всех списков. Это остаётся на твоём телефоне, сайт об этом не узнает.</string>
+    <string name="hide_intro">Подходящие видео убираются из всех списков. Это остаётся на вашем телефоне, сайт об этом не узнает.</string>
     <string name="hide_switch">Скрывать подходящие видео</string>
     <string name="hide_kind_word">Слово</string>
     <string name="hide_kind_tag">Тег</string>
@@ -32,7 +40,7 @@
     <string name="hide_field_tag">Тег</string>
     <string name="hide_field_uploader">Название канала, имя модели или пользователя</string>
     <string name="hide_hint_word">Учитываются только целые слова. С * на конце — и более длинные: снег* скроет и «снегопад».</string>
-    <string name="hide_hint_tag">В списках не указано, какие теги у видео. С этого момента приложение запоминает теги видео, которые ты открываешь. У всех остальных оно ищет тег в названии.</string>
+    <string name="hide_hint_tag">В списках не указано, какие теги у видео. С этого момента приложение запоминает теги видео, которые вы открываете. У всех остальных оно ищет тег в названии.</string>
     <string name="hide_hint_uploader">Полное имя, как под видео.</string>
     <string name="hide_add">Скрыть</string>
     <string name="hide_empty">Пока ничего не скрыто.</string>
@@ -44,7 +52,7 @@
     <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
     <string name="new_videos_title">Новые видео</string>
     <string name="new_videos_switch">Сообщать о новых видео</string>
-    <string name="new_videos_switch_hint">Уведомление, когда у каналов или моделей из твоих подписок появляются новые видео. Приложение спрашивает сайт раз в несколько часов, пока телефон в сети.</string>
+    <string name="new_videos_switch_hint">Уведомление, когда у каналов или моделей из ваших подписок появляются новые видео. Приложение спрашивает сайт раз в несколько часов, пока телефон в сети.</string>
     <string name="new_videos_names">Показывать имена</string>
     <string name="new_videos_names_hint">Выключено: в уведомлении только количество.</string>
     <string name="new_videos_names_locked">Если включена блокировка приложения, имена в уведомлении не показываются никогда.</string>
