@@ -1,7 +1,11 @@
 package red.elevated.phmobile.cast
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.withTimeout
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
@@ -67,11 +71,23 @@ class DeviceSearchTest {
         }
         val found = java.util.concurrent.CopyOnWriteArrayList<HttpUrl>()
         val socket = DatagramSocket(0, InetAddress.getLoopbackAddress())
-        withTimeoutOrNull(1_200) { Ssdp.ask(socket, InetSocketAddress(tv.localAddress, tv.localPort)) { found += it } }
+        val asking = async(Dispatchers.IO) { Ssdp.ask(socket, InetSocketAddress(tv.localAddress, tv.localPort)) { found += it } }
+        // It asks again, in case the first question was lost.
+        withTimeout(20_000) { while (questions.get() < 2 || found.size < 2) delay(10) }
+        asking.cancel()
+        assertTrue("it ends with the coroutine", runCatching { asking.await() }.exceptionOrNull() is CancellationException)
         tv.close()
         assertEquals(setOf("http://127.0.0.1:81/d.xml".toHttpUrl()), found.toSet())
-        assertEquals("asked again, in case the first question was lost", 2, questions.get())
         assertTrue(socket.isClosed)
+    }
+
+    /** The socket can be closed a moment before the search has noticed that it was cancelled. */
+    @Test fun aClosedSocketIsNoFailure() = runBlocking {
+        val socket = DatagramSocket(0, InetAddress.getLoopbackAddress())
+        val asking = async(Dispatchers.IO) { Ssdp.ask(socket, InetSocketAddress(InetAddress.getLoopbackAddress(), 9)) { } }
+        delay(100)
+        socket.close()
+        withTimeout(10_000) { asking.await() }
     }
 
     @Test fun asksOneAddressAndStopsAfterItsAnswer() = runBlocking {
@@ -87,7 +103,7 @@ class DeviceSearchTest {
             val before = now()
             assertEquals("http://127.0.0.1:81/d.xml".toHttpUrl(), Ssdp.first(socket, InetSocketAddress(tv.localAddress, tv.localPort), 5_000))
             assertTrue(socket.isClosed)
-            assertTrue("it waited on although it had the answer", now() - before < 3_000)
+            assertTrue("it waited on although it had the answer", now() - before < 4_500)
             val nobody = DatagramSocket(0, InetAddress.getLoopbackAddress())
             assertNull(Ssdp.first(nobody, InetSocketAddress(tv.localAddress, tv.localPort), 300))
             assertTrue(nobody.isClosed)

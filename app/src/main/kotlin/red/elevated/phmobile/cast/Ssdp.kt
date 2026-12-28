@@ -78,11 +78,13 @@ internal object Ssdp {
                         location(String(packet.data, 0, packet.length, Charsets.UTF_8), packet.address)?.let(found)
                     } catch (_: SocketTimeoutException) {
                         // Nobody answered in this half second.
-                    } catch (e: IOException) {
-                        if (isActive) throw e
                     }
                 }
             }
+        } catch (e: IOException) {
+            // A closed socket is the end of the search and no failure. It can be closed a moment before this side has
+            // noticed that nobody waits for answers any more.
+            if (!socket.isClosed) throw e
         } finally {
             closer.cancel()
         }

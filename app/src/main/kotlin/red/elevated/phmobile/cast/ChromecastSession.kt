@@ -238,7 +238,7 @@ internal class ChromecastSession(
             val started = running.firstOrNull { it.text("appId") == RECEIVER_APP && it.parts("namespaces").any { n -> n.text("name") == MEDIA } } ?: return
             app.value = App(started.text("sessionId") ?: return, started.text("transportId") ?: return)
         } else if (running.none { it.text("sessionId") == mine.session }) {
-            log("the receiver is gone; there is now: ${running.joinToString { it.text("appId").orEmpty().take(40) }}")
+            if (!closing) log("the receiver is gone; there is now: ${running.joinToString { it.text("appId").orEmpty().take(40) }}")
             leave(CastProblem.STOPPED_THERE)
         }
     }
@@ -310,7 +310,7 @@ internal class ChromecastSession(
                 put("streamType", "BUFFERED")
                 media.durationMs?.let { put("duration", it / 1000.0) }
                 // The receiver takes HLS pieces for MPEG-TS unless it is told otherwise.
-                media.mp4Pieces?.let { put("hlsSegmentFormat", if (it) "fmp4" else "ts"); put("hlsVideoSegmentFormat", if (it) "fmp4" else "mpeg2_ts") }
+                if (media.mp4Pieces == true) { put("hlsSegmentFormat", "fmp4"); put("hlsVideoSegmentFormat", "fmp4") }
                 putJsonObject("metadata") { put("metadataType", 0); put("title", media.title) }
             }
             put("autoplay", play && !muted) // the sound can only be turned off once the video is there

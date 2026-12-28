@@ -150,8 +150,8 @@ internal class Relay(val host: InetAddress, private val scope: CoroutineScope, p
     }
 
     override fun close() {
-        closed = true
         entry = null
+        synchronized(guests) { closed = true }
         server.closeQuietly()
         dropAll()
     }
@@ -171,12 +171,18 @@ internal class Relay(val host: InetAddress, private val scope: CoroutineScope, p
                 }
             }
             guest.job.invokeOnCompletion { synchronized(guests) { guests -= guest }; guest.socket.closeQuietly() }
-            // Devices open a few connections at a time and forget to close them: the oldest one goes, strangers first.
-            synchronized(guests) {
+            val leaves = synchronized(guests) {
                 guests += guest
-                if (guests.size > MAX_CONNECTIONS) (guests.firstOrNull { !it.isKnown } ?: guests.first()).also { guests -= it } else null
-            }?.drop()
-            guest.job.start()
+                when {
+                    // While the relay is being closed somebody can still come in; nobody gets an answer any more.
+                    closed -> guest
+                    // Devices open a few connections at a time and forget to close them: the oldest one goes, strangers first.
+                    guests.size > MAX_CONNECTIONS -> guests.firstOrNull { !it.isKnown } ?: guests.first()
+                    else -> null
+                }?.also { guests -= it }
+            }
+            leaves?.drop()
+            guest.job.start() // does nothing if it was the one that had to go
         }
     }
 

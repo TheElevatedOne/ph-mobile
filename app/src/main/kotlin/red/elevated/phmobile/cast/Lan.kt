@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -65,7 +66,14 @@ internal fun InetAddress.forUrl(): String = hostAddress.orEmpty().substringBefor
  */
 internal suspend fun <T> Socket.useCancellable(block: (Socket) -> T): T = coroutineScope {
     val closer = launch(start = CoroutineStart.UNDISPATCHED) { try { awaitCancellation() } finally { closeQuietly() } }
-    try { withContext(Dispatchers.IO) { block(this@useCancellable) } } finally { closer.cancel() }
+    try {
+        withContext(Dispatchers.IO) { block(this@useCancellable) }
+    } catch (e: IOException) {
+        ensureActive() // when it was closed for that reason, it is the end and no failure
+        throw e
+    } finally {
+        closer.cancel()
+    }
 }
 
 /**

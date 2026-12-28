@@ -9,6 +9,7 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /** A web server on this computer that answers with whatever [answer] writes. */
@@ -54,6 +55,8 @@ internal fun java.io.OutputStream.reply(status: String, body: ByteArray, vararg 
 internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-get:*:audio/mpeg:*") : Closeable {
     /** The commands in order, with what matters of their arguments; questions are left out. */
     val commands = CopyOnWriteArrayList<String>()
+    /** How often it was asked what it plays, and where. */
+    val questions = AtomicInteger()
     @Volatile var note: String? = null
     @Volatile var address: String? = null
 
@@ -117,7 +120,7 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
                 if (behind > 0) behind-- else shown = state
                 return 0 to mapOf("CurrentTransportState" to shown, "CurrentTransportStatus" to "OK", "CurrentSpeed" to "1")
             }
-            "GetPositionInfo" -> return 0 to mapOf("Track" to "1", "TrackDuration" to "0:10:00", "TrackURI" to address.orEmpty(), "RelTime" to Upnp.time((time * 1000).toLong()), "AbsTime" to "NOT_IMPLEMENTED")
+            "GetPositionInfo" -> { questions.incrementAndGet(); return 0 to mapOf("Track" to "1", "TrackDuration" to "0:10:00", "TrackURI" to address.orEmpty(), "RelTime" to Upnp.time((time * 1000).toLong()), "AbsTime" to "NOT_IMPLEMENTED") }
             "GetVolume" -> return 0 to mapOf("CurrentVolume" to volume.toString())
             "GetMute" -> return 0 to mapOf("CurrentMute" to if (muted) "1" else "0")
         }
@@ -148,6 +151,8 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
     @Synchronized fun jumpToEnd() = change(state, duration - 0.3)
     @Synchronized fun pauseThere() = change("PAUSED_PLAYBACK")
     @Synchronized fun stopThere() = change("STOPPED", 0.0)
+    /** Another phone sends its own video. */
+    @Synchronized fun takeOver() { address = "http://192.168.1.77:4000/holiday.mp4"; change("PLAYING", 0.0) }
     @Synchronized fun state(): String = state
     @Synchronized fun position(): Double = time
     @Synchronized fun isMuted(): Boolean = muted

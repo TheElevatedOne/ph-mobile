@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build
 import android.os.Looper
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -18,8 +17,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.cancelChildren
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -70,8 +68,8 @@ class CastManager(
     /** What the connected device does. */
     val remote: StateFlow<RemoteState> = _remote.asStateFlow()
 
-    /** Shows the video's real title on the device instead of a neutral word. */
-    @Volatile var sendTitle: Boolean = false
+    /** The device used last, a typed address, and whether the device may be told the title. */
+    val memory = CastMemory(app)
 
     /** Whether the player is on a device right now. */
     val isStreaming: Boolean get() = player?.isRemote == true
@@ -99,10 +97,11 @@ class CastManager(
     fun words(error: PlaybackException): String? =
         problem(error)?.let { CastNotice(it, _connection.value?.device?.name ?: app.getString(R.string.cast_the_device)).text(app) }
 
-    /** The site's address was too old for the device: the video has to be loaded again. */
-    fun isExpired(error: PlaybackException): Boolean = problem(error) == CastProblem.EXPIRED
-
-    private fun problem(error: PlaybackException): CastProblem? = (error.cause as? CastException)?.problem
+    /**
+     * What an error of the player means; null when it is the phone's own. [CastProblem.EXPIRED]: the site's address was too
+     * old for the device, so the video has to be loaded again.
+     */
+    fun problem(error: PlaybackException): CastProblem? = (error.cause as? CastException)?.problem
 
     // ---- search ----
 
@@ -143,10 +142,11 @@ class CastManager(
         }
     }
 
-    /** Ends streaming; a video that is playing goes on on the phone. */
+    /** Ends streaming, or the attempt to connect; a video that is playing goes on on the phone. */
     fun disconnect() {
         goOnHere = true
         session?.cancel()
+        if (_connection.value?.step == Step.CONNECTING) _connection.value = null
     }
 
     fun clearNotice() { _notice.value = null }
@@ -163,35 +163,34 @@ class CastManager(
         session = scope.launch(Dispatchers.Main) {
             before?.cancelAndJoin() // also waits until the device before is left behind properly
             goOnHere = false
-            var name = shown.name
             try {
                 _connection.value = Connection(shown, Step.CONNECTING)
-                val device = find()
-                name = device.name
-                _connection.value = Connection(device, Step.CONNECTING)
-                _notice.value = CastNotice(stream(device), name)
+                stream(find())
             } catch (e: CastException) {
                 log("not connected: ${e.problem}, ${e.message}")
-                _notice.value = CastNotice(e.problem, name)
+                ended(e.problem, shown)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // nothing a device in the network does may end the app
                 AppLog.e("streaming", "unexpected", e)
-                _notice.value = CastNotice(CastProblem.UNREACHABLE, name)
-            } finally {
-                nothingConnected(coroutineContext[Job])
+                ended(CastProblem.UNREACHABLE, shown)
             }
         }
     }
 
-    /** Unless the user has already chosen the next device. */
-    private fun nothingConnected(job: Job?) { if (job === session) _connection.value = null }
+    private suspend fun ended(problem: CastProblem?, device: CastDevice) {
+        val job = currentCoroutineContext()[Job]
+        if (job !== session) return // the user has chosen the next device already
+        // An attempt that the user has cancelled may still fail by itself a little later. That is nothing to tell.
+        if (problem != null && job?.isActive == true) _notice.value = CastNotice(problem, device.name)
+        _connection.value = null
+    }
 
-    /** Connects and stays until it is over; returns why. */
-    private suspend fun stream(device: CastDevice): CastProblem = coroutineScope {
-        val mine = this@CastManager.session
+    /** Connects and stays until it is over. */
+    private suspend fun stream(device: CastDevice) {
+        _connection.value = Connection(device, Step.CONNECTING)
         val over = CompletableDeferred<CastProblem>()
-        // Everything of this connection lives in here. It outlives a cancelled [mine] for as long as leaving politely takes.
+        // Everything of this connection lives in here. It outlives this coroutine for as long as leaving politely takes.
         val inner = CoroutineScope(
             SupervisorJob(scope.coroutineContext[Job]) + Dispatchers.Default +
                 CoroutineExceptionHandler { _, e -> AppLog.e("streaming", "unexpected", e); over.complete(CastProblem.LOST) },
@@ -201,25 +200,30 @@ class CastManager(
             is CastDevice.Dlna -> DlnaSession(target.tv, lan.sockets(), inner, ::log)
             CastDevice.Unknown -> throw CastException(CastProblem.NOBODY_THERE, "no device")
         }
-        val gate = Gate(session, inner)
+        val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed) { if (memory.state.value.sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
+        val watchers = CoroutineScope(inner.coroutineContext + SupervisorJob(inner.coroutineContext[Job]) + Dispatchers.Main)
         var problem: CastProblem? = null
         try {
-            launch { session.link.collect { onLink(device, it, over, gate) } }
+            watchers.launch { session.link.collect { onLink(device, it, over, delivery) } }
             withContext(Dispatchers.Default) { session.open() }
             log("connected to a ${device.kind}")
-            val control = RemoteControl(session, inner, ::log) { video -> ways(device.kind, video, gate) }
-            this@CastManager.control = control
-            remotePlayer?.use(control)
+            val control = RemoteControl(session, inner, ::log, delivery::ways)
+            this.control = control
+            remotePlayer?.use(control, app.getString(R.string.cast_playing_on, device.name))
             player?.toRemote()
             _connection.value = Connection(device, Step.CONNECTED)
-            launch {
+            memory.setDevice(CastMemory.Device(device.id, device.name, device.kind))
+            watchers.launch {
                 control.state.collect { s ->
                     _remote.value = s
                     if (s.phase == Phase.STOPPED) over.complete(CastProblem.STOPPED_THERE) else remotePlayer?.refresh()
                 }
             }
-            launch { control.state.map { it.playWhenReady && (it.phase == Phase.PLAYING || it.phase == Phase.BUFFERING) }.distinctUntilChanged().collect(lan::keepAwake) }
-            over.await().also { problem = it }
+            watchers.launch { control.state.map { it.playWhenReady && (it.phase == Phase.PLAYING || it.phase == Phase.BUFFERING) }.distinctUntilChanged().collect(lan::keepAwake) }
+            problem = over.await()
+        } catch (e: CastException) {
+            log("not connected: ${e.problem}, ${e.message}")
+            problem = e.problem
         } finally {
             // The phone takes over first and the device is told after that: nobody waits for a slow TV.
             log("the connection ends: ${problem ?: "asked for"}")
@@ -227,81 +231,28 @@ class CastManager(
             remotePlayer?.use(null)
             control?.close()
             control = null
-            nothingConnected(mine)
+            ended(problem, device)
             _remote.value = RemoteState()
-            coroutineContext.cancelChildren()
+            watchers.cancel()
             withContext(NonCancellable + Dispatchers.Default) {
-                lan.keepAwake(false)
                 session.close()
-                gate.end()
+                delivery.close()
                 inner.cancel()
+                lan.keepAwake(false)
             }
         }
     }
 
-    private fun onLink(device: CastDevice, link: Link, over: CompletableDeferred<CastProblem>, gate: Gate) {
+    private fun onLink(device: CastDevice, link: Link, over: CompletableDeferred<CastProblem>, delivery: Delivery) {
         val step = _connection.value?.step ?: return
         when (link) {
             Link.Up -> {
                 _connection.value = Connection(device, if (step == Step.RECONNECTING) Step.CONNECTED else step)
-                if (gate.hasMoved) control?.reload()
+                if (delivery.hasMoved) control?.reload()
             }
             Link.Asking -> _connection.value = Connection(device, step, askingThere = true)
             Link.Retrying -> _connection.value = Connection(device, Step.RECONNECTING)
             is Link.Down -> over.complete(link.problem)
-        }
-    }
-
-    /** The relay of one connection: made when a video needs it, on the address the device sees. */
-    private inner class Gate(private val session: RemoteSession, private val scope: CoroutineScope) {
-        private var relay: Relay? = null
-
-        /** The phone got another address in the network, so the one the device was given leads nowhere. */
-        val hasMoved: Boolean get() = synchronized(this) { relay?.let { it.isOpen && it.host != session.phoneAddress } == true }
-
-        fun open(source: RelaySource): String = synchronized(this) {
-            val address = session.phoneAddress ?: throw IOException("the phone has no address in the network")
-            val current = relay?.takeIf { it.host == address } ?: Relay(address, scope, ::log).also { relay?.close(); relay = it }
-            current.publish(source)
-        }
-
-        /** What was handed out so far is over. */
-        fun close() { synchronized(this) { relay?.withdraw() } }
-        fun end() { synchronized(this) { relay?.close(); relay = null } }
-    }
-
-    /** How [video] can get to the device, the best way first. The relay stops handing out the video before. */
-    private fun ways(kind: DeviceKind, video: CastVideo, gate: Gate): List<RemoteControl.Way> = buildList {
-        gate.close()
-        val title = if (sendTitle) video.title else app.getString(R.string.cast_neutral_title)
-        fun media(url: String, type: String) = RemoteMedia(url, type, title, durationMs = video.durationMs, width = video.width, height = video.height)
-        /** The file is opened once here to learn its size, which TVs want to know, and that there is one at all. */
-        suspend fun passedOn(source: RelaySource): RemoteMedia = withContext(Dispatchers.IO) {
-            // Android 17 keeps the device from reaching the phone until the user allows it.
-            if (!lan.isAllowed) throw CastException(CastProblem.NO_ACCESS, "no permission for the home network")
-            val size = source.open(0).use { it.total }
-            media(gate.open(source), source.type).copy(sizeBytes = size)
-        }
-
-        if (video.file != null) {
-            add(RemoteControl.Way("the download, through the phone") { passedOn(FileSource(video.file)) })
-            return@buildList
-        }
-        if (kind == DeviceKind.CHROMECAST && video.hls != null) {
-            add(RemoteControl.Way("HLS, directly from the site", video.hlsExpiresAt) {
-                media(video.hls, MimeTypes.APPLICATION_M3U8).copy(mp4Pieces = HlsInfo.mp4Pieces(siteClient, video.hls).also { log("HLS pieces: ${when (it) { true -> "MP4"; false -> "TS"; null -> "unknown" }}") })
-            })
-        }
-        video.mp4?.let { mp4 ->
-            /** Whatever goes wrong at the site counts as a failed connection here. */
-            suspend fun address(fresh: Boolean): String? = try {
-                mp4(fresh)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                throw IOException("the site gives no address: $e", e)
-            }
-            add(RemoteControl.Way("MP4, through the phone") { address(false)?.let { passedOn(WebSource(siteClient, it) { address(true) }) } })
         }
     }
 
