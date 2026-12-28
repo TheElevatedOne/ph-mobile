@@ -148,9 +148,10 @@ internal class InboxStore(private val c: AppContainer, private val context: Cont
         _state.update { it.copy(gone = it.gone + of.key) }
     }
 
+    /** One request less, if [of] was one. */
     private fun answered(of: Conversation) = _state.update { s ->
-        val left = s.asking?.filter { it.key != of.key }
-        s.copy(asking = left, requests = left?.size ?: if (of.isRequest) (s.requests - 1).coerceAtLeast(0) else s.requests)
+        val was = s.asking?.any { it.key == of.key } ?: of.isRequest
+        s.copy(asking = s.asking?.filter { it.key != of.key }, requests = if (was) (s.requests - 1).coerceAtLeast(0) else s.requests)
     }
 
     fun delete(of: Conversation) = act {
