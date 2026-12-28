@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Таймер сна</string>
+    <string name="sleep_off">Выключен</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <string name="sleep_end">Конец этого видео</string>
+    <string name="sleep_left">Осталось %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Добавить %1$d минуту</item>
+        <item quantity="few">Добавить %1$d минуты</item>
+        <item quantity="many">Добавить %1$d минут</item>
+        <item quantity="other">Добавить %1$d минуты</item>
+    </plurals>
+    <string name="sleep_stopped">Таймер сна поставил видео на паузу.</string>
+
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="one">Сайт отклонил %1$d изменение</item>
+        <item quantity="few">Сайт отклонил %1$d изменения</item>
+        <item quantity="many">Сайт отклонил %1$d изменений</item>
+        <item quantity="other">Сайт отклонил %1$d изменения</item>
+    </plurals>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">Подходящие видео убираются из всех списков. Это остаётся на вашем телефоне, сайт об этом не узнает.</string>
+    <string name="hide_switch">Скрывать подходящие видео</string>
+    <string name="hide_kind_word">Слово</string>
+    <string name="hide_kind_tag">Тег</string>
+    <string name="hide_kind_uploader">Автор</string>
+    <string name="hide_words">Слова в названии</string>
+    <string name="hide_tags">Теги</string>
+    <string name="hide_uploaders">Авторы</string>
+    <string name="hide_field_word">Слово или слова в названии</string>
+    <string name="hide_field_tag">Тег</string>
+    <string name="hide_field_uploader">Название канала, имя модели или пользователя</string>
+    <string name="hide_hint_word">Учитываются только целые слова. С * на конце — и более длинные: снег* скроет и «снегопад».</string>
+    <string name="hide_hint_tag">В списках не указано, какие теги у видео. С этого момента приложение запоминает теги видео, которые вы открываете. У всех остальных оно ищет тег в названии.</string>
+    <string name="hide_hint_uploader">Полное имя, как под видео.</string>
+    <string name="hide_add">Скрыть</string>
+    <string name="hide_empty">Пока ничего не скрыто.</string>
+    <string name="hide_menu_uploader">Скрыть видео от %1$s</string>
+    <string name="hide_remove">Снова показывать «%1$s»</string>
+    <string name="hide_added">Скрыто: %1$s</string>
+    <string name="hide_removed">Больше не скрыто: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">Новые видео</string>
+    <string name="new_videos_switch">Сообщать о новых видео</string>
+    <string name="new_videos_switch_hint">Уведомление, когда у каналов или моделей из ваших подписок появляются новые видео. Приложение спрашивает сайт раз в несколько часов, пока телефон в сети.</string>
+    <string name="new_videos_names">Показывать имена</string>
+    <string name="new_videos_names_hint">Выключено: в уведомлении только количество.</string>
+    <string name="new_videos_names_locked">Если включена блокировка приложения, имена в уведомлении не показываются никогда.</string>
+    <string name="new_videos_every">Как часто</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Каждый %1$d час</item>
+        <item quantity="few">Каждые %1$d часа</item>
+        <item quantity="many">Каждые %1$d часов</item>
+        <item quantity="other">Каждые %1$d часа</item>
+    </plurals>
+    <string name="new_videos_off">Уведомления этого приложения выключены.</string>
+    <string name="new_videos_settings">Настройки уведомлений</string>
+    <string name="new_videos_channel">Новые видео</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d новое видео</item>
+        <item quantity="few">%1$d новых видео</item>
+        <item quantity="many">%1$d новых видео</item>
+        <item quantity="other">%1$d нового видео</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">Новых видео: %1$d или больше</item>
+        <item quantity="few">Новых видео: %1$d или больше</item>
+        <item quantity="many">Новых видео: %1$d или больше</item>
+        <item quantity="other">Новых видео: %1$d или больше</item>
+    </plurals>
+    <string name="new_videos_from">От: %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">От: %1$s и ещё %2$d</item>
+        <item quantity="few">От: %1$s и ещё %2$d</item>
+        <item quantity="many">От: %1$s и ещё %2$d</item>
+        <item quantity="other">От: %1$s и ещё %2$d</item>
+    </plurals>
+</resources>

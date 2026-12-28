@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">Sledované</string>
+    <string name="community_everyone">Všetci</string>
+    <string name="community_members">Členovia</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">Správy</string>
+    <plurals name="community_messages_unread">
+        <item quantity="one">Správy, %1$s neprečítaná</item>
+        <item quantity="few">Správy, %1$s neprečítané</item>
+        <item quantity="many">Správy, %1$s neprečítanej</item>
+        <item quantity="other">Správy, %1$s neprečítaných</item>
+    </plurals>
+    <string name="community_notifications">Upozornenia</string>
+    <string name="community_contests">Súťaže</string>
+    <string name="community_write">Napísať príspevok</string>
+    <string name="community_no_undo">Toto sa nedá vrátiť späť.</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">Všetka aktivita</string>
+    <string name="feed_videos">Videá</string>
+    <string name="feed_people_videos">Videá od amatérov a pornohviezd</string>
+    <string name="feed_channel_videos">Videá z kanálov</string>
+    <string name="feed_photos">Fotky</string>
+    <string name="feed_playlists">Playlisty</string>
+    <string name="feed_posts">Príspevky</string>
+    <string name="feed_comments">Komentáre</string>
+    <string name="feed_favorites">Obľúbené</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">Zatiaľ tu nič nie je. Zobrazí sa tu, čo na webe robia ľudia a kanály, ktoré odoberáš.</string>
+    <string name="feed_everyone_empty">Týmto filtrom nič nezodpovedá.</string>
+    <string name="feed_member_empty">Nič tu nie je. Aktivita tohto člena je možno súkromná.</string>
+    <string name="feed_all_hidden">Všetko, čo by tu bolo, máš skryté.</string>
+    <string name="feed_load_more">Načítať ďalšie</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">Filtre</string>
+    <string name="community_filters_count">Filtre (%1$s)</string>
+    <string name="community_filters_reset">Resetovať</string>
+    <string name="community_filters_show">Zobraziť výsledky</string>
+    <string name="community_filters_order">Poradie</string>
+    <string name="community_filters_order_top">Najlepšie</string>
+    <string name="community_filters_content">Čo</string>
+    <string name="community_filters_content_all">Všetko</string>
+    <string name="community_filters_members">Kto</string>
+    <string name="community_filters_members_verified">Overení členovia</string>
+    <string name="community_filters_members_partners">Partneri</string>
+    <string name="community_filters_members_models">Overení amatéri</string>
+    <string name="community_filters_section">Časť webu</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="one">+%1$s podobný príspevok</item>
+        <item quantity="few">+%1$s podobné príspevky</item>
+        <item quantity="many">+%1$s podobného príspevku</item>
+        <item quantity="other">+%1$s podobných príspevkov</item>
+    </plurals>
+    <string name="feed_only_one">Zobraziť len jeden</string>
+    <string name="feed_show_more">Zobraziť viac</string>
+    <string name="feed_show_less">Zobraziť menej</string>
+    <plurals name="feed_comment_count">
+        <item quantity="one">%1$s komentár</item>
+        <item quantity="few">%1$s komentáre</item>
+        <item quantity="many">%1$s komentára</item>
+        <item quantity="other">%1$s komentárov</item>
+    </plurals>
+    <string name="feed_comment">Komentovať</string>
+    <plurals name="feed_all_photos">
+        <item quantity="one">Zobraziť %1$s fotku</item>
+        <item quantity="few">Zobraziť všetky %1$s fotky</item>
+        <item quantity="many">Zobraziť všetkých %1$s fotky</item>
+        <item quantity="other">Zobraziť všetkých %1$s fotiek</item>
+    </plurals>
+    <string name="feed_photo">Fotka %1$s z %2$s</string>
+    <string name="feed_open_site">Otvoriť na webe</string>
+    <string name="feed_copy_text">Kopírovať text</string>
+    <string name="feed_copied">Skopírované</string>
+    <string name="feed_delete_title">Vymazať tento príspevok?</string>
+    <string name="feed_delete_text">Z tvojho profilu zmizne pre všetkých. Nedá sa to vrátiť späť.</string>
+    <string name="feed_deleted">Príspevok vymazaný</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">Otvoriť tento odkaz?</string>
+    <string name="community_link_text">Nevedie na tento web. Na odkazy od ľudí, ktorých nepoznáš, si dávaj pozor.</string>
+    <string name="community_link_open">Otvoriť v prehliadači</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">Názov</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">Čo chceš povedať?</string>
+    <string name="post_public">Na profile %1$s si to môže prečítať každý.</string>
+    <string name="post_send">Zverejniť</string>
+    <string name="post_sent">Tvoj príspevok je zverejnený</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">Ľudia</string>
+    <string name="messages_notices">Nové videá</string>
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">Žiadosti o správu</string>
+    <plurals name="messages_request_count">
+        <item quantity="one">Chce ti písať %1$s človek</item>
+        <item quantity="few">Chcú ti písať %1$s ľudia</item>
+        <item quantity="many">Chce ti písať %1$s človeka</item>
+        <item quantity="other">Chce ti písať %1$s ľudí</item>
+    </plurals>
+    <string name="messages_empty">Žiadne správy.</string>
+    <string name="messages_notices_empty">Žiadne správy o nových videách.</string>
+    <string name="messages_requests_empty">Žiadne žiadosti o správu.</string>
+    <plurals name="messages_unread">
+        <item quantity="one">%1$s neprečítaná</item>
+        <item quantity="few">%1$s neprečítané</item>
+        <item quantity="many">%1$s neprečítanej</item>
+        <item quantity="other">%1$s neprečítaných</item>
+    </plurals>
+    <string name="messages_muted">Stlmené</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">Správa</string>
+    <string name="chat_empty">Zatiaľ žiadne správy.</string>
+    <string name="chat_profile">Otvoriť profil</string>
+    <string name="chat_delete">Vymazať konverzáciu</string>
+    <string name="chat_delete_title">Vymazať túto konverzáciu?</string>
+    <string name="chat_delete_text">Z tvojho účtu sa odstránia všetky správy s týmto človekom: %1$s. Nedá sa to vrátiť späť.</string>
+    <string name="chat_deleted">Konverzácia vymazaná</string>
+    <string name="chat_mute">Stlmiť nové videá</string>
+    <string name="chat_unmute">Zrušiť stlmenie nových videí</string>
+    <string name="chat_mute_done">Správy o nových videách už nebudú chodiť: %1$s</string>
+    <string name="chat_unmute_done">Správy o nových videách budú znova chodiť: %1$s</string>
+    <string name="chat_block">Zablokovať</string>
+    <string name="chat_block_title">Zablokovať %1$s?</string>
+    <string name="chat_block_text">%1$s ti už nebude môcť písať a nedozvie sa o tom. Vrátiť späť to môžeš v nastaveniach účtu.</string>
+    <string name="chat_block_done">Zablokované: %1$s</string>
+    <string name="chat_private">Súkromný režim je zapnutý: môžeš čítať, ale nie písať.</string>
+    <string name="chat_read_only">Tu nemôžeš písať.</string>
+    <string name="chat_request">%1$s ti chce písať.</string>
+    <string name="chat_request_accept">Prijať</string>
+    <string name="chat_request_accepted">Ty a %1$s si teraz môžete písať</string>
+    <string name="chat_request_delete_title">Vymazať túto žiadosť?</string>
+    <string name="chat_request_deleted">Žiadosť vymazaná</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">Žiadne upozornenia.</string>
+    <string name="notes_new">Nové</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">Práve prebieha</string>
+    <string name="contest_earlier">Predchádzajúce súťaže</string>
+    <string name="contest_empty">Žiadne súťaže.</string>
+    <string name="contest_no_entries">Zatiaľ nikto nesúťaží.</string>
+    <string name="contest_vote">Hlasovať na webe</string>
+    <string name="contest_fame">Sieň slávy</string>
+    <string name="contest_fame_about">Všetci, ktorí vyhrali, a videá, s ktorými vyhrali</string>
+    <string name="contest_fame_empty">Zatiaľ nikto nevyhral.</string>
+    <string name="contest_winners">Víťazi</string>
+    <string name="contest_winning_videos">Víťazné videá</string>
+    <string name="contest_views">Zhliadnutia</string>
+    <string name="contest_videos">Videá</string>
+    <string name="contest_subscribers">Odberatelia</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">Meno člena</string>
+    <string name="members_all">Všetci členovia</string>
+    <string name="members_popular_verified">Populárni overení členovia</string>
+    <string name="members_most_viewed">Najpozeranejší členovia</string>
+    <string name="members_most_subscribed_models">Amatéri s najväčším počtom odberateľov</string>
+    <string name="members_most_subscribed">Členovia s najväčším počtom odberateľov</string>
+    <string name="members_best_videos">Členovia s najlepšie hodnotenými videami</string>
+    <string name="members_best_albums">Členovia s najlepšími fotoalbumami</string>
+    <string name="members_top_commenters">Najlepší komentujúci</string>
+    <string name="members_active_posters">Najaktívnejší autori príspevkov</string>
+    <string name="members_empty">Nikto nezodpovedá.</string>
+    <string name="members_gender">Pohlavie</string>
+    <string name="members_orientation">Orientácia</string>
+    <string name="members_relationship">Vzťah</string>
+    <string name="members_age">Vek</string>
+    <string name="members_any">Nezáleží</string>
+    <string name="members_man">Muž</string>
+    <string name="members_woman">Žena</string>
+    <string name="members_couple">Pár</string>
+    <string name="members_trans_woman">Trans žena</string>
+    <string name="members_trans_man">Trans muž</string>
+    <string name="members_couple_women">Pár, dve ženy</string>
+    <string name="members_couple_men">Pár, dvaja muži</string>
+    <string name="members_non_binary">Nebinárna osoba</string>
+    <string name="members_group">Skupina</string>
+    <string name="members_other">Iné</string>
+    <string name="members_straight">Hetero</string>
+    <string name="members_gay">Gay</string>
+    <string name="members_bisexual">Bisexuálna</string>
+    <string name="members_lesbian">Lesbická</string>
+    <string name="members_transgender">Transrodová</string>
+    <string name="members_single">Bez vzťahu</string>
+    <string name="members_taken">Vo vzťahu</string>
+    <string name="members_open">Otvorený vzťah</string>
+    <string name="members_ages">%1$s až %2$s</string>
+    <string name="members_ages_open">%1$s a viac</string>
+    <string name="members_more">Ďalšie</string>
+    <string name="members_online">Práve online</string>
+    <string name="members_verified">Overení</string>
+    <string name="members_picture">S fotkou</string>
+    <string name="members_videos">S videami</string>
+    <string name="members_photos">S fotkami</string>
+    <string name="members_playlists">S playlistami</string>
+</resources>

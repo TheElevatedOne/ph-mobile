@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">Przesyłanie na urządzenie</string>
+    <string name="cast_setting_text">Film odtworzy się na Chromecaście lub telewizorze w twojej sieci Wi-Fi. W odtwarzaczu pojawi się przycisk.</string>
+    <string name="cast_confirm_title">Na pewno?</string>
+    <string name="cast_confirm_text">Film odtworzy się wtedy na ekranie, który mogą widzieć i słyszeć inni. Lista pokazuje wszystkie urządzenia w sieci, więc łatwo wybrać niewłaściwe: w innym pokoju albo telewizor sąsiada we wspólnej sieci.\n\nInne telefony w sieci mogą zauważyć, że urządzenie coś odtwarza. Tytuł nie jest do niego wysyłany, tylko słowo „%1$s”, chyba że tu na to pozwolisz.\n\nDziała to z Chromecastem, Google TV i telewizorami z DLNA. Dopóki film się odtwarza, telefon musi pozostać w sieci Wi-Fi.</string>
+    <string name="cast_confirm_yes">Włącz</string>
+    <string name="cast_cancel">Anuluj</string>
+    <string name="cast_send_title">Pokazuj tytuł na urządzeniu</string>
+    <string name="cast_send_title_text">Wyłączone: urządzenie pokazuje tylko „%1$s”.</string>
+    <string name="cast_neutral_title">Wideo</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">Urządzenia w twojej sieci</string>
+    <string name="cast_devices_text">To zaproponuje ci odtwarzacz. Aby się połączyć, otwórz film i dotknij w odtwarzaczu przycisku przesyłania.</string>
+    <string name="cast_search">Szukaj</string>
+    <string name="cast_search_stop">Zakończ szukanie</string>
+    <string name="cast_last">Ostatnio używane</string>
+    <string name="cast_forget">Zapomnij</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">Brakuje twojego urządzenia?</string>
+    <string name="cast_help_wifi">Telefon i urządzenie muszą być w tej samej sieci Wi-Fi. Sieć dla gości oddziela je od siebie.</string>
+    <string name="cast_help_restart">Włącz urządzenie. Jeśli jest już włączone, uruchom je ponownie.</string>
+    <string name="cast_help_dlna">Jeśli telewizor nie ma Chromecasta, znajdź w jego ustawieniach sieci DLNA lub udostępnianie multimediów i włącz tę opcję.</string>
+    <string name="cast_help_vpn">Jeśli w telefonie działa VPN, spróbuj bez niego.</string>
+    <string name="cast_help_address">Jeśli nic z tego nie pomoże, dotknij „Wpisz adres” na liście w odtwarzaczu i podaj adres urządzenia.</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">Szukanie urządzeń…</string>
+    <string name="cast_none">Nie znaleziono jeszcze żadnego urządzenia. Musi być włączone i w tej samej sieci Wi-Fi co telefon.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">Telewizor z DLNA</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">Łączenie…</string>
+    <string name="cast_connecting_again">Połączenie przerwane, ponowne łączenie…</string>
+    <string name="cast_allow_there">Spójrz na telewizor: może pytać, czy zezwolić telefonowi.</string>
+    <string name="cast_connected">Połączono</string>
+    <string name="cast_playing_on">Odtwarzanie na: %1$s</string>
+    <string name="cast_stop">Zatrzymaj przesyłanie</string>
+    <string name="cast_volume">Głośność urządzenia</string>
+    <string name="cast_mute">Wycisz urządzenie</string>
+    <string name="cast_unmute">Włącz dźwięk urządzenia</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">Wpisz adres</string>
+    <string name="cast_address">Adres urządzenia</string>
+    <string name="cast_address_help">Na przykład 192.168.1.20. Urządzenie pokazuje go w swoich ustawieniach sieci.</string>
+    <string name="cast_connect">Połącz</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">Aby znaleźć telewizor i wysłać do niego film, aplikacja potrzebuje dostępu do urządzeń w twojej sieci. Android zapyta o niego jako o „Urządzenia w pobliżu”. Dostęp jest używany tylko podczas przesyłania.</string>
+    <string name="cast_permission_allow">Zezwól na dostęp</string>
+    <string name="cast_permission_denied">Bez tego dostępu aplikacja nie może sama szukać urządzeń. Możesz na niego zezwolić w ustawieniach Androida dla tej aplikacji albo wybrać Chromecast z listy samego Androida.</string>
+    <string name="cast_permission_settings">Otwórz ustawienia</string>
+    <string name="cast_permission_pick">Wybierz z listy Androida</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s nie odpowiada. Czy urządzenie jest włączone i w tej samej sieci Wi-Fi?</string>
+    <string name="cast_problem_no_receiver">%1$s odpowiada, ale nie uruchamia odtwarzacza filmów. Spróbuj jeszcze raz albo uruchom urządzenie ponownie.</string>
+    <string name="cast_problem_not_allowed">%1$s nie zezwala na połączenie.</string>
+    <string name="cast_problem_no_picture">%1$s odtwarza tylko dźwięk.</string>
+    <string name="cast_problem_cannot_play">%1$s nie potrafi odtworzyć tego filmu.</string>
+    <string name="cast_problem_no_file">%1$s odtwarza tylko pliki MP4, a serwis nie ma takiego dla tego filmu.</string>
+    <string name="cast_problem_no_access">%1$s musi pobrać ten film z telefonu. Zezwól w tym celu aplikacji na dostęp do urządzeń w twojej sieci.</string>
+    <string name="cast_problem_lost">%1$s: połączenie zostało przerwane.</string>
+    <string name="cast_problem_stopped_there">%1$s: przesyłanie zatrzymano na urządzeniu.</string>
+    <string name="cast_problem_taken_over">%1$s odtwarza teraz coś z innego telefonu.</string>
+    <string name="cast_problem_bad_address">„%1$s” to nie adres. Powinien wyglądać tak: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">Pod adresem %1$s nie ma Chromecasta ani telewizora z DLNA.</string>
+    <string name="cast_the_device">Urządzenie</string>
+</resources>

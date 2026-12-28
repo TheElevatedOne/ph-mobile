@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">تسجيل الدخول</string>
+    <string name="login_reason_expired">انتهت صلاحية جلستك. سجّل الدخول من جديد للمتابعة.</string>
+    <string name="login_reason_signed_out">لم يتم تسجيل الدخول.</string>
+    <string name="login_reason_add">أضِف حسابًا آخر.</string>
+    <string name="login_reason_first">يلزم حساب لاستخدام التطبيق.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">الحسابات المحفوظة</string>
+    <string name="login_account_ready">تم تسجيل الدخول. انقر للمتابعة.</string>
+    <string name="login_account_ended">انتهت الجلسة. انقر لتسجيل الدخول.</string>
+    <string name="login_user">اسم المستخدم أو البريد الإلكتروني</string>
+    <string name="login_password">كلمة المرور</string>
+    <string name="login_password_show">إظهار كلمة المرور</string>
+    <string name="login_password_hide">إخفاء كلمة المرور</string>
+    <string name="login_remember">تذكّر كلمة المرور (مشفّرة على هذا الجهاز)</string>
+    <string name="login_submit">تسجيل الدخول</string>
+    <string name="login_cancel">إلغاء</string>
+    <string name="login_forgot">هل نسيت كلمة المرور؟</string>
+    <string name="login_or">أو</string>
+    <string name="login_with">المتابعة باستخدام %1$s</string>
+    <string name="login_create">إنشاء حساب</string>
+    <string name="login_create_hint">تُفتح صفحة الموقع في علامة تبويب في المتصفّح. عندما يصبح حسابك جاهزًا، ارجع وسجّل الدخول هنا.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">جارٍ تسجيل الدخول…</string>
+    <string name="login_step_account">جارٍ تحميل حسابك…</string>
+    <string name="login_error_wrong">اسم المستخدم أو كلمة المرور غير صحيحة.</string>
+    <string name="login_error_too_many">محاولات كثيرة جدًا. أعد المحاولة لاحقًا.</string>
+    <string name="login_error_account">تم تسجيل الدخول، لكن تعذّرت قراءة صفحة الحساب على الموقع. أعد المحاولة.</string>
+    <string name="login_error_other">تعذّر تسجيل الدخول. أعد المحاولة.</string>
+    <string name="login_error_load">تعذّر تحميل صفحة تسجيل الدخول إلى الموقع. تحقّق من الاتصال وأعد المحاولة.</string>
+    <string name="login_error_no_webview">يتطلّب ذلك Android System WebView، وهو متوقّف أو غير موجود على هذا الهاتف.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">إكمال تسجيل الدخول</string>
+    <string name="login_web_form_changed">تغيّر نموذج تسجيل الدخول. أكمل تسجيل الدخول أدناه.</string>
+    <string name="login_web_captcha">يطلب الموقع اختبار CAPTCHA. حُلّه أدناه، وسيتابع تسجيل الدخول تلقائيًا.</string>
+    <string name="login_web_code">أدخل رمز التحقّق أدناه، وسيتابع تسجيل الدخول تلقائيًا.</string>
+    <string name="login_web_unfinished">لم يكتمل تسجيل الدخول تلقائيًا. أكمله أدناه.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">جارٍ فتح %1$s…</string>
+    <string name="login_provider_page">هذه صفحة %1$s. ما تكتبه هنا يصل إلى %1$s وليس إلى التطبيق.</string>
+    <string name="login_provider_press">اضغط على زر %1$s أدناه.</string>
+    <string name="login_provider_waiting">بانتظار الموقع…</string>
+    <string name="login_provider_more">يحتاج الموقع إلى خطوة أخرى منك. أكملها أدناه.</string>
+    <string name="login_refused_google">لا تسمح Google بتسجيل الدخول داخل تطبيق</string>
+    <string name="login_refused">تعذّر تسجيل دخولك عبر %1$s</string>
+    <string name="login_refused_answer">يقول الموقع: %1$s</string>
+    <string name="login_refused_help">إليك الطريقة التي تعمل: من خلال «هل نسيت كلمة المرور؟» يحصل الحساب نفسه على كلمة مرور. أدخل هناك عنوان البريد الإلكتروني لحسابك على %1$s. بعد ضبط كلمة المرور، سجّل الدخول هنا بهذا العنوان وكلمة المرور الجديدة.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">هل نسيت كلمة المرور؟</string>
+    <string name="forgot_text">أدخل عنوان البريد الإلكتروني لحسابك. سيرسل الموقع إليه رابطًا لضبط كلمة مرور جديدة.</string>
+    <string name="forgot_email">عنوان البريد الإلكتروني</string>
+    <string name="forgot_continue">متابعة</string>
+    <string name="forgot_loading">جارٍ تحميل نموذج الموقع…</string>
+    <string name="forgot_form">هذا النموذج تابع للموقع. حُلّ اختبار CAPTCHA وأرسله.</string>
+    <string name="forgot_sending">بانتظار ردّ الموقع…</string>
+    <string name="forgot_error_load">تعذّر تحميل نموذج الموقع. تحقّق من الاتصال وأعد المحاولة.</string>
+    <string name="forgot_retry">إعادة المحاولة</string>
+    <string name="forgot_browser">فتح في المتصفّح</string>
+    <string name="forgot_answer">ردّ الموقع</string>
+    <string name="forgot_answer_none">لم يقدّم الموقع ردًّا يستطيع التطبيق قراءته. إذا كان هذا العنوان مرتبطًا بحساب، فستصل الرسالة خلال بضع دقائق. تحقّق أيضًا من مجلد الرسائل غير المرغوب فيها.</string>
+    <string name="forgot_next">افتح الرابط في الرسالة الإلكترونية واضبط كلمة مرور جديدة. ثم ارجع وسجّل الدخول هنا بعنوان بريدك الإلكتروني.</string>
+    <string name="forgot_done">تم</string>
+</resources>

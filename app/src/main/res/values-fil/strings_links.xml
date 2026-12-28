@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">Mga link</string>
+    <string name="links_no_browser">Walang nahanap na browser sa teleponong ito.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">Palitan ang password</string>
+    <string name="site_form_email">Palitan ang e-mail address</string>
+    <string name="site_form_username">Palitan ang username</string>
+    <string name="site_form_deactivate">I-deactivate ang account</string>
+    <string name="site_page_loading">Nilo-load ang form ng site…</string>
+    <string name="site_page_error">Hindi ma-load ang page ng site. Tingnan ang koneksyon at subukan ulit.</string>
+    <string name="site_page_error_code">Sumagot ang site ng error %1$d. Subukan ulit mamaya.</string>
+    <string name="site_page_no_webview">Kailangan nito ang Android System WebView, na naka-off o wala sa teleponong ito.</string>
+    <string name="site_page_retry">Subukan ulit</string>
+    <string name="site_page_elsewhere">Nasa %1$s ang susunod na page, sa labas ng app.</string>
+    <string name="site_page_browser">Buksan sa browser</string>
+    <string name="site_page_stay">Manatili rito</string>
+</resources>

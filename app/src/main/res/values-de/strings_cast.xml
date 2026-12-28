@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">Auf ein Gerät streamen</string>
+    <string name="cast_setting_text">Zeigt das Video auf einem Chromecast oder Fernseher in deinem WLAN. Im Player erscheint dafür eine Taste.</string>
+    <string name="cast_confirm_title">Bist du sicher?</string>
+    <string name="cast_confirm_text">Das Video läuft dann auf einem Bildschirm, den auch andere sehen und hören können. Die Liste zeigt alle Geräte im Netzwerk, da ist schnell das falsche gewählt: eins in einem anderen Zimmer oder in einem gemeinsamen Netzwerk der Fernseher der Nachbarn.\n\nAndere Handys im Netzwerk können mitbekommen, dass das Gerät etwas abspielt. Den Titel erfährt es nicht, nur das Wort „%1$s“, außer du erlaubst es hier.\n\nDas geht mit Chromecast, Google TV und Fernsehern mit DLNA. Solange das Video läuft, muss das Handy im WLAN bleiben.</string>
+    <string name="cast_confirm_yes">Einschalten</string>
+    <string name="cast_cancel">Abbrechen</string>
+    <string name="cast_send_title">Titel auf dem Gerät anzeigen</string>
+    <string name="cast_send_title_text">Aus: Das Gerät zeigt nur „%1$s“.</string>
+    <string name="cast_neutral_title">Video</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">Geräte in deinem Netzwerk</string>
+    <string name="cast_devices_text">Das bietet dir der Player an. Zum Verbinden öffnest du ein Video und tippst im Player auf die Streaming-Taste.</string>
+    <string name="cast_search">Suchen</string>
+    <string name="cast_search_stop">Suche beenden</string>
+    <string name="cast_last">Zuletzt verwendet</string>
+    <string name="cast_forget">Entfernen</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">Fehlt dein Gerät?</string>
+    <string name="cast_help_wifi">Handy und Gerät müssen im selben WLAN sein. Ein Gastnetz trennt sie voneinander.</string>
+    <string name="cast_help_restart">Schalte das Gerät ein. Ist es schon an, starte es neu.</string>
+    <string name="cast_help_dlna">Hat der Fernseher kein Chromecast, such in seinen Netzwerkeinstellungen nach DLNA oder Medienfreigabe und schalte es ein.</string>
+    <string name="cast_help_vpn">Läuft auf dem Handy ein VPN, probier es ohne.</string>
+    <string name="cast_help_address">Hilft das alles nicht, tippe in der Liste im Player auf „Adresse eingeben“ und gib die Adresse des Geräts ein.</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">Geräte werden gesucht…</string>
+    <string name="cast_none">Noch kein Gerät gefunden. Es muss eingeschaltet und im selben WLAN wie das Handy sein.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">DLNA-Fernseher</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">Verbindung wird hergestellt…</string>
+    <string name="cast_connecting_again">Verbindung verloren, wird wiederhergestellt…</string>
+    <string name="cast_allow_there">Schau auf den Fernseher: Vielleicht fragt er, ob er das Handy zulassen soll.</string>
+    <string name="cast_connected">Verbunden</string>
+    <string name="cast_playing_on">Läuft auf %1$s</string>
+    <string name="cast_stop">Streaming beenden</string>
+    <string name="cast_volume">Lautstärke des Geräts</string>
+    <string name="cast_mute">Gerät stummschalten</string>
+    <string name="cast_unmute">Ton des Geräts einschalten</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">Adresse eingeben</string>
+    <string name="cast_address">Adresse des Geräts</string>
+    <string name="cast_address_help">Zum Beispiel 192.168.1.20. Das Gerät zeigt sie in seinen Netzwerkeinstellungen.</string>
+    <string name="cast_connect">Verbinden</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">Um einen Fernseher zu finden und ihm das Video zu schicken, braucht die App Zugriff auf Geräte in deinem Netzwerk. Android fragt danach unter „Geräte in der Nähe“. Genutzt wird er nur beim Streamen.</string>
+    <string name="cast_permission_allow">Zugriff erlauben</string>
+    <string name="cast_permission_denied">Ohne diesen Zugriff kann die App nicht selbst nach Geräten suchen. Du kannst ihn in den Android-Einstellungen für diese App erlauben oder einen Chromecast aus der Liste von Android wählen.</string>
+    <string name="cast_permission_settings">Einstellungen öffnen</string>
+    <string name="cast_permission_pick">Aus der Android-Liste wählen</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s antwortet nicht. Ist das Gerät eingeschaltet und im selben WLAN?</string>
+    <string name="cast_problem_no_receiver">%1$s hat geantwortet, aber keinen Videoplayer gestartet. Versuch es noch einmal oder starte das Gerät neu.</string>
+    <string name="cast_problem_not_allowed">%1$s hat die Verbindung nicht zugelassen.</string>
+    <string name="cast_problem_no_picture">%1$s gibt nur Ton wieder.</string>
+    <string name="cast_problem_cannot_play">%1$s konnte dieses Video nicht abspielen.</string>
+    <string name="cast_problem_no_file">%1$s spielt nur MP4-Dateien ab, und für dieses Video hat die Website keine.</string>
+    <string name="cast_problem_no_access">%1$s muss dieses Video vom Handy holen. Erlaube der App dafür den Zugriff auf Geräte in deinem Netzwerk.</string>
+    <string name="cast_problem_lost">%1$s: Die Verbindung ist abgebrochen.</string>
+    <string name="cast_problem_stopped_there">%1$s: Das Streaming wurde am Gerät beendet.</string>
+    <string name="cast_problem_taken_over">%1$s spielt jetzt etwas von einem anderen Handy ab.</string>
+    <string name="cast_problem_bad_address">„%1$s“ ist keine Adresse. Sie sieht so aus: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">Unter %1$s gibt es weder einen Chromecast noch einen DLNA-Fernseher.</string>
+    <string name="cast_the_device">Das Gerät</string>
+</resources>

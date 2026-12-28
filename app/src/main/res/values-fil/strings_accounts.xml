@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">Larawan para kay %1$s</string>
+    <string name="account_picture_hint">Tinutulungan kang makilala ang mga account mo. Sa teleponong ito lang ito: hindi ito kailanman makikita ng site at ng ibang tao.</string>
+    <string name="account_picture_choose">Pumili ng larawan</string>
+    <string name="account_picture_replace">Pumili ng ibang larawan</string>
+    <string name="account_picture_remove">Alisin ang larawan</string>
+    <string name="account_picture_color">O kulay na may mga inisyal</string>
+    <string name="account_picture_color_n">Kulay %1$d</string>
+    <string name="account_picture_color_own">Sariling kulay</string>
+    <string name="account_picture_color_reset">Bumalik sa unang kulay</string>
+    <string name="account_picture_done">Tapos na</string>
+    <string name="account_picture_crop">Ilipat at i-zoom</string>
+    <string name="account_picture_crop_hint">I-drag ang larawan, i-pinch para mag-zoom. Ang bahaging nasa bilog ang matitira.</string>
+    <string name="account_picture_zoom">Zoom</string>
+    <string name="account_picture_use">Gamitin ang larawan</string>
+    <string name="account_picture_cancel">Kanselahin</string>
+    <string name="account_picture_error">Hindi mabuksan ang larawang ito.</string>
+    <string name="account_picture_change">Palitan ang larawan</string>
+    <string name="account_profile">Profile mo</string>
+    <string name="account_comments">Mga komento mo</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">Kabilang ang mga setting na ito sa account mo sa site at may bisa saanman ka naka-sign in.</string>
+    <string name="site_account_private">Naka-on ang privacy mode: makikita mo ang mga setting ng account mo, pero hindi mo mababago.</string>
+    <string name="site_account_group_account">Account</string>
+    <string name="site_account_username">Username</string>
+    <string name="site_account_email">E-mail address</string>
+    <string name="site_account_password">Password</string>
+    <string name="site_account_preference">Gustong content</string>
+    <string name="site_account_change">Baguhin sa site</string>
+    <string name="site_account_group_emails">Mga e-mail mula sa site</string>
+    <string name="site_account_group_profile">Ang nakikita ng iba sa profile mo</string>
+    <string name="site_account_group_stream">Mga post sa profile mo</string>
+    <string name="site_account_group_other">Higit pa</string>
+    <string name="site_account_not_changed">Hindi nabago ang “%1$s”. %2$s</string>
+    <string name="site_account_renamed">%1$s na rin ang tawag ng app sa account na ito.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">Naka-sign in</string>
+    <string name="site_account_session_here">Device na ito</string>
+    <string name="site_account_session_since">mula noong %1$s</string>
+    <string name="site_account_session_unknown">Hindi kilalang bansa</string>
+    <string name="site_account_session_end">I-sign out</string>
+    <string name="site_account_sessions_end_all">I-sign out ang lahat ng ibang device</string>
+    <string name="site_account_session_question">I-sign out ang device na ito?</string>
+    <string name="site_account_sessions_question">I-sign out ang lahat ng ibang device?</string>
+    <string name="site_account_session_next">Para magamit doon ang account mo, kailangang mag-sign in ulit.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">Na-sign out ang %1$d device.</item>
+        <item quantity="other">Na-sign out ang %1$d na device.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">Mga na-block na miyembro</string>
+    <string name="site_account_blocked_none">Wala kang na-block.</string>
+    <string name="site_account_unblock">I-unblock</string>
+    <string name="site_account_unblocked">Hindi na naka-block si %1$s.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Magpakita pa ng %1$d</item>
+        <item quantity="other">Magpakita pa ng %1$d</item>
+    </plurals>
+    <string name="site_account_deactivate">I-deactivate ang account</string>
+    <string name="site_account_deactivate_about">Para lang sa pag-alis sa site. Hindi naaapektuhan ang account mismo kapag nag-sign out ka o inalis mo ito sa app.</string>
+    <string name="site_account_deactivate_button">I-deactivate…</string>
+    <string name="site_account_deactivate_question">I-deactivate ang account mo?</string>
+    <string name="site_account_deactivate_next">Sa site mismo ang susunod na page. Nakasulat doon kung ano ang mangyayari sa profile mo, at walang magbabago hanggang sa kumpirmahin mo ito roon.</string>
+    <string name="site_account_continue">Magpatuloy</string>
+</resources>

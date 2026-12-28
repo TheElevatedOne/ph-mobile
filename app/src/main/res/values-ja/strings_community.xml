@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">登録中</string>
+    <string name="community_everyone">全員</string>
+    <string name="community_members">メンバー</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">メッセージ</string>
+    <plurals name="community_messages_unread">
+        <item quantity="other">メッセージ、未読 %1$s 件</item>
+    </plurals>
+    <string name="community_notifications">お知らせ</string>
+    <string name="community_contests">コンテスト</string>
+    <string name="community_write">投稿を書く</string>
+    <string name="community_no_undo">この操作は取り消せません。</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">すべてのアクティビティ</string>
+    <string name="feed_videos">動画</string>
+    <string name="feed_people_videos">モデルとポルノスターの動画</string>
+    <string name="feed_channel_videos">チャンネルの動画</string>
+    <string name="feed_photos">写真</string>
+    <string name="feed_playlists">再生リスト</string>
+    <string name="feed_posts">投稿</string>
+    <string name="feed_comments">コメント</string>
+    <string name="feed_favorites">お気に入り</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">まだ何もありません。登録している人やチャンネルのサイトでの活動が、ここに表示されます。</string>
+    <string name="feed_everyone_empty">このフィルタに一致するものはありません。</string>
+    <string name="feed_member_empty">ここには何もありません。メンバーが非公開にしている可能性があります。</string>
+    <string name="feed_all_hidden">ここに表示されるものは、すべて非表示に設定されています。</string>
+    <string name="feed_load_more">もっと読み込む</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">フィルタ</string>
+    <string name="community_filters_count">フィルタ（%1$s）</string>
+    <string name="community_filters_reset">リセット</string>
+    <string name="community_filters_show">結果を表示</string>
+    <string name="community_filters_order">並び順</string>
+    <string name="community_filters_order_top">人気順</string>
+    <string name="community_filters_content">内容</string>
+    <string name="community_filters_content_all">すべて</string>
+    <string name="community_filters_members">対象</string>
+    <string name="community_filters_members_verified">認証済みメンバー</string>
+    <string name="community_filters_members_partners">パートナー</string>
+    <string name="community_filters_members_models">認証済みモデル</string>
+    <string name="community_filters_section">サイトのセクション</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="other">同様の投稿 +%1$s 件</item>
+    </plurals>
+    <string name="feed_only_one">1 件だけ表示</string>
+    <string name="feed_show_more">もっと見る</string>
+    <string name="feed_show_less">一部を表示</string>
+    <plurals name="feed_comment_count">
+        <item quantity="other">コメント %1$s 件</item>
+    </plurals>
+    <string name="feed_comment">コメントする</string>
+    <plurals name="feed_all_photos">
+        <item quantity="other">写真 %1$s 枚をすべて見る</item>
+    </plurals>
+    <string name="feed_photo">写真 %1$s / %2$s</string>
+    <string name="feed_open_site">サイトで開く</string>
+    <string name="feed_copy_text">文章をコピー</string>
+    <string name="feed_copied">コピーしました</string>
+    <string name="feed_delete_title">この投稿を削除しますか？</string>
+    <string name="feed_delete_text">あなたのプロフィールから、すべての人に対して削除されます。この操作は取り消せません。</string>
+    <string name="feed_deleted">投稿を削除しました</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">このリンクを開きますか？</string>
+    <string name="community_link_text">サイト外へのリンクです。知らない人からのリンクにはご注意ください。</string>
+    <string name="community_link_open">ブラウザで開く</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">タイトル</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">何を伝えますか？</string>
+    <string name="post_public">%1$s のプロフィールで誰でも読むことができます。</string>
+    <string name="post_send">投稿</string>
+    <string name="post_sent">投稿が公開されました</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">メンバー</string>
+    <string name="messages_notices">新着動画</string>
+    <string name="messages_chip_count">%1$s（%2$s）</string>
+    <string name="messages_requests">メッセージのリクエスト</string>
+    <plurals name="messages_request_count">
+        <item quantity="other">%1$s 人があなたにメッセージを送りたいと思っています</item>
+    </plurals>
+    <string name="messages_empty">メッセージはありません。</string>
+    <string name="messages_notices_empty">新着動画のメッセージはありません。</string>
+    <string name="messages_requests_empty">メッセージのリクエストはありません。</string>
+    <plurals name="messages_unread">
+        <item quantity="other">未読 %1$s 件</item>
+    </plurals>
+    <string name="messages_muted">ミュート中</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">メッセージ</string>
+    <string name="chat_empty">メッセージはまだありません。</string>
+    <string name="chat_profile">プロフィールを開く</string>
+    <string name="chat_delete">会話を削除</string>
+    <string name="chat_delete_title">この会話を削除しますか？</string>
+    <string name="chat_delete_text">%1$s とのメッセージがすべてアカウントから削除されます。この操作は取り消せません。</string>
+    <string name="chat_deleted">会話を削除しました</string>
+    <string name="chat_mute">新着動画のお知らせをミュート</string>
+    <string name="chat_unmute">新着動画のお知らせのミュートを解除</string>
+    <string name="chat_mute_done">%1$s の新着動画のメッセージは届かなくなります</string>
+    <string name="chat_unmute_done">%1$s の新着動画のメッセージが再び届くようになります</string>
+    <string name="chat_block">ブロック</string>
+    <string name="chat_block_title">%1$s をブロックしますか？</string>
+    <string name="chat_block_text">%1$s はあなたにメッセージを送れなくなります。相手には通知されません。アカウントの設定で元に戻せます。</string>
+    <string name="chat_block_done">%1$s をブロックしました</string>
+    <string name="chat_private">プライバシーモードがオンです。読むことはできますが、書くことはできません。</string>
+    <string name="chat_read_only">ここには書き込めません。</string>
+    <string name="chat_request">%1$s があなたにメッセージを送りたいと思っています。</string>
+    <string name="chat_request_accept">承認</string>
+    <string name="chat_request_accepted">%1$s とメッセージをやり取りできるようになりました</string>
+    <string name="chat_request_delete_title">このリクエストを削除しますか？</string>
+    <string name="chat_request_deleted">リクエストを削除しました</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">お知らせはありません。</string>
+    <string name="notes_new">新着</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">開催中</string>
+    <string name="contest_earlier">過去のコンテスト</string>
+    <string name="contest_empty">コンテストはありません。</string>
+    <string name="contest_no_entries">エントリーはまだありません。</string>
+    <string name="contest_vote">サイトで投票</string>
+    <string name="contest_fame">殿堂</string>
+    <string name="contest_fame_about">これまでの優勝者と優勝した動画</string>
+    <string name="contest_fame_empty">優勝者はまだいません。</string>
+    <string name="contest_winners">優勝者</string>
+    <string name="contest_winning_videos">優勝した動画</string>
+    <string name="contest_views">視聴回数</string>
+    <string name="contest_videos">動画</string>
+    <string name="contest_subscribers">登録者</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">メンバー名</string>
+    <string name="members_all">すべてのメンバー</string>
+    <string name="members_popular_verified">人気の認証済みメンバー</string>
+    <string name="members_most_viewed">視聴回数が多いメンバー</string>
+    <string name="members_most_subscribed_models">登録者が多いモデル</string>
+    <string name="members_most_subscribed">登録者が多いメンバー</string>
+    <string name="members_best_videos">高評価の動画が多いメンバー</string>
+    <string name="members_best_albums">写真アルバムが優れたメンバー</string>
+    <string name="members_top_commenters">人気のコメント投稿者</string>
+    <string name="members_active_posters">投稿が多いメンバー</string>
+    <string name="members_empty">条件に合うメンバーはいません。</string>
+    <string name="members_gender">性別</string>
+    <string name="members_orientation">性的指向</string>
+    <string name="members_relationship">交際状況</string>
+    <string name="members_age">年齢</string>
+    <string name="members_any">指定なし</string>
+    <string name="members_man">男性</string>
+    <string name="members_woman">女性</string>
+    <string name="members_couple">カップル</string>
+    <string name="members_trans_woman">トランス女性</string>
+    <string name="members_trans_man">トランス男性</string>
+    <string name="members_couple_women">カップル（女性 2 人）</string>
+    <string name="members_couple_men">カップル（男性 2 人）</string>
+    <string name="members_non_binary">ノンバイナリー</string>
+    <string name="members_group">グループ</string>
+    <string name="members_other">その他</string>
+    <string name="members_straight">ストレート</string>
+    <string name="members_gay">ゲイ</string>
+    <string name="members_bisexual">バイセクシュアル</string>
+    <string name="members_lesbian">レズビアン</string>
+    <string name="members_transgender">トランスジェンダー</string>
+    <string name="members_single">独身</string>
+    <string name="members_taken">交際中</string>
+    <string name="members_open">オープンな関係</string>
+    <string name="members_ages">%1$s～%2$s 歳</string>
+    <string name="members_ages_open">%1$s 歳以上</string>
+    <string name="members_more">その他</string>
+    <string name="members_online">オンライン中</string>
+    <string name="members_verified">認証済み</string>
+    <string name="members_picture">プロフィール画像あり</string>
+    <string name="members_videos">動画あり</string>
+    <string name="members_photos">写真あり</string>
+    <string name="members_playlists">再生リストあり</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">Links</string>
+    <string name="links_no_browser">Geen browser gevonden op deze telefoon.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">Wachtwoord wijzigen</string>
+    <string name="site_form_email">E-mailadres wijzigen</string>
+    <string name="site_form_username">Gebruikersnaam wijzigen</string>
+    <string name="site_form_deactivate">Account deactiveren</string>
+    <string name="site_page_loading">Het formulier van de site laden…</string>
+    <string name="site_page_error">De pagina van de site kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="site_page_error_code">De site antwoordde met fout %1$d. Probeer het later opnieuw.</string>
+    <string name="site_page_no_webview">Hiervoor is Android System WebView nodig. Dat staat uit of ontbreekt op deze telefoon.</string>
+    <string name="site_page_retry">Opnieuw proberen</string>
+    <string name="site_page_elsewhere">De volgende pagina staat op %1$s, buiten de app.</string>
+    <string name="site_page_browser">Openen in de browser</string>
+    <string name="site_page_stay">Hier blijven</string>
+</resources>

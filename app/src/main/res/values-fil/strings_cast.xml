@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">Mag-stream sa device</string>
+    <string name="cast_setting_text">Ipakita ang video sa isang Chromecast o TV sa Wi-Fi mo. Nagdaragdag ito ng button sa player.</string>
+    <string name="cast_confirm_title">Sigurado ka ba?</string>
+    <string name="cast_confirm_text">Magpe-play ang video sa isang screen na puwedeng makita at marinig ng ibang tao. Ipinapakita ng listahan ang bawat device sa network, kaya madaling mapili ang mali: ibang kuwarto, o TV ng kapitbahay sa isang shared na network.\n\nPuwedeng mapansin ng ibang telepono sa network na may pine-play ang device. Hindi sinasabi rito ang pamagat, ang salitang “%1$s” lang, maliban kung papayagan mo iyon dito.\n\nGumagana ito sa Chromecast, Google TV at mga TV na may DLNA. Dapat manatili sa Wi-Fi ang telepono habang nagpe-play ang video.</string>
+    <string name="cast_confirm_yes">I-on</string>
+    <string name="cast_cancel">Kanselahin</string>
+    <string name="cast_send_title">Ipakita ang pamagat sa device</string>
+    <string name="cast_send_title_text">Naka-off: “%1$s” lang ang ipinapakita ng device.</string>
+    <string name="cast_neutral_title">Video</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">Mga device sa network mo</string>
+    <string name="cast_devices_text">Ang iaalok ng player. Para kumonekta, magbukas ng video at i-tap ang button ng pag-stream sa player.</string>
+    <string name="cast_search">Maghanap</string>
+    <string name="cast_search_stop">Tapusin ang paghahanap</string>
+    <string name="cast_last">Huling ginamit</string>
+    <string name="cast_forget">Kalimutan</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">Wala ba ang device mo?</string>
+    <string name="cast_help_wifi">Dapat nasa iisang Wi-Fi ang telepono at ang device. Pinaghihiwalay sila ng guest network.</string>
+    <string name="cast_help_restart">I-on ang device. Kung naka-on na ito, i-restart ito.</string>
+    <string name="cast_help_dlna">Sa TV na walang Chromecast, hanapin ang DLNA o pagbabahagi ng media sa mga setting ng network nito at i-on ito.</string>
+    <string name="cast_help_vpn">Kung may gumaganang VPN sa telepono, subukan nang wala ito.</string>
+    <string name="cast_help_address">Kung walang gumana sa mga ito, i-tap ang “Maglagay ng address” sa listahan ng player at i-type ang address ng device.</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">Naghahanap ng mga device…</string>
+    <string name="cast_none">Wala pang nahanap na device. Dapat naka-on ito at nasa parehong Wi-Fi ng telepono.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">DLNA TV</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">Kumokonekta…</string>
+    <string name="cast_connecting_again">Nawala ang koneksyon, kumokonekta ulit…</string>
+    <string name="cast_allow_there">Tingnan ang TV: baka itinatanong nito kung papayagan ang telepono.</string>
+    <string name="cast_connected">Nakakonekta</string>
+    <string name="cast_playing_on">Nagpe-play sa %1$s</string>
+    <string name="cast_stop">Ihinto ang pag-stream</string>
+    <string name="cast_volume">Volume ng device</string>
+    <string name="cast_mute">I-mute ang device</string>
+    <string name="cast_unmute">I-on ang tunog ng device</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">Maglagay ng address</string>
+    <string name="cast_address">Address ng device</string>
+    <string name="cast_address_help">Halimbawa, 192.168.1.20. Ipinapakita ito ng device sa mga setting ng network nito.</string>
+    <string name="cast_connect">Kumonekta</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">Para makahanap ng TV at maipadala rito ang video, kailangan ng app ng access sa mga device sa network mo. Hihilingin ito ng Android sa ilalim ng “Mga kalapit na device”. Ginagamit lang ito habang nag-i-stream ka.</string>
+    <string name="cast_permission_allow">Payagan ang access</string>
+    <string name="cast_permission_denied">Kung wala ang access na ito, hindi makakapaghanap ng mga device ang app mismo. Puwede mo itong payagan sa mga setting ng Android para sa app na ito, o pumili ng Chromecast mula sa sariling listahan ng Android.</string>
+    <string name="cast_permission_settings">Buksan ang mga setting</string>
+    <string name="cast_permission_pick">Pumili sa listahan ng Android</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">Hindi sumasagot ang %1$s. Naka-on ba ito at nasa parehong Wi-Fi?</string>
+    <string name="cast_problem_no_receiver">Sumagot ang %1$s, pero hindi binuksan ang video player nito. Subukan ulit, o i-restart ang device.</string>
+    <string name="cast_problem_not_allowed">Hindi pinayagan ng %1$s ang koneksyon.</string>
+    <string name="cast_problem_no_picture">Tunog lang ang pine-play ng %1$s.</string>
+    <string name="cast_problem_cannot_play">Hindi ma-play ng %1$s ang video na ito.</string>
+    <string name="cast_problem_no_file">Mga MP4 file lang ang pine-play ng %1$s, at walang ganoon ang site para sa video na ito.</string>
+    <string name="cast_problem_no_access">Kailangang kunin ng %1$s ang video na ito mula sa telepono. Para dito, bigyan ang app ng access sa mga device sa network mo.</string>
+    <string name="cast_problem_lost">Nawala ang koneksyon sa %1$s.</string>
+    <string name="cast_problem_stopped_there">Inihinto ang pag-stream sa %1$s.</string>
+    <string name="cast_problem_taken_over">May pine-play na ngayon sa %1$s ang ibang telepono.</string>
+    <string name="cast_problem_bad_address">Hindi address ang “%1$s”. Ganito ang hitsura nito: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">Walang Chromecast o DLNA TV sa %1$s.</string>
+    <string name="cast_the_device">Device</string>
+</resources>

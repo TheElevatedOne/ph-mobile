@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">Sinusubaybayan</string>
+    <string name="community_everyone">Lahat</string>
+    <string name="community_members">Mga Miyembro</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">Mga Mensahe</string>
+    <plurals name="community_messages_unread">
+        <item quantity="one">Mga Mensahe, %1$s hindi pa nababasa</item>
+        <item quantity="other">Mga Mensahe, %1$s hindi pa nababasa</item>
+    </plurals>
+    <string name="community_notifications">Mga Notification</string>
+    <string name="community_contests">Mga Paligsahan</string>
+    <string name="community_write">Magsulat ng post</string>
+    <string name="community_no_undo">Hindi na ito maa-undo.</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">Lahat ng aktibidad</string>
+    <string name="feed_videos">Mga video</string>
+    <string name="feed_people_videos">Mga video ng mga model at pornstar</string>
+    <string name="feed_channel_videos">Mga video ng mga channel</string>
+    <string name="feed_photos">Mga larawan</string>
+    <string name="feed_playlists">Mga playlist</string>
+    <string name="feed_posts">Mga post</string>
+    <string name="feed_comments">Mga komento</string>
+    <string name="feed_favorites">Mga paborito</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">Wala pang laman dito. Lalabas dito ang ginagawa sa site ng mga tao at channel kung saan ka naka-subscribe.</string>
+    <string name="feed_everyone_empty">Walang tumutugma sa mga filter na ito.</string>
+    <string name="feed_member_empty">Walang laman dito. Baka pribado ito para sa miyembro.</string>
+    <string name="feed_all_hidden">Itinago mo ang lahat ng dapat ay nandito.</string>
+    <string name="feed_load_more">Mag-load pa</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">Mga Filter</string>
+    <string name="community_filters_count">Mga Filter (%1$s)</string>
+    <string name="community_filters_reset">I-reset</string>
+    <string name="community_filters_show">Ipakita ang mga resulta</string>
+    <string name="community_filters_order">Ayos</string>
+    <string name="community_filters_order_top">Nangunguna</string>
+    <string name="community_filters_content">Ano</string>
+    <string name="community_filters_content_all">Lahat</string>
+    <string name="community_filters_members">Sino</string>
+    <string name="community_filters_members_verified">Mga verified na miyembro</string>
+    <string name="community_filters_members_partners">Mga partner</string>
+    <string name="community_filters_members_models">Mga verified na model</string>
+    <string name="community_filters_section">Bahagi ng site</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="one">+%1$s pang ganito</item>
+        <item quantity="other">+%1$s pang ganito</item>
+    </plurals>
+    <string name="feed_only_one">Isa lang ang ipakita</string>
+    <string name="feed_show_more">Magpakita pa</string>
+    <string name="feed_show_less">Magpakita ng mas kaunti</string>
+    <plurals name="feed_comment_count">
+        <item quantity="one">%1$s komento</item>
+        <item quantity="other">%1$s na komento</item>
+    </plurals>
+    <string name="feed_comment">Magkomento</string>
+    <plurals name="feed_all_photos">
+        <item quantity="one">Tingnan ang %1$s larawan</item>
+        <item quantity="other">Tingnan ang %1$s na larawan</item>
+    </plurals>
+    <string name="feed_photo">Larawan %1$s ng %2$s</string>
+    <string name="feed_open_site">Buksan sa site</string>
+    <string name="feed_copy_text">Kopyahin ang text</string>
+    <string name="feed_copied">Nakopya</string>
+    <string name="feed_delete_title">I-delete ang post na ito?</string>
+    <string name="feed_delete_text">Mawawala ito sa profile mo para sa lahat. Hindi na ito maa-undo.</string>
+    <string name="feed_deleted">Na-delete ang post</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">Buksan ang link na ito?</string>
+    <string name="community_link_text">Hindi ito papunta sa site. Mag-ingat sa mga link mula sa mga taong hindi mo kilala.</string>
+    <string name="community_link_open">Buksan sa browser</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">Pamagat</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">Ano ang gusto mong sabihin?</string>
+    <string name="post_public">Mababasa ito ng lahat sa profile ni %1$s.</string>
+    <string name="post_send">I-post</string>
+    <string name="post_sent">Naka-post na ang post mo</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">Mga tao</string>
+    <string name="messages_notices">Mga bagong video</string>
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">Mga request sa mensahe</string>
+    <plurals name="messages_request_count">
+        <item quantity="one">%1$s tao ang gustong sumulat sa iyo</item>
+        <item quantity="other">%1$s na tao ang gustong sumulat sa iyo</item>
+    </plurals>
+    <string name="messages_empty">Walang mensahe.</string>
+    <string name="messages_notices_empty">Walang mensahe tungkol sa mga bagong video.</string>
+    <string name="messages_requests_empty">Walang request sa mensahe.</string>
+    <plurals name="messages_unread">
+        <item quantity="one">%1$s hindi pa nababasa</item>
+        <item quantity="other">%1$s hindi pa nababasa</item>
+    </plurals>
+    <string name="messages_muted">Naka-mute</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">Mensahe</string>
+    <string name="chat_empty">Wala pang mensahe.</string>
+    <string name="chat_profile">Buksan ang profile</string>
+    <string name="chat_delete">I-delete ang pag-uusap</string>
+    <string name="chat_delete_title">I-delete ang pag-uusap na ito?</string>
+    <string name="chat_delete_text">Aalisin sa account mo ang lahat ng mensahe kay %1$s. Hindi na ito maa-undo.</string>
+    <string name="chat_deleted">Na-delete ang pag-uusap</string>
+    <string name="chat_mute">I-mute ang mga bagong video</string>
+    <string name="chat_unmute">I-unmute ang mga bagong video</string>
+    <string name="chat_mute_done">Wala nang mensahe tungkol sa mga bagong video ni %1$s</string>
+    <string name="chat_unmute_done">Makakatanggap ka ulit ng mga mensahe tungkol sa mga bagong video ni %1$s</string>
+    <string name="chat_block">I-block</string>
+    <string name="chat_block_title">I-block si %1$s?</string>
+    <string name="chat_block_text">Hindi na makakasulat sa iyo si %1$s at hindi ito sasabihin sa kanya. Maa-undo mo ito sa mga setting ng account.</string>
+    <string name="chat_block_done">Naka-block si %1$s</string>
+    <string name="chat_private">Naka-on ang privacy mode: makakabasa ka, pero hindi makakasulat.</string>
+    <string name="chat_read_only">Hindi ka makakasulat dito.</string>
+    <string name="chat_request">Gustong sumulat sa iyo ni %1$s.</string>
+    <string name="chat_request_accept">Tanggapin</string>
+    <string name="chat_request_accepted">Puwede na kayong magsulatan ni %1$s</string>
+    <string name="chat_request_delete_title">I-delete ang request na ito?</string>
+    <string name="chat_request_deleted">Na-delete ang request</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">Walang notification.</string>
+    <string name="notes_new">Bago</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">Kasalukuyan</string>
+    <string name="contest_earlier">Mga nakaraang paligsahan</string>
+    <string name="contest_empty">Walang paligsahan.</string>
+    <string name="contest_no_entries">Wala pang entry.</string>
+    <string name="contest_vote">Bumoto sa site</string>
+    <string name="contest_fame">Hall of fame</string>
+    <string name="contest_fame_about">Lahat ng nanalo, at ang mga video na nagpanalo sa kanila</string>
+    <string name="contest_fame_empty">Wala pang nananalo.</string>
+    <string name="contest_winners">Mga nanalo</string>
+    <string name="contest_winning_videos">Mga nanalong video</string>
+    <string name="contest_views">Mga view</string>
+    <string name="contest_videos">Mga video</string>
+    <string name="contest_subscribers">Mga subscriber</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">Pangalan ng miyembro</string>
+    <string name="members_all">Lahat ng miyembro</string>
+    <string name="members_popular_verified">Mga sikat na verified na miyembro</string>
+    <string name="members_most_viewed">Mga miyembrong may pinakamaraming view</string>
+    <string name="members_most_subscribed_models">Mga model na may pinakamaraming subscriber</string>
+    <string name="members_most_subscribed">Mga miyembrong may pinakamaraming subscriber</string>
+    <string name="members_best_videos">Mga miyembrong may mga video na pinakamataas ang rating</string>
+    <string name="members_best_albums">Mga miyembrong may pinakamagandang album ng larawan</string>
+    <string name="members_top_commenters">Mga nangungunang nagkokomento</string>
+    <string name="members_active_posters">Mga pinakaaktibong nagpo-post</string>
+    <string name="members_empty">Walang miyembrong tumutugma.</string>
+    <string name="members_gender">Kasarian</string>
+    <string name="members_orientation">Oryentasyon</string>
+    <string name="members_relationship">Relasyon</string>
+    <string name="members_age">Edad</string>
+    <string name="members_any">Kahit ano</string>
+    <string name="members_man">Lalaki</string>
+    <string name="members_woman">Babae</string>
+    <string name="members_couple">Magkapareha</string>
+    <string name="members_trans_woman">Trans na babae</string>
+    <string name="members_trans_man">Trans na lalaki</string>
+    <string name="members_couple_women">Magkapareha, dalawang babae</string>
+    <string name="members_couple_men">Magkapareha, dalawang lalaki</string>
+    <string name="members_non_binary">Non-binary</string>
+    <string name="members_group">Grupo</string>
+    <string name="members_other">Iba pa</string>
+    <string name="members_straight">Straight</string>
+    <string name="members_gay">Gay</string>
+    <string name="members_bisexual">Bisexual</string>
+    <string name="members_lesbian">Lesbian</string>
+    <string name="members_transgender">Transgender</string>
+    <string name="members_single">Single</string>
+    <string name="members_taken">May karelasyon</string>
+    <string name="members_open">Open relationship</string>
+    <string name="members_ages">%1$s hanggang %2$s</string>
+    <string name="members_ages_open">%1$s o mas matanda</string>
+    <string name="members_more">Higit pa</string>
+    <string name="members_online">Online ngayon</string>
+    <string name="members_verified">Verified</string>
+    <string name="members_picture">May larawan sa profile</string>
+    <string name="members_videos">May mga video</string>
+    <string name="members_photos">May mga larawan</string>
+    <string name="members_playlists">May mga playlist</string>
+</resources>
