@@ -80,6 +80,7 @@ class WebLogin(private val container: AppContainer, private val context: Context
 
     /** There while a page is needed. The screen keeps it behind the form until the status is [LoginStatus.InBrowser]. */
     private val _browser = MutableStateFlow<SignInBrowser?>(null)
+    private var turn = 0
     val browser: StateFlow<SignInBrowser?> = _browser.asStateFlow()
 
     private var job: Job? = null
@@ -179,7 +180,7 @@ class WebLogin(private val container: AppContainer, private val context: Context
             _status.value = LoginStatus.Failed(LoginText.of(R.string.login_error_no_webview))
             return null
         }
-        WebCookies.begin(context, consent = consent)
+        turn = WebCookies.begin(context, consent = consent)
         b.setInFront(false)
         _browser.value = b
         b.load(LOGIN_URL)
@@ -223,7 +224,7 @@ class WebLogin(private val container: AppContainer, private val context: Context
         val b = _browser.value ?: return
         _browser.value = null
         b.close()
-        WebCookies.end(context)
+        WebCookies.end(context, turn)
     }
 
     private fun failed(@StringRes id: Int) {

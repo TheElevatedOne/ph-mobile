@@ -95,6 +95,7 @@ class ForgotPassword(private val container: AppContainer, private val context: C
 
     private var email = ""
     private var job: Job? = null
+    private var turn = 0
 
     private val rules = WebGuard({ container.filters.engine.value })
     private val client = object : SiteWebClient(container, rules, SITE_CHROME) {
@@ -124,7 +125,7 @@ class ForgotPassword(private val container: AppContainer, private val context: C
             _step.value = Step.Failed(noWebView = true)
             return
         }
-        WebCookies.begin(context)
+        turn = WebCookies.begin(context)
         _view.value = v
         v.loadUrl(ADDRESS)
     }
@@ -175,7 +176,7 @@ class ForgotPassword(private val container: AppContainer, private val context: C
         _view.value = null
         v.clearCache(true)
         v.destroySoon()
-        WebCookies.end(context)
+        WebCookies.end(context, turn)
     }
 
     companion object {

@@ -12,6 +12,9 @@
     <!-- Heading of the list of marks; also the TalkBack name of the button with the present one -->
     <string name="player_marks">Jump to</string>
 
+    <!-- In the player's menu: shares a link that starts the video at the present place, "Share from 2:10" -->
+    <string name="player_share_at">Share from %1$s</string>
+
     <!-- VR videos -->
     <!-- Switch in the player's menu; off shows the picture as it was filmed, both eyes side by side -->
     <string name="player_vr">VR view</string>
