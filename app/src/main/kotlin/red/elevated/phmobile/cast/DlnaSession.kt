@@ -32,6 +32,8 @@ internal class DlnaSession(
     /** How long to wait, in milliseconds; tests use shorter times. */
     class Times(
         val poll: Long = 1_000,
+        /** The same while something is about to change: after a command, and while the TV loads. */
+        val hurry: Long = 300,
         /** Some TVs ask "Allow this phone?" and only answer when somebody has. */
         val permission: Int = 60_000,
         /** After this long the user is told to look at the TV. */
@@ -54,18 +56,33 @@ internal class DlnaSession(
         @Volatile var isRecognised = false
         /** Loaded but not started; the TV is only told to play when the user wants it to. */
         @Volatile var parkedAt: Long? = null
+        /** The TV has begun at 0:00 and is sent here as soon as it plays. */
+        @Volatile var startsAt: Long? = null
         @Volatile var startedAt = 0L
         /** The TV has shown it. */
         @Volatile var ran = false
         /** What the last command leads to; until [expectedUntil] other reports are taken for old ones. */
         @Volatile var expected: Phase? = null
         @Volatile var expectedUntil = 0L
-        /** Where the last jump leads to; until [targetUntil] positions elsewhere are taken for old ones. */
-        @Volatile var target: Long? = null
-        @Volatile var targetUntil = 0L
+        @Volatile var jump: Jump? = null
+
+        /** What the TV says now may be old already in a moment. */
+        val isChanging: Boolean get() = parkedAt == null && (startsAt != null || expected != null || jump != null)
 
         fun expect(phase: Phase, forMs: Long) { expectedUntil = now() + forMs; expected = phase }
-        fun aim(positionMs: Long, forMs: Long) { targetUntil = now() + forMs; target = positionMs }
+    }
+
+    /** A jump the TV was asked for. */
+    private class Jump(private val from: Long, private val to: Long, forMs: Long) {
+        private val since = now()
+        private val until = since + forMs
+
+        /** For a while a TV still reports the place it came from, or 0:00 because it loads. */
+        fun isOld(reported: Long, time: Long): Boolean {
+            val off = abs(reported - to)
+            val before = reported.coerceIn(from, from + (time - since).coerceAtLeast(0))
+            return time < until && (off > NEAR_MS || abs(reported - before) < off)
+        }
     }
 
     private val _link = MutableStateFlow<Link>(Link.Up)
@@ -118,17 +135,26 @@ internal class DlnaSession(
 
     // ---- what the TV says ----
 
+    /** Waits until it is time to ask again: not for long while something changes. */
+    private suspend fun rest() {
+        repeat((times.poll / times.hurry).toInt().coerceAtLeast(1)) {
+            delay(times.hurry)
+            val mine = playing ?: return@repeat
+            if (mine.isChanging || (mine.parkedAt == null && _device.value.phase == Phase.BUFFERING)) return
+        }
+    }
+
     private suspend fun watch() {
         var silentSince = 0L
-        var round = 0
+        var asked = now()
         while (_link.value !is Link.Down) {
-            delay(times.poll)
-            round++
+            rest()
             // Nothing to follow: now and then a look whether it is still there.
-            if (round % 5 != 0 && (playing == null || playing?.parkedAt != null)) continue
+            val everything = now() - asked >= 5 * times.poll
+            if (!everything && (playing == null || playing?.parkedAt != null)) continue
             try {
                 look()
-                if (round % 5 == 0) readVolume()
+                if (everything) { asked = now(); readVolume() }
                 if (silentSince != 0L) log("the TV answers again")
                 silentSince = 0L
                 if (_link.value == Link.Retrying) _link.value = Link.Up
@@ -159,8 +185,11 @@ internal class DlnaSession(
         val time = now()
         val before = _device.value
         val duration = Upnp.millis(place["TrackDuration"])?.takeIf { it > 0 } ?: before.durationMs
-        val phase = settled(mine, reported(mine, info, before.positionAt(time), duration, time), time)
-        if (phase == Phase.PLAYING) mine.ran = true
+        val phase = settled(mine, reported(mine, info, before.positionAt(time), duration, time), time).let {
+            if (it == Phase.PLAYING) mine.ran = true
+            // It shows the first seconds and has not come to the right place yet.
+            if (it == Phase.PLAYING && mine.startsAt != null) Phase.BUFFERING else it
+        }
         if (phase.isOver && !before.phase.isOver) {
             log("the video ended: ${info["CurrentTransportState"]} ${info["CurrentTransportStatus"].orEmpty()} at ${before.positionAt(time) / 1000} of ${duration?.div(1000)} s")
         }
@@ -195,12 +224,10 @@ internal class DlnaSession(
     }
 
     private fun position(mine: Playing, expected: Long, phase: Phase, reported: Long?, time: Long): Long {
-        mine.parkedAt?.let { return it }
-        if (reported == null || phase.isOver) return expected
-        mine.target?.let { target ->
-            if (abs(reported - target) > NEAR_MS && time < mine.targetUntil) return expected
-            mine.target = null
-        }
+        (mine.parkedAt ?: mine.startsAt)?.let { return it }
+        val isOld = reported != null && mine.jump?.isOld(reported, time) == true
+        if (!isOld) mine.jump = null
+        if (reported == null || isOld || phase.isOver) return expected
         // TVs count in whole seconds; following every small difference would make the seek bar tremble.
         return if (abs(reported - expected) < ROUNDING_MS) expected else reported
     }
@@ -244,23 +271,26 @@ internal class DlnaSession(
 
     private suspend fun start(mine: Playing, from: Long) {
         mine.startedAt = now()
+        mine.startsAt = from.takeIf { it >= START_MS }
         mine.parkedAt = null
-        if (from >= START_MS) mine.aim(from, times.start + times.settle)
         report(mine) { it.copy(phase = Phase.BUFFERING, positionMs = from, at = now()) }
         command(mine, "Play", "Speed" to "1", readMs = times.permission)
         mine.startedAt = now()
         if (from < START_MS) return
-        // Hardly any TV starts in the middle: it has to play before it can jump.
-        withTimeoutOrNull(times.start) { device.first { it.phase.isOver || playing !== mine || mine.ran } }
-        repeat(4) {
-            if (!mine.ran || playing !== mine || device.value.phase.isOver) return
-            try {
-                return seek(from)
-            } catch (e: DeviceRefused) {
-                delay(times.again)
+        try {
+            // Hardly any TV starts in the middle: it has to play before it can jump.
+            withTimeoutOrNull(times.start) { device.first { it.phase.isOver || playing !== mine || mine.ran } }
+            repeat(4) {
+                if (!mine.ran || playing !== mine || device.value.phase.isOver) return
+                try {
+                    return seek(from)
+                } catch (e: DeviceRefused) {
+                    delay(times.again)
+                }
             }
+        } finally {
+            mine.startsAt = null // after four refusals it goes on from the beginning
         }
-        mine.target = null // it goes on from the beginning
     }
 
     override suspend fun play() {
@@ -281,7 +311,8 @@ internal class DlnaSession(
     override suspend fun seek(positionMs: Long) {
         val mine = playing ?: throw DeviceRefused("no video is loaded")
         if (mine.parkedAt == null) {
-            mine.aim(positionMs, times.settle)
+            val from = if (mine.startsAt == null) device.value.positionAt(now()) else 0
+            mine.jump = Jump(from, positionMs, times.settle)
             command(mine, "Seek", "Unit" to "REL_TIME", "Target" to Upnp.time(positionMs))
         } else mine.parkedAt = positionMs
         report(mine) { it.copy(positionMs = positionMs, at = now()) }
