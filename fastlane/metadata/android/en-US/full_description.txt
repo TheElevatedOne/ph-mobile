@@ -11,6 +11,13 @@ PH Mobile is an unofficial client for Pornhub. The site has no public API, so th
 <li>Search with filters, related searches and what others search for</li>
 </ul>
 
+<b>VPN in the app</b>
+<ul>
+<li>Tor is built in: free, no account, nothing to set up. Or import the WireGuard file of your own VPN</li>
+<li>Only this app goes through it. While it is on but not connected, the app loads nothing</li>
+<li>A warning before a server in a country with ID checks or a ban on such sites is used</li>
+</ul>
+
 <b>Player</b>
 <ul>
 <li>Quality per network, playback speed, loop, autoplay and a sleep timer</li>

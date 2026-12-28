@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.0
+
+- **VPN in the app** (**Settings → VPN**, also on the sign-in page; off until you switch it on). It hides your address from
+  the site, and the site from your internet provider. Only this app goes through it.
+  - **Tor** is built in: free, without an account or a file. Volunteers run it, so it can be slow, and the site refuses
+    some of its routes. **New route** takes another one.
+  - Or use **your own VPN**: import the WireGuard file that providers such as Proton VPN offer.
+  - While the VPN is on but not connected, the app loads nothing.
+  - Before it uses a server in a country where sites like this must check your age or identity, or are forbidden, the app
+    warns you. Tor only leaves in countries where no such law was found.
+  - Links that open in a browser tab do not go through the VPN.
+- A page that a region blocks behind an age check now says so, instead of "the site changed".
+- The app is larger, about 27 MB instead of 10, because Tor and WireGuard are in it.
+
 ## 2.0.1
 
 - **Previews** by holding a video play again in lists where they did not, such as Hottest: the site gave the app addresses

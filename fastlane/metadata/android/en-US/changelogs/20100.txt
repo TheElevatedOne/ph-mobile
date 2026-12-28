@@ -1,0 +1,5 @@
+- New: a VPN in the app, under Settings, VPN. Off until you switch it on
+- Tor is built in, free and without an account
+- Or import the WireGuard file of your own VPN
+- Only this app goes through it, and nothing loads while it is on but not connected
+- A warning for servers in countries with ID checks or a ban on such sites
