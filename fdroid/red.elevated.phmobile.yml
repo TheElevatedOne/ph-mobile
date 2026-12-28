@@ -44,7 +44,14 @@ Builds:
     gradle:
       - yes
 
+  - versionName: 2.0.1
+    versionCode: 20001
+    commit: cc520f33dc469413bbef6e21b41f9b62de519d4a
+    subdir: app
+    gradle:
+      - yes
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.0.0
-CurrentVersionCode: 20000
+CurrentVersion: 2.0.1
+CurrentVersionCode: 20001
