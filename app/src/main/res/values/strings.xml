@@ -232,11 +232,11 @@
     <string name="error_clip_exists">There already is a clip of this part: %1$s</string>
     <string name="error_account_setting">The site didn\'t save this setting.</string>
     <string name="error_message_request">The site didn\'t take this answer.</string>
-    <string name="error_mute">The notices could not be switched.</string>
+    <string name="error_mute">The notifications could not be changed.</string>
     <string name="error_not_interested">The site didn\'t take this.</string>
     <!-- %1$s: a number such as 403. -->
     <string name="error_download_link_expired">The download link expired (HTTP %1$s). Open the video and download it again.</string>
-    <string name="error_download_no_link">No stream URL (the signed link may have expired)</string>
+    <string name="error_download_no_link">No address for this video (the signed link may have expired)</string>
     <string name="error_download_resume">Could not resume; starting again</string>
     <string name="error_download_cut_off">Connection closed early</string>
     <string name="error_download_folder">The download folder is no longer accessible</string>
@@ -322,7 +322,7 @@
     <string name="trending_people">Trending pornstars</string>
 
     <!-- Hottest videos of a country -->
-    <string name="country_title">Hottest videos in</string>
+    <string name="country_title">Hottest videos by country</string>
     <string name="country_here">Where I am</string>
     <string name="country_world">Worldwide</string>
     <string name="country_find">Find a country</string>
@@ -362,7 +362,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Type</string>
     <string name="performer_gender">Gender</string>
-    <string name="performer_period">Most viewed in</string>
+    <string name="performer_period">Period</string>
     <string name="performer_ethnicity">Ethnicity</string>
     <string name="performer_hair">Hair</string>
     <string name="performer_breasts">Breasts</string>
@@ -383,9 +383,9 @@
     <string name="hair_black">Black</string>
     <string name="hair_red">Red</string>
     <string name="hair_auburn">Auburn</string>
-    <string name="hair_grey">Grey</string>
+    <string name="hair_grey">Gray</string>
     <string name="hair_bald">Bald</string>
-    <string name="hair_various">Changing</string>
+    <string name="hair_various">Various</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">Tap once to include (up to %1$d, all must apply), again to exclude (up to 10), a third time to clear.</string>
@@ -463,7 +463,7 @@
     <string name="shorts_open_video">Open as a video</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">No playable stream</string>
+    <string name="player_no_stream">No playable video</string>
     <string name="player_offline">Offline: showing the saved page</string>
     <!-- %1$s: the technical name of the error, in English. -->
     <string name="player_error">Playback error: %1$s</string>
@@ -753,17 +753,17 @@
     <!-- %1$s: the folder's name. -->
     <string name="download_folder_named">Folder: %1$s</string>
     <string name="download_folder_chosen">Chosen folder</string>
-    <!-- %1$s: the quality, "720p". -->
+    <!-- %1$s: the quality of a video ("720p"), or the title of a photo, GIF or album. -->
     <string name="download_started">Downloading %1$s…</string>
     <string name="download_started_quiet">Downloading %1$s… Progress is on the Downloads page (notifications are off).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
-    <string name="color_editor">Custom colour</string>
+    <!-- Color editor (Settings, Appearance) -->
+    <string name="color_editor">Custom color</string>
     <string name="color_lightness">Lightness</string>
     <string name="color_hex">Hex</string>
-    <string name="color_use">Use colour</string>
+    <string name="color_use">Use color</string>
     <!-- Read aloud for the wheel. -->
-    <string name="color_wheel">Colour wheel: hue and saturation</string>
+    <string name="color_wheel">Color wheel: hue and saturation</string>
 
     <!-- Settings: the list of pages (title, what the page holds) -->
     <string name="settings_accounts_title">Accounts</string>
@@ -771,7 +771,7 @@
     <string name="settings_site_title">Account on the site</string>
     <string name="settings_site_summary">E-mails, who sees what, sign-ins, blocked members</string>
     <string name="settings_appearance_title">Appearance</string>
-    <string name="settings_appearance_summary">Style, theme, accent colour</string>
+    <string name="settings_appearance_summary">Style, theme, accent color</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_summary">The app\'s texts, titles and categories from the site</string>
     <string name="settings_privacy_title">Privacy</string>
@@ -803,7 +803,7 @@
     <string name="settings_backup_title">Backup &amp; restore</string>
     <string name="settings_backup_summary">Export or import settings, history, accounts</string>
     <string name="settings_about_title">About</string>
-    <string name="settings_about_summary">Version, filter lists and licences</string>
+    <string name="settings_about_summary">Version, filter lists and licenses</string>
 
     <!-- Settings: Accounts -->
     <string name="settings_accounts_active">Active</string>
@@ -816,18 +816,18 @@
     <string name="settings_style">Style</string>
     <string name="settings_style_default">Default</string>
     <string name="settings_style_material" translatable="false">Material You</string>
-    <string name="settings_style_material_about">Material 3: tinted surfaces, a labelled bottom bar, colours that follow your wallpaper or accent.</string>
+    <string name="settings_style_material_about">Material 3: tinted surfaces, a labeled bottom bar, colors that follow your wallpaper or accent.</string>
     <string name="settings_style_default_about">The app\'s own look. Material You switches to Android\'s Material 3 design.</string>
-    <string name="settings_wallpaper">Use wallpaper colours</string>
-    <string name="settings_wallpaper_about">Off: the colours are built from the accent colour below.</string>
+    <string name="settings_wallpaper">Use wallpaper colors</string>
+    <string name="settings_wallpaper_about">Off: the colors are built from the accent color below.</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_amoled">AMOLED black</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_theme_dark_grey">Dark grey</string>
+    <string name="settings_theme_dark_grey">Dark gray</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_system">System</string>
-    <string name="settings_accent">Accent colour</string>
-    <string name="settings_accent_wallpaper">Accent colour (used when wallpaper colours are off)</string>
+    <string name="settings_accent">Accent color</string>
+    <string name="settings_accent_wallpaper">Accent color (used when wallpaper colors are off)</string>
     <string name="color_orange">Orange</string>
     <string name="color_red">Red</string>
     <string name="color_pink">Pink</string>
@@ -836,18 +836,18 @@
     <string name="color_teal">Teal</string>
     <string name="color_green">Green</string>
     <string name="color_yellow">Yellow</string>
-    <!-- The user's own colour. -->
+    <!-- The user's own color. -->
     <string name="color_custom">Custom</string>
-    <!-- %1$s: the name of a colour. Read aloud. -->
+    <!-- %1$s: the name of a color. Read aloud. -->
     <string name="color_selected">%1$s (selected)</string>
     <string name="settings_outline">Outline accent controls</string>
-    <string name="settings_outline_about">A thin outline around buttons, switches and the seek bar handle, so a very dark accent (black, dark grey) stays visible.</string>
-    <string name="settings_colors">Custom colours</string>
-    <string name="settings_colors_number">Custom colour %1$d</string>
-    <string name="settings_colors_edit">Edit colour</string>
+    <string name="settings_outline_about">A thin outline around buttons, switches and the seek bar handle, so a very dark accent (black, dark gray) stays visible.</string>
+    <string name="settings_colors">Custom colors</string>
+    <string name="settings_colors_number">Custom color %1$d</string>
+    <string name="settings_colors_edit">Edit color</string>
     <plurals name="settings_colors_about">
-        <item quantity="one">Each new colour is added next to the others; the last %1$d is kept.</item>
-        <item quantity="other">Each new colour is added next to the others; the last %1$d are kept.</item>
+        <item quantity="one">Each new color is added next to the others; the last %1$d is kept.</item>
+        <item quantity="other">Each new color is added next to the others; the last %1$d are kept.</item>
     </plurals>
 
     <!-- Settings: Language -->
@@ -928,7 +928,7 @@
     <string name="settings_previews_wifi">Previews on Wi-Fi only</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Pages are parsed, not displayed, so the site\'s ads never load. Ad slots, Premium and external (cam, affiliate) links are dropped. The sign-in page, the only place the real site is shown, uses uBlock Origin\'s default filter lists.</string>
+    <string name="settings_ads_about">The app reads the site\'s pages without showing them, so their ads never load. Ad slots, Premium and links that lead away (cams, affiliates) are left out. A few pages are the site\'s own, such as signing in, the forms for your account, contests and help. There uBlock Origin\'s default filter lists block the ads.</string>
     <string name="settings_ads_updating">Updating filter lists…</string>
     <string name="settings_ads_missing">Filter lists not downloaded yet</string>
     <!-- %1$s: a number, %2$s: a date. -->
@@ -972,14 +972,14 @@
     <string name="settings_history_clear">Clear watch history</string>
     <string name="settings_searches_clear">Clear search history</string>
     <string name="settings_reset">Reset app</string>
-    <string name="settings_reset_about">Reset removes all accounts, history and settings, including the 18+ confirmation.</string>
+    <string name="settings_reset_about">Reset removes all accounts and their pictures, saved passwords, history, lists, changes waiting to sync and all settings, also what you have hidden, the app lock and the 18+ confirmation. Downloaded files stay.</string>
     <string name="settings_reset_title">Reset app?</string>
-    <string name="settings_reset_text">All accounts, saved passwords, history and settings will be deleted.</string>
+    <string name="settings_reset_text">All accounts, saved passwords, history, lists and settings in the app will be deleted. Changes that still wait to sync are lost.</string>
     <string name="settings_reset_confirm">Reset</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">Export</string>
-    <string name="backup_export_about">Saves settings, watch and search history, local favorites / Watch later / likes, changes still waiting to sync and remembered avatars to a file you choose.</string>
+    <string name="backup_export_about">Saves to a file you choose: settings, watch and search history, the favorites, Watch later and likes kept in the app, changes waiting to sync, the pictures of your accounts, what you have hidden, and remembered avatars.</string>
     <string name="backup_accounts">Include accounts</string>
     <string name="backup_accounts_about">Login sessions (and remembered passwords), encrypted with the password below. Anyone with the file and the password can use the accounts.</string>
     <string name="backup_password_new">Backup password (8+ characters)</string>
@@ -1050,12 +1050,12 @@
         <item quantity="other">After %1$d minutes</item>
     </plurals>
     <string name="privacy_lock_start">Only when the app starts</string>
-    <string name="privacy_lock_about">While locked, the video pauses and the app\'s card in recent apps is blank. Download notifications don\'t show titles or thumbnails while a lock is set.</string>
+    <string name="privacy_lock_about">While locked, a video on the phone pauses and the app\'s card in recent apps is blank. A TV that you stream to goes on playing. Download notifications don\'t show titles or thumbnails while a lock is set.</string>
     <string name="privacy_screenshots">Block screenshots</string>
     <string name="privacy_screenshots_about">No screenshots or screen recording of the app, and a blank card in recent apps.</string>
     <string name="privacy_links">Site links</string>
     <!-- "Open by default", "Add links": names in Android's settings. -->
-    <string name="privacy_links_about">Links to the site from other apps can open here. Android asks which app to use, or turn it on for good: Open by default → Add links → select the site\'s addresses.</string>
+    <string name="privacy_links_about">Links to the site from other apps can open here. Android asks which app to use, or turn it on for good: Open by default → Add link → select the site\'s addresses.</string>
     <string name="privacy_links_open">Open by default…</string>
     <string name="privacy_set_pin_title">Set a PIN</string>
     <string name="privacy_set_password_title">Set a password</string>

@@ -195,7 +195,7 @@
     <string name="error_clip_exists">Ya existe un clip de esta parte: %1$s</string>
     <string name="error_account_setting">El sitio no guardó este ajuste.</string>
     <string name="error_message_request">El sitio no aceptó esta respuesta.</string>
-    <string name="error_mute">No se pudieron cambiar los avisos.</string>
+    <string name="error_mute">No se pudieron cambiar las notificaciones.</string>
     <string name="error_not_interested">El sitio no lo aceptó.</string>
     <string name="error_download_link_expired">El enlace de descarga ha caducado (HTTP %1$s). Abre el video y descárgalo de nuevo.</string>
     <string name="error_download_no_link">Falta la dirección del video (puede que el enlace firmado haya caducado)</string>
@@ -268,7 +268,7 @@
     <string name="search_quality_hd">Solo HD</string>
     <string name="trending_searches">Búsquedas en tendencia</string>
     <string name="trending_people">Pornstars en tendencia</string>
-    <string name="country_title">Videos más calientes en</string>
+    <string name="country_title">Videos más calientes por país</string>
     <string name="country_here">Donde estoy</string>
     <string name="country_world">Todo el mundo</string>
     <string name="country_find">Buscar un país</string>
@@ -771,7 +771,7 @@
     <string name="settings_previews_scroll">Al desplazarse</string>
     <string name="settings_previews_off">No</string>
     <string name="settings_previews_wifi">Vistas previas solo con Wi-Fi</string>
-    <string name="settings_ads_about">La app lee las páginas sin mostrarlas, así que los anuncios del sitio nunca se cargan. Se descartan los espacios de publicidad, lo Premium y los enlaces externos (cámaras, afiliados). La página para iniciar sesión, la única que se muestra tal cual, usa las listas de filtros predeterminadas de uBlock Origin.</string>
+    <string name="settings_ads_about">La app lee las páginas del sitio sin mostrarlas, así que sus anuncios nunca se cargan. Se dejan fuera los espacios de publicidad, lo Premium y los enlaces que llevan a otros sitios (cámaras, afiliados). Unas pocas páginas son del propio sitio, como el inicio de sesión, los formularios de tu cuenta, los concursos y la ayuda. Ahí bloquean los anuncios las listas de filtros predeterminadas de uBlock Origin.</string>
     <string name="settings_ads_updating">Actualizando las listas de filtros…</string>
     <string name="settings_ads_missing">Las listas de filtros todavía no se han descargado</string>
     <plurals name="settings_ads_rules">
@@ -813,12 +813,12 @@
     <string name="settings_history_clear">Borrar el historial de videos vistos</string>
     <string name="settings_searches_clear">Borrar el historial de búsquedas</string>
     <string name="settings_reset">Restablecer la app</string>
-    <string name="settings_reset_about">Al restablecer se borran todas las cuentas, el historial y los ajustes, también la confirmación de mayoría de edad.</string>
+    <string name="settings_reset_about">Al restablecer se borran todas las cuentas y sus imágenes, las contraseñas guardadas, el historial, las listas, los cambios por sincronizar y todos los ajustes, también lo que has ocultado, el bloqueo de la app y la confirmación de mayoría de edad. Los archivos descargados se quedan.</string>
     <string name="settings_reset_title">¿Restablecer la app?</string>
-    <string name="settings_reset_text">Se eliminarán todas las cuentas, las contraseñas guardadas, el historial y los ajustes.</string>
+    <string name="settings_reset_text">Se borrarán todas las cuentas, las contraseñas guardadas, el historial, las listas y los ajustes de la app. Los cambios que aún esperan la sincronización se pierden.</string>
     <string name="settings_reset_confirm">Restablecer</string>
     <string name="backup_export">Exportar</string>
-    <string name="backup_export_about">Guarda en un archivo que elijas los ajustes, el historial de videos y búsquedas, los favoritos, Ver más tarde y Me gusta locales, los cambios por sincronizar y las fotos de perfil recordadas.</string>
+    <string name="backup_export_about">Guarda en un archivo que elijas: los ajustes, el historial de videos y búsquedas, los favoritos, Ver más tarde y Me gusta guardados en la app, los cambios por sincronizar, las imágenes de tus cuentas, lo que has ocultado y las fotos de perfil recordadas.</string>
     <string name="backup_accounts">Incluir las cuentas</string>
     <string name="backup_accounts_about">Sesiones iniciadas (y contraseñas recordadas), cifradas con la contraseña de abajo. Quien tenga el archivo y la contraseña puede usar las cuentas.</string>
     <string name="backup_password_new">Contraseña de la copia (mínimo 8 caracteres)</string>
@@ -837,6 +837,10 @@
     <string name="backup_restored">Copia de seguridad restaurada</string>
     <string name="backup_restore_failed">No se pudo restaurar: %1$s</string>
     <string name="about_unofficial">Cliente no oficial para uso personal. Sin relación con el sitio ni respaldo suyo.</string>
+    <string name="about_site">El sitio</string>
+    <string name="about_site_support">Contactar con soporte</string>
+    <string name="about_site_report">Denunciar contenido</string>
+    <string name="about_site_terms">Términos y privacidad</string>
     <string name="about_filters">Listas de filtros para bloquear anuncios (se descargan al usar la app, no vienen incluidas)</string>
     <string name="about_filters_easylist">EasyList y EasyPrivacy — GPL-3.0 o CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Lista de servidores de anuncios de Peter Lowe — condiciones en pgl.yoyo.org</string>
@@ -874,7 +878,7 @@
         <item quantity="other">Después de %1$d minutos</item>
     </plurals>
     <string name="privacy_lock_start">Solo al abrir la app</string>
-    <string name="privacy_lock_about">Mientras está bloqueada, el video se detiene y la tarjeta de la app en las apps recientes está vacía. Con un bloqueo puesto, las notificaciones de descarga no muestran títulos ni miniaturas.</string>
+    <string name="privacy_lock_about">Mientras la app está bloqueada, el video del teléfono se detiene y la tarjeta de la app en las apps recientes está vacía. Un televisor al que transmites sigue reproduciendo. Con un bloqueo puesto, las notificaciones de descarga no muestran títulos ni miniaturas.</string>
     <string name="privacy_screenshots">Bloquear capturas de pantalla</string>
     <string name="privacy_screenshots_about">Sin capturas ni grabaciones de pantalla de la app, y con la tarjeta vacía en las apps recientes.</string>
     <string name="privacy_links">Enlaces del sitio</string>

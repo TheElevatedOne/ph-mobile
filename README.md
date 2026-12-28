@@ -115,7 +115,7 @@ The site has no public API, so the app scrapes the logged-in desktop website wit
 
 ### Look and language
 
-- **Two styles**: the app's own in pure AMOLED black with an orange accent (also dark grey, light, or follow system), or
+- **Two styles**: the app's own in pure AMOLED black with an orange accent (also dark gray, light, or follow system), or
   **Material You** with colors from the wallpaper (Android 12+) or from the accent. Eight preset accents or one of your own.
 - **Languages**: the app in 16 languages (English, German, French, Italian, Portuguese, Spanish, Russian, Polish, Japanese,
   Dutch, Filipino, Arabic, Romanian, Czech, Chinese and Slovak), and titles and categories in the 15 the site has.
