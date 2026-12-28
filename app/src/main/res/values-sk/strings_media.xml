@@ -11,6 +11,12 @@
     <string name="photo_kind_uncategorized">Nezaradené</string>
     <string name="photo_kinds_one">Aspoň jeden druh ostáva zapnutý.</string>
 
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Spoluúčinkujúci</string>
+    <string name="profile_no_co_stars">Žiadni spoluúčinkujúci nie sú známi.</string>
+    <string name="profile_clips_by">Od: %1$s</string>
+    <string name="profile_clips_others">Od iných členov</string>
+
     <!-- Downloads of photos, GIFs and albums -->
     <plurals name="media_album_progress">
         <item quantity="one">%1$d z %2$d fotky</item>
@@ -53,4 +59,5 @@
     <string name="media_files_gone">Súbory tam už nie sú.</string>
     <string name="media_cannot_show">Tento súbor sa nedá zobraziť.</string>
     <string name="media_share_album">Zdieľať fotky</string>
+    <string name="media_hand_over_failed">Telefónu sa nepodarilo odovzdať to inej aplikácii.</string>
 </resources>

@@ -18,6 +18,8 @@
     <string name="account_picture_cancel">Anuluj</string>
     <string name="account_picture_error">Nie udało się otworzyć tego obrazu.</string>
     <string name="account_picture_change">Zmień obraz</string>
+    <string name="account_profile">Twój profil</string>
+    <string name="account_comments">Twoje komentarze</string>
 
     <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
          settings come from the site and are not in here. -->

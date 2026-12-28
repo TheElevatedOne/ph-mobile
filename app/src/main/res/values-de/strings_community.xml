@@ -15,7 +15,6 @@
     <string name="community_contests">Wettbewerbe</string>
     <string name="community_write">Beitrag schreiben</string>
     <string name="community_no_undo">Das lässt sich nicht rückgängig machen.</string>
-    <string name="community_activity">Aktivität</string>
 
     <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Alle Aktivitäten</string>

@@ -17,7 +17,6 @@
     <string name="community_contests">Konkursy</string>
     <string name="community_write">Napisz post</string>
     <string name="community_no_undo">Tego nie można cofnąć.</string>
-    <string name="community_activity">Aktywność</string>
 
     <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Cała aktywność</string>

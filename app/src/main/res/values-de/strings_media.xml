@@ -11,6 +11,12 @@
     <string name="photo_kind_uncategorized">Ohne Kategorie</string>
     <string name="photo_kinds_one">Mindestens eine Art bleibt an.</string>
 
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Co-Stars</string>
+    <string name="profile_no_co_stars">Keine Co-Stars bekannt.</string>
+    <string name="profile_clips_by">Von %1$s</string>
+    <string name="profile_clips_others">Von anderen Mitgliedern</string>
+
     <!-- Downloads of photos, GIFs and albums -->
     <plurals name="media_album_progress">
         <item quantity="one">%1$d von %2$d Foto</item>
@@ -45,4 +51,5 @@
     <string name="media_files_gone">Die Dateien sind nicht mehr da.</string>
     <string name="media_cannot_show">Diese Datei kann nicht angezeigt werden.</string>
     <string name="media_share_album">Fotos teilen</string>
+    <string name="media_hand_over_failed">Das Handy konnte das nicht an eine andere App weitergeben.</string>
 </resources>
