@@ -522,6 +522,16 @@
     </plurals>
     <string name="playlist_play_all">Alles afspelen</string>
     <string name="playlist_shuffle">Shuffle</string>
+    <string name="playlist_edit">Afspeellijst bewerken</string>
+    <string name="playlist_edited">Afspeellijst gewijzigd</string>
+    <string name="playlist_by">van %1$s</string>
+    <string name="playlist_remove_watched">Bekeken video\'s verwijderen</string>
+    <string name="playlist_remove_watched_title">Bekeken video\'s verwijderen?</string>
+    <string name="playlist_remove_watched_text">Alle video\'s die je al hebt bekeken, worden verwijderd uit “%1$s”.</string>
+    <string name="playlist_remove_all">Alle video\'s verwijderen</string>
+    <string name="playlist_remove_all_title">Alle video\'s verwijderen?</string>
+    <string name="playlist_remove_all_text">“%1$s” is daarna leeg. De afspeellijst zelf blijft bestaan.</string>
+    <string name="playlist_emptied">Video\'s verwijderd</string>
     <string name="playlist_delete">Afspeellijst verwijderen</string>
     <string name="playlist_delete_title">Afspeellijst verwijderen?</string>
     <string name="playlist_delete_text">“%1$s” wordt uit je account verwijderd.</string>

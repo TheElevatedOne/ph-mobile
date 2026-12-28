@@ -507,6 +507,16 @@
     </plurals>
     <string name="playlist_play_all">全部播放</string>
     <string name="playlist_shuffle">随机播放</string>
+    <string name="playlist_edit">编辑播放列表</string>
+    <string name="playlist_edited">播放列表已更改</string>
+    <string name="playlist_by">创建者：%1$s</string>
+    <string name="playlist_remove_watched">移除看过的视频</string>
+    <string name="playlist_remove_watched_title">要移除看过的视频吗？</string>
+    <string name="playlist_remove_watched_text">你看过的所有视频都会从“%1$s”中移除。</string>
+    <string name="playlist_remove_all">移除所有视频</string>
+    <string name="playlist_remove_all_title">要移除所有视频吗？</string>
+    <string name="playlist_remove_all_text">“%1$s”会被清空，播放列表本身会保留。</string>
+    <string name="playlist_emptied">视频已移除</string>
     <string name="playlist_delete">删除播放列表</string>
     <string name="playlist_delete_title">要删除播放列表吗？</string>
     <string name="playlist_delete_text">“%1$s”将从你的账号中删除。</string>

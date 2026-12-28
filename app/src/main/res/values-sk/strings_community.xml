@@ -17,8 +17,6 @@
     <string name="community_contests">Súťaže</string>
     <string name="community_write">Napísať príspevok</string>
     <string name="community_no_undo">Toto sa nedá vrátiť späť.</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Všetka aktivita</string>
     <string name="feed_videos">Videá</string>
     <string name="feed_people_videos">Videá od amatérov a pornohviezd</string>

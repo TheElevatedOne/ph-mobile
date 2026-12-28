@@ -552,6 +552,16 @@
     </plurals>
     <string name="playlist_play_all">Prehrať všetko</string>
     <string name="playlist_shuffle">Prehrať náhodne</string>
+    <string name="playlist_edit">Upraviť playlist</string>
+    <string name="playlist_edited">Playlist upravený</string>
+    <string name="playlist_by">Autor: %1$s</string>
+    <string name="playlist_remove_watched">Odstrániť pozreté videá</string>
+    <string name="playlist_remove_watched_title">Odstrániť pozreté videá?</string>
+    <string name="playlist_remove_watched_text">Zo zoznamu „%1$s“ sa odstránia všetky videá, ktoré už máš pozreté.</string>
+    <string name="playlist_remove_all">Odstrániť všetky videá</string>
+    <string name="playlist_remove_all_title">Odstrániť všetky videá?</string>
+    <string name="playlist_remove_all_text">Playlist „%1$s“ ostane prázdny, ale nevymaže sa.</string>
+    <string name="playlist_emptied">Videá odstránené</string>
     <string name="playlist_delete">Vymazať playlist</string>
     <string name="playlist_delete_title">Vymazať playlist?</string>
     <string name="playlist_delete_text">„%1$s“ sa vymaže z tvojho účtu.</string>

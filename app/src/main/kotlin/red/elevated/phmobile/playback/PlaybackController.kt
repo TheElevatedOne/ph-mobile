@@ -38,6 +38,9 @@ import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.video.ClipMaker
+import red.elevated.phmobile.video.ClipMakers
+import red.elevated.phmobile.video.GifMaker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -145,6 +148,8 @@ class PlaybackController(private val context: Context, private val c: AppContain
     val castSheet: StateFlow<Boolean> = _castSheet.asStateFlow()
     fun showCastSheet(on: Boolean) { _castSheet.value = on }
 
+    val vr = red.elevated.phmobile.video.VrMode()
+
     /** Pauses the video after a while or at its end, on the phone or the TV. It lasts longer than a video or its page. */
     val sleep: SleepTimer = SleepTimer(
         CoroutineScope(scope.coroutineContext + Dispatchers.Main),
@@ -228,15 +233,42 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     // ---- making a clip ----
 
+    private val _clip = MutableStateFlow<ClipMakers?>(null)
+    /** The clip or GIF that is being made of the open video. Its editor covers the player page. */
+    val clip: StateFlow<ClipMakers?> = _clip.asStateFlow()
     private val _clipsPublished = MutableStateFlow(0)
     /** Goes up with every clip published here, so that the list of one's own clips is loaded again. */
     val clipsPublished: StateFlow<Int> = _clipsPublished.asStateFlow()
+
+    /** Opens the clip maker, with the last half minute as the part to begin with. Only where the site allows clips. */
+    fun startClip() {
+        val d = _now.value.detail ?: return
+        val source = d.clipSource ?: return
+        if (_clip.value != null || !c.mayChange()) return
+        cancelUpNext()
+        player.pause()
+        val position = player.currentPosition / 1000.0
+        val main = CoroutineScope(scope.coroutineContext + Dispatchers.Main)
+        val failed = { e: Throwable, unseen: Boolean -> c.report(e); if (unseen) message(context.errorText(e)) }
+        _clip.value = ClipMakers(
+            ClipMaker({ c.api }, source, position, main, onError = failed,
+                onPublished = { unseen -> _clipsPublished.value++; if (unseen) message(context.getString(R.string.clip_published)) }),
+            GifMaker({ c.api }, d.viewKey, position, d.title, (d.tags + d.categories).map { it.name }.distinctBy { it.lowercase() }.take(12), main, onError = failed,
+                onMade = { unseen -> if (unseen) message(context.getString(R.string.gif_done)) }),
+        )
+    }
+
+    fun closeClip() {
+        _clip.value?.leave()
+        _clip.value = null
+    }
 
     // ---- sheet ----
 
     fun expand() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.EXPANDED }
     fun minimize() {
         showCastSheet(false)
+        closeClip()
         if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.MINIMIZED
     }
 
@@ -245,6 +277,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         savePosition()
         cancelUpNext()
         if (sleep.state.value.setting == SleepSetting.EndOfVideo) sleep.set(SleepSetting.Off)
+        closeClip()
         loadJob?.cancel()
         showCastSheet(false)
         cast.disconnect()
@@ -264,6 +297,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         if (_queue.value?.videos?.none { it.viewKey == viewKey } == true) clearQueue()
         _sheet.value = SheetState.EXPANDED
         if (_now.value.viewKey == viewKey && _now.value.error == null && !_now.value.isLocal) return
+        closeClip()
         savePosition()
         triedMp4 = false
         player.stop()

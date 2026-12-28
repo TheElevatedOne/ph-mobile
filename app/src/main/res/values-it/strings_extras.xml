@@ -21,6 +21,8 @@
         <item quantity="other">%1$d modifiche rifiutate dal sito</item>
     </plurals>
     <string name="hide_intro">I video corrispondenti vengono tolti da tutti gli elenchi. Resta tutto sul tuo telefono; il sito non ne sa niente.</string>
+    <string name="hide_watched">Nascondi i video già visti</string>
+    <string name="hide_watched_about">Ciò che hai guardato su questo telefono o sul sito non compare più nei feed e nella ricerca. I tuoi elenchi restano completi.</string>
     <string name="hide_switch">Nascondi i video corrispondenti</string>
     <string name="hide_kind_word">Parola</string>
     <string name="hide_kind_tag">Tag</string>

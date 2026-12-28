@@ -522,6 +522,16 @@
     </plurals>
     <string name="playlist_play_all">Alle abspielen</string>
     <string name="playlist_shuffle">Zufallswiedergabe</string>
+    <string name="playlist_edit">Playlist bearbeiten</string>
+    <string name="playlist_edited">Playlist geändert</string>
+    <string name="playlist_by">von %1$s</string>
+    <string name="playlist_remove_watched">Angesehene Videos entfernen</string>
+    <string name="playlist_remove_watched_title">Angesehene Videos entfernen?</string>
+    <string name="playlist_remove_watched_text">Alle Videos, die du schon angesehen hast, werden aus „%1$s“ entfernt.</string>
+    <string name="playlist_remove_all">Alle Videos entfernen</string>
+    <string name="playlist_remove_all_title">Alle Videos entfernen?</string>
+    <string name="playlist_remove_all_text">„%1$s“ ist danach leer. Die Playlist selbst bleibt bestehen.</string>
+    <string name="playlist_emptied">Videos entfernt</string>
     <string name="playlist_delete">Playlist löschen</string>
     <string name="playlist_delete_title">Playlist löschen?</string>
     <string name="playlist_delete_text">„%1$s“ wird aus deinem Konto gelöscht.</string>

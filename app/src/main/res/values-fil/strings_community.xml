@@ -15,8 +15,6 @@
     <string name="community_contests">Mga Paligsahan</string>
     <string name="community_write">Magsulat ng post</string>
     <string name="community_no_undo">Hindi na ito maa-undo.</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Lahat ng aktibidad</string>
     <string name="feed_videos">Mga video</string>
     <string name="feed_people_videos">Mga video ng mga model at pornstar</string>

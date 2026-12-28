@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">所有片段</string>
+    <string name="clips_mine">我的片段</string>
+    <string name="clips_mine_about">打开一个视频，点按剪刀图标即可制作片段。</string>
+    <string name="clips_signed_out">登录后即可查看你的片段。</string>
+    <string name="clip_delete_title">要删除这个片段吗？</string>
+    <string name="clip_delete_text">“%1$s”将从网站上删除。</string>
+    <string name="clip_deleted">片段已删除</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">剪辑</string>
+    <string name="clip_new">新片段</string>
+    <string name="clip_details">封面和标题</string>
+    <string name="clip_next">下一步</string>
+    <string name="clip_publish">发布</string>
+    <string name="clip_length">%1$s 秒</string>
+    <string name="clip_start">开始</string>
+    <string name="clip_end">结束</string>
+    <string name="clip_start_earlier">提前开始</string>
+    <string name="clip_start_later">推迟开始</string>
+    <string name="clip_end_earlier">提前结束</string>
+    <string name="clip_end_later">推迟结束</string>
+    <string name="clip_landscape">横屏</string>
+    <string name="clip_portrait">竖屏</string>
+    <string name="clip_portrait_about">拖动亮起的区域，选择要放进片段的那部分画面。</string>
+    <string name="clip_strip">画面区域</string>
+    <string name="clip_preview_failed">无法播放预览。</string>
+    <string name="clip_cutting">网站正在剪辑片段…</string>
+    <string name="clip_publishing">片段正在发布。你可以先关闭此页面。</string>
+    <string name="clip_cover">封面图片</string>
+    <string name="clip_cover_about">拖动以选择片段在列表中显示的图片。否则由网站选择。</string>
+    <string name="clip_title">标题</string>
+    <string name="clip_title_length">%1$d–%2$d 个字符</string>
+    <string name="clip_public">所有人都能在你的个人主页上看到这个片段和你的名字。</string>
+    <string name="clip_open_other">打开那个片段</string>
+    <string name="clip_done">你的片段已公开</string>
+    <string name="clip_done_about">可能需要几分钟，网站才会在各处显示它。</string>
+    <string name="clip_published">你的片段已发布。</string>
+    <string name="clip_discard_title">要舍弃这个片段吗？</string>
+    <string name="clip_discard_text">它还没有发布。</string>
+    <string name="clip_discard">舍弃</string>
+    <string name="clip_keep">继续编辑</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">新 GIF</string>
+    <string name="gif_about">1–10 秒，没有声音。</string>
+    <string name="gif_details">标题和标签</string>
+    <string name="gif_tags_about">至少 %1$d 个。可以从视频的标签中选择，也可以自己填写。</string>
+    <string name="gif_tag_add">添加标签</string>
+    <string name="gif_public">GIF 制作完成后会立即公开。所有人都能在你的个人主页上看到它和你的名字。</string>
+    <string name="gif_make">制作 GIF</string>
+    <string name="gif_ask_title">要制作这个 GIF 吗？</string>
+    <string name="gif_ask_text">所有人都能立即看到它和你的名字。之后你可以将它删除。</string>
+    <string name="gif_making">网站正在制作 GIF。这可能需要一分钟。</string>
+    <string name="gif_done">你的 GIF 已公开</string>
+    <string name="gif_done_about">它在你的个人主页上。可能需要几分钟，网站才会在各处显示它。</string>
+    <string name="gif_delete_title">要删除这个 GIF 吗？</string>
+    <string name="gif_deleted">GIF 已删除</string>
+</resources>

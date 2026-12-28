@@ -288,7 +288,7 @@ class PornhubApiTest {
         fun page(own: Boolean) = """<html><body class="logged-in" data-token="T0KEN">${if (own) """<button id="js-editPlaylistTrigger"></button><input id="js-editPlaylistTitle" value="Mine"><input id="js-editPlaylistId" value="7"><input id="js-status" value="private">""" else """<input id="js-editPlaylistTitle" value="Theirs">"""}
             <script>playlistUpdateUrl = "/api/v2/playlist/7/update?token=T0KEN"; removeAllVideosFromPlaylist = "/api/v1/playlist/7/playlist_empty?token=T0KEN";
             removeAllVideosFromPlaylist = "/api/v2/playlist/7/playlist_empty?token=T0KEN";
-            var PLAYLIST_EDIT = {"ajaxRemoveWatched":"\\/api\\/v2\\/playlist\\/7\\/playlist_empty_watched?token=T0KEN"};</script></body></html>"""
+            var PLAYLIST_EDIT = {"ajaxRemoveWatched":"\/api\/v2\/playlist\/7\/playlist_empty_watched?token=T0KEN"};</script></body></html>"""
         for ((watched, link) in listOf(true to "/api/v2/playlist/7/playlist_empty_watched?token=T0KEN", false to "/api/v2/playlist/7/playlist_empty?token=T0KEN")) {
             server.enqueue(MockResponse.Builder().body(page(own = true)).build()); json("playlist_update.json")
             api.emptyPlaylist(7, watched)

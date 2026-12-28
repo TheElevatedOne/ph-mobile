@@ -139,6 +139,10 @@ class DirectoryTest {
             <p class="js-playlistDescription"><span>Description: </span>Only the best</p></div></div><div id="viewsRatings"><span class="count">1.2K</span> views</div>"""
         val d = PlaylistDirectoryParser.detail(org.jsoup.Jsoup.parse(html), html, 9)
         assertEquals(PlaylistDetail(9, "Ink", UploaderRef("ada", "/users/ada", UploaderType.USER), 1200, 77, listOf("tats", "ink"), "Only the best", isOwn = false, isPrivate = false), d)
+        val mine = html.replace("Ink</h1>", "Watch Playlist</h1>") + """<button id="js-editPlaylistTrigger"></button><input id="js-editPlaylistTitle" value="My ink"><input id="js-editPlaylistId" value="9">
+            <input id="js-status" value="private_albums"><textarea id="js-editPlaylistDescription">Mine</textarea><script>playlistUpdateUrl = "/api/v2/playlist/9/update?token=T";</script>"""
+        val own = PlaylistDirectoryParser.detail(org.jsoup.Jsoup.parse(mine), mine, 9)
+        assertEquals(listOf("My ink", "Mine", true, true), listOf(own.title, own.description, own.isOwn, own.isPrivate))
     }
 
     @Test fun playlistsUnderAVideo() {

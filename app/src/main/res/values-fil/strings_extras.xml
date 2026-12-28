@@ -23,6 +23,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">Hindi isinasama sa bawat listahan ang mga video na tumutugma. Sa telepono mo lang ito; hindi ito sinasabi sa site.</string>
+    <string name="hide_watched">Itago ang mga napanood na video</string>
+    <string name="hide_watched_about">Hindi na lalabas sa mga feed at sa paghahanap ang mga napanood mo sa teleponong ito o sa site. Mananatiling kumpleto ang sarili mong mga listahan.</string>
     <string name="hide_switch">Itago ang mga tumutugmang video</string>
     <string name="hide_kind_word">Salita</string>
     <string name="hide_kind_tag">Tag</string>

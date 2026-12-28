@@ -251,7 +251,7 @@ fun MoreListsPane(onList: (path: String, title: String) -> Unit) {
     }
 }
 
-private fun languageName(l: SpokenLanguage): String =
+internal fun languageName(l: SpokenLanguage): String =
     Locale.forLanguageTag(l.code).getDisplayLanguage(AppLanguages.locale).replaceFirstChar { it.titlecase(AppLanguages.locale) }
 
 @Composable

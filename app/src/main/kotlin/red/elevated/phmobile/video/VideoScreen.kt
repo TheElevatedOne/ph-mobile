@@ -8,7 +8,6 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.icu.text.DateFormat
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.foundation.layout.imePadding
@@ -62,10 +61,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.outlined.Comment
@@ -78,7 +77,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -114,7 +112,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -143,6 +143,8 @@ import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.PlaylistDraft
+import red.elevated.phmobile.ui.components.PlaylistFields
 import red.elevated.phmobile.ui.components.VideoCard
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.components.shareVideo
@@ -152,9 +154,11 @@ import red.elevated.phmobile.extractor.model.Playlist
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.AppDirection
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.videoUrl
 import red.elevated.phmobile.ui.components.viewsText
+import red.elevated.phmobile.ui.screens.languageName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -187,12 +191,16 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val sheet by pb.sheet.collectAsState()
     var fullscreenToggle by rememberSaveable { mutableStateOf(false) }
+    val making by pb.clip.collectAsState()
     // The mini player stays small when the phone is turned: it must not cover the page the user went to.
-    val fullscreen = fullscreenToggle || (landscape && !vertical && settings.autoFullscreenOnRotate && sheet == red.elevated.phmobile.playback.SheetState.EXPANDED)
+    val fullscreen = making == null &&
+        (fullscreenToggle || (landscape && !vertical && settings.autoFullscreenOnRotate && sheet == red.elevated.phmobile.playback.SheetState.EXPANDED))
     // The video whose playlists or comments are open, so that they don't stay open for the next one.
     var playlistsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var commentsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var menu by rememberSaveable { mutableStateOf<PlayerMenuPage?>(null) }
+    // Every VR video starts straight ahead.
+    val look = remember(now.viewKey, detail?.vr) { detail?.vr?.let(::VrLook) }
     // As the mini player it leaves the screen to the page behind it.
     LaunchedEffect(sheet) { if (sheet != red.elevated.phmobile.playback.SheetState.EXPANDED) { playlistsFor = null; commentsFor = null; menu = null } }
     val suggestions by pb.suggestions.collectAsState()
@@ -202,6 +210,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     val next by pb.next.collectAsState()
     // Asking first: in privacy mode there is no account whose playlists could be shown.
     val showPlaylists = { if (context.container.mayChange()) { playlistsFor = now.viewKey; pb.loadPlaylists() } }
+    // The editor may be turned as the user likes, whatever fullscreen has fixed.
+    val makeClip = { pb.startClip(); if (pb.clip.value != null) fullscreenToggle = false }
 
     LaunchedEffect(fullscreenToggle, vertical) {
         activity.requestedOrientation = when {
@@ -227,7 +237,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
         }
     }
     // Back minimizes the page; while minimized the app's own back handling applies.
-    BackHandler(enabled = fullscreenToggle || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
+    BackFirst(enabled = fullscreenToggle || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
         if (fullscreenToggle) fullscreenToggle = false else pb.minimize()
     }
     // Leave fullscreen when the video ends and nothing plays next (autoplay off), like Morphe's option.
@@ -261,6 +271,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             settings = settings,
             seekThumbs = detail?.seekThumbnails,
             hotspots = detail?.hotspots.orEmpty(),
+            marks = detail?.marks.orEmpty(),
+            look = look,
             fullscreen = fullscreen,
             inPip = inPip,
             menuOpen = menu != null,
@@ -276,7 +288,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             thumbnail = now.viewKey?.let { red.elevated.phmobile.ui.components.thumbModel(it, now.thumbnailUrl) } ?: now.thumbnailUrl,
             uploader = detail?.uploader?.name,
             actions = if (detail != null && fullscreen) ({
-                FullscreenActions(now, settings, onComments = { commentsFor = now.viewKey }, onSave = showPlaylists, leave = leave)
+                FullscreenActions(now, settings, onComments = { commentsFor = now.viewKey }, onSave = showPlaylists, onClip = makeClip, leave = leave)
             }) else null,
             moreVideos = if (settings.hideRelated) emptyList() else suggestions,
             onOpenVideo = { pb.open(it) },
@@ -290,12 +302,13 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             now, showPlaylists = playlistsFor != null && playlistsFor == now.viewKey, closePlaylists = { playlistsFor = null },
             showComments = commentsFor != null && commentsFor == now.viewKey, closeComments = { commentsFor = null }, leave = leave,
         )
-        menu?.let { page -> PlayerMenu(now, page, onPage = { menu = it }, onClose = { menu = null }) }
+        menu?.let { page -> PlayerMenu(now, page, look, onPage = { menu = it }, onClose = { menu = null }) }
     }
     if (fullscreen || inPip) {
         playerUi(Modifier.fillMaxSize())
         return
     }
+    making?.let { return ClipEditor(it, now) }
 
     // One sheet for the page and the mini player, driven by m.p (0 = page, 1 = mini player): the container shrinks
     // from the full screen into the mini player's card above the bottom bar, the video rectangle from its full-width
@@ -396,7 +409,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                     now.loading && detail == null -> item { red.elevated.phmobile.ui.components.VideoPageSkeleton(now.title) }
                     now.error != null && detail == null -> item { ErrorBox(now.error!!) { pb.retry() } }
                     detail != null -> {
-                        item { Details(now, onShowPlaylists = showPlaylists, nav = nav, leave = leave) }
+                        item { Details(now, onShowPlaylists = showPlaylists, onClip = makeClip, nav = nav, leave = leave) }
                         // Playlist panel while playing a playlist queue (YouTube shows it under the actions).
                         item { QueuePanel(now.viewKey) }
                         if (!settings.hideComments && ((detail.commentCount ?: 0) > 0 || detail.comments.isNotEmpty())) {
@@ -469,9 +482,9 @@ private fun AppNav.after(first: () -> Unit) = AppNav(
     shorts = { keys, feed -> first(); shorts(keys, feed) }, page = { first(); page(it) }, back = back,
 )
 
-/** Fullscreen action row: like · dislike · comments · save · share · ⋯ (YouTube's landscape controls). */
+/** Fullscreen action row: like · dislike · comments · save · share · clip · ⋯ (YouTube's landscape controls). */
 @Composable
-private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: () -> Unit, onSave: () -> Unit, leave: (() -> Unit) -> Unit) {
+private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: () -> Unit, onSave: () -> Unit, onClip: () -> Unit, leave: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val pb = context.container.playback
     val d = now.detail ?: return
@@ -490,6 +503,9 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
         Action(Icons.Outlined.BookmarkBorder, stringResource(R.string.common_save), onClick = onSave)
     }
     Action(Icons.Filled.Share, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
+    // Upright one more would push the ⋯ out of sight, so there it is in the menu.
+    val narrow = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < 600.dp
+    if (d.clipSource != null && !narrow) Action(Icons.Filled.ContentCut, stringResource(R.string.clip_make), onClick = onClip)
     Box {
         var menu by remember { mutableStateOf(false) }
         Action(Icons.Filled.MoreHoriz, stringResource(R.string.common_more)) { menu = true }
@@ -499,6 +515,7 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
                     onClick = { menu = false; pb.setWatchLater(!now.inWatchLater) })
                 DropdownMenuItem(text = { Text(stringResource(if (d.isFavourite) R.string.card_favorites_remove else R.string.card_favorites_add)) }, onClick = { menu = false; pb.toggleFavourite() })
             }
+            if (d.clipSource != null && narrow) DropdownMenuItem(text = { Text(stringResource(R.string.clip_make)) }, onClick = { menu = false; onClip() })
             if (d.progressiveSource != null) DropdownMenuItem(text = { Text(stringResource(R.string.common_download)) }, onClick = { menu = false; pb.download() })
             RareActions(d, close = { menu = false }, leave)
         } }
@@ -552,7 +569,7 @@ private fun UploaderCard(now: NowPlaying) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, nav: VideoNav, leave: (() -> Unit) -> Unit) {
+private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, onClip: () -> Unit, nav: VideoNav, leave: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val app = LocalAppNav.current
     val pb = context.container.playback
@@ -623,6 +640,7 @@ private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, nav: VideoNav,
                 stringResource(if (d.isFavourite) R.string.card_favorites_remove else R.string.card_favorites_add)) { pb.toggleFavourite() }
             Pill(Icons.Filled.Share, "", false, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
             if (d.progressiveSource != null) Pill(Icons.Filled.Download, "", false, stringResource(R.string.common_download)) { pb.download() }
+            if (d.clipSource != null) Pill(Icons.Filled.ContentCut, stringResource(R.string.clip_make), false, onClick = onClip)
         }
 
         if (expanded) DescriptionSheet(d, nav, onDismiss = { expanded = false }) { go -> expanded = false; leave(go) }
@@ -681,6 +699,12 @@ private fun DescriptionSheet(d: red.elevated.phmobile.extractor.model.VideoDetai
             if (d.pornstars.isNotEmpty()) ChipRow(stringResource(R.string.nav_pornstars), d.pornstars.map { it.name to { leave { nav.onPerformer(it.path, it.name) } } })
             if (d.categories.isNotEmpty()) ChipRow(stringResource(R.string.nav_categories), d.categories.map { it.name to { leave { nav.onCategory(it.path, it.name) } } })
             if (d.tags.isNotEmpty()) ChipRow(stringResource(R.string.video_tags), d.tags.map { it.name to { leave { nav.onSearch(it.name) } } })
+            // Spoken in the video; the site seldom knows.
+            if (d.languages.isNotEmpty()) ChipRow(stringResource(R.string.settings_language_title), d.languages.map { l ->
+                val name = languageName(l)
+                val title = stringResource(R.string.list_spoken_in, name)
+                name to { leave { nav.onCategory(l.path, title) } }
+            })
         }
     }
 }
@@ -775,49 +799,34 @@ private fun PlaylistDialog(
     onCreate: (title: String, tags: List<String>, description: String, private: Boolean) -> Unit,
     onWatchLater: (() -> Unit)? = null,
 ) {
-    var creating by remember { mutableStateOf(false) }
-    var title by remember { mutableStateOf("") }
-    var tags by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var private by remember { mutableStateOf(true) }
-    val tagList = tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-    val valid = title.trim().length >= 3 && tagList.size >= 2 && tagList.all { it.length in 3..20 }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    val draft = rememberSaveable(saver = PlaylistDraft.Saver) { PlaylistDraft() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (creating) R.string.playlist_new else R.string.card_save_to_playlist)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!creating) {
-                    // Watch later first, like YouTube's save sheet.
-                    if (onWatchLater != null) Row(Modifier.fillMaxWidth().clickable(onClick = onWatchLater).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.WatchLater, null)
-                        Text(stringResource(R.string.title_watch_later), modifier = Modifier.padding(start = 12.dp))
-                    }
-                    when {
-                        playlists == null -> LoadingBox()
-                        playlists.isEmpty() -> Text(stringResource(R.string.playlist_none))
-                        else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                            items(playlists, key = { it.id }) { p ->
-                                Row(Modifier.fillMaxWidth().clickable { onAdd(p) }.padding(vertical = 10.dp)) {
-                                    Text(p.title, modifier = Modifier.weight(1f))
-                                    p.videoCount?.let { Text("$it", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                                }
+            if (creating) PlaylistFields(draft) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Watch later first, like YouTube's save sheet.
+                if (onWatchLater != null) Row(Modifier.fillMaxWidth().clickable(onClick = onWatchLater).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.WatchLater, null)
+                    Text(stringResource(R.string.title_watch_later), modifier = Modifier.padding(start = 12.dp))
+                }
+                when {
+                    playlists == null -> LoadingBox()
+                    playlists.isEmpty() -> Text(stringResource(R.string.playlist_none))
+                    else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                        items(playlists, key = { it.id }) { p ->
+                            Row(Modifier.fillMaxWidth().clickable { onAdd(p) }.padding(vertical = 10.dp)) {
+                                Text(p.title, modifier = Modifier.weight(1f))
+                                p.videoCount?.let { Text("$it", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         }
-                    }
-                } else {
-                    OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.playlist_new_title)) }, singleLine = true)
-                    OutlinedTextField(tags, { tags = it }, label = { Text(stringResource(R.string.playlist_new_tags)) }, singleLine = true)
-                    OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.playlist_new_description)) })
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { private = !private }) {
-                        Checkbox(private, { private = it })
-                        Text(stringResource(R.string.playlist_new_private))
                     }
                 }
             }
         },
         confirmButton = {
-            if (creating) TextButton(enabled = valid, onClick = { onCreate(title.trim(), tagList, description, private) }) { Text(stringResource(R.string.playlist_create)) }
+            if (creating) TextButton(enabled = draft.valid, onClick = { onCreate(draft.title.trim(), draft.tagList, draft.description, draft.private) }) { Text(stringResource(R.string.playlist_create)) }
             else TextButton(onClick = { creating = true }) { Text(stringResource(R.string.playlist_new)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },

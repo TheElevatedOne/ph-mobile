@@ -15,8 +15,6 @@
     <string name="community_contests">Wedstrijden</string>
     <string name="community_write">Een post schrijven</string>
     <string name="community_no_undo">Dit kan niet ongedaan worden gemaakt.</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">Alle activiteit</string>
     <string name="feed_videos">Video\'s</string>
     <string name="feed_people_videos">Video\'s van modellen en pornosterren</string>

@@ -1,5 +1,8 @@
 package red.elevated.phmobile.extractor
 
+import org.junit.Assert.assertNull
+import red.elevated.phmobile.extractor.model.VrFormat
+import red.elevated.phmobile.extractor.model.ActionMark
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.UploaderType
 import red.elevated.phmobile.extractor.parser.VideoPageParser
@@ -19,6 +22,27 @@ class VideoPageParserTest {
         assertTrue(parse("video_channel.html").languages.isEmpty())
         val with = html.replaceFirst("""<div class="tagsWrapper">""", """<div class="langSpokenWrapper"><p>Language Spoken</p><a class="item" href="https://www.pornhub.com/language/spanish">spanish</a></div><div class="tagsWrapper">""")
         assertEquals(listOf("spanish"), VideoPageParser.parse(Jsoup.parse(with, "https://www.pornhub.com/"), with).languages.map { it.slug })
+    }
+
+    @Test
+    fun marksToJumpTo() {
+        assertEquals(
+            listOf(ActionMark("Kissing", 15), ActionMark("Talk: slow", 170), ActionMark("Dance", 402)),
+            VideoPageParser.marks("Kissing:15,Dance:402,Talk: slow:170,Kissing:15,Late:900,:20,Odd", 723),
+        )
+        assertTrue(VideoPageParser.marks("", 723).isEmpty())
+        assertTrue(parse("video_channel.html").marks.isEmpty())
+    }
+
+    @Test
+    fun howAVrVideoWasFilmed() {
+        val html = Fixtures.text("video_channel.html")
+        fun of(props: String): VrFormat? = "<script>var vrProps = $props, isVr = 1;</script>".let { VideoPageParser.parse(Jsoup.parse(html + it, "https://www.pornhub.com/"), html.replace("vrProps", "x") + it).vr }
+        assertEquals(VrFormat(180, VrFormat.Eyes.LEFT_RIGHT), of("""{"enabled":true,"projection":3,"stereoSrc":true,"stereoType":1}"""))
+        assertEquals(VrFormat(360, VrFormat.Eyes.TOP_BOTTOM), of("""{"enabled":true,"projection":2,"stereoSrc":true,"stereoType":4}"""))
+        assertEquals(VrFormat(180, VrFormat.Eyes.ONE), of("""{"enabled":1,"projection":1,"stereoSrc":false,"stereoType":0}"""))
+        assertNull(of("""{"enabled":0}"""))
+        assertNull(parse("video_channel.html").vr)
     }
 
     @Test

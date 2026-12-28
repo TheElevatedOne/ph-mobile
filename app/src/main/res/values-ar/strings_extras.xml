@@ -35,6 +35,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">تُستبعد الفيديوهات المطابقة من كل القوائم. يبقى ذلك على هاتفك ولا يعلم به الموقع.</string>
+    <string name="hide_watched">إخفاء الفيديوهات التي تمت مشاهدتها</string>
+    <string name="hide_watched_about">ما شاهدته على هذا الهاتف أو على الموقع لن يظهر بعد الآن في الخلاصات ولا في البحث. وتبقى قوائمك الخاصة كاملة.</string>
     <string name="hide_switch">إخفاء الفيديوهات المطابقة</string>
     <string name="hide_kind_word">كلمة</string>
     <string name="hide_kind_tag">وسم</string>

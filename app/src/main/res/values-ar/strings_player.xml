@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <string name="player_report">الإبلاغ</string>
+    <string name="player_report_copied">تم نسخ رابط الفيديو. الصقه في النموذج.</string>
+    <string name="player_related">ذات صلة</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">الانتقال إلى</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">عرض VR</string>
+    <string name="player_vr_about">اسحب الصورة أو أدِر الهاتف للنظر حولك.</string>
+    <string name="player_vr_headset">لنظارة VR</string>
+    <string name="player_vr_center">توسيط العرض</string>
+</resources>

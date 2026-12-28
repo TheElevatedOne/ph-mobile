@@ -89,19 +89,24 @@ class DlnaSessionTest {
 
     /** Paused at 0:04 on the phone, then "Play" on a TV that takes a while to load. */
     @Test fun aPausedVideoGoesOnWhereItStood() = test {
-        tv.loadsMs = 400
+        tv.loadsMs = Long.MAX_VALUE / 1_000_000 // until this test has seen the circle
         tv.lag = 2
         val s = session().apply { open() }
         s.load(media, 4_000, play = false, speed = 1f, muted = false)
         val seen = java.util.concurrent.CopyOnWriteArrayList<DeviceState>()
         val watch = launch(Dispatchers.Default) { s.device.collect { seen += it } }
-        s.play()
-        assertEquals(listOf("SetAVTransportURI", "Play", "Seek 00:00:04"), tv.commands)
-        s.device.first { it.phase == Phase.PLAYING }
+        eventually { seen.lastOrNull()?.phase == Phase.PAUSED }
+        val playing = async(Dispatchers.Default) { s.play() }
+        eventually { seen.last().phase == Phase.BUFFERING }
+        tv.loadsMs = 1
+        playing.await()
+        eventually { seen.last().phase == Phase.PLAYING }
         eventually("the clocks here and there differ") { abs(tv.position() - s.device.value.positionAt(now()) / 1000.0) < 0.7 }
         watch.cancel()
+        assertEquals(listOf("SetAVTransportURI", "Play", "Seek 00:00:04"), tv.commands)
         assertTrue("never shows the beginning: ${seen.map { it.positionMs }}", seen.all { it.positionMs >= 4_000 })
-        assertEquals("a circle, then the video", listOf(Phase.PAUSED, Phase.BUFFERING, Phase.PLAYING), seen.map { it.phase }.fold(emptyList<Phase>()) { l, p -> if (l.lastOrNull() == p) l else l + p })
+        val phases = seen.map { it.phase }
+        assertEquals("a circle, then the video", listOf(Phase.PAUSED, Phase.BUFFERING, Phase.PLAYING), phases.filterIndexed { i, p -> i == 0 || p != phases[i - 1] })
     }
 
     @Test fun aShortJumpDoesNotFlicker() = test {

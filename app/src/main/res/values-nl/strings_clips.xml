@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">Alle clips</string>
+    <string name="clips_mine">Mijn clips</string>
+    <string name="clips_mine_about">Open een video en tik op de schaar om er een clip van te maken.</string>
+    <string name="clips_signed_out">Log in om je clips te zien.</string>
+    <string name="clip_delete_title">Deze clip verwijderen?</string>
+    <string name="clip_delete_text">“%1$s” wordt van de site verwijderd.</string>
+    <string name="clip_deleted">Clip verwijderd</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Clip</string>
+    <string name="clip_new">Nieuwe clip</string>
+    <string name="clip_details">Omslag en titel</string>
+    <string name="clip_next">Volgende</string>
+    <string name="clip_publish">Publiceren</string>
+    <string name="clip_length">%1$s s</string>
+    <string name="clip_start">Begin</string>
+    <string name="clip_end">Einde</string>
+    <string name="clip_start_earlier">Eerder beginnen</string>
+    <string name="clip_start_later">Later beginnen</string>
+    <string name="clip_end_earlier">Eerder eindigen</string>
+    <string name="clip_end_later">Later eindigen</string>
+    <string name="clip_landscape">Liggend</string>
+    <string name="clip_portrait">Staand</string>
+    <string name="clip_portrait_about">Sleep de lichte strook over het deel van het beeld dat in de clip moet.</string>
+    <string name="clip_strip">Deel van het beeld</string>
+    <string name="clip_preview_failed">Het voorbeeld kan niet worden afgespeeld.</string>
+    <string name="clip_cutting">De site knipt de clip…</string>
+    <string name="clip_publishing">De clip wordt gepubliceerd. Je kunt deze pagina intussen sluiten.</string>
+    <string name="clip_cover">Omslag</string>
+    <string name="clip_cover_about">Sleep om de afbeelding te kiezen die in lijsten bij de clip staat. Anders kiest de site er een.</string>
+    <string name="clip_title">Titel</string>
+    <string name="clip_title_length">%1$d tot %2$d tekens</string>
+    <string name="clip_public">Iedereen kan de clip op je profiel zien, met je naam.</string>
+    <string name="clip_open_other">Die clip openen</string>
+    <string name="clip_done">Je clip is openbaar</string>
+    <string name="clip_done_about">Het kan enkele minuten duren voordat de site hem overal toont.</string>
+    <string name="clip_published">Je clip is gepubliceerd.</string>
+    <string name="clip_discard_title">Deze clip weggooien?</string>
+    <string name="clip_discard_text">Hij is nog niet gepubliceerd.</string>
+    <string name="clip_discard">Weggooien</string>
+    <string name="clip_keep">Verder bewerken</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">Nieuwe GIF</string>
+    <string name="gif_about">1 tot 10 seconden, zonder geluid.</string>
+    <string name="gif_details">Titel en tags</string>
+    <string name="gif_tags_about">Minstens %1$d. Kies uit de tags van de video of typ je eigen tags.</string>
+    <string name="gif_tag_add">Tag toevoegen</string>
+    <string name="gif_public">Een GIF is openbaar zodra hij is gemaakt. Iedereen kan hem op je profiel zien, met je naam.</string>
+    <string name="gif_make">GIF maken</string>
+    <string name="gif_ask_title">Deze GIF maken?</string>
+    <string name="gif_ask_text">Iedereen kan hem meteen zien, met je naam. Je kunt hem later weer verwijderen.</string>
+    <string name="gif_making">De site maakt de GIF. Dit kan een minuut duren.</string>
+    <string name="gif_done">Je GIF is openbaar</string>
+    <string name="gif_done_about">Hij staat op je profiel. Het kan enkele minuten duren voordat de site hem overal toont.</string>
+    <string name="gif_delete_title">Deze GIF verwijderen?</string>
+    <string name="gif_deleted">GIF verwijderd</string>
+</resources>

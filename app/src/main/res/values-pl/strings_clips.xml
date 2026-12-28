@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">Wszystkie klipy</string>
+    <string name="clips_mine">Moje klipy</string>
+    <string name="clips_mine_about">Aby utworzyć klip, otwórz film i dotknij nożyczek.</string>
+    <string name="clips_signed_out">Zaloguj się, aby zobaczyć swoje klipy.</string>
+    <string name="clip_delete_title">Usunąć ten klip?</string>
+    <string name="clip_delete_text">„%1$s” zniknie z serwisu.</string>
+    <string name="clip_deleted">Usunięto klip</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Klip</string>
+    <string name="clip_new">Nowy klip</string>
+    <string name="clip_details">Okładka i tytuł</string>
+    <string name="clip_next">Dalej</string>
+    <string name="clip_publish">Opublikuj</string>
+    <string name="clip_length">%1$s s</string>
+    <string name="clip_start">Początek</string>
+    <string name="clip_end">Koniec</string>
+    <string name="clip_start_earlier">Zacznij wcześniej</string>
+    <string name="clip_start_later">Zacznij później</string>
+    <string name="clip_end_earlier">Zakończ wcześniej</string>
+    <string name="clip_end_later">Zakończ później</string>
+    <string name="clip_landscape">Poziomo</string>
+    <string name="clip_portrait">Pionowo</string>
+    <string name="clip_portrait_about">Przesuń jasny pasek na tę część obrazu, która ma być w klipie.</string>
+    <string name="clip_strip">Część obrazu</string>
+    <string name="clip_preview_failed">Nie można odtworzyć podglądu.</string>
+    <string name="clip_cutting">Serwis wycina klip…</string>
+    <string name="clip_publishing">Klip jest publikowany. Możesz w tym czasie zamknąć tę stronę.</string>
+    <string name="clip_cover">Okładka</string>
+    <string name="clip_cover_about">Przeciągnij, aby wybrać obraz widoczny przy klipie na listach. Inaczej wybierze go serwis.</string>
+    <string name="clip_title">Tytuł</string>
+    <string name="clip_title_length">Od %1$d do %2$d znaków</string>
+    <string name="clip_public">Każdy może zobaczyć klip na twoim profilu, pod twoją nazwą.</string>
+    <string name="clip_open_other">Otwórz tamten klip</string>
+    <string name="clip_done">Twój klip jest publiczny</string>
+    <string name="clip_done_about">Może minąć kilka minut, zanim serwis pokaże go wszędzie.</string>
+    <string name="clip_published">Twój klip jest opublikowany.</string>
+    <string name="clip_discard_title">Odrzucić ten klip?</string>
+    <string name="clip_discard_text">Nie jest jeszcze opublikowany.</string>
+    <string name="clip_discard">Odrzuć</string>
+    <string name="clip_keep">Edytuj dalej</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">Nowy GIF</string>
+    <string name="gif_about">Od 1 do 10 sekund, bez dźwięku.</string>
+    <string name="gif_details">Tytuł i tagi</string>
+    <string name="gif_tags_about">Co najmniej %1$d. Wybierz z tagów filmu lub wpisz własne.</string>
+    <string name="gif_tag_add">Dodaj tag</string>
+    <string name="gif_public">GIF jest publiczny od razu po utworzeniu. Każdy może go zobaczyć na twoim profilu, pod twoją nazwą.</string>
+    <string name="gif_make">Utwórz GIF</string>
+    <string name="gif_ask_title">Utworzyć ten GIF?</string>
+    <string name="gif_ask_text">Od razu zobaczy go każdy, pod twoją nazwą. Możesz go potem usunąć.</string>
+    <string name="gif_making">Serwis tworzy GIF. Może to potrwać minutę.</string>
+    <string name="gif_done">Twój GIF jest publiczny</string>
+    <string name="gif_done_about">Znajdziesz go na swoim profilu. Może minąć kilka minut, zanim serwis pokaże go wszędzie.</string>
+    <string name="gif_delete_title">Usunąć ten GIF?</string>
+    <string name="gif_deleted">Usunięto GIF</string>
+</resources>

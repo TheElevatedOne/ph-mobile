@@ -478,6 +478,16 @@
     </plurals>
     <string name="playlist_play_all">Riproduci tutto</string>
     <string name="playlist_shuffle">Casuale</string>
+    <string name="playlist_edit">Modifica playlist</string>
+    <string name="playlist_edited">Playlist modificata</string>
+    <string name="playlist_by">di %1$s</string>
+    <string name="playlist_remove_watched">Rimuovi i video già visti</string>
+    <string name="playlist_remove_watched_title">Rimuovere i video già visti?</string>
+    <string name="playlist_remove_watched_text">Tutti i video che hai già guardato verranno rimossi da “%1$s”.</string>
+    <string name="playlist_remove_all">Rimuovi tutti i video</string>
+    <string name="playlist_remove_all_title">Rimuovere tutti i video?</string>
+    <string name="playlist_remove_all_text">“%1$s” resterà vuota. La playlist non viene eliminata.</string>
+    <string name="playlist_emptied">Video rimossi</string>
     <string name="playlist_delete">Elimina playlist</string>
     <string name="playlist_delete_title">Eliminare la playlist?</string>
     <string name="playlist_delete_text">“%1$s” verrà eliminata dal tuo account.</string>

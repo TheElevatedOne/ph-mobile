@@ -552,6 +552,16 @@
     </plurals>
     <string name="playlist_play_all">Odtwórz wszystko</string>
     <string name="playlist_shuffle">Odtwórz losowo</string>
+    <string name="playlist_edit">Edytuj playlistę</string>
+    <string name="playlist_edited">Zmieniono playlistę</string>
+    <string name="playlist_by">Autor: %1$s</string>
+    <string name="playlist_remove_watched">Usuń obejrzane filmy</string>
+    <string name="playlist_remove_watched_title">Usunąć obejrzane filmy?</string>
+    <string name="playlist_remove_watched_text">Wszystkie filmy, które już masz obejrzane, znikną z listy „%1$s”.</string>
+    <string name="playlist_remove_all">Usuń wszystkie filmy</string>
+    <string name="playlist_remove_all_title">Usunąć wszystkie filmy?</string>
+    <string name="playlist_remove_all_text">Playlista „%1$s” będzie pusta, ale nie zostanie usunięta.</string>
+    <string name="playlist_emptied">Usunięto filmy</string>
     <string name="playlist_delete">Usuń playlistę</string>
     <string name="playlist_delete_title">Usunąć playlistę?</string>
     <string name="playlist_delete_text">„%1$s” zniknie z twojego konta.</string>
@@ -777,7 +787,7 @@
     <string name="settings_accounts_active">Aktywne</string>
     <string name="settings_accounts_switch">Dotknij, aby przełączyć</string>
     <string name="settings_accounts_signed_out">Wylogowane – dotknij, aby się zalogować</string>
-    <string name="settings_accounts_forget_password">Zapomnij hasło</string>
+    <string name="settings_accounts_forget_password">Usuń hasło</string>
     <string name="settings_accounts_log_out">Wyloguj</string>
 
     <!-- Settings: Appearance -->

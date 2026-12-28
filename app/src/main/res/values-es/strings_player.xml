@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_report">Denunciar</string>
+    <string name="player_report_copied">La dirección del video está copiada. Pégala en el formulario.</string>
+    <string name="player_related">Relacionados</string>
+    <string name="player_marks">Ir a</string>
+    <string name="player_vr">Vista VR</string>
+    <string name="player_vr_about">Arrastra la imagen o gira el teléfono para mirar alrededor.</string>
+    <string name="player_vr_headset">Para un visor VR</string>
+    <string name="player_vr_center">Centrar la vista</string>
+</resources>
