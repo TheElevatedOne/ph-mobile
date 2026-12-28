@@ -9,7 +9,7 @@ import red.elevated.phmobile.data.AppLog
 import red.elevated.phmobile.extractor.http.SessionCookieJar
 import java.io.File
 
-/** What changed between two readings of the cookies: new or other values, and names that are gone. */
+/** What a page changed: new or other values, and names that are gone and are missed ([CookieText.changes]). */
 data class CookieChanges(val set: Map<String, String>, val removed: Set<String>) {
     val isEmpty: Boolean get() = set.isEmpty() && removed.isEmpty()
 }
@@ -25,8 +25,12 @@ object CookieText {
         if (name.isEmpty() || name in NOT_KEPT) null else name to part.substringAfter('=', "").trim()
     }.toMap()
 
+    /**
+     * Of what is gone only the login counts. The rest the site's pages clear away themselves, because the cookie banner is
+     * answered with "only what it needs" ([WebCookies.begin]); the account keeps those, the app's own requests send them.
+     */
     fun changes(before: Map<String, String>, after: Map<String, String>) =
-        CookieChanges(after.filter { (name, value) -> before[name] != value }, before.keys - after.keys)
+        CookieChanges(after.filter { (name, value) -> before[name] != value }, setOf(SessionCookieJar.LOGIN_COOKIE).filterTo(mutableSetOf()) { it in before && it !in after })
 
     /** WebView keeps lifetimes to itself, so these get sensible ones: the login cookie about six months, as on the site. */
     fun cookie(name: String, value: String, now: Long): Cookie =
