@@ -473,6 +473,13 @@
     <string name="comments_dislike">コメントを低く評価</string>
     <string name="comments_reply">返信</string>
     <string name="comments_delete">コメントを削除</string>
+    <string name="comments_report">コメントを報告</string>
+    <string name="comments_report_spam">スパムまたは広告</string>
+    <string name="comments_report_minors">投稿者が未成年だと述べている、または児童虐待の描写がある</string>
+    <string name="comments_report_hate">ヘイトスピーチまたは人種差別</string>
+    <string name="comments_report_harassment">嫌がらせ、暴力、または他人の個人情報</string>
+    <string name="comments_report_rules">その他のサイトのルール違反</string>
+    <string name="comments_report_sent">報告しました。サイトがコメントを確認します。</string>
     <string name="comments_you">自分</string>
     <string name="comments_now">たった今</string>
 

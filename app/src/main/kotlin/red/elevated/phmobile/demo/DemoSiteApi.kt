@@ -184,6 +184,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         red.elevated.phmobile.extractor.model.Comment("You", null, "now", text, 0, id = "demo-${System.nanoTime()}", rateUrl = "/x?token=t", deleteUrl = "/d?token=t")
     override suspend fun rateComment(comment: red.elevated.phmobile.extractor.model.Comment, like: Boolean) = Unit
     override suspend fun deleteComment(comment: red.elevated.phmobile.extractor.model.Comment) = Unit
+    override suspend fun reportComment(comment: red.elevated.phmobile.extractor.model.Comment, reason: red.elevated.phmobile.extractor.model.CommentReport) = Unit
     override suspend fun setFavourite(video: VideoDetail, favourite: Boolean) = favourite
     override suspend fun addToWatchLater(video: VideoDetail) = 7
     override suspend fun addToWatchLater(videoId: Long, viewKey: String) = 7

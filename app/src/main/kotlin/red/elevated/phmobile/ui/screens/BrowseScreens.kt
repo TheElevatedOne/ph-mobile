@@ -603,10 +603,7 @@ fun ChannelScreen(
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     red.elevated.phmobile.ui.LinksButton(ch.links)
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    androidx.compose.material3.IconButton(onClick = { red.elevated.phmobile.ui.components.sharePage(context, ch.path, ch.name) }) {
-                        Icon(androidx.compose.material.icons.Icons.Default.Share, stringResource(R.string.common_share))
-                    }
+                    ProfileMenu(ch, own)
                 }
                 if (!own) Text(
                     stringResource(if (ch.subscribed) R.string.common_subscribed else R.string.common_subscribe),
@@ -615,7 +612,7 @@ fun ChannelScreen(
                     color = if (ch.subscribed) MaterialTheme.colorScheme.onSurface else red.elevated.phmobile.ui.theme.onEmphasis,
                     modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(CircleShape)
                         .background(if (ch.subscribed) MaterialTheme.colorScheme.surfaceContainerHigh else red.elevated.phmobile.ui.theme.emphasis)
-                        .clickable(onClick = vm::toggleSubscribe).padding(vertical = 9.dp),
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = vm::toggleSubscribe).padding(vertical = 9.dp),
                 )
             }
             header.error?.let { Text(androidx.compose.ui.platform.LocalContext.current.errorText(it), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }

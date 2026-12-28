@@ -506,6 +506,13 @@
     <string name="comments_dislike">Komentarz mi się nie podoba</string>
     <string name="comments_reply">Odpowiedz</string>
     <string name="comments_delete">Usuń komentarz</string>
+    <string name="comments_report">Zgłoś komentarz</string>
+    <string name="comments_report_spam">Spam lub reklama</string>
+    <string name="comments_report_minors">Autor twierdzi, że jest niepełnoletni, albo komentarz opisuje wykorzystywanie dzieci</string>
+    <string name="comments_report_hate">Mowa nienawiści lub rasizm</string>
+    <string name="comments_report_harassment">Nękanie, przemoc lub czyjeś dane osobowe</string>
+    <string name="comments_report_rules">Narusza zasady serwisu w inny sposób</string>
+    <string name="comments_report_sent">Zgłoszono. Serwis sprawdzi komentarz.</string>
     <string name="comments_you">Ty</string>
     <string name="comments_now">teraz</string>
 

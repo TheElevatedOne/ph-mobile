@@ -535,6 +535,14 @@
     <string name="comments_dislike">Dislike comment</string>
     <string name="comments_reply">Reply</string>
     <string name="comments_delete">Delete comment</string>
+    <!-- Reporting a comment to the site: button and title of the question, then the reasons -->
+    <string name="comments_report">Report comment</string>
+    <string name="comments_report_spam">Spam or advertising</string>
+    <string name="comments_report_minors">The author claims to be underage, or it describes child abuse</string>
+    <string name="comments_report_hate">Hate speech or racism</string>
+    <string name="comments_report_harassment">Harassment, violence or someone\'s personal data</string>
+    <string name="comments_report_rules">It breaks the site\'s rules in another way</string>
+    <string name="comments_report_sent">Reported. The site looks at the comment.</string>
     <!-- Name and time of a comment the user has just posted: "@You · now". -->
     <string name="comments_you">You</string>
     <string name="comments_now">now</string>

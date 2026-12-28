@@ -528,6 +528,13 @@
     <string name="comments_dislike">لم يعجبني التعليق</string>
     <string name="comments_reply">ردّ</string>
     <string name="comments_delete">حذف التعليق</string>
+    <string name="comments_report">الإبلاغ عن التعليق</string>
+    <string name="comments_report_spam">محتوى غير مرغوب فيه أو إعلانات</string>
+    <string name="comments_report_minors">يقول الكاتب إنه قاصر، أو يصف التعليق اعتداءً على الأطفال</string>
+    <string name="comments_report_hate">خطاب كراهية أو عنصرية</string>
+    <string name="comments_report_harassment">مضايقة أو عنف أو بيانات شخصية لشخص آخر</string>
+    <string name="comments_report_rules">يخالف قواعد الموقع بطريقة أخرى</string>
+    <string name="comments_report_sent">تم الإبلاغ. سينظر الموقع في التعليق.</string>
     <string name="comments_you">أنت</string>
     <string name="comments_now">الآن</string>
 

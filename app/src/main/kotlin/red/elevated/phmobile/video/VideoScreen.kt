@@ -109,6 +109,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -116,10 +118,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.roundToIntRect
+import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -165,6 +169,7 @@ import kotlinx.coroutines.flow.collectLatest
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
+import red.elevated.phmobile.ui.components.inOneLine
 
 /** Navigation out of the video page; the player minimizes first. */
 class VideoNav(
@@ -401,8 +406,9 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                 layout(c.maxWidth, h) { placeable.placeRelative(0, 0) }
             })
 
+            // Every video begins at the top of its page, also one whose page is there at once.
             LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
-                userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
+                state = rememberSaveable(now.viewKey, saver = LazyListState.Saver) { LazyListState() }, userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
                 when {
                     // A download without a saved page (older versions): just the title.
                     now.isLocal && detail == null -> item { red.elevated.phmobile.ui.components.VideoTitle(now.title, true, Modifier.padding(12.dp), style = MaterialTheme.typography.titleMedium) }
@@ -428,7 +434,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
         }
         if (wide && detail != null && !settings.hideRelated) {
             LazyColumn(Modifier.weight(0.36f).fillMaxHeight().graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
-                userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
+                state = rememberSaveable(now.viewKey, saver = LazyListState.Saver) { LazyListState() }, userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
                 if (inPlaylists.isNotEmpty()) item { MoreTabs(moreTab) { moreTab = it } }
                 if (morePlaylists) items(inPlaylists, key = { "listw:" + it.id }) { PlaylistRow(it, leave) }
                 else items(suggestions, key = { "relw:" + it.viewKey }) { v -> VideoRow(v, onOpen = { pb.open(it) }) }
@@ -530,7 +536,7 @@ private fun RareActions(d: VideoDetail, close: () -> Unit, leave: (() -> Unit) -
     val c = context.container
     val nav = LocalAppNav.current
     d.uploader?.let { u ->
-        DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
+        DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = {
             close()
             context.hideRules.add(u)?.let { rule -> c.playback.undoable(resources.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
         })
@@ -562,7 +568,7 @@ private fun UploaderCard(now: NowPlaying) {
             Text(stringResource(if (subbed) R.string.common_subscribed else R.string.common_subscribe), style = MaterialTheme.typography.labelLarge,
                 color = if (subbed) Color.White else Color.Black,
                 modifier = Modifier.clip(CircleShape).background(if (subbed) Color(0x33FFFFFF) else Color.White)
-                    .clickable(onClick = pb::toggleSubscribe).padding(horizontal = 14.dp, vertical = 8.dp))
+                    .clickable(role = Role.Button, onClick = pb::toggleSubscribe).padding(horizontal = 14.dp, vertical = 8.dp))
         }
     }
 }
@@ -580,7 +586,7 @@ private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, onClip: () -> 
         Column(Modifier.clickable { expanded = !expanded }) {
             red.elevated.phmobile.ui.components.VideoTitle(d.title, now.isLocal, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 2)
             Text(
-                listOfNotNull(d.uploader?.name, d.views?.let { viewsText(it) }, d.addedText, d.ratingPercent?.let { stringResource(R.string.common_liked, it) }, stringResource(R.string.video_more)).joinToString("  "),
+                listOfNotNull(d.uploader?.name, d.views?.let { viewsText(it) }, d.addedText, d.ratingPercent?.let { stringResource(R.string.common_liked, it) }, stringResource(R.string.video_more)).inOneLine("  "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -593,7 +599,8 @@ private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, onClip: () -> 
                 Row(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(enabled = u.path != null) { leave { app.uploader(u) } }, verticalAlignment = Alignment.CenterVertically) {
                     InitialAvatar(u.name, 36.dp, d.uploaderAvatar)
                     Text(u.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp).weight(1f, fill = false))
+                        maxLines = if (' ' in u.name) 2 else 1, overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(11.sp, MaterialTheme.typography.titleSmall.fontSize), modifier = Modifier.padding(start = 12.dp).weight(1f, fill = false))
                     red.elevated.phmobile.ui.components.UploaderBadges(u, 16.dp)
                 }
             } ?: Box(Modifier.weight(1f))
@@ -605,7 +612,7 @@ private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, onClip: () -> 
                     color = if (subbed) MaterialTheme.colorScheme.onSurface else red.elevated.phmobile.ui.theme.onEmphasis,
                     modifier = Modifier.padding(start = 8.dp).clip(CircleShape)
                         .background(if (subbed) MaterialTheme.colorScheme.surfaceContainerHigh else red.elevated.phmobile.ui.theme.emphasis)
-                        .clickable(onClick = pb::toggleSubscribe).padding(horizontal = 14.dp, vertical = 6.dp), // 32dp pill
+                        .clickable(role = Role.Button, onClick = pb::toggleSubscribe).padding(horizontal = 14.dp, vertical = 6.dp), // 32dp pill
                 )
             }
             Box(Modifier.offset(x = 12.dp)) { // its dots line up with the edge of everything else

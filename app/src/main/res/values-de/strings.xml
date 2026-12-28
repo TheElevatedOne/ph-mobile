@@ -484,6 +484,13 @@
     <string name="comments_dislike">Kommentar mag ich nicht</string>
     <string name="comments_reply">Antworten</string>
     <string name="comments_delete">Kommentar löschen</string>
+    <string name="comments_report">Kommentar melden</string>
+    <string name="comments_report_spam">Spam oder Werbung</string>
+    <string name="comments_report_minors">Der Autor gibt an, minderjährig zu sein, oder der Kommentar beschreibt Kindesmissbrauch</string>
+    <string name="comments_report_hate">Hassrede oder Rassismus</string>
+    <string name="comments_report_harassment">Belästigung, Gewalt oder persönliche Daten anderer</string>
+    <string name="comments_report_rules">Verstößt auf andere Weise gegen die Regeln der Website</string>
+    <string name="comments_report_sent">Gemeldet. Die Website prüft den Kommentar.</string>
     <string name="comments_you">Du</string>
     <string name="comments_now">jetzt</string>
 

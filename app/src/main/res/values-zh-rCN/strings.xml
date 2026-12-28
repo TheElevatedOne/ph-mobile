@@ -473,6 +473,13 @@
     <string name="comments_dislike">不喜欢此评论</string>
     <string name="comments_reply">回复</string>
     <string name="comments_delete">删除评论</string>
+    <string name="comments_report">举报评论</string>
+    <string name="comments_report_spam">垃圾信息或广告</string>
+    <string name="comments_report_minors">评论者自称未成年，或评论涉及虐待儿童</string>
+    <string name="comments_report_hate">仇恨言论或种族歧视</string>
+    <string name="comments_report_harassment">骚扰、暴力或他人的个人信息</string>
+    <string name="comments_report_rules">以其他方式违反网站规定</string>
+    <string name="comments_report_sent">已举报。网站会查看这条评论。</string>
     <string name="comments_you">我</string>
     <string name="comments_now">刚刚</string>
 
