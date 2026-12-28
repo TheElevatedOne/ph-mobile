@@ -22,6 +22,7 @@ jobs:
   build:
     name: Build (release APK)
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     outputs:
       signed: ${{ steps.key.outputs.signed }}
     steps:
