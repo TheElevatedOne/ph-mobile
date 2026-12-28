@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <!-- What the people and channels the user follows did -->
+    <string name="community_following">Following</string>
+    <!-- What anybody did -->
+    <string name="community_everyone">Everyone</string>
+    <!-- A search for people -->
+    <string name="community_members">Members</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">Messages</string>
+    <!-- Read aloud on the messages button; %1$s is the number of unread messages -->
+    <plurals name="community_messages_unread">
+        <item quantity="one">Messages, %1$s unread</item>
+        <item quantity="other">Messages, %1$s unread</item>
+    </plurals>
+    <string name="community_notifications">Notifications</string>
+    <string name="community_contests">Contests</string>
+    <string name="community_write">Write a post</string>
+    <string name="community_no_undo">This can\'t be undone.</string>
+    <!-- Tab on the page of a member, model or channel: what they did on the site -->
+    <string name="community_activity">Activity</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">All activity</string>
+    <string name="feed_videos">Videos</string>
+    <string name="feed_people_videos">Videos from models and pornstars</string>
+    <string name="feed_channel_videos">Videos from channels</string>
+    <string name="feed_photos">Photos</string>
+    <string name="feed_playlists">Playlists</string>
+    <string name="feed_posts">Posts</string>
+    <string name="feed_comments">Comments</string>
+    <string name="feed_favorites">Favorites</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">Nothing here yet. What the people and channels you subscribe to do on the site shows up here.</string>
+    <string name="feed_everyone_empty">Nothing fits these filters.</string>
+    <string name="feed_member_empty">Nothing here. The member may keep it private.</string>
+    <!-- Instead of a list: all of it is by uploaders, or of videos, that the user chose to hide in the settings -->
+    <string name="feed_all_hidden">You have hidden everything that would be here.</string>
+    <string name="feed_load_more">Load more</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">Filters</string>
+    <!-- The button that opens the filters while some are set; %1$s is how many -->
+    <string name="community_filters_count">Filters (%1$s)</string>
+    <string name="community_filters_reset">Reset</string>
+    <!-- Closes the filters and shows the list -->
+    <string name="community_filters_show">Show results</string>
+    <string name="community_filters_order">Order</string>
+    <!-- Order: the site's choice of the best entries first -->
+    <string name="community_filters_order_top">Top</string>
+    <!-- Headline above: everything, videos, photos, playlists, posts -->
+    <string name="community_filters_content">What</string>
+    <string name="community_filters_content_all">Everything</string>
+    <!-- Headline above: everyone, verified members, partners, verified models -->
+    <string name="community_filters_members">Who</string>
+    <string name="community_filters_members_verified">Verified members</string>
+    <!-- Studios and people who publish on the site as a business -->
+    <string name="community_filters_members_partners">Partners</string>
+    <string name="community_filters_members_models">Verified models</string>
+    <!-- Headline above: straight, gay, trans, all -->
+    <string name="community_filters_section">Part of the site</string>
+
+    <!-- One entry of the feed -->
+    <!-- Below an entry; so many more in a row say the same -->
+    <plurals name="feed_more_like_this">
+        <item quantity="one">+%1$s more like this</item>
+        <item quantity="other">+%1$s more like this</item>
+    </plurals>
+    <!-- Folds them together again -->
+    <string name="feed_only_one">Show only one</string>
+    <!-- Unfolds a long text -->
+    <string name="feed_show_more">Show more</string>
+    <string name="feed_show_less">Show less</string>
+    <!-- Button that unfolds the comments -->
+    <plurals name="feed_comment_count">
+        <item quantity="one">%1$s comment</item>
+        <item quantity="other">%1$s comments</item>
+    </plurals>
+    <!-- Button under an entry without comments: write one -->
+    <string name="feed_comment">Comment</string>
+    <!-- All photos of an album -->
+    <plurals name="feed_all_photos">
+        <item quantity="one">See %1$s photo</item>
+        <item quantity="other">See all %1$s photos</item>
+    </plurals>
+    <!-- Read aloud: which photo of the album -->
+    <string name="feed_photo">Photo %1$s of %2$s</string>
+    <!-- Opens the entry's page on the site, inside the app -->
+    <string name="feed_open_site">Open on the site</string>
+    <string name="feed_copy_text">Copy text</string>
+    <string name="feed_copied">Copied</string>
+    <string name="feed_delete_title">Delete this entry?</string>
+    <string name="feed_delete_text">It disappears from your stream for everyone. This can\'t be undone.</string>
+    <string name="feed_deleted">Entry deleted</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">Open this link?</string>
+    <string name="community_link_text">It doesn\'t lead to the site. Be careful with links from people you don\'t know.</string>
+    <string name="community_link_open">Open in the browser</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">Title</string>
+    <!-- Characters typed and characters allowed: 12/200 -->
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">What do you want to say?</string>
+    <!-- %1$s is the user's name on the site; "stream" is the list of what a member did -->
+    <string name="post_public">Everyone can read this on the stream of %1$s.</string>
+    <!-- Button that sends the post -->
+    <string name="post_send">Post</string>
+    <string name="post_sent">Your post is online</string>
+
+    <!-- The list of messages -->
+    <!-- Chip: messages from people -->
+    <string name="messages_people">People</string>
+    <!-- Chip: automatic messages that somebody the user follows has uploaded a video -->
+    <string name="messages_notices">New videos</string>
+    <!-- One of the two chips with the number of unread messages: "People (3)" -->
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">Message requests</string>
+    <plurals name="messages_request_count">
+        <item quantity="one">%1$s person wants to write to you</item>
+        <item quantity="other">%1$s people want to write to you</item>
+    </plurals>
+    <string name="messages_empty">No messages.</string>
+    <string name="messages_notices_empty">No messages about new videos.</string>
+    <string name="messages_requests_empty">No message requests.</string>
+    <!-- Read aloud on the number of unread messages -->
+    <plurals name="messages_unread">
+        <item quantity="one">%1$s unread</item>
+        <item quantity="other">%1$s unread</item>
+    </plurals>
+    <string name="messages_muted">Muted</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">Message</string>
+    <string name="chat_empty">No messages yet.</string>
+    <string name="chat_profile">Open profile</string>
+    <string name="chat_delete">Delete conversation</string>
+    <string name="chat_delete_title">Delete this conversation?</string>
+    <string name="chat_delete_text">All messages with %1$s are removed from your account. This can\'t be undone.</string>
+    <string name="chat_deleted">Conversation deleted</string>
+    <!-- Messages about new videos of one person -->
+    <string name="chat_mute">Mute new videos</string>
+    <string name="chat_unmute">Unmute new videos</string>
+    <string name="chat_mute_done">No more messages about new videos of %1$s</string>
+    <string name="chat_unmute_done">You get messages about new videos of %1$s again</string>
+    <string name="chat_block">Block</string>
+    <string name="chat_block_title">Block %1$s?</string>
+    <string name="chat_block_text">%1$s can no longer write to you and isn\'t told about it. You can undo this in the account settings.</string>
+    <string name="chat_block_done">%1$s is blocked</string>
+    <string name="chat_private">Privacy mode is on: you can read, but not write.</string>
+    <string name="chat_read_only">You can\'t write here.</string>
+    <string name="chat_request">%1$s wants to write to you.</string>
+    <string name="chat_request_accept">Accept</string>
+    <string name="chat_request_accepted">You and %1$s can write to each other now</string>
+    <string name="chat_request_delete_title">Delete this request?</string>
+    <string name="chat_request_deleted">Request deleted</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">No notifications.</string>
+    <!-- Beside a notification that wasn't there last time -->
+    <string name="notes_new">New</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">Running now</string>
+    <string name="contest_earlier">Earlier contests</string>
+    <string name="contest_empty">No contests.</string>
+    <string name="contest_no_entries">No entries yet.</string>
+    <string name="contest_vote">Vote on the site</string>
+    <string name="contest_fame">Hall of fame</string>
+    <string name="contest_fame_about">Everyone who has won, and the videos they won with</string>
+    <string name="contest_fame_empty">Nobody has won yet.</string>
+    <string name="contest_winners">Winners</string>
+    <string name="contest_winning_videos">Winning videos</string>
+    <!-- Small words under a number, for a winner -->
+    <string name="contest_views">Views</string>
+    <string name="contest_videos">Videos</string>
+    <string name="contest_subscribers">Subscribers</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">Member name</string>
+    <!-- Which list of members (a menu) -->
+    <string name="members_all">All members</string>
+    <string name="members_popular_verified">Popular verified members</string>
+    <string name="members_most_viewed">Most viewed members</string>
+    <string name="members_most_subscribed_models">Models with the most subscribers</string>
+    <string name="members_most_subscribed">Members with the most subscribers</string>
+    <string name="members_best_videos">Members with the best rated videos</string>
+    <string name="members_best_albums">Members with the best photo albums</string>
+    <!-- The people who write the most comments that others like -->
+    <string name="members_top_commenters">Top commenters</string>
+    <!-- The people who write the most posts -->
+    <string name="members_active_posters">Most active posters</string>
+    <string name="members_empty">No member fits.</string>
+    <string name="members_gender">Gender</string>
+    <string name="members_orientation">Orientation</string>
+    <string name="members_relationship">Relationship</string>
+    <string name="members_age">Age</string>
+    <!-- Gender, orientation, relationship or age: it doesn't matter -->
+    <string name="members_any">Any</string>
+    <string name="members_man">Man</string>
+    <string name="members_woman">Woman</string>
+    <string name="members_couple">Couple</string>
+    <string name="members_trans_woman">Trans woman</string>
+    <string name="members_trans_man">Trans man</string>
+    <string name="members_couple_women">Couple, two women</string>
+    <string name="members_couple_men">Couple, two men</string>
+    <string name="members_non_binary">Non-binary</string>
+    <string name="members_group">Group</string>
+    <string name="members_other">Other</string>
+    <string name="members_straight">Straight</string>
+    <string name="members_gay">Gay</string>
+    <string name="members_bisexual">Bisexual</string>
+    <string name="members_lesbian">Lesbian</string>
+    <string name="members_transgender">Transgender</string>
+    <string name="members_single">Single</string>
+    <string name="members_taken">In a relationship</string>
+    <string name="members_open">Open relationship</string>
+    <!-- The chosen ages: "25 to 40" -->
+    <string name="members_ages">%1$s to %2$s</string>
+    <!-- The upper end of the slider is reached: "25 or older" -->
+    <string name="members_ages_open">%1$s or older</string>
+    <!-- Headline above the last filters: online now, verified, with a picture … -->
+    <string name="members_more">More</string>
+    <string name="members_online">Online now</string>
+    <string name="members_verified">Verified</string>
+    <string name="members_picture">With a picture</string>
+    <string name="members_videos">With videos</string>
+    <string name="members_photos">With photos</string>
+    <string name="members_playlists">With playlists</string>
+</resources>
