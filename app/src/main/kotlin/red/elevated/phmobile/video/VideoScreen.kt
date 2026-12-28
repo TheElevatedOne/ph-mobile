@@ -112,7 +112,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -476,7 +478,7 @@ private fun AppNav.after(first: () -> Unit) = AppNav(
     shorts = { keys, feed -> first(); shorts(keys, feed) }, page = { first(); page(it) }, back = back,
 )
 
-/** Fullscreen action row: like · dislike · comments · save · share · ⋯ (YouTube's landscape controls). */
+/** Fullscreen action row: like · dislike · comments · save · share · clip · ⋯ (YouTube's landscape controls). */
 @Composable
 private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: () -> Unit, onSave: () -> Unit, onClip: () -> Unit, leave: (() -> Unit) -> Unit) {
     val context = LocalContext.current
@@ -497,7 +499,9 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
         Action(Icons.Outlined.BookmarkBorder, stringResource(R.string.common_save), onClick = onSave)
     }
     Action(Icons.Filled.Share, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
-    if (d.clipSource != null) Action(Icons.Filled.ContentCut, stringResource(R.string.clip_make), onClick = onClip)
+    // Upright one more would push the ⋯ out of sight, so there it is in the menu.
+    val narrow = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } < 600.dp
+    if (d.clipSource != null && !narrow) Action(Icons.Filled.ContentCut, stringResource(R.string.clip_make), onClick = onClip)
     Box {
         var menu by remember { mutableStateOf(false) }
         Action(Icons.Filled.MoreHoriz, stringResource(R.string.common_more)) { menu = true }
@@ -507,6 +511,7 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
                     onClick = { menu = false; pb.setWatchLater(!now.inWatchLater) })
                 DropdownMenuItem(text = { Text(stringResource(if (d.isFavourite) R.string.card_favorites_remove else R.string.card_favorites_add)) }, onClick = { menu = false; pb.toggleFavourite() })
             }
+            if (d.clipSource != null && narrow) DropdownMenuItem(text = { Text(stringResource(R.string.clip_make)) }, onClick = { menu = false; onClip() })
             if (d.progressiveSource != null) DropdownMenuItem(text = { Text(stringResource(R.string.common_download)) }, onClick = { menu = false; pb.download() })
             RareActions(d, close = { menu = false }, leave)
         } }
