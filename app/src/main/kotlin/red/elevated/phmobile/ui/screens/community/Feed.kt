@@ -93,8 +93,12 @@ internal class Hidden(private val rules: HideMatcher, private val notInterested:
     fun hides(who: ProfileCard): Boolean = rules.hides(VideoSummary(null, "", "", null, null, null, null, who.uploader()))
 }
 
-/** The entry without hidden videos and people; null if it is by somebody who is hidden, or if nothing of it is left. */
+/**
+ * The entry without hidden videos and people; null if it is by somebody who is hidden, or if nothing of it is left. The
+ * user's own entries stay whole, as the lists they made do: else they couldn't be deleted any more.
+ */
 internal fun FeedItem.without(hidden: Hidden): FeedItem? {
+    if (removeUrl != null) return this
     if (hidden.hides(author)) return null
     val v = videos.filterNot(hidden::hides)
     val p = people.filterNot(hidden::hides)

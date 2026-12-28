@@ -37,6 +37,8 @@
     <string name="feed_following_empty">Nothing here yet. What the people and channels you subscribe to do on the site shows up here.</string>
     <string name="feed_everyone_empty">Nothing fits these filters.</string>
     <string name="feed_member_empty">Nothing here. The member may keep it private.</string>
+    <!-- Instead of a list: all of it is by uploaders, or of videos, that the user chose to hide in the settings -->
+    <string name="feed_all_hidden">You have hidden everything that would be here.</string>
     <string name="feed_load_more">Load more</string>
 
     <!-- Filters, for "Everyone" and for the member search -->

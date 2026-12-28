@@ -63,6 +63,8 @@ class FeedTest {
         assertNull("Nothing is left of it.", ann.copy(videos = listOf(seen)).without(hidden))
         assertEquals("Its words are left.", 0, ann.copy(videos = listOf(seen), text = "Look!").without(hidden)?.videos?.size)
         assertNull(post("2", "bob", "Snow").without(hidden))
+        val own = ann.copy(videos = listOf(seen), removeUrl = "/feed/remove")
+        assertTrue("What the user did stays whole.", own.without(hidden) === own)
         assertEquals("Words hide videos, not posts.", "Snow", post("3", "cid", "Snow").without(hidden)?.text)
         val r = rows(post("2", "bob", "x"), post("4", "bob", "x"), post("3", "cid", "Snow"), post("5", "cid", "Snow"))
         assertEquals(listOf("3" to 1), r.without(hidden).map { it.first.item.id to it.same.size })

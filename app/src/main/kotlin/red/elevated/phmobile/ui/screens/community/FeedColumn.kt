@@ -19,6 +19,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -95,8 +96,12 @@ internal fun FeedColumn(feed: LoadedFeed, @StringRes empty: Int, modifier: Modif
             else listOf(FeedLine.Entry(row.first, false)) + (if (open) row.same.map { FeedLine.Entry(it, false) } else emptyList()) + FeedLine.Fold(row, open)
         }
     }
-    LoadMore(scroll, rows.size, enabled = state.more && !state.ask && !state.loading && state.error == null, more = list::more)
-    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = list::refresh, modifier = modifier.fillMaxSize().keyboardPadding()) {
+    // Everything on a page may be hidden. When one brought nothing to see, the next is loaded when asked for.
+    var askedWith by remember { mutableIntStateOf(-1) }
+    val ready = state.more && !state.loading && state.error == null
+    val ask = state.ask || rows.size == askedWith
+    LoadMore(scroll, rows.size, enabled = ready && !ask) { askedWith = rows.size; list.more() }
+    PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { askedWith = -1; list.refresh() }, modifier = modifier.fillMaxSize().keyboardPadding()) {
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (header != null) item(key = "header", contentType = "header") { header() }
             items(lines, key = { it.key }, contentType = { (it as? FeedLine.Entry)?.entry?.item?.kind ?: "fold" }) { line ->
@@ -115,12 +120,13 @@ internal fun FeedColumn(feed: LoadedFeed, @StringRes empty: Int, modifier: Modif
                 }
             }
             val error = state.error
+            val allHidden = rows.isEmpty() && state.rows.isNotEmpty()
             when {
                 error != null -> item(key = "error") { ErrorBox(error) { list.retry() } }
                 state.loading && !state.refreshing -> item(key = "loading") { LoadingBox() }
-                rows.isEmpty() && !state.more -> item(key = "empty") { EmptyBox(stringResource(empty)) }
-                state.ask -> item(key = "ask") { OutlinedButton(onClick = list::more, modifier = Modifier.padding(16.dp)) { Text(stringResource(R.string.feed_load_more)) } }
+                rows.isEmpty() && (!state.more || allHidden && ask) -> item(key = "empty") { EmptyBox(stringResource(if (allHidden) R.string.feed_all_hidden else empty)) }
             }
+            if (ready && ask) item(key = "ask") { OutlinedButton(onClick = list::more, modifier = Modifier.padding(16.dp)) { Text(stringResource(R.string.feed_load_more)) } }
         }
     }
 }
