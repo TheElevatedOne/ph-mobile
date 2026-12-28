@@ -269,7 +269,7 @@ private fun CropDialog(bitmap: Bitmap, onDismiss: () -> Unit, onUse: (CropFrame)
                         value = frame.zoom, onValueChange = { frame = frame.zoomed(it) }, valueRange = 1f..CropFrame.MAX_ZOOM,
                         modifier = Modifier.widthIn(max = 420.dp).semantics { contentDescription = zoomLabel },
                     )
-                    Row(Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    FlowRow(Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                         TextButton(onClick = onDismiss) { Text(stringResource(R.string.account_picture_cancel)) }
                         Button(onClick = { onUse(frame) }, border = accentBorder(), colors = accentButtonColors()) { Text(stringResource(R.string.account_picture_use)) }
                     }

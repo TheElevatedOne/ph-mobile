@@ -348,7 +348,7 @@ private fun ChatNotice(text: String) = Text(text, style = MaterialTheme.typograp
 private fun Composer(draft: Draft, sending: Boolean, onSend: () -> Unit) = Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.Bottom) {
     OutlinedTextField(
         draft.text, { draft.text = it }, Modifier.weight(1f), readOnly = sending, maxLines = 5, shape = RoundedCornerShape(24.dp),
-        placeholder = { Text(stringResource(R.string.chat_hint)) },
+        placeholder = { Text(stringResource(R.string.chat_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
     )
     Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
         if (sending) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)

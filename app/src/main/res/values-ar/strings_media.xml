@@ -29,8 +29,8 @@
     <string name="media_notification_done">تم التنزيل · انقر للفتح</string>
     <string name="media_download_photo">هذه الصورة</string>
     <string name="media_download_album">الألبوم كاملاً</string>
-    <string name="media_download_gif">GIF (كبير)</string>
-    <string name="media_download_clip">%1$s (أصغر)</string>
+    <string name="media_download_gif">\u200FGIF (كبير)</string>
+    <string name="media_download_clip">\u200F%1$s (أصغر)</string>
     <string name="media_download_album_button">تنزيل الألبوم</string>
     <string name="media_download_there">هذا الألبوم موجود بالفعل في التنزيلات.</string>
 

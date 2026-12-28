@@ -1,5 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.ui.components.TextAndActions
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.sharePage
 import red.elevated.phmobile.extractor.model.CommentOn
 import red.elevated.phmobile.ui.components.MediaComments
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -94,8 +97,12 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -192,7 +199,7 @@ private fun SearchAndSort(
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(
             value = text, onValueChange = { text = it }, singleLine = true,
-            placeholder = { Text(hint) },
+            placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
             trailingIcon = { if (text.isNotEmpty()) IconButton(onClick = { text = ""; onQuery("") }) { Icon(Icons.Default.Close, stringResource(R.string.common_clear)) } },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -362,7 +369,7 @@ fun GifScreen(
                         ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
-                    val stats = listOfNotNull(g.views?.let { viewsText(it) }, g.ratingPercent?.let { stringResource(R.string.common_liked, it) }, g.addedText).joinToString(" · ")
+                    val stats = listOfNotNull(g.views?.let { viewsText(it) }, g.ratingPercent?.let { stringResource(R.string.common_liked, it) }, g.addedText).inOneLine()
                     if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -502,11 +509,12 @@ internal fun PhotoGrid(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(onClick = { selected = emptySet() }) { Icon(Icons.Default.Close, stringResource(R.string.photos_select_clear)) }
-                    Text(pluralStringResource(R.plurals.photos_selected, selected.size, selected.size), modifier = Modifier.weight(1f))
-                    androidx.compose.material3.TextButton(enabled = !busy, onClick = {
-                        vm.apply(bulk, selected.toList())
-                        selected = emptySet()
-                    }) { Text(stringResource(bulk.label)) }
+                    TextAndActions(Modifier.weight(1f), actions = {
+                        androidx.compose.material3.TextButton(enabled = !busy, onClick = {
+                            vm.apply(bulk, selected.toList())
+                            selected = emptySet()
+                        }) { Text(stringResource(bulk.label)) }
+                    }) { Text(pluralStringResource(R.plurals.photos_selected, selected.size, selected.size)) }
                 } else PhotoColumnsPicker(columns) { n -> vm.setColumns(n) }
                 if (busy) androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
             }
@@ -518,15 +526,16 @@ internal fun PhotoGrid(
             val click = Modifier.combinedClickable(
                 onClick = { if (selecting) selected = if (isSel) selected - p.id else selected + p.id else onPhoto(p) },
                 onLongClick = { selected = if (isSel) selected - p.id else selected + p.id },
-            )
+            ).semantics { if (selecting) this.selected = isSel }
+            val number = stringResource(R.string.media_photo_number, i + 1, items.itemCount)
             Box {
                 if (columns == 1) {
                     // A list: the photo at its own aspect ratio, full size once fetched (one page at a time).
                     LaunchedEffect(p.id) { vm.wantFull(p.id) }
-                    AsyncImage(full[p.id] ?: p.imageUrl, null, contentScale = ContentScale.FillWidth,
+                    AsyncImage(full[p.id] ?: p.imageUrl, number, contentScale = ContentScale.FillWidth,
                         modifier = Modifier.fillMaxWidth().clip(ThumbShape).background(Color(0xFF111111)).then(click))
                 } else {
-                    AsyncImage(p.imageUrl, null, contentScale = ContentScale.Crop,
+                    AsyncImage(p.imageUrl, number, contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(ThumbShape).background(Color(0xFF111111)).then(click))
                 }
                 if (selecting) Box(
@@ -562,11 +571,11 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
         {
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp))
-                val stats = listOfNotNull(a.views?.let { viewsText(it) }, a.ratingPercent?.let { stringResource(R.string.common_liked, it) }).joinToString(" · ")
+                val stats = listOfNotNull(a.views?.let { viewsText(it) }, a.ratingPercent?.let { stringResource(R.string.common_liked, it) }).inOneLine()
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp))
                 UploaderLine(a.owner, onUploader)
-                Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AlbumDownloadPill(a)
                     SharePill("/album/${a.id}", a.title)
                 }
@@ -620,7 +629,7 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
                     Text(stringResource(R.string.photos_album, t), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable(enabled = it.albumId != null) { it.albumId?.let { a -> onAlbum(a, t) } }.padding(horizontal = 16.dp))
                 }
-                val stats = listOfNotNull(it.views?.let { v -> viewsText(v) }, it.ratingPercent?.let { r -> stringResource(R.string.common_liked, r) }, it.addedText).joinToString(" · ")
+                val stats = listOfNotNull(it.views?.let { v -> viewsText(v) }, it.ratingPercent?.let { r -> stringResource(R.string.common_liked, r) }, it.addedText).inOneLine()
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -762,7 +771,7 @@ fun ShortsScreen(
             LaunchedEffect(Unit) { requester.requestFocus() }
             OutlinedTextField(
                 value = text, onValueChange = { text = it }, singleLine = true,
-                placeholder = { Text(stringResource(R.string.shorts_search)) },
+                placeholder = { Text(stringResource(R.string.shorts_search), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(Icons.Default.Search, null) },
                 trailingIcon = { IconButton(onClick = { searching = false }) { Icon(Icons.Default.Close, stringResource(R.string.shorts_search_close)) } },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -853,9 +862,9 @@ private fun ShortOverlay(
         ShortButton(if (s.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(R.string.shorts_favorite), s.isFavourite, stringResource(R.string.shorts_favorite), onFavourite)
         ShortButton(Icons.Filled.Share, stringResource(R.string.common_share), false, stringResource(R.string.common_share), onShare)
         ShortButton(Icons.Default.SmartDisplay, stringResource(R.string.common_full_video), false, stringResource(R.string.shorts_open_video), onFull)
-        // The uploader's picture as a small rounded square, like YouTube's sound / remix tile.
+        // The uploader's picture as a small rounded square, like YouTube's sound / remix tile. TalkBack has the name at the bottom for that.
         s.uploaderName?.let { n ->
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Color.White, RoundedCornerShape(8.dp)).clickable(onClick = onUploader)) {
+            Box(Modifier.clearAndSetSemantics { }.size(40.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Color.White, RoundedCornerShape(8.dp)).clickable(onClick = onUploader)) {
                 if (s.uploaderAvatar != null) AsyncImage(s.uploaderAvatar, n, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else red.elevated.phmobile.ui.components.InitialAvatar(n, 40.dp, null)
             }
@@ -920,8 +929,8 @@ private fun ShortOverlay(
 @Composable
 private fun ShortButton(icon: ImageVector, label: String, active: Boolean, description: String, onClick: () -> Unit) {
     val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 2.dp)) {
-        Icon(icon, description, tint = if (active) Accent else Color.White, modifier = Modifier.size(30.dp))
-        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), modifier = Modifier.padding(top = 4.dp))
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(56.dp, 96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 2.dp)) {
+        Icon(icon, description.takeIf { it != label }, tint = if (active) Accent else Color.White, modifier = Modifier.size(30.dp))
+        Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }
 }

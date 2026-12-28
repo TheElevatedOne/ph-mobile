@@ -63,6 +63,8 @@ import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.TextAndActions
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.web.SiteForm
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -216,12 +218,11 @@ internal fun SiteAccountPage(@Suppress("UNUSED_PARAMETER") settings: Settings) {
 /** Something only the site's own page can change, because it asks for the password or a captcha. */
 @Composable
 private fun SiteValue(label: String, value: String?, onChange: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+    TextAndActions(actions = { TextButton(onClick = onChange) { Text(stringResource(R.string.site_account_change)) } }) {
+        Column {
             Text(label)
             value?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-        TextButton(onClick = onChange) { Text(stringResource(R.string.site_account_change)) }
     }
 }
 
@@ -265,15 +266,16 @@ private fun Sessions(sessions: List<SiteSession>, onEnd: (List<SiteSession>) -> 
     val others = sessions.filter { !it.isCurrent }
     Label(stringResource(R.string.site_account_group_sessions))
     sessions.forEach { session ->
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+        TextAndActions(Modifier.heightIn(min = 48.dp), actions = {
+            if (!session.isCurrent) TextButton(onClick = { asking = session.id }) { Text(stringResource(R.string.site_account_session_end)) }
+        }) {
+            Column {
                 Text(session.country?.let { countryName(it) } ?: stringResource(R.string.site_account_session_unknown))
                 val since = session.since?.let(::localTime)?.let { stringResource(R.string.site_account_session_since, it) }
                 val here = if (session.isCurrent) stringResource(R.string.site_account_session_here) else null
-                val about = listOfNotNull(here, since).joinToString(" · ")
+                val about = listOfNotNull(here, since).inOneLine()
                 if (about.isNotEmpty()) Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (!session.isCurrent) TextButton(onClick = { asking = session.id }) { Text(stringResource(R.string.site_account_session_end)) }
         }
     }
     if (others.size > 1) OutlinedButton(onClick = { asking = ALL }) { Text(stringResource(R.string.site_account_sessions_end_all)) }
@@ -294,8 +296,9 @@ private fun Blocked(members: List<BlockedMember>, onUnblock: (BlockedMember) -> 
         val path = m.path
         Row(Modifier.fillMaxWidth().then(if (path != null) Modifier.clickable { nav.profile(path, m.name) } else Modifier).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             InitialAvatar(m.name, 40.dp, m.imageUrl)
-            Text(m.name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 12.dp))
-            TextButton(onClick = { onUnblock(m) }) { Text(stringResource(R.string.site_account_unblock)) }
+            TextAndActions(Modifier.weight(1f).padding(start = 12.dp), actions = { TextButton(onClick = { onUnblock(m) }) { Text(stringResource(R.string.site_account_unblock)) } }) {
+                Text(m.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
     }
     val more = members.size - shown

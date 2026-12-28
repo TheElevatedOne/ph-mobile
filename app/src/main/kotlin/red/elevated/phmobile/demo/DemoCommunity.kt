@@ -83,7 +83,7 @@ internal class DemoCommunity(private val data: DemoData) : CommunityApi {
 
     private fun talk(n: Int) = (0 until 1 + n % 3).map { i ->
         val m = data.member(n + i + 20)
-        Comment(m.name, m.path, "${i + 1} hours ago", listOf("Congratulations!", "I like the second one most. Where was it?", "Thank you for sharing this.")[(n + i) % 3], i * 2, "comment-$n-$i", "/demo", type = "streamComments")
+        Comment(m.name, m.path, if (i == 0) "1 hour ago" else "${i + 1} hours ago", listOf("Congratulations!", "I like the second one most. Where was it?", "Thank you for sharing this.")[(n + i) % 3], i * 2, "comment-$n-$i", "/demo", type = "streamComments")
     }
 
     private fun id(i: FeedItem) = "${i.table}/${i.id}"
@@ -280,7 +280,7 @@ internal class DemoCommunity(private val data: DemoData) : CommunityApi {
             "Member 9 likes your playlist" to "/playlist/2",
             "A new contest has begun" to "/contest_hub",
             "You gained an achievement: 5 year old account" to null,
-        ).let { l -> (0 until 45).map { i -> l[i % l.size].let { (t, p) -> SiteNotification(if (i < l.size) t else "$t (${i / l.size + 1})", p, data.thumb(i), if (i < 5) "${i + 1} hours ago" else "${i - 3} days ago") } } }
+        ).let { l -> (0 until 45).map { i -> l[i % l.size].let { (t, p) -> SiteNotification(if (i < l.size) t else "$t (${i / l.size + 1})", p, data.thumb(i), if (i == 0) "1 hour ago" else if (i < 5) "${i + 1} hours ago" else "${i - 3} days ago") } } }
             .drop(offset).take(30)
     }
 

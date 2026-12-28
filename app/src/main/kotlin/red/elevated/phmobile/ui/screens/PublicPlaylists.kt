@@ -66,6 +66,7 @@ import red.elevated.phmobile.extractor.model.Segment
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.countForPlural
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.viewsText
 import red.elevated.phmobile.ui.labelRes
 import red.elevated.phmobile.ui.theme.Accent
@@ -275,7 +276,7 @@ private fun PlaylistCardGrid(
                     }
                 }
                 Text(p.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-                val meta = listOfNotNull(p.views?.let { viewsText(it) }, p.favourites?.let { pluralStringResource(R.plurals.common_favorites, countForPlural(it), formatCount(it)) }).joinToString(" · ")
+                val meta = listOfNotNull(p.views?.let { viewsText(it) }, p.favourites?.let { pluralStringResource(R.plurals.common_favorites, countForPlural(it), formatCount(it)) }).inOneLine()
                 if (meta.isNotEmpty()) Text(meta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (p.performers.isNotEmpty()) Text(p.performers.joinToString(", "), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -294,7 +295,7 @@ fun PlaylistActions(playlistId: Long, title: String) {
     val marks by c.playlistMarks.marks.collectAsState()
     val m = marks[playlistId]
     val onError: (Throwable) -> Unit = { c.playback.message(resources.getString(R.string.playlist_sent_later, context.errorText(it))) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 8.dp)) {
         OutlinedButton(onClick = { c.playlistMarks.vote(playlistId, true, onError) }) {
             Icon(if (m?.vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, stringResource(R.string.playlist_like), tint = if (m?.vote == 1) Accent else MaterialTheme.colorScheme.onSurface)
         }

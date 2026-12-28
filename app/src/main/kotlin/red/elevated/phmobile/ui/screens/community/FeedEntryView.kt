@@ -73,6 +73,7 @@ import red.elevated.phmobile.ui.components.UploaderBadges
 import red.elevated.phmobile.ui.components.VideoCard
 import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.formatCount
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.screens.GifTile
 import red.elevated.phmobile.ui.theme.ThumbShape
 
@@ -123,7 +124,7 @@ private fun EntryHead(e: FeedEntry, actions: FeedActions) {
                         modifier = Modifier.weight(1f, fill = false))
                     UploaderBadges(item.author.uploader())
                 }
-                val about = listOfNotNull(item.action.ifBlank { null }, item.dateText).joinToString(" · ")
+                val about = listOfNotNull(item.action.ifBlank { null }, item.dateText).inOneLine()
                 if (about.isNotEmpty()) Text(about, style = MaterialTheme.typography.bodySmall, color = dim)
             }
         }
@@ -270,7 +271,7 @@ private fun CommentView(c: Comment, onVote: (Boolean) -> Unit, onDelete: () -> U
     Row(Modifier.fillMaxWidth()) {
         InitialAvatar(name, 28.dp)
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(listOfNotNull(name, if (own) stringResource(R.string.comments_now) else c.dateText).joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+            Text(listOfNotNull(name, if (own) stringResource(R.string.comments_now) else c.dateText).inOneLine(), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = c.authorPath?.let { p -> Modifier.clickable { nav.profile(p, c.author) } } ?: Modifier)
             FoldedText(c.message, Modifier.padding(top = 2.dp), lines = 4)
             Row(verticalAlignment = Alignment.CenterVertically) {

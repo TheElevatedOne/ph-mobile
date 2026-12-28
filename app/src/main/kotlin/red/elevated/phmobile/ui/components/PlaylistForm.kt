@@ -41,8 +41,8 @@ class PlaylistDraft(title: String = "", tags: String = "", description: String =
 @Composable
 fun PlaylistFields(draft: PlaylistDraft, modifier: Modifier = Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(draft.title, { draft.title = it.take(35) }, label = { Text(stringResource(R.string.playlist_new_title)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-        OutlinedTextField(draft.tags, { draft.tags = it }, label = { Text(stringResource(R.string.playlist_new_tags)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(draft.title, { draft.title = it.take(35) }, label = { Text(stringResource(R.string.post_title_hint)) }, supportingText = { Text(stringResource(R.string.playlist_new_title)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(draft.tags, { draft.tags = it }, label = { Text(stringResource(R.string.video_tags)) }, supportingText = { Text(stringResource(R.string.playlist_new_tags)) }, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(draft.description, { draft.description = it }, label = { Text(stringResource(R.string.playlist_new_description)) }, modifier = Modifier.fillMaxWidth())
         Row(Modifier.fillMaxWidth().toggleable(draft.private, role = Role.Checkbox) { draft.private = it }, verticalAlignment = Alignment.CenterVertically) {
             Checkbox(draft.private, null, Modifier.padding(12.dp))

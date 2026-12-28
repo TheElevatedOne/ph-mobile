@@ -3,29 +3,17 @@ package red.elevated.phmobile.ui.screens
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,13 +23,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,7 +35,6 @@ import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.privacy.AppLock
-import red.elevated.phmobile.privacy.Disguise
 import red.elevated.phmobile.privacy.biometricsAvailable
 import red.elevated.phmobile.ui.components.PrivateModeSwitch
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +62,7 @@ internal fun PrivacyPage(settings: Settings) {
         else stringResource(if (pin) R.string.privacy_lock_on_pin else R.string.privacy_lock_on_password),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (cfg == null) {
             OutlinedButton(onClick = { setting = AppLock.Kind.PIN }) { Text(stringResource(R.string.privacy_set_pin)) }
             OutlinedButton(onClick = { setting = AppLock.Kind.PASSWORD }) { Text(stringResource(R.string.privacy_set_password)) }
@@ -90,7 +73,7 @@ internal fun PrivacyPage(settings: Settings) {
     }
     if (cfg != null) {
         val bioOk = remember { biometricsAvailable(context) }
-        PrivacyToggle(stringResource(R.string.privacy_biometrics),
+        SwitchRow(stringResource(R.string.privacy_biometrics),
             if (bioOk) stringResource(if (pin) R.string.privacy_biometrics_pin else R.string.privacy_biometrics_password)
             else stringResource(R.string.privacy_biometrics_missing),
             cfg.biometrics && bioOk, enabled = bioOk) { c.lock.update(biometrics = it) }
@@ -109,7 +92,7 @@ internal fun PrivacyPage(settings: Settings) {
         Text(stringResource(R.string.privacy_lock_about),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    PrivacyToggle(stringResource(R.string.privacy_screenshots), stringResource(R.string.privacy_screenshots_about), settings.blockScreenshots) {
+    SwitchRow(stringResource(R.string.privacy_screenshots), stringResource(R.string.privacy_screenshots_about), settings.blockScreenshots) {
         scope.launch { c.settings.setBlockScreenshots(it) }
     }
 
@@ -130,17 +113,6 @@ internal fun PrivacyPage(settings: Settings) {
 
     setting?.let { kind -> SetSecretDialog(kind, cfg?.biometrics ?: biometricsAvailable(context), cfg?.timeoutMs ?: AppLock.LEAVE_GRACE_MS) { setting = null } }
     confirmCurrent?.let { then -> CheckSecretDialog(onDismiss = { confirmCurrent = null }) { confirmCurrent = null; then() } }
-}
-
-@Composable
-private fun PrivacyToggle(label: String, description: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(enabled = enabled) { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(label, color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
-    }
 }
 
 /** The digits of a typed PIN as 0–9, the ones the lock screen's own pad gives: keyboards can write them in another script (٠–٩). */
@@ -164,11 +136,11 @@ private fun SetSecretDialog(kind: AppLock.Kind, biometrics: Boolean, timeoutMs: 
         title = { Text(stringResource(if (pin) R.string.privacy_set_pin_title else R.string.privacy_set_password_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(first, { first = if (pin) pinDigits(it) else it }, singleLine = true,
+                OutlinedTextField(first, { first = if (pin) pinDigits(it) else it }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text(stringResource(if (pin) R.string.privacy_pin_label else R.string.privacy_password_label)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = if (pin) KeyboardType.NumberPassword else KeyboardType.Password, autoCorrectEnabled = false))
-                OutlinedTextField(second, { second = if (pin) pinDigits(it) else it }, singleLine = true,
+                OutlinedTextField(second, { second = if (pin) pinDigits(it) else it }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text(stringResource(R.string.privacy_type_again)) }, isError = second.isNotEmpty() && second != first,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = if (pin) KeyboardType.NumberPassword else KeyboardType.Password, autoCorrectEnabled = false))
@@ -207,7 +179,7 @@ private fun CheckSecretDialog(onDismiss: () -> Unit, onOk: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (pin) R.string.privacy_current_pin else R.string.privacy_current_password)) },
         text = {
-            OutlinedTextField(text, { text = if (pin) pinDigits(it) else it; error = null }, singleLine = true, isError = error != null,
+            OutlinedTextField(text, { text = if (pin) pinDigits(it) else it; error = null }, Modifier.fillMaxWidth(), singleLine = true, isError = error != null,
                 supportingText = { error?.let { Text(it) } },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = if (pin) KeyboardType.NumberPassword else KeyboardType.Password, autoCorrectEnabled = false))

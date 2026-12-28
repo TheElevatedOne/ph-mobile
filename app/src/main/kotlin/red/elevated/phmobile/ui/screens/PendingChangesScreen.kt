@@ -94,7 +94,7 @@ fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
                     else (SyncQueue.AUTO_PAUSE_SECONDS / 60).let { pluralStringResource(R.plurals.sync_about, it, it) },
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Button(border = red.elevated.phmobile.ui.theme.accentBorder(), colors = red.elevated.phmobile.ui.theme.accentButtonColors(), onClick = { sync.syncNow() }, enabled = queued > 0 || state.paused) { Text(stringResource(R.string.sync_now)) }
                     if (!state.paused) OutlinedButton(onClick = { sync.pause() }) { Text(stringResource(R.string.common_pause)) }
                     if (queued > 0) TextButton(onClick = { sync.setAllLocalOnly() }) { Text(stringResource(R.string.sync_keep_all)) }
