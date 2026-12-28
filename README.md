@@ -44,7 +44,8 @@ The site has no public API, so the app reads the website itself, with its own Ko
   back. **Hidden videos** (Settings) leaves words, tags, uploaders and, if you want, everything you have watched out of
   feeds and search. The site is not told, and your own lists stay complete.
 - **Profiles**: pornstar, model, channel and user pages with Videos, Uploads, Shorts, Clips, GIFs, Photos, Playlists,
-  Watched, Subscriptions, Co-stars, Activity, Achievements and About, depending on what the site has for that profile.
+  Watched, Subscriptions, Co-stars, Activity, Achievements and About, depending on what the site has for that profile. The ⋮
+  menu leaves out their videos or blocks the member.
 - **Sharing**: videos (also from the second you are at), GIFs, photos, albums, playlists and profiles.
 
 ### Player
@@ -70,7 +71,7 @@ The site has no public API, so the app reads the website itself, with its own Ko
   its uploader.
 - **Hold-to-preview**: long-press a thumbnail to play its muted clip. It can also play by itself while you scroll, or be
   off, and be limited to Wi-Fi.
-- **Comments** on videos, Shorts, GIFs, photos and playlists: read all of them, sort, post, reply and vote.
+- **Comments** on videos, Shorts, GIFs, photos and playlists: read all of them, sort, post, reply, vote and report.
 
 ### Community
 
@@ -90,8 +91,10 @@ The site has no public API, so the app reads the website itself, with its own Ko
   address and username open the site's page inside the app, because it asks for a captcha.
 - **Account pictures**: each account can have its own picture or color in the app, to tell them apart. Nothing is uploaded.
 - **Library**: Favorites, Liked, Watch later, playlists (yours and others'), favorite photos, your comments,
-  subscriptions with their new videos, and history (what you watched on this phone, and what the site remembers). Rows can
-  be removed, with Undo. Favorites, Liked and Watch later play in one go or shuffled, like a playlist.
+  subscriptions with their new videos, and history. Rows can be removed, with Undo. Favorites, Liked and Watch later play
+  in one go or shuffled, like a playlist.
+- **History** has two lists: what you watched on this phone, and what the site remembers. The site's list can be searched,
+  and videos can be taken out of both.
 - **Playlists** show their owner, description, tags, rating and comments. Of your own you can change title, tags,
   description and privacy, remove the watched videos or all of them, and delete the playlist.
 - **Offline-first**: likes, favorites, Watch later, playlists and subscriptions change at once and are sent by a queue that
