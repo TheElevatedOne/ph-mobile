@@ -87,6 +87,30 @@ class DirectoryTest {
         assertTrue("somebody without any", api.coStars("/pornstar/bea-test").items.isEmpty())
     }
 
+    private fun clip(key: String) = """<li class="verticalVideoBox"><a href="/view_clip.php?viewkey=$key"><img src="https://img.example/$key.jpg" alt="Clip $key"></a></li>"""
+
+    @Test fun clipsByOthersAreNotThePornstarsOwn() = runTest {
+        val others = """<div class="videoSection"><h2>Clips by members</h2><ul>${clip("c1")}</ul><a href="/pornstar/ada-test/clips/by-community">All</a></div>"""
+        page("""<div class="videoSection"><h2>Uploaded</h2><ul>${clip("c0")}</ul></div>$others""")
+        assertEquals(listOf("c0"), api.profileClips("/pornstar/ada-test").items.map { it.viewKey })
+        assertEquals("/pornstar/ada-test/clips", server.takeRequest().target)
+        page("""<div class="videoSection"><ul>${clip("c1")}${clip("c2")}</ul></div>""")
+        assertEquals(listOf("c1", "c2"), api.communityClips("/pornstar/ada-test", 2).items.map { it.viewKey })
+        assertEquals("/pornstar/ada-test/clips/by-community?page=2", server.takeRequest().target)
+    }
+
+    @Test fun ownAchievementsAreOnAnotherPage() = runTest {
+        fun one(title: String) = """<ul class="achievementsUl"><li><div class="achievementTitle"><span>$title</span></div></li></ul>"""
+        page("""<nav class="achieveNavi"><a href="/users/me/achievements">All</a><a href="/users/me/myachievements">Mine</a></nav>${one("Everything there is")}""")
+        page(one("What I have"))
+        assertEquals(listOf("What I have"), api.profileAchievements("/users/me").map { it.title })
+        assertEquals(listOf("/users/me/achievements", "/users/me/myachievements"), List(2) { server.takeRequest().target })
+        page(one("Theirs"))
+        assertEquals(listOf("Theirs"), api.profileAchievements("/users/somebody").map { it.title })
+        assertEquals("/users/somebody/achievements", server.takeRequest().target)
+        assertEquals(3, server.requestCount)
+    }
+
     @Test fun relatedSearches() {
         val doc = Jsoup.parse("""<div><a href="/video/search?o=mr" class="other">Newest</a>
             <a class="gtm-event-related-searches" href="/video/search?search=red+boat">red boat</a>

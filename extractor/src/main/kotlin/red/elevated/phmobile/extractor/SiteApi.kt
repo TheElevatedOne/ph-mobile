@@ -1,6 +1,7 @@
 package red.elevated.phmobile.extractor
 
 import red.elevated.phmobile.extractor.http.HttpEngine
+import red.elevated.phmobile.extractor.model.Achievement
 import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
@@ -79,6 +80,7 @@ import red.elevated.phmobile.extractor.parser.PerformersParser
 import red.elevated.phmobile.extractor.parser.VideoListParser
 import red.elevated.phmobile.extractor.parser.MobileVideoListParser
 import red.elevated.phmobile.extractor.parser.PlaylistDirectoryParser
+import red.elevated.phmobile.extractor.parser.ProfileParsers
 import red.elevated.phmobile.extractor.parser.RelatedSearches
 import red.elevated.phmobile.extractor.parser.VideoPageParser
 import kotlinx.serialization.json.buildJsonObject
@@ -565,8 +567,12 @@ class PornhubApi private constructor(
     override suspend fun profileStream(profilePath: String) =
         red.elevated.phmobile.extractor.parser.ProfileParsers.stream(fetchDoc(profileRoot(profilePath) + "/stream", "stream").first)
 
-    override suspend fun profileAchievements(profilePath: String) =
-        red.elevated.phmobile.extractor.parser.ProfileParsers.achievements(fetchDoc(profileRoot(profilePath) + "/achievements", "achievements").first)
+    override suspend fun profileAchievements(profilePath: String): List<Achievement> {
+        val page = fetchDoc(profileRoot(profilePath) + "/achievements", "achievements").first
+        // On the own profile this is a list of everything there is to achieve; what one has is on a page of its own.
+        val own = page.selectFirst(".achieveNavi a[href$=/myachievements]") != null
+        return ProfileParsers.achievements(if (own) fetchDoc(profileRoot(profilePath) + "/myachievements", "achievements").first else page)
+    }
 
     override suspend fun profileClips(profilePath: String, page: Int): Page<VideoSummary> =
         ClipListParser.parse(fetchDoc(profileRoot(profilePath) + "/clips" + Query().page(page), "clips").first, page)

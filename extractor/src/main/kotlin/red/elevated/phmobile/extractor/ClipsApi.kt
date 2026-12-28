@@ -135,7 +135,10 @@ internal class SiteClips(private val core: SiteCore) : ClipsApi {
         )
         val r = core.checked(core.http.postForm(core.absolute(source.uploadUrl), form, "${core.base}/gifgenerator" + Query().add("viewkey", source.viewKey)))
         val o = runCatching { InlineJson.json.parseToJsonElement(r.body) }.getOrNull().obj() ?: throw ExtractorException.ParseFailure("GIF maker", "JSON")
-        if (o["status"].str() != "PASS") throw ExtractorException.ActionFailed(o["message"].str() ?: "GIF: ${o["status"].str()}")
+        if (o["status"].str() != "PASS") {
+            val why = o["message"].str() ?: throw ExtractorException.ParseFailure("GIF maker", "status")
+            throw ExtractorException.ActionFailed(why)
+        }
         return MadeGif(o["id"].long() ?: throw ExtractorException.ParseFailure("GIF maker", "id"), o["gif"].str() ?: o["gifMax"].str(), o["jpgMax"].str(), o["deleteLink"].str())
     }
 
