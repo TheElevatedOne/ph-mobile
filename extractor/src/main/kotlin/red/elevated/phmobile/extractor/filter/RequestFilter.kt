@@ -58,8 +58,7 @@ object RequestFilter {
         .premiumWrapper, .gatewayWrapper, #gateway-modal, [class*="Modal_"][class*="_premium"],
         .gtm-event-header-paidtabs, .js-liveCam, .livesex, [href*="livesex"], [href*="cams."], [href*="/live"],
         [href*="mainhub.com"], [href*="pornhubpremium.com"], [href*="fancentro"], [href*="trafficjunky"],
-        [onclick*="triggerGatewayModal"], .modelSignupCta-badge, #js-networkBar, .networkBarWrapper,
-        #js-ageDisclaimerModal, #age-disclaimer-app, .ageDisclaimerModal
+        [onclick*="triggerGatewayModal"], .modelSignupCta-badge, #js-networkBar, .networkBarWrapper
         { display: none !important; }
         html, body { overflow: auto !important; }
     """

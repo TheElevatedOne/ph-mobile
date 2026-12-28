@@ -6,6 +6,8 @@ import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import red.elevated.phmobile.extractor.model.Page
+import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.preview.PreviewAddresses
 import kotlinx.coroutines.flow.Flow
 
 /** Site pages are 1-based and of variable size; keys are page numbers. */
@@ -34,3 +36,7 @@ fun <T : Any> sitePager(onError: (Throwable) -> Unit, fetch: suspend (page: Int)
     Pager(PagingConfig(pageSize = 30, prefetchDistance = 10, enablePlaceholders = false)) {
         SitePagingSource(onError, fetch)
     }.flow
+
+/** [sitePager] for videos, whose pages [previews] can ask for again: the addresses of previews don't last as long as a list does. */
+fun videoPager(previews: PreviewAddresses, onError: (Throwable) -> Unit, fetch: suspend (page: Int) -> Page<VideoSummary>): Flow<PagingData<VideoSummary>> =
+    sitePager(onError) { page -> fetch(page).also { p -> previews.learn(p.items) { fetch(page).items } } }

@@ -12,6 +12,7 @@
     <string name="site_page_no_webview">Isto precisa do Android System WebView, que está desativado ou não existe neste celular.</string>
     <string name="site_page_retry">Tentar de novo</string>
     <string name="site_page_elsewhere">A próxima página fica em %1$s, fora do app.</string>
+    <string name="site_page_reload">Recarregar</string>
     <string name="site_page_browser">Abrir no navegador</string>
     <string name="site_page_stay">Ficar aqui</string>
 </resources>

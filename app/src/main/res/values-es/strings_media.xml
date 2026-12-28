@@ -47,4 +47,8 @@
     <string name="media_cannot_show">No se puede mostrar este archivo.</string>
     <string name="media_share_album">Compartir fotos</string>
     <string name="media_hand_over_failed">El teléfono no pudo pasarlo a otra app.</string>
+
+    <string name="preview_none">Este vídeo no tiene vista previa.</string>
+    <string name="preview_failed">No se pudo cargar la vista previa.</string>
+    <string name="preview_wifi_only">Las vistas previas están configuradas solo para Wi-Fi.</string>
 </resources>

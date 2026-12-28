@@ -48,4 +48,8 @@
     <string name="media_cannot_show">このファイルは表示できません。</string>
     <string name="media_share_album">写真を共有</string>
     <string name="media_hand_over_failed">別のアプリに渡すことができませんでした。</string>
+
+    <string name="preview_none">この動画にはプレビューがありません。</string>
+    <string name="preview_failed">プレビューを読み込めませんでした。</string>
+    <string name="preview_wifi_only">プレビューは Wi-Fi 接続時のみに設定されています。</string>
 </resources>

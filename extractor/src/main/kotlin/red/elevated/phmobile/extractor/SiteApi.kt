@@ -315,7 +315,9 @@ class PornhubApi private constructor(
     override fun resetSession() { lastToken = null; shortsToken = null; playlistChunks.clear() }
 
     override suspend fun subscriptionFeed(page: Int): Page<VideoSummary> = ownList(page) {
-        MobileVideoListParser.parse(fetchDoc("/subscriptions" + Query().page(page), "subscriptions", mobile = true).first, "subscriptions", page)
+        val path = "/subscriptions" + Query().page(page)
+        if (DesktopLists.wanted()) list(path, "subscriptions", page)
+        else MobileVideoListParser.parse(fetchDoc(path, "subscriptions", mobile = true).first, "subscriptions", page)
     }
 
     override suspend fun publicPlaylists(sort: red.elevated.phmobile.extractor.model.PlaylistSort, period: red.elevated.phmobile.extractor.model.PlaylistPeriod, page: Int): Page<red.elevated.phmobile.extractor.model.PlaylistCard> {
@@ -1127,14 +1129,15 @@ class PornhubApi private constructor(
 
     /**
      * Public video lists from the mobile layout, whose thumbnails are 480×270 (desktop: 320×180). If the mobile page
-     * can't be read (a layout the parser doesn't know), the desktop page is used instead.
+     * can't be read (a layout the parser doesn't know), or with [DesktopLists], the desktop page is used instead.
      */
     private suspend fun mobileList(pathAndQuery: String, pageName: String, page: Int, more: (Document, Page<VideoSummary>) -> Page<VideoSummary> = { _, found -> found }): Page<VideoSummary> =
         try {
-            fetchDoc(pathAndQuery, pageName, mobile = true).first.let { more(it, MobileVideoListParser.parse(it, pageName, page)) }
+            if (DesktopLists.wanted()) null
+            else fetchDoc(pathAndQuery, pageName, mobile = true).first.let { more(it, MobileVideoListParser.parse(it, pageName, page)) }
         } catch (e: ExtractorException.ParseFailure) {
-            fetchDoc(pathAndQuery, pageName).first.let { more(it, VideoListParser.parse(it, pageName, page)) }
-        }
+            null
+        } ?: fetchDoc(pathAndQuery, pageName).first.let { more(it, VideoListParser.parse(it, pageName, page)) }
 
     /** [mobile]: fetch the site's mobile markup (GIF / photo / Shorts pages, see CookieOverrideInterceptor). */
     private suspend fun fetchDoc(pathAndQuery: String, pageName: String, mobile: Boolean = false, country: String? = null) =

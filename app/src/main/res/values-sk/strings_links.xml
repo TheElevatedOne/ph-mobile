@@ -15,6 +15,7 @@
     <string name="site_page_no_webview">Potrebný je Android System WebView, ktorý je v tomto telefóne vypnutý alebo chýba.</string>
     <string name="site_page_retry">Skúsiť znova</string>
     <string name="site_page_elsewhere">Ďalšia stránka je na %1$s, mimo aplikácie.</string>
+    <string name="site_page_reload">Načítať znova</string>
     <string name="site_page_browser">Otvoriť v prehliadači</string>
     <string name="site_page_stay">Ostať tu</string>
 </resources>

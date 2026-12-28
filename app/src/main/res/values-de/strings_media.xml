@@ -52,4 +52,8 @@
     <string name="media_cannot_show">Diese Datei kann nicht angezeigt werden.</string>
     <string name="media_share_album">Fotos teilen</string>
     <string name="media_hand_over_failed">Das Handy konnte das nicht an eine andere App weitergeben.</string>
+
+    <string name="preview_none">Dieses Video hat keine Vorschau.</string>
+    <string name="preview_failed">Die Vorschau konnte nicht geladen werden.</string>
+    <string name="preview_wifi_only">Die Vorschau ist nur für WLAN eingeschaltet.</string>
 </resources>

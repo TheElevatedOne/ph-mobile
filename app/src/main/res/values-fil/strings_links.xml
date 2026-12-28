@@ -15,6 +15,7 @@
     <string name="site_page_no_webview">Kailangan nito ang Android System WebView, na naka-off o wala sa teleponong ito.</string>
     <string name="site_page_retry">Subukan ulit</string>
     <string name="site_page_elsewhere">Nasa %1$s ang susunod na page, sa labas ng app.</string>
+    <string name="site_page_reload">I-reload</string>
     <string name="site_page_browser">Buksan sa browser</string>
     <string name="site_page_stay">Manatili rito</string>
 </resources>

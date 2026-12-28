@@ -27,7 +27,7 @@ The site has a desktop and a mobile layout. Which one the app reads for what: §
 | `sessid` | `/get-allowed-cookies` | 1 year | Session id. |
 | `ss`, `platform` | first `GET /` | 1 year / 7 days | Visitor id, `platform=pc`. |
 | `fg_<hash>` | `/get-allowed-cookies` | 30 days | Feature flags. |
-| `accessAgeDisclaimerPH` | client-side JS when the 18+ modal is accepted | – | Suppresses the 18+ modal (see §9). |
+| `accessAgeDisclaimerPH` | client-side JS when the 18+ modal is accepted | half a day | `2` = accepted (see §9). |
 | `cookieConsent` | client-side JS | – | Answer to the cookie banner (`cookieConsentValues` in every page): `1` none yet, `2` only what the site needs, `3` everything, `10` also functional ones, `18` analytics, `34` advertising. The app's requests send `1`, the pages it shows (§7) `2`, the sign-in with Google, X or Discord `10`: the Google button does nothing with less. |
 
 * **Per-page token.** Every HTML page embeds a short-lived anti-CSRF token. Format: base64 of
@@ -282,6 +282,13 @@ The site offers it for no other order.
 * **Preview clips (hover):** no request fires on hover for metadata; the clip URL is already in the list
   markup (`data-mediabook`), e.g. `https://kw.phncdn.com/…/180P_225K_<id>.webm?hdnea=…` (valid 1 h,
   `Cache-Control: max-age=7776000, immutable`). Hovering just loads that URL (HTTP 206 range request).
+* **How long they last (2026-12-28):** the end stands in the address (`validto=` or `exp=`), 30 to 60 minutes after a
+  desktop page was loaded. After it the CDN answers **472**. The **phone pages** (`data-webm`) come out of a cache of the
+  site, so most addresses in them have ended before the page arrives, some by days: `/video?o=ht` 1 of 41 valid,
+  `/video?page=2` 0 of 53, a category 6 of 45; Home, search and profiles were fresh. The desktop page of the same list has
+  the same videos with valid addresses. So `PreviewAddresses` asks for that page (`DesktopLists`) when a preview is wanted
+  whose address has ended. Home shows other videos each time; a video that is gone from it is looked up on its uploader's
+  page (11 of 14 found). A video's own page doesn't name its preview.
 * Avatars/static: `ei.phncdn.com`, `es.phncdn.com` (unsigned).
 
 ## 7. Filtered content (ContentFilter)
@@ -346,11 +353,13 @@ window, for `/sso/…` and that company's pages. The WebView sends the phone's o
   (`(document.getElementById('js-ageDisclaimerModal') && !getCookie('accessAgeDisclaimerPH'))`).
   A second variant uses `#age-verification-wrapper` + cookie `age_verified`, and `#mandatoryDobFlag`.
 * No network request is tied to accepting it; it is a client-side cookie only.
+* The site's own "Enter" sets the cookie to `2`. Without the cookie, **or with `1`**, the server sends the phone pages with
+  `<body class="blurredAVModal">` (`filter: blur(25px); opacity: 0.6`), and with `1` its script asks nothing, so the page
+  stays blurred for good (2026-12-28).
 * The extractor parses HTML and never renders it, so the modal is irrelevant. For the pages it shows (§7) the app
-  sets `accessAgeDisclaimerPH=1` on `.pornhub.com` before loading and also hides
-  `#js-ageDisclaimerModal, #age-disclaimer-app, .ageDisclaimerModal` with injected CSS — only after the in-app 18+
-  confirmation has been given. (Real ID-based age verification is out of scope; if a region requires it,
-  the extractor reports `GeoBlocked`.)
+  sets `accessAgeDisclaimerPH=2` on `.pornhub.com` before loading, only after the in-app 18+ confirmation has been given.
+  Nothing of the question is hidden: if the site asks all the same, the user answers it there. (Real ID-based age
+  verification is out of scope; if a region requires it, the extractor reports `GeoBlocked`.)
 
 ## 10. Desktop vs mobile
 

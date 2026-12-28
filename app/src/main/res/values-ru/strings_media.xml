@@ -60,4 +60,8 @@
     <string name="media_cannot_show">Этот файл нельзя показать.</string>
     <string name="media_share_album">Поделиться фото</string>
     <string name="media_hand_over_failed">Не удалось передать это другому приложению.</string>
+
+    <string name="preview_none">У этого видео нет предпросмотра.</string>
+    <string name="preview_failed">Не удалось загрузить предпросмотр.</string>
+    <string name="preview_wifi_only">Предпросмотр включён только по Wi-Fi.</string>
 </resources>

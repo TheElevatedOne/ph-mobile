@@ -60,4 +60,8 @@
     <string name="media_cannot_show">Nie można pokazać tego pliku.</string>
     <string name="media_share_album">Udostępnij zdjęcia</string>
     <string name="media_hand_over_failed">Nie udało się przekazać tego innej aplikacji.</string>
+
+    <string name="preview_none">Ten film nie ma podglądu.</string>
+    <string name="preview_failed">Nie udało się wczytać podglądu.</string>
+    <string name="preview_wifi_only">Podgląd jest ustawiony tylko na Wi-Fi.</string>
 </resources>

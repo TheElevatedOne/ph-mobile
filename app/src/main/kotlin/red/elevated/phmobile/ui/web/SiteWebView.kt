@@ -161,13 +161,15 @@ open class SiteWebClient(
         if (SiteLinks.isSiteHost(Uri.parse(url).host)) view.evaluateJavascript(script(), null)
     }
 
-    /** Answers the 18+ question (it was answered in the app), hides ads and [hide], and shuts window.open. */
+    /**
+     * Hides ads and [hide], and shuts window.open. Not the site's own 18+ question: it is answered before the page loads
+     * ([WebCookies.begin]), and if the site asks all the same, the page stays blurred until somebody answers it there.
+     */
     fun script(): String {
         val css = RequestFilter.HIDE_CSS + "\n" + container.filters.engine.value?.cosmeticCss(WebGuard.SITE_HOST).orEmpty() + if (hide.isEmpty()) "" else "\n$hide { display: none !important; }"
         return """
             (function(){
               try {
-                document.cookie = 'accessAgeDisclaimerPH=1; path=/; domain=.pornhub.com; secure';
                 ${if (noPopups) "window.open = function(){ return null; };" else ""}
                 function style(id, css){
                   var s = document.getElementById(id);
@@ -175,8 +177,6 @@ open class SiteWebClient(
                   s.textContent = css;
                 }
                 style('phm-adblock', ${JSONObject.quote(css)});
-                // On its own: the site's window for the two-step code is the same element, and old WebViews drop a rule they can't read.
-                style('phm-age', '#modalWrapMTubes:has(#js-ageDisclaimerModal) { display: none !important; }');
               } catch (e) {}
             })();
         """

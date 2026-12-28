@@ -66,4 +66,9 @@
     <string name="media_cannot_show">This file can\'t be shown.</string>
     <string name="media_share_album">Share photos</string>
     <string name="media_hand_over_failed">The phone could not pass this on to another app.</string>
+
+    <!-- Why holding a video shows no preview -->
+    <string name="preview_none">This video has no preview.</string>
+    <string name="preview_failed">The preview could not be loaded.</string>
+    <string name="preview_wifi_only">Previews are set to Wi-Fi only.</string>
 </resources>

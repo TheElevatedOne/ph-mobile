@@ -40,6 +40,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -128,8 +130,7 @@ fun VideoGrid(
                 val info = state.layoutInfo
                 val target = info.visibleItemsInfo.firstOrNull { it.offset.y >= info.viewportStartOffset && (it.key as? String)?.contains('#') == true }
                 val video = (target?.key as? String)?.substringBefore('#')?.let { k -> items.itemSnapshotList.items.firstOrNull { it.viewKey == k } }
-                val url = video?.previewUrl
-                if (video != null && url != null) previews.play(video.viewKey, url, settings.wifiOnlyPreviews) else previews.stop()
+                if (video == null || !previews.play(video, settings.wifiOnlyPreviews)) previews.stop()
             }
         }
     }
@@ -210,7 +211,10 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
     // A deliberate hold (at least 600 ms), not a finger resting while the list flings.
     val holdMs = maxOf(LocalViewConfiguration.current.longPressTimeoutMillis, 600L)
     val scope = rememberCoroutineScope()
+    val loading by previews.loading.collectAsState()
     val isActive = active == video.viewKey
+    // The list can bring the same video again with another address for its preview.
+    val shown by rememberUpdatedState(video)
     var menu by remember { mutableStateOf(false) }
     DisposableEffect(video.viewKey) { onDispose { previews.stop(video.viewKey) } }
 
@@ -231,12 +235,11 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         if (scrolled) return@awaitEachGesture
                         if (up != null) {
                             up.consume()
-                            onOpen(video)
+                            onOpen(shown)
                             return@awaitEachGesture
                         }
-                        val url = video.previewUrl
-                        if (settings.previewMode == PreviewMode.HOLD && url != null) {
-                            if (previews.play(video.viewKey, url, settings.wifiOnlyPreviews)) {
+                        if (settings.previewMode == PreviewMode.HOLD) {
+                            if (previews.play(shown, settings.wifiOnlyPreviews) { why -> c.playback.message(resources.getString(why.text)) }) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
                             waitForUpOrCancellation()?.consume()
@@ -251,6 +254,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
             if (isActive) {
                 ContentFrame(player = previews.player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Crop,
                     shutter = {}) // the thumbnail stays until the first frame, instead of a black flash
+                if (loading) LinearProgressIndicator(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(3.dp), trackColor = Color(0x66000000))
             }
             WatchProgress(video.viewKey, Modifier.align(Alignment.BottomStart), video.watched)
             video.durationSeconds?.let {

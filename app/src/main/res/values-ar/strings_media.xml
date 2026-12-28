@@ -68,4 +68,8 @@
     <string name="media_cannot_show">لا يمكن عرض هذا الملف.</string>
     <string name="media_share_album">مشاركة الصور</string>
     <string name="media_hand_over_failed">تعذّر على الهاتف تمرير هذا إلى تطبيق آخر.</string>
+
+    <string name="preview_none">لا توجد معاينة لهذا الفيديو.</string>
+    <string name="preview_failed">تعذّر تحميل المعاينة.</string>
+    <string name="preview_wifi_only">المعاينات مضبوطة على Wi-Fi فقط.</string>
 </resources>

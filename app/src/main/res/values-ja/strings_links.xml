@@ -15,6 +15,7 @@
     <string name="site_page_no_webview">Android System WebView が必要ですが、このスマートフォンでは無効になっているか、見つかりません。</string>
     <string name="site_page_retry">再試行</string>
     <string name="site_page_elsewhere">次のページは、アプリの外の %1$s にあります。</string>
+    <string name="site_page_reload">再読み込み</string>
     <string name="site_page_browser">ブラウザで開く</string>
     <string name="site_page_stay">ここに残る</string>
 </resources>

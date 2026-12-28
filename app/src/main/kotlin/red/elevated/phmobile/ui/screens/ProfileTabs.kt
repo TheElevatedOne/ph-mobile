@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import android.app.Application
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -114,10 +115,13 @@ internal fun ProfileExtraTab(
         ProfileTab.GIFS -> {
             val vm: ChannelViewModel = viewModel(key = "channel:$path")
             val gifs = vm.gifs.collectAsLazyPagingItems()
-            LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {
+            val opened = androidx.compose.ui.platform.LocalContext.current.container.openedFrom
+            val grid = rememberLazyGridState()
+            ReturnToSeen(grid, vm.gifs, gifs, before = 1)
+            LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), state = grid, contentPadding = PaddingValues(bottom = 8.dp)) {
                 item(span = { GridItemSpan(maxLineSpan) }) { header() }
                 items(gifs.itemCount, key = { i -> "${gifs.peek(i)?.id}#$i" }) { i ->
-                    gifs[i]?.let { g -> Box(Modifier.padding(4.dp)) { GifTile(g) { nav.onGif(g) } } }
+                    gifs[i]?.let { g -> Box(Modifier.padding(4.dp)) { GifTile(g) { opened.gifs = OpenList(vm.gifs, i, g.id); nav.onGif(g) } } }
                 }
                 pagingStates(gifs, R.string.profile_no_gifs)
             }
@@ -142,7 +146,7 @@ internal fun ProfileExtraTab(
         ProfileTab.PHOTOS -> {
             val vm: ChannelViewModel = viewModel(key = "channel:$path")
             // A plain user's photos are their favourites; models and pornstars have albums.
-            if (path.startsWith("/users/")) PhotoGrid(vm.photos.collectAsLazyPagingItems(), R.string.profile_no_photos, nav.onPhoto, PhotoBulk.ADD_FAVOURITES, header = header)
+            if (path.startsWith("/users/")) PhotoGrid(vm.photos, R.string.profile_no_photos, nav.onPhoto, PhotoBulk.ADD_FAVOURITES, header = header)
             else {
                 val albums = vm.albums.collectAsLazyPagingItems()
                 LazyVerticalGrid(GridCells.Adaptive(150.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 8.dp)) {

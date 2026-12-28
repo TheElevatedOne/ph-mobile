@@ -87,7 +87,9 @@ fun DownloadsScreen() {
         while (c.downloads.items.value.any { it.active }) { delay(2000); c.downloads.refresh() }
     }
     downloads.firstOrNull { open != null && it.meta.id == open && it.complete }?.let { d ->
-        DownloadedPictures(d) { open = null }
+        // Single photos and GIFs are one gallery, in the order of this page; an album is one by itself.
+        val pictures = downloads.filter { it.complete && (it.meta.kind == DownloadMeta.Kind.PHOTO || it.meta.kind == DownloadMeta.Kind.GIF) }
+        DownloadedPictures(d, if (d in pictures) pictures else emptyList(), onShown = { open = it.meta.id }) { open = null }
         return
     }
     if (downloads.isEmpty()) { EmptyBox(stringResource(R.string.media_downloads_empty)); return }

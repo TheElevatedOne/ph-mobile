@@ -56,6 +56,19 @@ class AppContainer(private val context: Context) {
     val lock = red.elevated.phmobile.privacy.AppLock(context.filesDir)
     /** A link or notification waiting to be opened once the lock, age gate and login are out of the way. */
     val pendingOpen = MutableStateFlow<red.elevated.phmobile.ui.PendingOpen?>(null)
+    /** The list the last photo or GIF was opened from. */
+    val openedFrom = red.elevated.phmobile.ui.screens.OpenedFrom()
+    /** A photo has the whole screen: the app's bars are away. */
+    val pictureAlone = MutableStateFlow(false)
+    /** Before the `init` below, which empties it for every account. */
+    val previewAddresses = red.elevated.phmobile.preview.PreviewAddresses { by ->
+        val path = by.path.orEmpty()
+        when {
+            path.startsWith("/channels/") -> api.channel(path).videos?.items.orEmpty()
+            path.startsWith("/users/") -> api.profileUploads(path, 1).items
+            else -> api.performerVideos(path, 1).items
+        }
+    }
     private val cipher = KeystoreCipher()
     val accounts = AccountStore(context.filesDir, cipher)
     /** The name of the account in use. Demo mode counts as one. */
@@ -174,7 +187,7 @@ class AppContainer(private val context: Context) {
     init {
         DebugHooks.importSession(context, accounts)
         // Page tokens belong to the session they came from: never reuse one after an account switch.
-        appScope.launch { accounts.active.collect { privateApi.resetSession() } }
+        appScope.launch { accounts.active.collect { privateApi.resetSession(); previewAddresses.clear() } }
         // Search history used to be shared by all accounts: it goes to the account signed in now, once.
         appScope.launch { settings.migrateSearches(red.elevated.phmobile.data.AccountKey.of(accounts.active.value)) }
         // Straight / Gay / Sapphic / Trans (Settings.segment) decides which part of the site lists come from.

@@ -9,6 +9,7 @@ import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.Trending
 import red.elevated.phmobile.extractor.parser.InlineJson
 import red.elevated.phmobile.extractor.parser.MobileVideoListParser
+import red.elevated.phmobile.extractor.parser.VideoListParser
 import red.elevated.phmobile.extractor.parser.PlaylistEditResponseParser
 import red.elevated.phmobile.extractor.parser.Text
 import red.elevated.phmobile.extractor.parser.long
@@ -46,8 +47,10 @@ internal class SiteDiscover(private val core: SiteCore) : DiscoverApi {
 
     override suspend fun hottest(country: String?, page: Int): HottestList {
         val path = core.segment.effective(SiteSection.VIDEOS).prefix + "/video" + Query().add("o", "ht").add("cc", country).page(page)
-        val doc = core.fetchDoc(path, "hottest", mobile = true, country = country).first
-        return HottestList(country ?: SiteCore.countryOf(doc) ?: core.detectedCountry, MobileVideoListParser.parse(doc, "hottest", page))
+        val desktop = DesktopLists.wanted()
+        val doc = core.fetchDoc(path, "hottest", mobile = !desktop, country = country).first
+        val videos = if (desktop) VideoListParser.parse(doc, "hottest", page) else MobileVideoListParser.parse(doc, "hottest", page)
+        return HottestList(country ?: SiteCore.countryOf(doc) ?: core.detectedCountry, videos)
     }
 
     /** Every page in the desktop layout carries both lists in its search box. */

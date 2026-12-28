@@ -54,7 +54,7 @@ import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
-import red.elevated.phmobile.data.sitePager
+import red.elevated.phmobile.data.videoPager
 import red.elevated.phmobile.extractor.model.ClipSort
 import red.elevated.phmobile.extractor.model.MyClip
 import red.elevated.phmobile.extractor.model.Page
@@ -78,7 +78,7 @@ class ClipsViewModel(app: Application) : SiteViewModel(app) {
 
     /** The account's own clips; loaded again when the clip maker has published another one. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val own: Flow<PagingData<VideoSummary>> = c.playback.clipsPublished.flatMapLatest { sitePager(c::report, ::myClips) }.cachedIn(viewModelScope)
+    val own: Flow<PagingData<VideoSummary>> = c.playback.clipsPublished.flatMapLatest { videoPager(c.previewAddresses, c::report, ::myClips) }.cachedIn(viewModelScope)
 
     private suspend fun myClips(page: Int): Page<VideoSummary> {
         val found = c.api.myClips(page)

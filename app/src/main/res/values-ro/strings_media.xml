@@ -47,4 +47,8 @@
     <string name="media_cannot_show">Acest fișier nu poate fi afișat.</string>
     <string name="media_share_album">Distribuie fotografiile</string>
     <string name="media_hand_over_failed">Telefonul nu a putut trimite asta către altă aplicație.</string>
+
+    <string name="preview_none">Acest videoclip nu are previzualizare.</string>
+    <string name="preview_failed">Previzualizarea nu a putut fi încărcată.</string>
+    <string name="preview_wifi_only">Previzualizările sunt setate numai pe Wi-Fi.</string>
 </resources>

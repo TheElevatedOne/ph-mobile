@@ -74,6 +74,8 @@ The site has no public API, so the app reads the website itself, with its own Ko
   its uploader.
 - **Hold-to-preview**: long-press a thumbnail to play its muted clip. It can also play by itself while you scroll, or be
   off, and be limited to Wi-Fi.
+- **Photos and GIFs** like in a gallery: swipe to the next one of the list or album, pinch or double-tap to zoom, tap for
+  the photo alone, pull it down to go back.
 - **Comments** on videos, Shorts, GIFs, photos and playlists: read all of them, sort, post, reply, vote and report.
 
 ### Community
@@ -92,6 +94,7 @@ The site has no public API, so the app reads the website itself, with its own Ko
   (AES-GCM, key in the Android Keystore).
 - **Account on the site** (Settings): e-mails, who sees what, signed-in devices and blocked members. Password, e-mail
   address and username open the site's page inside the app, because it asks for a captcha.
+  It looks like a browser tab but knows your account; its ⋮ menu opens the page in your browser.
 - **Account pictures**: each account can have its own picture or color in the app, to tell them apart. Nothing is uploaded.
 - **Library**: Favorites, Liked, Watch later, playlists (yours and others'), favorite photos and GIFs, your comments,
   subscriptions with their new videos, and history. Rows can be removed, with Undo. Favorites, Liked and Watch later play
@@ -111,7 +114,7 @@ The site has no public API, so the app reads the website itself, with its own Ko
 ### Downloads
 
 - **Videos** with a chosen quality, file name and metadata (title, channel, tags, pornstars, date, URL, video ID written into
-  the MP4 without re-encoding); **photos**, whole **albums**, and **GIFs** as GIF or MP4.
+  the MP4 without re-encoding); **photos**, whole **albums**, and **GIFs** as GIF or MP4, to swipe through offline.
 - Saved in the app or in a folder you choose. A picked folder gets a hidden index (`.phmobile-downloads.json`), so after
   reinstalling, choosing the same folder brings the old downloads back.
 - The app downloads by itself and shows a notification with progress, size and speed, Pause, Resume and Cancel. A

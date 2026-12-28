@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.1
+
+- **Previews** by holding a video play again in lists where they did not, such as Hottest: the site gave the app addresses
+  that had already ended, and now the app gets new ones. It shows that a preview is loading, and says why when there is none.
+- **Photos and GIFs** can be swiped, like in a gallery: from one to the next in the list or album you opened them from.
+  In a photo, tap for the photo alone, pinch or double-tap to zoom, and pull it down to go back. Back in the list you are
+  where you swiped to. Downloaded photos and GIFs are one gallery, too.
+- **Pages of the site** in the app, such as changing the e-mail address, are no longer blurred and black. They look like
+  the browser tab that opens for other links, and the ⋮ menu can load the page again or open it in your browser.
+- On a phone on its side, photos and GIFs use the height there is.
+
 ## 2.0.0
 
 The whole site in the app: community, clips, account settings and 16 languages.

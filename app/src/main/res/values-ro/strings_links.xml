@@ -12,6 +12,7 @@
     <string name="site_page_no_webview">Este nevoie de Android System WebView, care este dezactivat sau lipsește de pe acest telefon.</string>
     <string name="site_page_retry">Încearcă din nou</string>
     <string name="site_page_elsewhere">Pagina următoare este pe %1$s, în afara aplicației.</string>
+    <string name="site_page_reload">Reîncarcă</string>
     <string name="site_page_browser">Deschide în browser</string>
     <string name="site_page_stay">Rămâi aici</string>
 </resources>

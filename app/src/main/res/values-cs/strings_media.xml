@@ -60,4 +60,8 @@
     <string name="media_cannot_show">Tento soubor nejde zobrazit.</string>
     <string name="media_share_album">Sdílet fotky</string>
     <string name="media_hand_over_failed">Telefonu se to nepodařilo předat jiné aplikaci.</string>
+
+    <string name="preview_none">Toto video nemá ukázku.</string>
+    <string name="preview_failed">Ukázku se nepodařilo načíst.</string>
+    <string name="preview_wifi_only">Ukázky jsou nastavené jen pro Wi-Fi.</string>
 </resources>

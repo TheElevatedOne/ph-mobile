@@ -52,4 +52,8 @@
     <string name="media_cannot_show">Hindi maipakita ang file na ito.</string>
     <string name="media_share_album">Ibahagi ang mga larawan</string>
     <string name="media_hand_over_failed">Hindi ito maipasa ng telepono sa ibang app.</string>
+
+    <string name="preview_none">Walang preview ang video na ito.</string>
+    <string name="preview_failed">Hindi ma-load ang preview.</string>
+    <string name="preview_wifi_only">Naka-set ang mga preview sa Wi-Fi lang.</string>
 </resources>

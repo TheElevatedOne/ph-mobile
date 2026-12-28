@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens.community
 
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -98,8 +99,9 @@ internal fun FeedEntryView(e: FeedEntry, settings: Settings, actions: FeedAction
         }
         if (item.gifs.isNotEmpty()) {
             val nav = LocalAppNav.current
+            val opened = LocalContext.current.container.openedFrom
             LazyRow(contentPadding = PaddingValues(horizontal = EDGE), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(item.gifs, key = { it.id }) { g -> Box(Modifier.width(168.dp)) { GifTile(g) { nav.gif(g.id, g.title) } } }
+                itemsIndexed(item.gifs, key = { _, g -> g.id }) { i, g -> Box(Modifier.width(168.dp)) { GifTile(g) { opened.gifs(item.gifs, i); nav.gif(g.id, g.title) } } }
             }
         }
         if (item.people.isNotEmpty()) People(item.people)

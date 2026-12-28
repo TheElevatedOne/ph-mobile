@@ -47,4 +47,8 @@
     <string name="media_cannot_show">Impossible d\'afficher ce fichier.</string>
     <string name="media_share_album">Partager les photos</string>
     <string name="media_hand_over_failed">Le téléphone n\'a pas pu transmettre ceci à une autre appli.</string>
+
+    <string name="preview_none">Cette vidéo n\'a pas d\'aperçu.</string>
+    <string name="preview_failed">L\'aperçu n\'a pas pu être chargé.</string>
+    <string name="preview_wifi_only">Les aperçus sont réservés au Wi-Fi.</string>
 </resources>

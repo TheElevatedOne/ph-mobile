@@ -10,11 +10,7 @@ import android.net.Uri
 import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,28 +40,21 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.FileProvider
@@ -87,21 +76,25 @@ import red.elevated.phmobile.data.DownloadedVideo
 import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.ZoomBox
 import red.elevated.phmobile.ui.theme.ThumbShape
 
 /**
  * A downloaded photo, GIF or album on the Downloads page. An album opens as a grid; a picture alone can be zoomed, and
  * swiping goes to the next one, like in a gallery. Nothing is asked of the site.
+ *
+ * [gallery]: the downloaded pictures that a single one, [d], is part of; [onShown] tells which of them is looked at.
  */
 @Composable
-internal fun DownloadedPictures(d: DownloadedVideo, onClose: () -> Unit) {
+internal fun DownloadedPictures(d: DownloadedVideo, gallery: List<DownloadedVideo>, onShown: (DownloadedVideo) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val scope = rememberCoroutineScope()
-    val files = produceState<List<Uri>?>(null, d.meta.id, d.meta.location) { value = c.downloads.pictures(d) }.value
     val album = d.meta.kind == DownloadMeta.Kind.ALBUM
+    val all = gallery.ifEmpty { listOf(d) }
+    val files = produceState<List<Uri>?>(null, all.map { it.meta.id to it.meta.location }) { value = all.flatMap { c.downloads.pictures(it) } }.value
     /** The picture shown alone; none is the album's grid. */
-    var alone by rememberSaveable(d.meta.id) { mutableStateOf(if (album) null else 0) }
+    var alone by rememberSaveable(if (album) d.meta.id else "") { mutableStateOf(if (album) null else all.indexOf(d).coerceAtLeast(0)) }
     val grid = rememberLazyGridState()
     fun back() {
         val seen = alone
@@ -136,7 +129,10 @@ internal fun DownloadedPictures(d: DownloadedVideo, onClose: () -> Unit) {
             files == null -> LoadingBox()
             files.isEmpty() -> EmptyBox(stringResource(R.string.media_files_gone))
             at == null -> AlbumGrid(files, grid) { alone = it }
-            else -> Pictures(files, at.coerceIn(files.indices), d.meta.fileName) { alone = it }
+            else -> Pictures(files, at.coerceIn(files.indices), if (album) emptyList() else all.map { it.meta.fileName }) { page ->
+                alone = page
+                if (!album) all.getOrNull(page)?.let(onShown)
+            }
         }
     }
 }
@@ -160,27 +156,28 @@ private fun AlbumGrid(files: List<Uri>, state: LazyGridState, onOpen: (Int) -> U
     }
 }
 
-/** One picture at a time, from [start] on. */
+/** One picture at a time, from [start] on. [names]: the files' names where they can be something else than photos. */
 @Composable
-private fun Pictures(files: List<Uri>, start: Int, name: String?, onPage: (Int) -> Unit) {
+private fun Pictures(files: List<Uri>, start: Int, names: List<String?>, onPage: (Int) -> Unit) {
     val pager = rememberPagerState(start) { files.size }
-    var zoomed by remember { mutableStateOf(false) }
     LaunchedEffect(pager.settledPage) { onPage(pager.settledPage) }
-    HorizontalPager(pager, Modifier.fillMaxSize().background(Color.Black), userScrollEnabled = !zoomed, key = { files[it].toString() }) { page ->
+    HorizontalPager(pager, Modifier.fillMaxSize().background(Color.Black), pageSpacing = 16.dp, key = { files[it].toString() }) { page ->
         val file = files[page]
-        val type = DownloadNames.type(if (files.size == 1) name.orEmpty() else "")
+        val type = DownloadNames.type(names.getOrNull(page).orEmpty())
+        val shown = page == pager.settledPage
+        var size by remember(file) { mutableStateOf(Size.Unspecified) }
         if (type.startsWith("video/")) Clip(file)
-        else ZoomBox(Modifier.fillMaxSize(), onZoomed = { if (page == pager.settledPage) zoomed = it }) {
-            if (type == "image/gif") MovingGif(file) else Photo(file, stringResource(R.string.media_photo_number, page + 1, files.size))
+        else ZoomBox(Modifier.fillMaxSize(), size, shown) {
+            if (type == "image/gif") MovingGif(file) else Photo(file, stringResource(R.string.media_photo_number, page + 1, files.size)) { size = it }
         }
     }
 }
 
 @Composable
-private fun BoxScope.Photo(file: Uri, description: String) {
+private fun BoxScope.Photo(file: Uri, description: String, onSize: (Size) -> Unit) {
     var failed by remember(file) { mutableStateOf(false) }
     if (failed) EmptyBox(stringResource(R.string.media_cannot_show), Modifier.align(Alignment.Center))
-    else AsyncImage(file, description, contentScale = ContentScale.Fit, onError = { failed = true }, modifier = Modifier.fillMaxSize())
+    else AsyncImage(file, description, contentScale = ContentScale.Fit, onSuccess = { onSize(it.painter.intrinsicSize) }, onError = { failed = true }, modifier = Modifier.fillMaxSize())
 }
 
 /** The system's own decoder reads the GIF while it plays, so a large one needs no more memory than a small one. */
@@ -210,33 +207,6 @@ private fun Clip(file: Uri) {
     val player = rememberLoopPlayer(muted = true)
     LaunchedEffect(file) { player.setMediaItem(MediaItem.fromUri(file)); player.prepare(); player.play() }
     ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
-}
-
-/**
- * Pinch or double-tap to zoom, drag to look around while zoomed, up to the edges of the picture. [onZoomed] lets a pager
- * around it leave the dragging to the picture.
- */
-@Composable
-internal fun ZoomBox(modifier: Modifier = Modifier, onZoomed: (Boolean) -> Unit = {}, content: @Composable BoxScope.() -> Unit) {
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-    var size by remember { mutableStateOf(IntSize.Zero) }
-    val zoomed by rememberUpdatedState(onZoomed)
-    fun move(to: Float, by: Offset) {
-        scale = to.coerceIn(1f, 5f)
-        val x = size.width * (scale - 1) / 2
-        val y = size.height * (scale - 1) / 2
-        offset = Offset((offset.x + by.x).coerceIn(-x, x), (offset.y + by.y).coerceIn(-y, y))
-        zoomed(scale > 1f)
-    }
-    val zoom = rememberTransformableState { change, pan, _ -> move(scale * change, pan) }
-    Box(
-        modifier.clipToBounds().onSizeChanged { size = it }
-            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { move(if (scale > 1f) 1f else 2.5f, Offset.Zero) }) }
-            .transformable(zoom, canPan = { scale > 1f })
-            .graphicsLayer { scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y },
-        content = content,
-    )
 }
 
 /** Gives another app read access to downloaded files via the FileProvider (no storage permission needed). */

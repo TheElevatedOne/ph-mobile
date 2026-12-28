@@ -12,12 +12,14 @@ import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Cookie
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import red.elevated.phmobile.extractor.model.VideoSummary
 
 /** End-to-end through OkHttp with a local server: URLs, headers, cookies, retries, typed errors. */
 class PornhubApiTest {
@@ -357,6 +359,34 @@ class PornhubApiTest {
 
     private fun jsonBody(body: String) =
         server.enqueue(MockResponse.Builder().code(200).body(body).addHeader("Content-Type", "application/json").build())
+
+    /** The phone pages have larger pictures, the desktop pages have previews that still work ([DesktopLists]). */
+    @Test
+    fun listsCanComeFromTheDesktopPages() = runTest {
+        login()
+        suspend fun asked(get: suspend () -> List<VideoSummary>): Pair<Boolean, List<VideoSummary>> {
+            html("video_list_category.html")
+            val videos = kotlinx.coroutines.withContext(DesktopLists) { get() }
+            return server.takeRequest().headers["Cookie"]!!.contains("platform=mobile") to videos
+        }
+        for (get in listOf<suspend () -> List<VideoSummary>>({ api.browse(BrowseFilters()).items }, { api.hottest("sk").videos.items }, { api.subscriptionFeed().items })) {
+            val (phonePage, videos) = asked(get)
+            assertFalse(phonePage)
+            assertTrue(videos.count { it.previewUrl != null } > 20)
+        }
+        html("mobile_video_list.html")
+        api.browse(BrowseFilters())
+        assertTrue(server.takeRequest().headers["Cookie"]!!.contains("platform=mobile"))
+    }
+
+    /** The answer to the site's 18+ question is the app's, whatever an earlier version or a page has stored: an outdated one blurs every page. */
+    @Test
+    fun theAgeAnswerIsAlwaysThePresentOne() {
+        fun cookie(name: String, value: String) = Cookie.Builder().name(name).value(value).domain("pornhub.com").path("/").build()
+        jar.replaceAll(listOf(cookie("il", "x"), cookie("accessAgeDisclaimerPH", "1"), cookie("platform", "mobile")))
+        val sent = red.elevated.phmobile.extractor.http.DefaultingCookieJar(jar).loadForRequest("https://www.pornhub.com/video".toHttpUrl()).groupBy({ it.name }, { it.value })
+        assertEquals(mapOf("il" to listOf("x"), "platform" to listOf("pc"), "accessAgeDisclaimerPH" to listOf("2"), "cookieConsent" to listOf("1")), sent)
+    }
 
     @Test
     fun mediaPagesAskForMobileMarkupAndPlatformIsNeverStored() = runTest {

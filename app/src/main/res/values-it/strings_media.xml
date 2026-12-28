@@ -47,4 +47,8 @@
     <string name="media_cannot_show">Impossibile mostrare questo file.</string>
     <string name="media_share_album">Condividi foto</string>
     <string name="media_hand_over_failed">Il telefono non è riuscito a passarlo a un\'altra app.</string>
+
+    <string name="preview_none">Questo video non ha un\'anteprima.</string>
+    <string name="preview_failed">Impossibile caricare l\'anteprima.</string>
+    <string name="preview_wifi_only">Le anteprime sono impostate solo con il Wi-Fi.</string>
 </resources>

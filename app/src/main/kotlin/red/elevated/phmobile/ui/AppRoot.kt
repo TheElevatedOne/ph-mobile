@@ -4,6 +4,10 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -327,7 +331,8 @@ private fun MainNavContent(settings: Settings) {
     val openPerformer: (String, String) -> Unit = { p, t -> nav.navigate("performer?path=${enc(p)}&title=${enc(t)}") }
     val openChannel: (String, String) -> Unit = { p, t -> nav.navigate("channel?path=${enc(p)}&title=${enc(t)}") }
     val openSearch: (String) -> Unit = { q -> nav.navigate("search?q=${enc(q)}") { launchSingleTop = true } }
-    val openGif: (Long, String) -> Unit = { id, t -> nav.navigate("gif?id=$id&title=${enc(t)}") }
+    // Without its title in the bar: a swipe leads to the next one. The title stands below the GIF.
+    val openGif: (Long, String) -> Unit = { id, _ -> nav.navigate("gif?id=$id") }
     val openAlbum: (Long, String) -> Unit = { id, t -> nav.navigate("album?id=$id&title=${enc(t)}") }
     val openPhoto: (Long) -> Unit = { id -> nav.navigate("photo?id=$id") }
     val openPublicPlaylist: (red.elevated.phmobile.extractor.model.PlaylistCard) -> Unit = { p -> nav.navigate("playlist?id=${p.id}&title=${enc(p.title)}&pub=true") }
@@ -388,6 +393,9 @@ private fun MainNavContent(settings: Settings) {
         }
     }
 
+    val alone by c.pictureAlone.collectAsState()
+    // A photo can have the whole screen, and a page of the site looks like a browser tab. The mini player needs the bar below it.
+    val noBottomBar = (alone || route == "sitepage") && sheet != SheetState.MINIMIZED
     // Top-level pages hide the top bar while scrolling down and bring it back on the way up (YouTube).
     val topScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
     LaunchedEffect(route) { topScroll.state.heightOffset = 0f }
@@ -404,7 +412,7 @@ private fun MainNavContent(settings: Settings) {
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 when {
-                    route == "search" -> Unit // the search screen has its own bar
+                    route == "search" || route == "sitepage" -> Unit // these have their own bar
                     isTop -> TopAppBar(
                         title = { Wordmark() },
                         actions = {
@@ -419,7 +427,7 @@ private fun MainNavContent(settings: Settings) {
                         ),
                         scrollBehavior = topScroll,
                     )
-                    else -> TopAppBar(
+                    else -> AnimatedVisibility(!alone, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { TopAppBar(
                         // A long one gets smaller, down to the size of small text, before it is cut.
                         title = {
                             Text(title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -439,11 +447,11 @@ private fun MainNavContent(settings: Settings) {
                         },
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background,
                             scrolledContainerColor = if (red.elevated.phmobile.ui.theme.isMaterialStyle) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background),
-                    )
+                    ) }
                 }
             },
             bottomBar = {
-                Column {
+                AnimatedVisibility(!noBottomBar, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) { Column {
                     // Room for the mini player, which the video sheet itself draws here (see VideoPage).
                     if (sheet == SheetState.MINIMIZED) androidx.compose.foundation.layout.Spacer(Modifier.height(red.elevated.phmobile.video.MINI_SLOT_HEIGHT))
                     val material = red.elevated.phmobile.ui.theme.isMaterialStyle
@@ -492,7 +500,7 @@ private fun MainNavContent(settings: Settings) {
                             )
                         }
                     }
-                }
+                } }
             },
             // While the video page covers the app, its own host (below) shows the messages instead.
             snackbarHost = { if (sheet != SheetState.EXPANDED) SnackbarHost(snackbar) },
@@ -535,8 +543,8 @@ private fun MainNavContent(settings: Settings) {
                     arguments = listOf(navArgument("q") { type = NavType.StringType; defaultValue = "" }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
                 ) { e -> SegmentScoped(segment, red.elevated.phmobile.extractor.model.SiteSection.GIFS) { red.elevated.phmobile.ui.screens.GifsScreen(e.arguments?.getString("q"), onGif = { openGif(it.id, it.title) }) } }
                 composable(
-                    "gif?id={id}&title={title}",
-                    arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
+                    "gif?id={id}",
+                    arguments = listOf(navArgument("id") { type = NavType.LongType }),
                 ) { e ->
                     red.elevated.phmobile.ui.screens.GifScreen(e.arguments!!.getLong("id"), onGif = { openGif(it.id, it.title) },
                         onSearch = { q -> nav.navigate("gifs?q=${enc(q)}&title=${enc(q)}") }, onUploader = openUploader)
@@ -555,7 +563,7 @@ private fun MainNavContent(settings: Settings) {
                 composable(
                     "photo?id={id}",
                     arguments = listOf(navArgument("id") { type = NavType.LongType }),
-                ) { e -> red.elevated.phmobile.ui.screens.PhotoScreen(e.arguments!!.getLong("id"), onAlbum = { id, t -> openAlbum(id, t) }, onUploader = openUploader) }
+                ) { e -> red.elevated.phmobile.ui.screens.PhotoScreen(e.arguments!!.getLong("id"), onBack = { nav.popBackStack() }, onAlbum = { id, t -> openAlbum(id, t) }, onUploader = openUploader) }
                 composable("favphotos") {
                     red.elevated.phmobile.ui.screens.FavouritePhotosScreen(c.accounts.active.collectAsState().value.orEmpty(), onPhoto = { openPhoto(it.id) })
                 }
@@ -646,7 +654,7 @@ private fun MainNavContent(settings: Settings) {
                 composable("sitepage?form={form}&url={url}&title={title}", arguments = listOf("form", "url", "title").map { navArgument(it) { type = NavType.StringType; defaultValue = "" } }) { e ->
                     val form = SiteForm.entries.firstOrNull { it.name == e.arguments?.getString("form") }
                     if (form != null) red.elevated.phmobile.ui.web.SitePage(form, onDone = { nav.popBackStack() }, origin = c.api.language.origin)
-                    else red.elevated.phmobile.ui.web.SitePage(e.arguments?.getString("url").orEmpty(), onDone = { nav.popBackStack() }, origin = c.api.language.origin)
+                    else red.elevated.phmobile.ui.web.SitePage(e.arguments?.getString("url").orEmpty(), e.arguments?.getString("title").orEmpty(), onDone = { nav.popBackStack() }, origin = c.api.language.origin)
                 }
                 composable(
                     "list?kind={kind}",

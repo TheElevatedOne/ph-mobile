@@ -1,13 +1,9 @@
 package red.elevated.phmobile.ui.screens
 
-import red.elevated.phmobile.ui.components.TextAndActions
-import red.elevated.phmobile.ui.components.inOneLine
-import red.elevated.phmobile.ui.components.sharePage
-import red.elevated.phmobile.extractor.model.CommentOn
-import red.elevated.phmobile.ui.components.MediaComments
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -20,47 +16,53 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.Tag
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.ViewComfy
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SmartDisplay
+import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.ViewComfy
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.AssistChip
@@ -92,12 +94,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.selected
@@ -107,6 +117,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -123,21 +134,18 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import androidx.paging.LoadState as PagingLoadState
+import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.compose.AsyncImage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
-import red.elevated.phmobile.ui.components.EmptyBox
-import red.elevated.phmobile.ui.components.ErrorBox
-import red.elevated.phmobile.ui.components.LoadingBox
-import red.elevated.phmobile.ui.components.formatCount
-import red.elevated.phmobile.ui.labelRes
-import red.elevated.phmobile.ui.theme.Accent
-import red.elevated.phmobile.ui.theme.accentOutline
-import red.elevated.phmobile.ui.theme.ThumbShape
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
+import red.elevated.phmobile.extractor.model.CommentOn
 import red.elevated.phmobile.extractor.model.GIF_PERIODS
 import red.elevated.phmobile.extractor.model.GifSearchSort
 import red.elevated.phmobile.extractor.model.GifSort
@@ -149,18 +157,19 @@ import red.elevated.phmobile.extractor.model.Segment
 import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.UploaderRef
+import red.elevated.phmobile.ui.components.EmptyBox
+import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LeftToRight
+import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.MediaComments
+import red.elevated.phmobile.ui.components.TextAndActions
+import red.elevated.phmobile.ui.components.formatCount
+import red.elevated.phmobile.ui.components.inOneLine
+import red.elevated.phmobile.ui.components.sharePage
 import red.elevated.phmobile.ui.components.viewsText
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
-import androidx.compose.foundation.layout.systemGestures
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.automirrored.filled.VolumeOff
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.automirrored.outlined.Comment
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import red.elevated.phmobile.ui.labelRes
+import red.elevated.phmobile.ui.theme.Accent
+import red.elevated.phmobile.ui.theme.ThumbShape
 
 // ---------------------------------------------------------------- shared bits
 
@@ -282,7 +291,7 @@ internal fun ActionPill(icon: ImageVector, label: String, active: Boolean = fals
 }
 
 @Composable
-private fun SharePill(path: String, title: String) {
+internal fun SharePill(path: String, title: String) {
     val context = LocalContext.current
     ActionPill(Icons.Default.Share, stringResource(R.string.common_share)) { sharePage(context, path, title) }
 }
@@ -299,7 +308,7 @@ internal fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit,
 }
 
 @Composable
-private fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
+internal fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
     u ?: return
     Row(
         Modifier.fillMaxWidth().clickable(enabled = u.path != null) { onUploader(u) }.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -322,6 +331,7 @@ private val GIF_SEARCH_SORTS = listOf(GifSearchSort.RELEVANCE to R.string.sort_r
 @Composable
 fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "gifs:${initialQuery.orEmpty()}")
+    val opened = LocalContext.current.container.openedFrom
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
     val searching = query.isNotBlank()
     var sort by rememberSaveable { mutableIntStateOf(0) }
@@ -335,8 +345,11 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     }
     val usualPeriod = (if (searching) GIF_SEARCH_SORTS[searchSort].first.usualPeriod else GIF_SORTS[sort].first.usualPeriod).takeIf { sorts.isNotEmpty() }
     val period = chosenPeriod ?: usualPeriod ?: Period.ALL
-    val items = (if (searching) vm.searchGifs(query, GIF_SEARCH_SORTS[searchSort].first, period) else vm.gifs(GIF_SORTS[sort].first, period)).collectAsLazyPagingItems()
-    LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
+    val flow = if (searching) vm.searchGifs(query, GIF_SEARCH_SORTS[searchSort].first, period) else vm.gifs(GIF_SORTS[sort].first, period)
+    val items = flow.collectAsLazyPagingItems()
+    val grid = rememberLazyGridState()
+    ReturnToSeen(grid, flow, items, before = 1)
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), state = grid, contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, sorts, if (searching) searchSort else sort,
@@ -344,7 +357,7 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
-            GifTile(g) { onGif(g) }
+            GifTile(g) { opened.gifs = OpenList(flow, i, g.id); onGif(g) }
         }
         pagingStates(items, R.string.gifs_empty)
     }
@@ -354,12 +367,16 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
 @Composable
 fun FavouriteGifsScreen(username: String, onGif: (GifSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "favgifs:$username")
-    val items = vm.favouriteGifs(username).collectAsLazyPagingItems()
-    LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
+    val opened = LocalContext.current.container.openedFrom
+    val flow = vm.favouriteGifs(username)
+    val items = flow.collectAsLazyPagingItems()
+    val grid = rememberLazyGridState()
+    ReturnToSeen(grid, flow, items)
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), state = grid, contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
-            GifTile(g) { onGif(g) }
+            GifTile(g) { opened.gifs = OpenList(flow, i, g.id); onGif(g) }
         }
         pagingStates(items, R.string.gifs_favorites_empty)
     }
@@ -389,7 +406,18 @@ internal fun GifTile(g: GifSummary, onClick: () -> Unit) {
     }
 }
 
-@OptIn(UnstableApi::class)
+/** Keeps the list a GIF was opened from while its page is open. */
+internal class GifListViewModel(app: android.app.Application) : SiteViewModel(app) {
+    private var asked = false
+    private var list: OpenList<GifSummary>? = null
+    fun of(id: Long): OpenList<GifSummary>? {
+        if (!asked) list = c.openedFrom.gifs?.takeIf { it.id == id }
+        asked = true
+        return list
+    }
+}
+
+/** A GIF with everything about it. One that was opened from a list goes on to the next one there with a swipe. */
 @Composable
 fun GifScreen(
     id: Long,
@@ -397,7 +425,47 @@ fun GifScreen(
     onSearch: (String) -> Unit,
     onUploader: (UploaderRef) -> Unit,
 ) {
-    val playback = LocalContext.current.container.playback
+    val holder: GifListViewModel = viewModel(key = "gifs-of:$id")
+    val list = remember(holder) { holder.of(id) }
+    if (list == null) { GifPage(id, null, true, onGif, onSearch, onUploader); return }
+    val items = list.items.collectAsLazyPagingItems()
+    // The list comes out of memory, a moment after the page.
+    if (items.itemCount <= list.start) { LoadingBox(); return }
+    val pager = rememberPagerState(list.start) { items.itemCount }
+    LaunchedEffect(pager.settledPage) { list.seen = pager.settledPage }
+    HorizontalPager(pager, Modifier.fillMaxSize(), pageSpacing = 16.dp) { page ->
+        val g = items[page] ?: return@HorizontalPager
+        GifPage(g.id, g.posterUrl, page == pager.settledPage, onGif, onSearch, onUploader)
+    }
+}
+
+/** A row that scrolls by itself inside of a pager: at its end the pager stays where it is. */
+private object KeepSideways : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) = Offset(available.x, 0f)
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = Velocity(available.x, 0f)
+}
+
+/** As wide as the page, but on a phone on its side no higher than what there is between the bars. */
+@Composable
+private fun Modifier.gifSize(): Modifier {
+    val window = LocalWindowInfo.current.containerSize
+    val (width, most) = with(LocalDensity.current) { window.width.toDp() to (window.height.toDp() - 170.dp).coerceAtLeast(160.dp) }
+    return fillMaxWidth().height(minOf(width * 9 / 16, most)).background(Color.Black)
+}
+
+/** [poster]: its picture from the list, until the page is there. [shown]: it is the one on the screen, so it moves. */
+@OptIn(UnstableApi::class)
+@Composable
+private fun GifPage(
+    id: Long,
+    poster: String?,
+    shown: Boolean,
+    onGif: (GifSummary) -> Unit,
+    onSearch: (String) -> Unit,
+    onUploader: (UploaderRef) -> Unit,
+) {
+    val c = LocalContext.current.container
+    val playback = c.playback
     val vm: GifViewModel = viewModel(key = "gif:$id")
     LaunchedEffect(id) { vm.load(id) }
     val state by vm.state.collectAsState()
@@ -405,24 +473,31 @@ fun GifScreen(
     val g = state.data
     when {
         g == null && state.error != null -> ErrorBox(state.error!!) { vm.load(id, force = true) }
-        g == null -> LoadingBox()
+        g == null -> Column(Modifier.fillMaxSize()) {
+            if (poster != null) Box(Modifier.gifSize()) {
+                AsyncImage(poster, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            }
+            LoadingBox()
+        }
         else -> LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(bottom = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val player = rememberLoopPlayer(muted = true)
-                    LaunchedEffect(g.mp4Url, g.webmUrl) {
-                        (g.mp4Url ?: g.webmUrl)?.let { player.setMediaItem(MediaItem.fromUri(it)); player.prepare(); player.play() }
-                    }
-                    Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-                        AsyncImage(g.posterUrl, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
-                        ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
+                    Box(Modifier.gifSize()) {
+                        AsyncImage(g.posterUrl ?: poster, null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                        if (shown) {
+                            val player = rememberLoopPlayer(muted = true)
+                            LaunchedEffect(g.mp4Url, g.webmUrl) {
+                                (g.mp4Url ?: g.webmUrl)?.let { player.setMediaItem(MediaItem.fromUri(it)); player.prepare(); player.play() }
+                            }
+                            ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
+                        }
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
                     val stats = listOfNotNull(g.views?.let { viewsText(it) }, g.ratingPercent?.let { stringResource(R.string.common_liked, it) }, g.addedText).inOneLine()
                     if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.nestedScroll(KeepSideways).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1, stringResource(R.string.common_like)) { vm.rate(true) }
                         ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0, stringResource(R.string.common_dislike)) { vm.rate(false) }
                         ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (g.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), g.isFavourite) { vm.toggleFavourite() }
@@ -450,7 +525,7 @@ fun GifScreen(
                         modifier = Modifier.padding(start = 16.dp, top = 8.dp))
                 }
             }
-            items(g.related, key = { "rel${it.id}" }) { r -> Box(Modifier.padding(horizontal = 4.dp)) { GifTile(r) { onGif(r) } } }
+            itemsIndexed(g.related, key = { _, r -> "rel${r.id}" }) { i, r -> Box(Modifier.padding(horizontal = 4.dp)) { GifTile(r) { c.openedFrom.gifs(g.related, i); onGif(r) } } }
         }
     }
 }
@@ -535,7 +610,7 @@ enum class PhotoBulk(@StringRes val label: Int) { ADD_FAVOURITES(R.string.photos
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun PhotoGrid(
-    items: LazyPagingItems<PhotoSummary>,
+    photos: Flow<PagingData<PhotoSummary>>,
     @StringRes empty: Int,
     onPhoto: (PhotoSummary) -> Unit,
     bulk: PhotoBulk,
@@ -550,7 +625,10 @@ internal fun PhotoGrid(
     val full by vm.fullUrls.collectAsState()
     var selected by remember { mutableStateOf(setOf<Long>()) }
     val selecting = selected.isNotEmpty()
-    LazyVerticalGrid(GridCells.Fixed(columns), contentPadding = PaddingValues(4.dp),
+    val items = photos.collectAsLazyPagingItems()
+    val grid = rememberLazyGridState()
+    ReturnToSeen(grid, photos, items, before = 1)
+    LazyVerticalGrid(GridCells.Fixed(columns), state = grid, contentPadding = PaddingValues(4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
@@ -575,7 +653,7 @@ internal fun PhotoGrid(
             if (p.id in removed) return@items
             val isSel = p.id in selected
             val click = Modifier.combinedClickable(
-                onClick = { if (selecting) selected = if (isSel) selected - p.id else selected + p.id else onPhoto(p) },
+                onClick = { if (selecting) selected = if (isSel) selected - p.id else selected + p.id else { c.openedFrom.photos = OpenList(photos, i, p.id); onPhoto(p) } },
                 onLongClick = { selected = if (isSel) selected - p.id else selected + p.id },
             ).semantics { if (selecting) this.selected = isSel }
             val number = stringResource(R.string.media_photo_number, i + 1, items.itemCount)
@@ -616,9 +694,8 @@ internal fun PhotoColumnsPicker(columns: Int, hint: String = stringResource(R.st
 @Composable
 fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) -> Unit, onUploader: (UploaderRef) -> Unit) {
     val vm: AlbumViewModel = viewModel(key = "album:$id")
-    val items = vm.photos(id).collectAsLazyPagingItems()
     val header by vm.header.collectAsState()
-    PhotoGrid(items, R.string.photos_album_empty, onPhoto, PhotoBulk.ADD_FAVOURITES, header = header.data?.let { a ->
+    PhotoGrid(vm.photos(id), R.string.photos_album_empty, onPhoto, PhotoBulk.ADD_FAVOURITES, header = header.data?.let { a ->
         {
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp))
@@ -639,62 +716,7 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
 @Composable
 fun FavouritePhotosScreen(username: String, onPhoto: (PhotoSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "favphotos:$username")
-    PhotoGrid(vm.favouritePhotos(username).collectAsLazyPagingItems(), R.string.photos_favorites_empty, onPhoto, PhotoBulk.REMOVE_FAVOURITES)
-}
-
-/** One photo: pinch or double-tap to zoom; the arrows step to the album's previous / next photo. */
-@Composable
-fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (UploaderRef) -> Unit) {
-    val vm: PhotoViewModel = viewModel(key = "photo:$id")
-    var current by rememberSaveable { mutableLongStateOf(id) }
-    LaunchedEffect(current) { vm.load(current) }
-    val state by vm.state.collectAsState()
-    val vote by vm.vote.collectAsState()
-    val p = state.data?.takeIf { it.id == current }
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(1f).background(Color.Black), contentAlignment = Alignment.Center) {
-            var zoomed by remember(current) { mutableStateOf(false) }
-            when {
-                p != null -> androidx.compose.runtime.key(current) {
-                    ZoomBox(Modifier.fillMaxSize(), onZoomed = { zoomed = it }) { AsyncImage(p.imageUrl, p.albumTitle, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
-                }
-                state.error != null -> ErrorBox(state.error!!) { vm.load(current, force = true) }
-                else -> LoadingBox()
-            }
-            if (p != null && !zoomed) {
-                p.previousId?.let { prev ->
-                    IconButton(onClick = { current = prev }, modifier = Modifier.align(Alignment.CenterStart).padding(4.dp).background(Color(0x88000000), CircleShape)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.photos_previous), tint = Color.White)
-                    }
-                }
-                p.nextId?.let { next ->
-                    IconButton(onClick = { current = next }, modifier = Modifier.align(Alignment.CenterEnd).padding(4.dp).background(Color(0x88000000), CircleShape)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.photos_next), tint = Color.White)
-                    }
-                }
-            }
-        }
-        p?.let {
-            Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                it.albumTitle?.let { t ->
-                    Text(stringResource(R.string.photos_album, t), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(enabled = it.albumId != null) { it.albumId?.let { a -> onAlbum(a, t) } }.padding(horizontal = 16.dp))
-                }
-                val stats = listOfNotNull(it.views?.let { v -> viewsText(v) }, it.ratingPercent?.let { r -> stringResource(R.string.common_liked, r) }, it.addedText).inOneLine()
-                if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1, stringResource(R.string.common_like)) { vm.rate(true) }
-                    ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0, stringResource(R.string.common_dislike)) { vm.rate(false) }
-                    ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (it.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), it.isFavourite) { vm.toggleFavourite() }
-                    MediaComments(CommentOn.PHOTO, it.id) { open -> ActionPill(Icons.AutoMirrored.Outlined.Comment, stringResource(R.string.common_comments), onClick = open) }
-                    PhotoDownload(it)
-                    SharePill("/photo/${it.id}", it.albumTitle.orEmpty())
-                }
-                UploaderLine(it.owner, onUploader)
-            }
-        }
-    }
+    PhotoGrid(vm.favouritePhotos(username), R.string.photos_favorites_empty, onPhoto, PhotoBulk.REMOVE_FAVOURITES)
 }
 
 // ---------------------------------------------------------------- Shorts

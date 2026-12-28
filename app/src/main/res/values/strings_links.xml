@@ -18,6 +18,7 @@
     <string name="site_page_retry">Try again</string>
     <!-- %1$s is a web address such as example.com. -->
     <string name="site_page_elsewhere">The next page is on %1$s, outside the app.</string>
+    <string name="site_page_reload">Reload</string>
     <string name="site_page_browser">Open in the browser</string>
     <string name="site_page_stay">Stay here</string>
 </resources>

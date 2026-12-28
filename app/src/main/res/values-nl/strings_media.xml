@@ -52,4 +52,8 @@
     <string name="media_cannot_show">Dit bestand kan niet worden getoond.</string>
     <string name="media_share_album">Foto\'s delen</string>
     <string name="media_hand_over_failed">De telefoon kon dit niet aan een andere app doorgeven.</string>
+
+    <string name="preview_none">Deze video heeft geen voorbeeld.</string>
+    <string name="preview_failed">Het voorbeeld kon niet worden geladen.</string>
+    <string name="preview_wifi_only">Voorbeelden zijn ingesteld op alleen wifi.</string>
 </resources>

@@ -12,6 +12,7 @@
     <string name="site_page_no_webview">Serve Android System WebView, che su questo telefono è disattivato o manca.</string>
     <string name="site_page_retry">Riprova</string>
     <string name="site_page_elsewhere">La pagina seguente è su %1$s, fuori dall\'app.</string>
+    <string name="site_page_reload">Ricarica</string>
     <string name="site_page_browser">Apri nel browser</string>
     <string name="site_page_stay">Resta qui</string>
 </resources>

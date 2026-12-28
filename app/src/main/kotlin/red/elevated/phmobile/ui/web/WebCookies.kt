@@ -17,7 +17,7 @@ data class CookieChanges(val set: Map<String, String>, val removed: Set<String>)
 /** Cookies between the app's own store and WebView, which only shows them as "name=value; name=value". */
 object CookieText {
     /** Stay out of the app's store: the choice of phone pages (the app reads the desktop ones) and of the cookie banner. */
-    private val NOT_KEPT = setOf("platform", "cookieConsent", "cookieBannerState")
+    private val NOT_KEPT = setOf("platform", "cookieConsent", "cookieBannerState", SessionCookieJar.AGE_COOKIE)
     private const val DAY_MS = 24 * 3600 * 1000L
 
     fun parse(raw: String?): Map<String, String> = raw.orEmpty().split(';').mapNotNull { part ->
@@ -105,9 +105,9 @@ object WebCookies {
         val cm = CookieManager.getInstance()
         cm.setAcceptCookie(true)
         cm.removeAllCookies(null)
-        session().filter { it.name != "cookieConsent" }.forEach { c -> cm.setCookie(if (c.hostOnly) "https://${c.domain}/" else site, c.toString()) }
-        // No 18+ question: it was answered in the app to get here.
-        for (c in listOf("accessAgeDisclaimerPH=1", "cookieConsent=$consent")) cm.setCookie(site, "$c; Domain=.${SessionCookieJar.SITE_DOMAIN}; Path=/; Secure")
+        session().filter { it.name != "cookieConsent" && it.name != SessionCookieJar.AGE_COOKIE }.forEach { c -> cm.setCookie(if (c.hostOnly) "https://${c.domain}/" else site, c.toString()) }
+        // No 18+ question: it was answered in the app to get here. The page has to know that before it loads.
+        for (c in listOf("${SessionCookieJar.AGE_COOKIE}=${SessionCookieJar.AGE_ANSWER}", "cookieConsent=$consent")) cm.setCookie(site, "$c; Domain=.${SessionCookieJar.SITE_DOMAIN}; Path=/; Secure")
         return turn
     }
 

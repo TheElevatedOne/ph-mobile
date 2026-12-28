@@ -16,7 +16,6 @@ import red.elevated.phmobile.extractor.model.GifSearchSort
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
 import red.elevated.phmobile.extractor.model.Period
-import red.elevated.phmobile.extractor.model.PhotoDetail
 import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.Short
@@ -68,7 +67,7 @@ class MediaListViewModel(app: Application) : SiteViewModel(app) {
         ?: sitePager(c::report) { page -> c.api.favouriteGifs(username, page) }.cachedIn(viewModelScope).also { favGifs = it }
 }
 
-/** Shared by the GIF and photo pages: load once, then like / dislike / favourite against the site. */
+/** A page about one thing of the site: load once, then like / dislike / favourite against the site. */
 abstract class MediaDetailViewModel<T>(app: Application) : SiteViewModel(app) {
     protected val _state = MutableStateFlow(LoadState<T>(loading = true))
     val state: StateFlow<LoadState<T>> = _state.asStateFlow()
@@ -123,22 +122,6 @@ class GifViewModel(app: Application) : MediaDetailViewModel<GifDetail>(app) {
         val now = c.api.setGifFavourite(g, !g.isFavourite)
         c.playback.message(context.getString(if (now) R.string.gifs_favorite_added else R.string.gifs_favorite_removed))
         g.copy(isFavourite = now)
-    }
-}
-
-class PhotoViewModel(app: Application) : MediaDetailViewModel<PhotoDetail>(app) {
-    override suspend fun fetch(id: Long) = c.api.photo(id)
-
-    fun rate(like: Boolean) = act(if (like) R.string.common_liked_done else R.string.common_disliked_done) { p ->
-        val r = c.api.ratePhoto(p, like)
-        voted(like)
-        p.copy(likes = r.likes ?: p.likes, dislikes = r.dislikes ?: p.dislikes)
-    }
-
-    fun toggleFavourite() = act(null) { p ->
-        val now = c.api.setPhotoFavourite(p, !p.isFavourite)
-        c.playback.message(context.getString(if (now) R.string.photos_favorite_added else R.string.photos_favorite_removed))
-        p.copy(isFavourite = now)
     }
 }
 

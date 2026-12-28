@@ -45,7 +45,7 @@ import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import red.elevated.phmobile.R
 import red.elevated.phmobile.data.Settings
-import red.elevated.phmobile.data.sitePager
+import red.elevated.phmobile.data.videoPager
 import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
@@ -71,7 +71,7 @@ class FilteredVideosViewModel(app: Application) : SiteViewModel(app) {
     private var initialised = false
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val videos: Flow<PagingData<VideoSummary>> = _filters.flatMapLatest { f -> sitePager(c::report) { c.api.browse(f, it) } }.cachedIn(viewModelScope).withoutHidden()
+    val videos: Flow<PagingData<VideoSummary>> = _filters.flatMapLatest { f -> videoPager(c.previewAddresses, c::report) { c.api.browse(f, it) } }.cachedIn(viewModelScope).withoutHidden()
 
     fun init(includeIds: List<Int>) {
         if (initialised) return

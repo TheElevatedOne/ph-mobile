@@ -21,6 +21,13 @@ interface SessionCookieJar : CookieJar {
 
     companion object {
         const val LOGIN_COOKIE = "il"
+
+        /**
+         * The answer to the site's "Are you 18 or older?", which the app asks by itself. The site sets "2" when one enters; with
+         * "1", its answer until 2026-12, it blurs the whole page and doesn't ask.
+         */
+        const val AGE_COOKIE = "accessAgeDisclaimerPH"
+        const val AGE_ANSWER = "2"
         const val SITE_DOMAIN = "pornhub.com"
     }
 }
@@ -84,7 +91,7 @@ internal class DefaultingCookieJar(private val delegate: SessionCookieJar) : Coo
         delegate.saveFromResponse(url, cookies.filter { it.name != "platform" })
 
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
-        val base = delegate.loadForRequest(url).filter { it.name != "platform" || !url.host.endsWith(SessionCookieJar.SITE_DOMAIN) }
+        val base = delegate.loadForRequest(url).filter { it.name !in FIXED || !url.host.endsWith(SessionCookieJar.SITE_DOMAIN) }
         if (!url.host.endsWith(SessionCookieJar.SITE_DOMAIN)) return base
         val extra = DEFAULTS.filter { d -> base.none { it.name == d.first } }
             .map { (n, v) -> Cookie.Builder().name(n).value(v).domain(SessionCookieJar.SITE_DOMAIN).path("/").build() }
@@ -92,7 +99,8 @@ internal class DefaultingCookieJar(private val delegate: SessionCookieJar) : Coo
     }
 
     companion object {
-        val DEFAULTS = listOf("platform" to "pc", "accessAgeDisclaimerPH" to "1", "cookieConsent" to "1")
+        val DEFAULTS = listOf("platform" to "pc", SessionCookieJar.AGE_COOKIE to SessionCookieJar.AGE_ANSWER, "cookieConsent" to "1")
+        private val FIXED = setOf("platform", SessionCookieJar.AGE_COOKIE)
     }
 }
 

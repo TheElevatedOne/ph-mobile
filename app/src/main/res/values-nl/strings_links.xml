@@ -15,6 +15,7 @@
     <string name="site_page_no_webview">Hiervoor is Android System WebView nodig. Dat staat uit of ontbreekt op deze telefoon.</string>
     <string name="site_page_retry">Opnieuw proberen</string>
     <string name="site_page_elsewhere">De volgende pagina staat op %1$s, buiten de app.</string>
+    <string name="site_page_reload">Opnieuw laden</string>
     <string name="site_page_browser">Openen in de browser</string>
     <string name="site_page_stay">Hier blijven</string>
 </resources>

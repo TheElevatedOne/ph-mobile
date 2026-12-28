@@ -1,0 +1,5 @@
+- Previews play again in lists where holding a video did nothing
+- Swipe from one photo or GIF to the next, also in Downloads
+- Tap a photo to see it alone, pull it down to go back
+- Changing the e-mail address works again: the site's pages are no longer blurred
+- The site's pages look like a browser tab, with reload and "Open in the browser"

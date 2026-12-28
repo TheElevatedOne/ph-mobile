@@ -12,6 +12,7 @@
     <string name="site_page_no_webview">Il faut pour cela Android System WebView, qui est désactivé ou absent sur ce téléphone.</string>
     <string name="site_page_retry">Réessayer</string>
     <string name="site_page_elsewhere">La page suivante est sur %1$s, en dehors de l\'appli.</string>
+    <string name="site_page_reload">Actualiser</string>
     <string name="site_page_browser">Ouvrir dans le navigateur</string>
     <string name="site_page_stay">Rester ici</string>
 </resources>

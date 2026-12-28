@@ -47,4 +47,8 @@
     <string name="media_cannot_show">Não é possível mostrar este arquivo.</string>
     <string name="media_share_album">Compartilhar fotos</string>
     <string name="media_hand_over_failed">O celular não conseguiu passar isto para outro app.</string>
+
+    <string name="preview_none">Este vídeo não tem prévia.</string>
+    <string name="preview_failed">Não foi possível carregar a prévia.</string>
+    <string name="preview_wifi_only">As prévias estão definidas só para Wi-Fi.</string>
 </resources>

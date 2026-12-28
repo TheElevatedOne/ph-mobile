@@ -9,32 +9,50 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.CoroutineScope
@@ -96,6 +114,12 @@ private class SitePageState(
     val step: StateFlow<Step> = _step.asStateFlow()
     private val _view = MutableStateFlow<WebView?>(null)
     val view: StateFlow<WebView?> = _view.asStateFlow()
+    private val _at = MutableStateFlow(address)
+    /** The address of the page on the screen. */
+    val at: StateFlow<String> = _at.asStateFlow()
+    private val _progress = MutableStateFlow(0)
+    /** Percent of the page that have arrived. */
+    val progress: StateFlow<Int> = _progress.asStateFlow()
     /** The address of a link that leaves the site, until the user decides about it. */
     val elsewhere = MutableStateFlow<Uri?>(null)
 
@@ -129,6 +153,7 @@ private class SitePageState(
         override fun onStarted(view: WebView, url: String) {
             failed = false
             job?.cancel()
+            _at.value = if (demo) address else url
             _step.value = Step.Loading
         }
 
@@ -182,7 +207,10 @@ private class SitePageState(
         turn = WebCookies.begin(context, { if (demo) emptyList() else container.accounts.cookieJar.all() }, onTaken = ::leave)
         open = true
         cookies = WebCookies.read()
-        v.webChromeClient = WebChromeClient() // the site's "are you sure?" boxes
+        // It also shows the site's "are you sure?" boxes.
+        v.webChromeClient = object : WebChromeClient() {
+            override fun onProgressChanged(view: WebView, newProgress: Int) { _progress.value = newProgress }
+        }
         _view.value = v
         load(v, address)
     }
@@ -244,30 +272,33 @@ private class SitePageState(
 }
 
 /**
- * One of the site's own forms inside the app, signed in with the active account: the content of a page whose title and
- * back arrow are the app's ([SiteForm.title]). Only the site and its captcha load, without ads, menus and footer. Changed
+ * One of the site's own forms, signed in with the active account. It looks like the browser tab that opens for links to other
+ * sites, but it is a page of the app, because the browser doesn't know the account; its menu leads to the real browser. Only
+ * the site and its captcha load, without ads, menus and footer. Changed
  * cookies go back to the account, and the WebView forgets everything when this leaves the screen. Privacy mode keeps the
  * account out of everything, so there it only says so.
  *
  * [onDone]: the site is finished with the form; go back. [origin]: the site's address, for its other languages.
  */
 @Composable
-fun SitePage(form: SiteForm, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) = SiteFrame(origin + form.path, form, onDone, modifier)
+fun SitePage(form: SiteForm, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) =
+    SiteFrame(origin + form.path, form, stringResource(form.title), onDone, modifier)
 
 /**
- * The same for any other page of the site that the app has no screen for, such as voting in a contest. [path]: a path or a
+ * The same for any other page of the site that the app has no screen for, such as voting in a contest. [title]: what the bar
+ * calls it. [path]: a path or a
  * whole address. One that isn't the site's own is opened as a link ([Links.open]) instead.
  */
 @Composable
-fun SitePage(path: String, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) {
+fun SitePage(path: String, title: String, onDone: () -> Unit, modifier: Modifier = Modifier, origin: String = WebGuard.ORIGIN) {
     val context = LocalContext.current
     val done by rememberUpdatedState(onDone)
     val address = remember(path, origin) { siteAddress(path, origin) }
-    if (address != null) SiteFrame(address, null, onDone, modifier) else LaunchedEffect(path) { Links.open(context, path); done() }
+    if (address != null) SiteFrame(address, null, title, onDone, modifier) else LaunchedEffect(path) { Links.open(context, path); done() }
 }
 
 @Composable
-private fun SiteFrame(address: String, form: SiteForm?, onDone: () -> Unit, modifier: Modifier) {
+private fun SiteFrame(address: String, form: SiteForm?, title: String, onDone: () -> Unit, modifier: Modifier) {
     val context = LocalContext.current
     val c = context.container
     val done by rememberUpdatedState(onDone)
@@ -282,10 +313,17 @@ private fun SiteFrame(address: String, form: SiteForm?, onDone: () -> Unit, modi
     val step by page.step.collectAsState()
     val view by page.view.collectAsState()
     val elsewhere by page.elsewhere.collectAsState()
+    val noBrowser = stringResource(R.string.links_no_browser)
     LaunchedEffect(step) { if (step == SitePageState.Step.Done) done() }
     BackFirst(enabled = view?.canGoBack() == true && step != SitePageState.Step.Loading) { if (!page.back()) done() }
 
-    Box(modifier.fillMaxSize()) {
+    val at by page.at.collectAsState()
+    val progress by page.progress.collectAsState()
+    Column(modifier.fillMaxSize()) {
+    PageBar(title, at, onClose = done, onReload = page::retry) { if (!Links.browser(context, at)) c.playback.message(noBrowser) }
+    // Its place stays, so that the page doesn't jump.
+    Box(Modifier.fillMaxWidth().height(2.dp)) { if (progress < 100 && step !is SitePageState.Step.Failed) LinearProgressIndicator({ progress / 100f }, Modifier.fillMaxSize(), drawStopIndicator = {}) }
+    Box(Modifier.fillMaxWidth().weight(1f)) {
         view?.let { v -> key(v) { AndroidView(factory = { v }, modifier = Modifier.fillMaxSize().imePadding()) } }
         // Over the page, not instead of it: it loads underneath, and nobody can tap on what isn't ready.
         if (step != SitePageState.Step.Shown) Surface(Modifier.fillMaxSize()) {
@@ -307,6 +345,7 @@ private fun SiteFrame(address: String, form: SiteForm?, onDone: () -> Unit, modi
             }
         }
     }
+    }
     elsewhere?.let { link ->
         AlertDialog(
             onDismissRequest = { page.elsewhere.value = null },
@@ -315,4 +354,34 @@ private fun SiteFrame(address: String, form: SiteForm?, onDone: () -> Unit, modi
             dismissButton = { TextButton(onClick = { page.elsewhere.value = null }) { Text(stringResource(R.string.site_page_stay)) } },
         )
     }
+}
+
+/** The bar of a browser tab: close, what the page is and where, and what can be done with it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PageBar(title: String, address: String, onClose: () -> Unit, onReload: () -> Unit, onBrowser: () -> Unit) {
+    var menu by remember { mutableStateOf(false) }
+    val host = Uri.parse(address).host.orEmpty().removePrefix("www.")
+    TopAppBar(
+        title = {
+            Column {
+                Text(title.ifBlank { host }, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (title.isNotBlank()) Text(host, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            }
+        },
+        navigationIcon = { IconButton(onClick = onClose) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) } },
+        actions = {
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
+                DropdownMenu(menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text(stringResource(R.string.site_page_reload)) }, onClick = { menu = false; onReload() })
+                    DropdownMenuItem(text = { Text(stringResource(R.string.site_page_browser)) }, onClick = { menu = false; onBrowser() })
+                }
+            }
+        },
+        expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight * LocalDensity.current.fontScale.coerceIn(1f, 2f),
+        // The page around it has kept clear of the status bar already.
+        windowInsets = WindowInsets(0),
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    )
 }

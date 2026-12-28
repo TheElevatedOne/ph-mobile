@@ -48,4 +48,8 @@
     <string name="media_cannot_show">无法显示此文件。</string>
     <string name="media_share_album">分享照片</string>
     <string name="media_hand_over_failed">手机无法将其交给其他应用。</string>
+
+    <string name="preview_none">此视频没有预览。</string>
+    <string name="preview_failed">无法加载预览。</string>
+    <string name="preview_wifi_only">预览已设为仅限 Wi-Fi。</string>
 </resources>

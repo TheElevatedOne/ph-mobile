@@ -15,6 +15,7 @@
     <string name="site_page_no_webview">这需要 Android System WebView，但它在这部手机上已停用或不存在。</string>
     <string name="site_page_retry">重试</string>
     <string name="site_page_elsewhere">下一页位于 %1$s，在应用之外。</string>
+    <string name="site_page_reload">重新加载</string>
     <string name="site_page_browser">在浏览器中打开</string>
     <string name="site_page_stay">留在这里</string>
 </resources>

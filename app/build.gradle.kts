@@ -17,8 +17,8 @@ android {
         applicationId = "red.elevated.phmobile"
         minSdk = 29 // Android 10
         targetSdk = sdk
-        versionCode = 20000 // major * 10000 + minor * 100 + patch
-        versionName = "2.0.0"
+        versionCode = 20001 // major * 10000 + minor * 100 + patch
+        versionName = "2.0.1"
     }
 
     // The release key: PH_KEYSTORE and its passwords (the GitHub build), else the file

@@ -12,6 +12,7 @@ import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.data.hiding
 import red.elevated.phmobile.data.sitePager
+import red.elevated.phmobile.data.videoPager
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.Category
@@ -54,7 +55,7 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
     protected val context: Context get() = getApplication<Application>()
     /** [own]: a list the user made (favourites, a playlist, …). It is shown whole; others leave out what the user hides. */
     protected fun videos(own: Boolean = false, fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> {
-        val all = sitePager(c::report, fetch).cachedIn(viewModelScope)
+        val all = videoPager(c.previewAddresses, c::report, fetch).cachedIn(viewModelScope)
         return if (own) all else all.withoutHidden()
     }
 
@@ -246,7 +247,7 @@ class ChannelViewModel(app: Application) : SiteViewModel(app) {
     @OptIn(ExperimentalCoroutinesApi::class)
     val videos: Flow<PagingData<VideoSummary>> by lazy {
         _sort.flatMapLatest { s ->
-            sitePager(c::report) { page ->
+            videoPager(c.previewAddresses, c::report) { page ->
                 val ch = if (isPerformer) c.api.performer(path, page, s) else c.api.channel(path, s, page)
                 if (page == 1) { _header.value = LoadState(ch); c.avatars.put(ch.path, ch.avatarUrl) }
                 ch.videos ?: red.elevated.phmobile.extractor.model.Page(emptyList(), page, null)
@@ -256,17 +257,17 @@ class ChannelViewModel(app: Application) : SiteViewModel(app) {
 
     /** A pornstar's own uploads (`/videos/upload`), for the Uploads tab. */
     val uploads: Flow<PagingData<VideoSummary>> by lazy {
-        sitePager(c::report) { page -> c.api.profileUploads(path, page) }.cachedIn(viewModelScope)
+        videoPager(c.previewAddresses, c::report) { page -> c.api.profileUploads(path, page) }.cachedIn(viewModelScope)
     }
 
     /** Clips cut from a pornstar's videos, for the Clips tab. */
     val clips: Flow<PagingData<VideoSummary>> by lazy {
-        sitePager(c::report) { page -> c.api.profileClips(path, page) }.cachedIn(viewModelScope)
+        videoPager(c.previewAddresses, c::report) { page -> c.api.profileClips(path, page) }.cachedIn(viewModelScope)
     }
 
     /** What a user watched lately. */
     val watched: Flow<PagingData<VideoSummary>> by lazy {
-        sitePager(c::report) { page -> c.api.recentlyWatched(userName(), page) }.cachedIn(viewModelScope)
+        videoPager(c.previewAddresses, c::report) { page -> c.api.recentlyWatched(userName(), page) }.cachedIn(viewModelScope)
     }
 
     /** Public albums of a model or pornstar. */
@@ -321,7 +322,7 @@ class SearchViewModel(app: Application) : SiteViewModel(app) {
     val results: Flow<PagingData<VideoSummary>> = _submitted.flatMapLatest { s ->
         _related.value = emptyList()
         if (s == null) flowOf(PagingData.empty())
-        else sitePager(c::report) { page ->
+        else videoPager(c.previewAddresses, c::report) { page ->
             c.api.search(s.first, s.second, page).also { r -> if (page == 1) _related.value = r.related.filterNot { it.equals(s.first, ignoreCase = true) } }
         }
     }.cachedIn(viewModelScope).withoutHidden()

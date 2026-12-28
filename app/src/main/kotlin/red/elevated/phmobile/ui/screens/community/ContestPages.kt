@@ -113,7 +113,9 @@ internal class HallOfFameViewModel(app: Application) : OnceViewModel<HallOfFame>
 internal class ContestViewModel(app: Application) : SiteViewModel(app) {
     private var flow: Flow<PagingData<ContestEntry>>? = null
     /** Behind `cachedIn`, so that a new rule of what to hide shows without loading again. */
-    fun entries(of: Contest) = flow ?: combine(sitePager(c::report) { c.api.contestEntries(of, it) }.cachedIn(viewModelScope), context.hideRules.matcher, c.notInterested) { all, rules, notInterested ->
+    fun entries(of: Contest) = flow ?: combine(sitePager(c::report) { page ->
+        c.api.contestEntries(of, page).also { p -> c.previewAddresses.learn(p.items.map { it.video }) { c.api.contestEntries(of, page).items.map { it.video } } }
+    }.cachedIn(viewModelScope), context.hideRules.matcher, c.notInterested) { all, rules, notInterested ->
         val hidden = Hidden(rules, notInterested)
         if (hidden.nothing) all else all.filter { !hidden.hides(it.video) }
     }.also { flow = it }
