@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import android.app.Application
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,16 +37,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.paging.LoadState as PagingLoadState
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.sitePager
 import red.elevated.phmobile.extractor.model.AlbumSummary
 import red.elevated.phmobile.extractor.model.Channel
 import red.elevated.phmobile.extractor.model.GifSummary
+import red.elevated.phmobile.extractor.model.Performer
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.SubscriptionKind
@@ -58,10 +63,13 @@ import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.UploaderBadges
-import red.elevated.phmobile.ui.components.VideoRow
+import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.ui.components.videosText
 import red.elevated.phmobile.ui.labelRes
+import red.elevated.phmobile.ui.screens.community.MemberFeedPane
+import red.elevated.phmobile.ui.screens.community.rememberSettings
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 /** Result of a one-shot load for a profile tab. */
@@ -177,19 +185,8 @@ internal fun ProfileExtraTab(
                 items(list, key = { it.path }) { p -> PersonRow(p) { nav.onProfile(p.path, p.name) } }
             }
         }
-        ProfileTab.ACTIVITY -> {
-            val (state, retry) = rememberLoad(path, tab) { api.profileStream(path) }
-            TabList(header, state, retry, R.string.profile_no_activity) { list ->
-                list.forEachIndexed { i, s ->
-                    item(key = "s$i") {
-                        Text(s.text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
-                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp))
-                    }
-                    items(s.videos, key = { "s$i-${it.viewKey}" }) { v -> VideoRow(v, onOpen) }
-                    items(s.people, key = { "s$i-${it.path}" }) { p -> PersonRow(p) { nav.onProfile(p.path, p.name) } }
-                }
-            }
-        }
+        ProfileTab.ACTIVITY -> MemberFeedPane(path, header = header)
+        ProfileTab.CLIPS -> ClipsTab(path, profile?.name, header, onOpen)
         ProfileTab.ACHIEVEMENTS -> {
             val (state, retry) = rememberLoad(path, tab) { api.profileAchievements(path) }
             TabList(header, state, retry, R.string.profile_no_achievements) { list ->
@@ -207,6 +204,53 @@ internal fun ProfileExtraTab(
         }
         else -> Unit
     }
+}
+
+/** The lists of a profile that only one of its tabs shows; each is loaded when that tab is opened. */
+internal class ProfileListsViewModel(app: Application) : SiteViewModel(app) {
+    private var coStars: Flow<PagingData<Performer>>? = null
+    private var clipsOfOthers: Flow<PagingData<VideoSummary>>? = null
+
+    fun coStars(path: String) = coStars ?: sitePager(c::report) { page -> c.api.coStars(path, page) }.cachedIn(viewModelScope).also { coStars = it }
+
+    /** Clips other members made of a pornstar's videos. */
+    fun clipsOfOthers(path: String) = clipsOfOthers ?: videos { page -> c.api.communityClips(path, page) }.also { clipsOfOthers = it }
+}
+
+/** Who a pornstar has made videos with. */
+@Composable
+internal fun CoStarsTab(path: String, header: @Composable () -> Unit, nav: ProfileNav) {
+    val vm: ProfileListsViewModel = viewModel(key = "lists:$path")
+    PerformerGrid(vm.coStars(path).collectAsLazyPagingItems(), nav.onProfile, stringResource(R.string.profile_no_co_stars), header)
+}
+
+/**
+ * The clips a profile has uploaded. A pornstar's page has a second list: what other members cut out of the videos. Many
+ * pornstars upload none themselves, so that list is the first to be seen when the other one is empty.
+ */
+@Composable
+private fun ClipsTab(path: String, name: String?, header: @Composable () -> Unit, onOpen: (VideoSummary) -> Unit) {
+    val channel: ChannelViewModel = viewModel(key = "channel:$path")
+    val lists: ProfileListsViewModel = viewModel(key = "lists:$path")
+    val settings = rememberSettings()
+    val uploaded = channel.clips.collectAsLazyPagingItems()
+    val both = path.startsWith("/pornstar/")
+    /** What the user chose; null until then. */
+    var chosen by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val none = uploaded.loadState.refresh is PagingLoadState.NotLoading && uploaded.loadState.append.endOfPaginationReached && uploaded.itemCount == 0
+    val others = both && (chosen ?: none)
+    val items = if (others) lists.clipsOfOthers(path).collectAsLazyPagingItems() else uploaded
+    VideoGrid(items, settings, onOpen, header = {
+        Column {
+            header()
+            if (both) Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(false to (name?.let { stringResource(R.string.profile_clips_by, it) } ?: stringResource(R.string.profile_uploads)), true to stringResource(R.string.profile_clips_others)).forEach { (which, label) ->
+                    FilterChip(selected = others == which, onClick = { chosen = which }, label = { Text(label) }, shape = CircleShape, border = null,
+                        colors = red.elevated.phmobile.ui.theme.tabChipColors())
+                }
+            }
+        }
+    })
 }
 
 @Composable

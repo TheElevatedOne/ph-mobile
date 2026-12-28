@@ -14,6 +14,14 @@
     <string name="photo_kind_uncategorized">Uncategorized</string>
     <string name="photo_kinds_one">At least one kind stays on.</string>
 
+    <!-- Tabs of a pornstar's page -->
+    <!-- The people somebody has made videos with. -->
+    <string name="profile_co_stars">Co-stars</string>
+    <string name="profile_no_co_stars">No co-stars are known.</string>
+    <!-- Two lists of clips: those a pornstar has uploaded (%1$s is the name), and those others cut out of the videos. -->
+    <string name="profile_clips_by">By %1$s</string>
+    <string name="profile_clips_others">By other members</string>
+
     <!-- Downloads of photos, GIFs and albums -->
     <!-- How far the download of an album is: %1$d photos of %2$d are there. The form follows %2$d. -->
     <plurals name="media_album_progress">
@@ -57,4 +65,5 @@
     <string name="media_files_gone">The files are no longer there.</string>
     <string name="media_cannot_show">This file can\'t be shown.</string>
     <string name="media_share_album">Share photos</string>
+    <string name="media_hand_over_failed">The phone could not pass this on to another app.</string>
 </resources>

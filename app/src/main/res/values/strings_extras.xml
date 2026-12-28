@@ -17,6 +17,12 @@
     </plurals>
     <string name="sleep_stopped">The sleep timer paused the video.</string>
 
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="one">%1$d change was refused by the site</item>
+        <item quantity="other">%1$d changes were refused by the site</item>
+    </plurals>
+
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">Videos that match are left out of every list. This stays on your phone; the site is not told.</string>
     <string name="hide_switch">Hide matching videos</string>
