@@ -398,6 +398,18 @@ class PornhubApiTest {
     }
 
     @Test
+    fun aVisitorHasNoFavouritePhotos() = runTest {
+        // Without a login the site sends "isFavorite":true with every photo.
+        val page = Fixtures.text("photo.html").replaceFirst("\"isFavorite\":false", "\"isFavorite\":true")
+        fun answer() = server.enqueue(MockResponse.Builder().body(page).addHeader("Content-Type", "text/html").build())
+        answer()
+        assertFalse(api.photo(830707451).isFavourite)
+        login()
+        answer()
+        assertTrue(api.photo(830707451).isFavourite)
+    }
+
+    @Test
     fun albumSearchUsesTheSitesPhotoSearchPath() = runTest {
         login()
         html("albums_search.html")
