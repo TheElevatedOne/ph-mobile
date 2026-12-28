@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CastConnected
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Fullscreen
@@ -79,10 +80,6 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.draw.scale
 import kotlinx.coroutines.launch
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Speed
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.runtime.mutableIntStateOf
@@ -95,9 +92,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -121,17 +118,15 @@ import red.elevated.phmobile.cast.placeText
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.playback.SleepSetting
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.extractor.model.SeekThumbnails
-import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.ui.components.AppDirection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import java.text.NumberFormat
 
-
-private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
 
 /**
  * Player surface + controls. Tap toggles controls; double-tap left/right seeks; vertical swipe on the
@@ -143,13 +138,14 @@ private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
 fun VideoPlayer(
     player: Player,
     settings: Settings,
-    streams: List<StreamVariant>,
-    quality: StreamVariant?,
     seekThumbs: SeekThumbnails?,
+    /** How often each part of the video is watched, for the line over the seek bar. */
+    hotspots: List<Int>,
     fullscreen: Boolean,
     inPip: Boolean,
-    onQuality: (StreamVariant) -> Unit,
-    onSpeed: (Float) -> Unit,
+    /** The ⚙ menu is open: the controls stay as long as that. */
+    menuOpen: Boolean,
+    onMenu: (PlayerMenuPage) -> Unit,
     loopMode: red.elevated.phmobile.playback.LoopMode,
     onLoop: () -> Unit,
     onNext: (() -> Unit)?,
@@ -186,8 +182,6 @@ fun VideoPlayer(
     var gestureLabel by remember { mutableStateOf<String?>(null) }
     var interaction by remember { mutableLongStateOf(0L) }
     var holding by remember { mutableStateOf(false) }
-    // While the ⚙ sheet is open the controls stay up (hiding them used to close the sheet mid-choice).
-    var menuOpen by remember { mutableStateOf(false) }
     // Fullscreen "More videos" panel; the volume / brightness pill while swiping.
     var moreOpen by remember { mutableStateOf(false) }
     if (!fullscreen && moreOpen) moreOpen = false
@@ -376,9 +370,16 @@ fun VideoPlayer(
             }
         }
 
+        val seekLine = Modifier.align(Alignment.BottomStart).then(
+            if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                .then(if (settings.raiseSeekBar) Modifier.windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)) else Modifier)
+                .padding(start = 16.dp, end = 16.dp, bottom = if (actions != null) 60.dp else 40.dp)
+            else Modifier,
+        )
         AnimatedVisibility(controls || scrubbing != null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
-                val narrow = LocalConfiguration.current.screenWidthDp < 600
+            BoxWithConstraints(Modifier.fillMaxSize().background(Color(0x66000000))) {
+                val narrow = maxWidth < 600.dp
+                val tiny = maxWidth < 348.dp
                 val title: @Composable (Modifier) -> Unit = { mod ->
                     val nowPlaying by pb.now.collectAsState()
                     Column(mod) {
@@ -425,11 +426,11 @@ fun VideoPlayer(
                             stringResource(if (muted) R.string.common_unmute else R.string.common_mute), tint = Color.White)
                     }
                     // Small screens have no room for all of them; leaving the app opens the small window as well.
-                    if (!remote && (!settings.streaming || LocalConfiguration.current.screenWidthDp >= 348)) IconButton(onClick = onPip) {
+                    if (!remote && !(settings.streaming && tiny)) IconButton(onClick = onPip) {
                         Icon(Icons.Default.PictureInPictureAlt, stringResource(R.string.player_pip), tint = Color.White)
                     }
                     if (settings.streaming) CastButton(pb.cast) { pb.showCastSheet(true) }
-                    IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings), tint = Color.White) }
+                    IconButton(onClick = { onMenu(PlayerMenuPage.MAIN) }) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings), tint = Color.White) }
                 }
                 // The buttons fill the row of an upright phone, so there the title goes below them.
                 if (fullscreen && narrow) title(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 56.dp))
@@ -454,25 +455,27 @@ fun VideoPlayer(
                     if (onNext != null) RoundButton(56.dp, onNext) { Icon(Icons.Default.SkipNext, stringResource(R.string.player_next), tint = Color.White, modifier = Modifier.size(30.dp)) }
                     else Box(Modifier.size(56.dp))
                 }
-                // Time pill + fullscreen button, above the seek line.
+                // Which parts are watched most, standing on the seek line.
+                val hasHeat = remember(hotspots) { HeatCurve.of(hotspots).isNotEmpty() }
+                if (hasHeat) HeatLine(hotspots, seekLine.padding(bottom = SEEK_LINE))
+                // Time, sleep timer, TV and fullscreen button, above the seek line.
                 Row(Modifier.align(Alignment.BottomStart).fillMaxWidth()
                     .then(if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)) else Modifier)
                     .then(if (fullscreen && settings.raiseSeekBar) Modifier.windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)) else Modifier)
-                    .padding(start = 12.dp, end = 12.dp, bottom = if (fullscreen) (if (actions != null) 104.dp else 76.dp) else 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    .padding(start = 12.dp, end = 12.dp, bottom = if (fullscreen) (if (actions != null) 104.dp else 76.dp) else if (hasHeat) 30.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${formatDuration((scrubbing?.let { (it * duration).toLong() } ?: position) / 1000)} / ${formatDuration(duration / 1000)}" +
                             if (player.playbackParameters.speed != 1f) "  ·  ${fmtSpeed(player.playbackParameters.speed)}" else "",
                         color = Color.White, style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.clip(CircleShape).background(Color(0x99000000)).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
+                    val sleep by pb.sleep.state.collectAsState()
+                    if (sleep.setting != SleepSetting.Off) PlayerChip(
+                        Icons.Default.Bedtime, sleep.leftMs?.takeIf { sleep.setting is SleepSetting.After }?.let { formatDuration((it + 999) / 1000) },
+                        stringResource(R.string.sleep_title), Modifier.padding(start = 8.dp),
+                    ) { onMenu(PlayerMenuPage.SLEEP) }
                     Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                        if (place != null) Row(
-                            Modifier.clip(CircleShape).background(Color(0x99000000)).clickable(role = Role.Button) { pb.showCastSheet(true) }.padding(horizontal = 12.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Default.CastConnected, null, tint = Color.White, modifier = Modifier.size(16.dp))
-                            Text(place, color = Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
-                        }
+                        if (place != null) PlayerChip(Icons.Default.CastConnected, place, null) { pb.showCastSheet(true) }
                     }
                     if (fullscreen) IconButton(onClick = onFullscreen) { Icon(Icons.Default.FullscreenExit, stringResource(R.string.player_fullscreen_exit), tint = Color.White, modifier = Modifier.size(28.dp)) }
                     else RoundButton(44.dp, onFullscreen) { Icon(Icons.Default.Fullscreen, stringResource(R.string.player_fullscreen), tint = Color.White) }
@@ -508,11 +511,6 @@ fun VideoPlayer(
                 }
             }
         }
-        if (menuOpen) AppDirection {
-            // Not every TV can change the speed.
-            val speed = player.playbackParameters.speed.takeIf { player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) }
-            PlayerMenu(streams, quality, speed, onQuality, onSpeed) { menuOpen = false }
-        }
         if (moreOpen) AppDirection { MoreVideosPanel(moreVideos, uploaderCard, onOpen = { moreOpen = false; onOpenVideo(it) }, onClose = { moreOpen = false }) }
         // Thin seek line along the bottom edge: always visible in the normal view, only with the controls in fullscreen.
         if (!fullscreen || controls || scrubbing != null) ThinSeekBar(
@@ -520,15 +518,25 @@ fun VideoPlayer(
             showThumb = controls || scrubbing != null,
             onScrub = { scrubbing = it; interaction = System.currentTimeMillis(); controls = true },
             onScrubEnd = { scrubbing?.let { player.seekTo((it * duration).toLong()) }; scrubbing = null },
-            modifier = Modifier.align(Alignment.BottomStart).then(
-                if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                    .then(if (settings.raiseSeekBar) Modifier.windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)) else Modifier)
-                    .padding(start = 16.dp, end = 16.dp, bottom = if (actions != null) 60.dp else 40.dp)
-                else Modifier,
-            ),
+            modifier = seekLine,
         )
     }
 }
+
+/** A small dark label with an [icon] in the player's row of times; [about] says what it is when [text] doesn't. */
+@Composable
+private fun PlayerChip(icon: ImageVector, text: String?, about: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.clip(CircleShape).background(Color(0x99000000)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, about, tint = Color.White, modifier = Modifier.size(16.dp))
+        if (text != null) Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
+    }
+}
+
+/** The height of the seek line while nobody drags it. */
+private val SEEK_LINE = 3.dp
 
 @Composable
 private fun RoundButton(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit, content: @Composable () -> Unit) {
@@ -555,63 +563,13 @@ internal fun ThinSeekBar(progress: Float, showThumb: Boolean, onScrub: (Float) -
             },
         contentAlignment = Alignment.BottomStart,
     ) {
-        val h = if (dragging) 5.dp else 3.dp
+        val h = if (dragging) 5.dp else SEEK_LINE
         Box(Modifier.fillMaxWidth().height(h).background(Color(0x55FFFFFF)))
         Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(h).background(Accent))
         if (showThumb || dragging) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val x = maxWidth * progress.coerceIn(0f, 1f) - 7.dp
                 Box(Modifier.offset(x = x, y = 5.dp).size(14.dp).clip(CircleShape).background(Accent).then(red.elevated.phmobile.ui.theme.accentBorder()?.let { Modifier.border(it, CircleShape) } ?: Modifier))
-            }
-        }
-    }
-}
-
-internal fun fmtSpeed(s: Float) = NumberFormat.getInstance(AppLanguages.locale).format(s) + "×"
-
-/** The ⚙ sheet: Quality ›, Playback speed ›. Sub-pages replace the list. Loop lives only on the overlay button. */
-@kotlin.OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-private fun PlayerMenu(
-    streams: List<StreamVariant>,
-    current: StreamVariant?,
-    /** Null when it can't be changed. */
-    speed: Float?,
-    onQuality: (StreamVariant) -> Unit,
-    onSpeed: (Float) -> Unit,
-    onClose: () -> Unit,
-) {
-    var page by remember { mutableIntStateOf(0) } // 0 main, 1 quality, 2 speed
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onClose,
-        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-        @Composable
-        fun Item(icon: androidx.compose.ui.graphics.vector.ImageVector?, label: String, value: String? = null, checked: Boolean = false, onClick: () -> Unit) {
-            Row(Modifier.fillMaxWidth().height(48.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) Icon(icon, null, modifier = Modifier.size(24.dp)) else Box(Modifier.size(24.dp)) {
-                    if (checked) Icon(Icons.Default.Check, null, tint = Accent)
-                }
-                Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
-                if (value != null) {
-                    Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    // A text of its own, so that it points the other way in languages written from right to left.
-                    Text("›", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 8.dp))
-                }
-            }
-        }
-        Column(Modifier.padding(bottom = 16.dp)) {
-            if (page != 0) Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { page = 0 }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) }
-                Text(stringResource(if (page == 1) R.string.common_quality else R.string.player_speed), style = MaterialTheme.typography.titleMedium)
-            }
-            when (page) {
-                1 -> streams.forEach { s ->
-                    Item(null, "${s.height}p" + if (s.format.name == "MP4") " (MP4)" else "", checked = s == current) { onClose(); onQuality(s) }
-                }
-                2 -> SPEEDS.forEach { sp -> Item(null, if (sp == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(sp), checked = sp == speed) { onClose(); onSpeed(sp) } }
-                else -> {
-                    Item(Icons.Default.Tune, stringResource(R.string.common_quality), current?.let { "${it.height}p" } ?: stringResource(R.string.player_auto)) { page = 1 }
-                    if (speed != null) Item(Icons.Default.Speed, stringResource(R.string.player_speed), if (speed == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(speed)) { page = 2 }
-                }
             }
         }
     }
