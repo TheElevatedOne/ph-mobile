@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="links_button">Links</string>
+    <string name="links_no_browser">Nenhum navegador encontrado neste celular.</string>
+    <string name="site_form_password">Mudar a senha</string>
+    <string name="site_form_email">Mudar o endereço de e-mail</string>
+    <string name="site_form_username">Mudar o nome de usuário</string>
+    <string name="site_form_deactivate">Desativar a conta</string>
+    <string name="site_page_loading">Carregando o formulário do site…</string>
+    <string name="site_page_error">Não foi possível carregar a página do site. Verifique a conexão e tente de novo.</string>
+    <string name="site_page_error_code">O site respondeu com o erro %1$d. Tente de novo mais tarde.</string>
+    <string name="site_page_no_webview">Isto precisa do Android System WebView, que está desativado ou não existe neste celular.</string>
+    <string name="site_page_retry">Tentar de novo</string>
+    <string name="site_page_elsewhere">A próxima página fica em %1$s, fora do app.</string>
+    <string name="site_page_browser">Abrir no navegador</string>
+    <string name="site_page_stay">Ficar aqui</string>
+</resources>
