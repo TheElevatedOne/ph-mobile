@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.outlined.Edit
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import red.elevated.phmobile.R
@@ -95,7 +97,7 @@ private fun CommunityBar() {
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.nav_community), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).semantics { heading() })
+            autoSize = TextAutoSize.StepBased(12.sp, MaterialTheme.typography.titleLarge.fontSize), modifier = Modifier.weight(1f).semantics { heading() })
         IconButton(onClick = { nav.page("community_messages") }) {
             val n = messages.unread
             BadgedBox(badge = { if (n > 0) Badge(Modifier.clearAndSetSemantics { }) { Text(formatCount(n.toLong())) } }) {

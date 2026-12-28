@@ -70,6 +70,7 @@ import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.VideoCard
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.screens.LoadState
 import red.elevated.phmobile.ui.screens.SiteViewModel
 import red.elevated.phmobile.ui.screens.pagingStates
@@ -234,7 +235,7 @@ private fun Winner(of: HallOfFamer, onClick: () -> Unit) = Row(
     InitialAvatar(of.name, 64.dp, of.imageUrl)
     Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(of.name, style = MaterialTheme.typography.titleMedium)
-        listOfNotNull(of.title, of.prize).takeIf { it.isNotEmpty() }?.let { Text(it.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+        listOfNotNull(of.title, of.prize).takeIf { it.isNotEmpty() }?.let { Text(it.inOneLine(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), modifier = Modifier.padding(top = 6.dp)) {
             Number(of.views, R.string.contest_views)
             Number(of.videos, R.string.contest_videos)

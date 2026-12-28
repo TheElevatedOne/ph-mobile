@@ -58,7 +58,7 @@
         <item quantity="other">Alle %1$d Stunden</item>
     </plurals>
     <string name="new_videos_off">Benachrichtigungen sind für diese App ausgeschaltet.</string>
-    <string name="new_videos_settings">Benachrichtigungseinstellungen</string>
+    <string name="new_videos_settings">Einstellungen für Benachrichtigungen</string>
     <string name="new_videos_channel">Neue Videos</string>
     <plurals name="new_videos_count">
         <item quantity="one">%1$d neues Video</item>

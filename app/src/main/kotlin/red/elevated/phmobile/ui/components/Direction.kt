@@ -8,7 +8,9 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import android.text.TextUtils
 import android.view.View
+import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.ui.theme.typographyFor
 
 /** For what runs from left to right in every language: player controls, seek bars, sliders over a gradient, number pads. */
@@ -31,3 +33,13 @@ fun AppDirection(content: @Composable () -> Unit) {
     val rtl = LocalConfiguration.current.layoutDirection == View.LAYOUT_DIRECTION_RTL
     Direction(if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr, content)
 }
+
+/**
+ * Joins what stands beside each other in one line: words of the app, numbers, names and dates from the site. In a language
+ * written from right to left the line begins on the right, and every part keeps the direction of its own letters.
+ * Otherwise "3 years ago" from the site reads "years ago 3" among Arabic words.
+ */
+fun List<String>.inOneLine(
+    between: String = " · ",
+    rightToLeft: Boolean = TextUtils.getLayoutDirectionFromLocale(AppLanguages.locale) == View.LAYOUT_DIRECTION_RTL,
+): String = if (rightToLeft) joinToString(between, prefix = "\u200F") { "\u2068$it\u2069" } else joinToString(between)

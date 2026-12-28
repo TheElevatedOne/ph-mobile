@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.IconButton
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -45,6 +47,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.border
@@ -56,8 +59,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.components.AccountPicture
@@ -145,7 +150,9 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}.", modifier = Modifier.width(24.dp))
                     if (d.icon != 0) red.elevated.phmobile.ui.NavIcon(d) else Icon(Icons.Default.AccountCircle, null, Modifier.size(28.dp))
-                    Text(name, modifier = Modifier.weight(1f).padding(start = 12.dp))
+                    // One word gets smaller before it breaks, several go on in a second line.
+                    Text(name, modifier = Modifier.weight(1f).padding(start = 12.dp), maxLines = if (' ' in name) 2 else 1, overflow = TextOverflow.Ellipsis,
+                        autoSize = TextAutoSize.StepBased(12.sp, LocalTextStyle.current.fontSize))
                     IconButton(onClick = { save(chosen.toMutableList().apply { add(i - 1, removeAt(i)) }) }, enabled = i > 0) {
                         Icon(Icons.Default.KeyboardArrowUp, stringResource(moveUp, name))
                     }
@@ -372,7 +379,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 R.string.about_filters_ublock,
                 R.string.about_filters_easylist,
                 R.string.about_filters_lowe,
-            ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodySmall) }
+            ).forEach { Bullet(stringResource(it)) }
             Label(stringResource(R.string.about_diagnostics))
             Text(stringResource(R.string.about_log_about),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -406,7 +413,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 R.string.about_libraries_google,
                 R.string.about_libraries_square,
                 R.string.about_libraries_jsoup,
-            ).forEach { Text("• " + stringResource(it), style = MaterialTheme.typography.bodySmall) }
+            ).forEach { Bullet(stringResource(it)) }
         }
         if (page == SettingsPage.HISTORY) {
             Toggle(stringResource(R.string.settings_history_keep), null, settings.saveHistory) { set { s.setSaveHistory(it) } }
@@ -557,4 +564,11 @@ private suspend fun restore(context: Context, uri: android.net.Uri, password: Ch
         .onSuccess { c.playback.message(context.getString(R.string.backup_restored)) }
         .onFailure { c.playback.message(context.getString(R.string.backup_restore_failed, context.errorText(it))) }
     busy(false)
+}
+
+/** A line of a list. The dot has its own place, so that it is on the right in Arabic, also before names in Latin letters. */
+@Composable
+private fun Bullet(text: String) = Row {
+    Text("•", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 6.dp).clearAndSetSemantics { })
+    Text(text, style = MaterialTheme.typography.bodySmall)
 }

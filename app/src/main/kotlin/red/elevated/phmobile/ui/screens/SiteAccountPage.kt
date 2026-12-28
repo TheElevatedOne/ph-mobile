@@ -64,6 +64,7 @@ import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.TextAndActions
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.web.SiteForm
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -272,7 +273,7 @@ private fun Sessions(sessions: List<SiteSession>, onEnd: (List<SiteSession>) -> 
                 Text(session.country?.let { countryName(it) } ?: stringResource(R.string.site_account_session_unknown))
                 val since = session.since?.let(::localTime)?.let { stringResource(R.string.site_account_session_since, it) }
                 val here = if (session.isCurrent) stringResource(R.string.site_account_session_here) else null
-                val about = listOfNotNull(here, since).joinToString(" · ")
+                val about = listOfNotNull(here, since).inOneLine()
                 if (about.isNotEmpty()) Text(about, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

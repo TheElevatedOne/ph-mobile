@@ -84,6 +84,7 @@ import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.ChannelSort
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.countForPlural
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.videosText
 import red.elevated.phmobile.ui.components.viewsText
 import red.elevated.phmobile.ui.labelRes
@@ -597,7 +598,7 @@ fun ChannelScreen(
                         val stats = listOfNotNull(
                             ch.subscriberCount?.let { pluralStringResource(R.plurals.common_subscribers, countForPlural(it), formatCount(it)) },
                             ch.videoViews?.let { viewsText(it) },
-                        ).joinToString(" · ")
+                        ).inOneLine()
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     red.elevated.phmobile.ui.LinksButton(ch.links)

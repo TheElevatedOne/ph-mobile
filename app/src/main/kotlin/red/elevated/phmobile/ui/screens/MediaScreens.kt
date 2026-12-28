@@ -1,6 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
 import red.elevated.phmobile.ui.components.TextAndActions
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.components.sharePage
 import red.elevated.phmobile.extractor.model.CommentOn
 import red.elevated.phmobile.ui.components.MediaComments
@@ -368,7 +369,7 @@ fun GifScreen(
                         ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit, shutter = {})
                     }
                     Text(g.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp))
-                    val stats = listOfNotNull(g.views?.let { viewsText(it) }, g.ratingPercent?.let { stringResource(R.string.common_liked, it) }, g.addedText).joinToString(" · ")
+                    val stats = listOfNotNull(g.views?.let { viewsText(it) }, g.ratingPercent?.let { stringResource(R.string.common_liked, it) }, g.addedText).inOneLine()
                     if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -570,7 +571,7 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
         {
             Column(Modifier.padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(a.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp))
-                val stats = listOfNotNull(a.views?.let { viewsText(it) }, a.ratingPercent?.let { stringResource(R.string.common_liked, it) }).joinToString(" · ")
+                val stats = listOfNotNull(a.views?.let { viewsText(it) }, a.ratingPercent?.let { stringResource(R.string.common_liked, it) }).inOneLine()
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp))
                 UploaderLine(a.owner, onUploader)
@@ -628,7 +629,7 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
                     Text(stringResource(R.string.photos_album, t), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable(enabled = it.albumId != null) { it.albumId?.let { a -> onAlbum(a, t) } }.padding(horizontal = 16.dp))
                 }
-                val stats = listOfNotNull(it.views?.let { v -> viewsText(v) }, it.ratingPercent?.let { r -> stringResource(R.string.common_liked, r) }, it.addedText).joinToString(" · ")
+                val stats = listOfNotNull(it.views?.let { v -> viewsText(v) }, it.ratingPercent?.let { r -> stringResource(R.string.common_liked, r) }, it.addedText).inOneLine()
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -928,7 +929,7 @@ private fun ShortOverlay(
 @Composable
 private fun ShortButton(icon: ImageVector, label: String, active: Boolean, description: String, onClick: () -> Unit) {
     val shadow = androidx.compose.ui.graphics.Shadow(Color(0x99000000), androidx.compose.ui.geometry.Offset(0f, 2f), 6f)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(56.dp, 88.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 2.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.widthIn(56.dp, 96.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 2.dp)) {
         Icon(icon, description.takeIf { it != label }, tint = if (active) Accent else Color.White, modifier = Modifier.size(30.dp))
         Text(label, color = Color.White, style = MaterialTheme.typography.labelMedium.copy(shadow = shadow), textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
     }

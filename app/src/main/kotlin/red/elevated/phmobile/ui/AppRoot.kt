@@ -413,10 +413,10 @@ private fun MainNavContent(settings: Settings) {
                         scrollBehavior = topScroll,
                     )
                     else -> TopAppBar(
-                        // A long one gets smaller, down to the size of the texts below, before it is cut.
+                        // A long one gets smaller, down to the size of small text, before it is cut.
                         title = {
                             Text(title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                autoSize = TextAutoSize.StepBased(minFontSize = 14.sp, maxFontSize = LocalTextStyle.current.fontSize))
+                                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = LocalTextStyle.current.fontSize))
                         },
                         navigationIcon = { IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back)) } },
                         actions = {

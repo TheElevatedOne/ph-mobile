@@ -374,7 +374,7 @@
     <string name="hair_various">متنوّع</string>
 
     <!-- Filter videos by category -->
-    <string name="filter_about">انقر مرة للتضمين (%1$d كحدّ أقصى، ويجب أن تنطبق كلها)، ومرة ثانية للاستبعاد (10 كحدّ أقصى)، ومرة ثالثة للإلغاء.</string>
+    <string name="filter_about">انقر مرة للتضمين (%1$d كحدّ أقصى، ويجب أن تنطبق كلها)، ومرة ثانية للاستبعاد (١٠ كحدّ أقصى)، ومرة ثالثة للإلغاء.</string>
     <string name="filter_find">البحث عن فئة</string>
     <string name="filter_show">عرض الفيديوهات</string>
 

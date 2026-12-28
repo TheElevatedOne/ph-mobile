@@ -448,7 +448,7 @@
     <string name="player_fullscreen">Vollbild</string>
     <string name="player_fullscreen_exit">Vollbild beenden</string>
     <string name="player_more_videos">Weitere Videos</string>
-    <string name="player_speed">Wiedergabegeschwindigkeit</string>
+    <string name="player_speed">Geschwindigkeit</string>
     <string name="player_speed_normal">Normal</string>
     <string name="player_auto">Automatisch</string>
     <plurals name="player_seconds">
@@ -810,7 +810,7 @@
     <string name="settings_mute">Videos standardmäßig stumm</string>
     <string name="settings_mute_about">Jedes Video startet ohne Ton; tippe im Player auf den Lautsprecher, um ihn einzuschalten.</string>
     <string name="settings_resume">Dort weiterschauen, wo du aufgehört hast</string>
-    <string name="settings_speed">Wiedergabegeschwindigkeit merken</string>
+    <string name="settings_speed">Geschwindigkeit merken</string>
     <string name="settings_speed_about">Die zuletzt gewählte Geschwindigkeit gilt für jedes Video.</string>
     <string name="settings_rotate">Vollbild beim Drehen</string>
     <string name="settings_rotate_about">Drehst du das Handy quer, öffnen sich Videos im Querformat im Vollbild.</string>
@@ -879,7 +879,7 @@
     <string name="settings_notifications">Benachrichtigungen</string>
     <string name="settings_notifications_on">Den Fortschritt von Downloads zeigt eine Benachrichtigung mit „Pausieren“ und „Abbrechen“.</string>
     <string name="settings_notifications_off">Benachrichtigungen sind aus, deshalb steht der Fortschritt von Downloads nur auf der Seite „Downloads“.</string>
-    <string name="settings_notifications_open">Benachrichtigungseinstellungen…</string>
+    <string name="settings_notifications_open">Einstellungen für Benachrichtigungen…</string>
     <string name="settings_names">Dateinamen</string>
     <string name="settings_names_keep">Leerzeichen behalten</string>
     <string name="settings_names_underscores">Leerzeichen → _</string>
