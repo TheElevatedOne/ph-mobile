@@ -38,6 +38,7 @@ import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.video.ClipMaker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -228,15 +229,37 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     // ---- making a clip ----
 
+    private val _clip = MutableStateFlow<ClipMaker?>(null)
+    /** The clip that is being made of the open video. Its editor covers the player page. */
+    val clip: StateFlow<ClipMaker?> = _clip.asStateFlow()
     private val _clipsPublished = MutableStateFlow(0)
     /** Goes up with every clip published here, so that the list of one's own clips is loaded again. */
     val clipsPublished: StateFlow<Int> = _clipsPublished.asStateFlow()
+
+    /** Opens the clip maker, with the last half minute as the part to begin with. Only where the site allows clips. */
+    fun startClip() {
+        val source = _now.value.detail?.clipSource ?: return
+        if (_clip.value != null || !c.mayChange()) return
+        cancelUpNext()
+        player.pause()
+        _clip.value = ClipMaker(
+            { c.api }, source, player.currentPosition / 1000.0, CoroutineScope(scope.coroutineContext + Dispatchers.Main),
+            onError = { e, unseen -> c.report(e); if (unseen) message(context.errorText(e)) },
+            onPublished = { unseen -> _clipsPublished.value++; if (unseen) message(context.getString(R.string.clip_published)) },
+        )
+    }
+
+    fun closeClip() {
+        _clip.value?.leave()
+        _clip.value = null
+    }
 
     // ---- sheet ----
 
     fun expand() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.EXPANDED }
     fun minimize() {
         showCastSheet(false)
+        closeClip()
         if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.MINIMIZED
     }
 
@@ -245,6 +268,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         savePosition()
         cancelUpNext()
         if (sleep.state.value.setting == SleepSetting.EndOfVideo) sleep.set(SleepSetting.Off)
+        closeClip()
         loadJob?.cancel()
         showCastSheet(false)
         cast.disconnect()
@@ -264,6 +288,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         if (_queue.value?.videos?.none { it.viewKey == viewKey } == true) clearQueue()
         _sheet.value = SheetState.EXPANDED
         if (_now.value.viewKey == viewKey && _now.value.error == null && !_now.value.isLocal) return
+        closeClip()
         savePosition()
         triedMp4 = false
         player.stop()
