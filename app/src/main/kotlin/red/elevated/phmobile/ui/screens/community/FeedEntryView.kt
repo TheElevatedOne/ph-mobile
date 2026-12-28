@@ -71,6 +71,7 @@ import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.UploaderBadges
 import red.elevated.phmobile.ui.components.VideoCard
+import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.screens.GifTile
 import red.elevated.phmobile.ui.theme.ThumbShape
@@ -204,7 +205,7 @@ private fun AlbumPhotos(a: FeedAlbum) {
                 }
             }
             if (total > shown.size) TextButton(onClick = { nav.album(a.id, a.title) }) {
-                Text(pluralStringResource(R.plurals.feed_all_photos, total, formatCount(total.toLong())))
+                Text(pluralStringResource(R.plurals.feed_all_photos, countForPlural(total.toLong()), formatCount(total.toLong())))
             }
         }
     }
@@ -235,7 +236,7 @@ private fun EntryFoot(e: FeedEntry, actions: FeedActions) {
         if (talk) TextButton(onClick = { open = !open }) {
             Icon(Icons.Outlined.ChatBubbleOutline, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
             val n = item.comments.size
-            Text(if (n == 0) stringResource(R.string.feed_comment) else pluralStringResource(R.plurals.feed_comment_count, n, formatCount(n.toLong())),
+            Text(if (n == 0) stringResource(R.string.feed_comment) else pluralStringResource(R.plurals.feed_comment_count, countForPlural(n.toLong()), formatCount(n.toLong())),
                 color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(start = 8.dp))
         }
     }

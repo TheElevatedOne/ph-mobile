@@ -678,7 +678,7 @@
     <string name="settings_accounts_active">Activa</string>
     <string name="settings_accounts_switch">Toca para cambiar</string>
     <string name="settings_accounts_signed_out">Sesión cerrada: toca para iniciarla</string>
-    <string name="settings_accounts_forget_password">Olvidar contraseña</string>
+    <string name="settings_accounts_forget_password">Borrar contraseña</string>
     <string name="settings_accounts_log_out">Cerrar sesión</string>
     <string name="settings_style">Estilo</string>
     <string name="settings_style_default">Predeterminado</string>

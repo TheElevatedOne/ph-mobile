@@ -678,7 +678,7 @@
     <string name="settings_accounts_active">Activ</string>
     <string name="settings_accounts_switch">Atinge pentru a schimba</string>
     <string name="settings_accounts_signed_out">Neconectat: atinge pentru a te conecta</string>
-    <string name="settings_accounts_forget_password">Uită parola</string>
+    <string name="settings_accounts_forget_password">Șterge parola</string>
     <string name="settings_accounts_log_out">Deconectează-te</string>
     <string name="settings_style">Stil</string>
     <string name="settings_style_default">Prestabilit</string>

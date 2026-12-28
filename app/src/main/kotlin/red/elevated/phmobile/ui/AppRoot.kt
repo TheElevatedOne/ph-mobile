@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.rememberTooltipState
@@ -432,12 +433,14 @@ private fun MainNavContent(settings: Settings) {
                     if (sheet == SheetState.MINIMIZED) androidx.compose.foundation.layout.Spacer(Modifier.height(red.elevated.phmobile.video.MINI_SLOT_HEIGHT))
                     val material = red.elevated.phmobile.ui.theme.isMaterialStyle
                     // The app's own bottom bar is YouTube's: 56dp tall, icons only. Material's is 80dp with labels and
-                    // a pill behind the selected icon.
+                    // a pill behind the selected icon. Names that don't all fit are only shown for the selected one.
+                    val names = tabs.map { stringResource(it.label) }
+                    val allNames = material && red.elevated.phmobile.ui.components.namesFit(names)
                     NavigationBar(containerColor = if (material) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background, tonalElevation = 0.dp,
                         modifier = Modifier.background(if (material) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.background)
                             .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.Companion.navigationBars).height(red.elevated.phmobile.ui.theme.bottomBarHeight),
                         windowInsets = androidx.compose.foundation.layout.WindowInsets(0)) {
-                        tabs.forEach { d ->
+                        tabs.forEachIndexed { i, d ->
                             val selected = route == d.route
                             NavigationBarItem(
                                 selected = selected,
@@ -452,7 +455,8 @@ private fun MainNavContent(settings: Settings) {
                                     ) {
                                     if (d.route == "library") {
                                         val user by c.accounts.active.collectAsState()
-                                        Box(Modifier.then(if (selected && !material) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier).padding(if (material) 0.dp else 2.dp)) {
+                                        // The circle shows a picture or initials; read aloud it has the button's name like the others.
+                                        Box(Modifier.clearAndSetSemantics { contentDescription = names[i] }.then(if (selected && !material) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else Modifier).padding(if (material) 0.dp else 2.dp)) {
                                             red.elevated.phmobile.ui.components.AccountPicture(user ?: stringResource(R.string.nav_you), if (material) 24.dp else 28.dp)
                                         }
                                     } else {
@@ -461,8 +465,8 @@ private fun MainNavContent(settings: Settings) {
                                     }
                                     }
                                 },
-                                label = if (material) ({ Text(stringResource(d.label), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }) else null,
-                                alwaysShowLabel = material,
+                                label = if (material) ({ red.elevated.phmobile.ui.components.BarName(names[i], i, tabs.size) }) else null,
+                                alwaysShowLabel = allNames,
                                 colors = if (material) NavigationBarItemDefaults.colors() else NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.onSurface,
                                     selectedTextColor = MaterialTheme.colorScheme.onSurface,

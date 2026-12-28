@@ -62,6 +62,7 @@ import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.UploaderBadges
+import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.formatCount
 import java.time.ZoneId
 
@@ -119,7 +120,7 @@ private fun RequestsRow(count: Int, onClick: () -> Unit) = Row(
     Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { Icon(Icons.Outlined.PersonAdd, null, tint = MaterialTheme.colorScheme.primary) }
-    Text(pluralStringResource(R.plurals.messages_request_count, count, formatCount(count.toLong())), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
+    Text(pluralStringResource(R.plurals.messages_request_count, countForPlural(count.toLong()), formatCount(count.toLong())), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold,
         modifier = Modifier.weight(1f).padding(start = 12.dp))
     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
 }
@@ -150,7 +151,7 @@ private fun ConversationRow(of: Conversation, inbox: InboxStore, onClick: () -> 
             Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(listTime(of.lastAt, of.lastAtText), style = MaterialTheme.typography.labelSmall, color = if (unread) MaterialTheme.colorScheme.primary else dim, maxLines = 1)
                 if (unread) {
-                    val said = pluralStringResource(R.plurals.messages_unread, of.unread, formatCount(of.unread.toLong()))
+                    val said = pluralStringResource(R.plurals.messages_unread, countForPlural(of.unread.toLong()), formatCount(of.unread.toLong()))
                     Badge(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.semantics { contentDescription = said }) {
                         Text(formatCount(of.unread.toLong()))
                     }

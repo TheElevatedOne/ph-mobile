@@ -678,7 +678,7 @@
     <string name="settings_accounts_active">Actif</string>
     <string name="settings_accounts_switch">Touchez pour changer</string>
     <string name="settings_accounts_signed_out">Déconnecté : touchez pour vous connecter</string>
-    <string name="settings_accounts_forget_password">Oublier le mot de passe</string>
+    <string name="settings_accounts_forget_password">Effacer le mot de passe</string>
     <string name="settings_accounts_log_out">Se déconnecter</string>
     <string name="settings_style">Style</string>
     <string name="settings_style_default">Par défaut</string>
