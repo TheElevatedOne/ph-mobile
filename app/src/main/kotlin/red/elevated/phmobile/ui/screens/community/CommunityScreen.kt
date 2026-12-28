@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
@@ -97,9 +98,10 @@ private fun CommunityBar(named: Boolean) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (!named) Spacer(Modifier.weight(1f))
         else NameText(stringResource(R.string.nav_community), MaterialTheme.typography.titleLarge, Modifier.weight(1f).semantics { heading() }, FontWeight.Bold)
-        IconButton(onClick = { nav.page("community_messages") }) {
-            val n = messages.unread
-            BadgedBox(badge = { if (n > 0) Badge(Modifier.clearAndSetSemantics { }) { Text(formatCount(n.toLong())) } }) {
+        val n = messages.unread
+        // Around the button, not in it: the button is a circle, and with large text it cuts off the number.
+        BadgedBox(badge = { if (n > 0) Badge(Modifier.offset((-12).dp, 12.dp).clearAndSetSemantics { }) { Text(formatCount(n.toLong())) } }) {
+            IconButton(onClick = { nav.page("community_messages") }) {
                 Icon(Icons.AutoMirrored.Outlined.Chat,
                     if (n > 0) pluralStringResource(R.plurals.community_messages_unread, countForPlural(n.toLong()), formatCount(n.toLong())) else stringResource(R.string.community_messages))
             }

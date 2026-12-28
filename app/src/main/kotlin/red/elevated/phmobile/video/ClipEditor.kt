@@ -88,7 +88,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -120,6 +119,7 @@ import red.elevated.phmobile.playback.NowPlaying
 import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LeftToRight
+import red.elevated.phmobile.ui.components.NameText
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.screens.rememberLoopPlayer
 import red.elevated.phmobile.ui.theme.Accent
@@ -223,9 +223,8 @@ internal fun ColumnScope.Halves(picture: @Composable (Modifier) -> Unit, control
 internal fun EditorBar(@StringRes title: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, @StringRes iconText: Int, onIcon: () -> Unit, action: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 4.dp, end = 16.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         IconButton(onClick = onIcon) { Icon(icon, stringResource(iconText)) }
-        // Smaller letters before words are cut off: in some languages the button beside it is long.
-        Text(stringResource(title), Modifier.weight(1f).semantics { heading() }, autoSize = TextAutoSize.StepBased(14.sp, MaterialTheme.typography.titleLarge.fontSize, 1.sp),
-            style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // In some languages the button beside it is long.
+        NameText(stringResource(title), MaterialTheme.typography.titleLarge, Modifier.weight(1f).semantics { heading() })
         action()
     }
 }
@@ -458,7 +457,9 @@ private fun Stepper(@StringRes label: Int, time: Int, @StringRes less: Int, @Str
     Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onStep(-1) }, enabled = enabled) { Icon(Icons.Default.Remove, stringResource(less)) }
-        Text(timeText(time), style = MaterialTheme.typography.titleMedium, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite })
+        // Large text and videos of more than an hour: the tenths belong to the time.
+        Text(timeText(time), style = MaterialTheme.typography.titleMedium, maxLines = 1, autoSize = TextAutoSize.StepBased(10.sp, MaterialTheme.typography.titleMedium.fontSize),
+            textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false).semantics { liveRegion = LiveRegionMode.Polite })
         IconButton(onClick = { onStep(1) }, enabled = enabled) { Icon(Icons.Default.Add, stringResource(more)) }
     }
 }

@@ -100,7 +100,7 @@
         <item quantity="one">%1$s Mal favorisiert</item>
         <item quantity="other">%1$s Mal favorisiert</item>
     </plurals>
-    <string name="common_liked">%1$d %% mögen es</string>
+    <string name="common_liked">%1$d\u00A0%% mögen es</string>
 
     <!-- Orders and periods, on buttons above lists -->
     <string name="sort_all">Alle</string>
@@ -468,7 +468,7 @@
     <string name="video_description">Beschreibung</string>
     <string name="video_likes">Mag ich</string>
     <string name="video_views">Aufrufe</string>
-    <string name="video_rating">%1$d %% der Bewertungen sind „Mag ich“</string>
+    <string name="video_rating">%1$d\u00A0%% der Bewertungen sind „Mag ich“</string>
     <string name="video_tags">Tags</string>
     <string name="video_collapse">Einklappen</string>
     <string name="video_expand">Ausklappen</string>
@@ -669,7 +669,7 @@
     <string name="downloads_waiting">Wartet…</string>
     <string name="downloads_metadata">Metadaten werden geschrieben…</string>
     <string name="downloads_running">Wird heruntergeladen…</string>
-    <string name="downloads_running_percent">Wird heruntergeladen: %1$d %%</string>
+    <string name="downloads_running_percent">Wird heruntergeladen: %1$d\u00A0%%</string>
     <string name="downloads_open_with">Öffnen mit…</string>
     <string name="downloads_share_file">Datei teilen</string>
     <string name="downloads_cancel">Download abbrechen</string>
@@ -680,7 +680,7 @@
     <string name="downloads_notification_video">Video</string>
     <string name="downloads_notification_public">Download</string>
     <string name="downloads_notification_starting">Wird gestartet…</string>
-    <string name="downloads_notification_progress">%1$d %% · %2$s von %3$s · %4$s</string>
+    <string name="downloads_notification_progress">%1$d\u00A0%% · %2$s von %3$s · %4$s</string>
     <string name="downloads_notification_done">Heruntergeladen · zum Abspielen tippen</string>
 
     <!-- Download options over a video -->
