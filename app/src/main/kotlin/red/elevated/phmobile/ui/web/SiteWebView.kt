@@ -8,6 +8,8 @@ import android.os.Handler
 import android.os.Looper
 import android.webkit.CookieManager
 import android.webkit.RenderProcessGoneDetail
+import android.webkit.ServiceWorkerClient
+import android.webkit.ServiceWorkerController
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -41,6 +43,7 @@ fun siteWebView(context: Context, guard: WebGuard, client: SiteWebClient): WebVi
     val vpn = context.container.vpn
     WebView(context).apply {
         vpn.web.use()
+        ServiceWorkerController.getInstance().setServiceWorkerClient(WorkerGate(context.container))
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         // Without the WebView mark the site sends its normal phone page, which fits the screen.
@@ -55,13 +58,21 @@ fun siteWebView(context: Context, guard: WebGuard, client: SiteWebClient): WebVi
         webViewClient = client
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(this, client.script(), setOf("https://*.pornhub.com", "https://pornhub.com"))
-            if (vpn.isTor) WebViewCompat.addDocumentStartJavaScript(this, WebExit.NO_CALLS, setOf("*"))
+            if (vpn.isTor) client.withoutCalls(this)
         }
         guard.pageHost = WebGuard.SITE_HOST
     }
 } catch (e: RuntimeException) { // MissingWebViewPackageException is not public
     AppLog.w("web", "no WebView", e)
     null
+}
+
+/** A page's service worker loads by itself, past [SiteWebClient]: what it asks for gets the same rules of the VPN. */
+private class WorkerGate(private val container: AppContainer) : ServiceWorkerClient() {
+    override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
+        if (!container.vpn.mayAsk() || !container.vpn.web.isRight()) return WebResourceResponse("text/plain", "utf-8", 503, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+        return if (container.vpn.isTor && WebGuard.isSite(request.url.host.orEmpty())) container.torPages.load(request) else null
+    }
 }
 
 /** Destroys it once its present call is over: most of what ends a WebView comes from one of its own calls, or from the screen that still holds it. */
@@ -131,7 +142,18 @@ open class SiteWebClient(
         return true
     }
 
+    private var hasNoCalls = false
+
+    /** Calls between browsers go out by themselves, past every proxy. */
+    internal fun withoutCalls(view: WebView) {
+        if (hasNoCalls || !WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        hasNoCalls = true
+        WebViewCompat.addDocumentStartJavaScript(view, WebExit.NO_CALLS, setOf("*"))
+    }
+
     override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+        // Made before Tor was switched on: from the next page on the script comes first, on this one as early as it can.
+        if (container.vpn.isTor && !hasNoCalls) { withoutCalls(view); view.evaluateJavascript(WebExit.NO_CALLS, null) }
         val address = url ?: return
         guard.pageHost = Uri.parse(address).host ?: guard.pageHost
         dress(view, address)

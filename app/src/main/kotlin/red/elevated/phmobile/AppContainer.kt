@@ -265,11 +265,7 @@ class AppContainer(private val context: Context) {
     }
 
     /** Mid-video frames used as thumbnails for watched videos. */
-    val frames by lazy {
-        red.elevated.phmobile.data.WatchedFrames(context.filesDir, appScope) {
-            mapOf("User-Agent" to http.config.userAgent, "Referer" to "https://www.pornhub.com/")
-        }
-    }
+    val frames by lazy { red.elevated.phmobile.data.WatchedFrames(context.filesDir, appScope, mediaClient) }
 
     /** uBO filter lists for the login WebView (plain client: no site cookies sent to list hosts). */
     val filters = red.elevated.phmobile.data.FilterListRepository(

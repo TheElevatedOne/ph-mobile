@@ -41,11 +41,13 @@ internal object VpnFile {
         .firstOrNull { it.isNotEmpty() && it.length <= 40 && '=' !in it }
 
     /** The address of the server, as the file has it. */
-    fun host(server: VpnServer): String = parse(server.text).peers.firstOrNull()?.endpoint?.orElse(null)?.host.orEmpty()
+    fun host(server: VpnServer): String = endpoint(server)?.host.orEmpty()
 
     /** The same as a number, looked up if the file has a name. */
-    fun address(server: VpnServer): String? =
-        parse(server.text).peers.firstOrNull()?.endpoint?.orElse(null)?.resolved?.orElse(null)?.host
+    fun address(server: VpnServer): String? = endpoint(server)?.resolved?.orElse(null)?.host
+
+    /** Of the peer that [config] uses, which need not be the first. */
+    private fun endpoint(server: VpnServer) = parse(server.text).peers.firstNotNullOfOrNull { it.endpoint.orElse(null) }
 
     /**
      * What [text] means for this app: only [app] uses the tunnel, all of the internet goes through it, and the home network

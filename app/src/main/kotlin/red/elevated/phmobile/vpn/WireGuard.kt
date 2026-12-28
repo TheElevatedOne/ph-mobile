@@ -18,7 +18,8 @@ import red.elevated.phmobile.data.AppLog
 internal class WireGuard(private val context: Context, private val onEnded: () -> Unit) {
     private val connectivity = context.getSystemService(ConnectivityManager::class.java)
     private val backend by lazy { GoBackend(context) }
-    @Volatile private var isUp = false
+    @Volatile var isUp = false
+        private set
     @Volatile private var isStopping = false
 
     private val tunnel = object : Tunnel {
@@ -60,7 +61,14 @@ internal class WireGuard(private val context: Context, private val onEnded: () -
             throw e
         } catch (e: BackendException) {
             AppLog.w("vpn", "WireGuard: ${e.reason}")
-            throw ExitException(if (e.reason == BackendException.Reason.VPN_NOT_AUTHORIZED) VpnProblem.NOT_ALLOWED else VpnProblem.ENDED)
+            throw ExitException(
+                when (e.reason) {
+                    BackendException.Reason.VPN_NOT_AUTHORIZED -> VpnProblem.NOT_ALLOWED
+                    // The name of the server was not found, as without a network: tried again like a server that is silent.
+                    BackendException.Reason.DNS_RESOLUTION_FAILURE -> VpnProblem.NO_ANSWER
+                    else -> VpnProblem.ENDED
+                },
+            )
         } catch (e: Exception) {
             AppLog.w("vpn", "start: ${e.javaClass.simpleName}") // not its text, which could quote the file
             throw ExitException(VpnProblem.ENDED)

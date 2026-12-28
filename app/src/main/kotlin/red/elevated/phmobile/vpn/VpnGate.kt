@@ -6,8 +6,10 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
+import java.net.ProxySelector
 import java.net.Socket
 import java.net.SocketAddress
+import java.net.URI
 import java.net.UnknownHostException
 import java.util.Collections
 import java.util.WeakHashMap
@@ -24,12 +26,19 @@ class VpnGate(private val vpn: () -> VpnManager) {
     private val sockets: MutableSet<Socket> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     /** Every client of the app that asks the internet is built with this. */
-    fun guard(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder.dns(dns).socketFactory(factory)
+    fun guard(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder.dns(dns).socketFactory(factory).proxySelector(proxies)
 
     /** Ends all connections: those made before the VPN go around it, and those made with it lead nowhere afterwards. */
     fun closeAll() {
         val all = synchronized(sockets) { sockets.toList().also { sockets.clear() } }
         for (s in all) try { s.close() } catch (_: IOException) { }
+    }
+
+    /** A proxy of the phone's own settings would be asked instead of the VPN. */
+    private val proxies = object : ProxySelector() {
+        override fun select(uri: URI?): List<Proxy> =
+            (if (uri == null || vpn().wanted.value) null else getDefault()?.select(uri)) ?: listOf(Proxy.NO_PROXY)
+        override fun connectFailed(uri: URI?, address: SocketAddress?, e: IOException?) { getDefault()?.connectFailed(uri, address, e) }
     }
 
     private val dns = object : Dns {
@@ -47,12 +56,19 @@ class VpnGate(private val vpn: () -> VpnManager) {
     private val factory = object : SocketFactory() {
         override fun createSocket(): Socket {
             val vpn = vpn()
-            val socket = when (val exit = vpn.exit) {
+            val exit = vpn.exit
+            val socket = when (exit) {
                 null -> if (vpn.wanted.value) throw VpnDownException() else Socket()
                 is Exit.WireGuard -> Socket().also(exit.network::bindSocket)
                 is Exit.Tor -> TorSocket(exit.port)
             }
-            return socket.also { sockets += it }
+            sockets += socket
+            // The VPN was switched or changed in between, and closeAll() came before this one was known: it would go around.
+            if (vpn.exit !== exit || (exit == null && vpn.wanted.value)) {
+                try { socket.close() } catch (_: IOException) { }
+                throw VpnDownException()
+            }
+            return socket
         }
         // OkHttp only uses the one above.
         override fun createSocket(host: String, port: Int): Socket = throw UnsupportedOperationException()

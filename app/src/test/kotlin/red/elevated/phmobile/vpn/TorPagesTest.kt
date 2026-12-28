@@ -18,6 +18,12 @@ class TorPagesTest {
         assertTrue(page.contains("location.replace(\"https://example.org/?a=\\\""))
     }
 
+    /** A picture or a file goes on to the web view as it is: as a page it would be shown as letters. */
+    @Test fun onlyPagesAreSearchedForHints() {
+        listOf(null, "html", "HTML", "xhtml+xml").forEach { assertTrue(it, TorPages.isPage(it)) }
+        listOf("json", "jpeg", "mp4", "plain").forEach { assertFalse(it, TorPages.isPage(it)) }
+    }
+
     @Test fun countryOfAnAddress() {
         val list = listOf("# made up", "16777216,16777471,AU", "16777472,16778239,CN", "3221225985,3221226000,??", "3221226001,3221226111,NL")
         fun of(address: String) = Countries.of(address, list.asSequence())

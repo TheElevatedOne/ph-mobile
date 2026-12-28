@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Resources
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import red.elevated.phmobile.MainActivity
@@ -30,7 +31,9 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, container.playback.publicPlayer).setSessionActivity(open).build()
+        session = MediaSession.Builder(this, container.playback.publicPlayer).setSessionActivity(open)
+            .setBitmapLoader(CacheBitmapLoader(ArtworkLoader(applicationContext, container.imageLoader, container.appScope)))
+            .build()
     }
 
     /**

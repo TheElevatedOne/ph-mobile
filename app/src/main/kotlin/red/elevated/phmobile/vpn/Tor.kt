@@ -28,6 +28,9 @@ internal class Tor(private val context: Context, private val onEnded: () -> Unit
     @Volatile private var bound: Bound? = null
     private val control: TorControlConnection? get() = bound?.service?.torControlConnection
 
+    /** Whether what [up] returned still holds. */
+    val isUp: Boolean get() = bound?.let { it.isAwake && !it.hasStopped } == true
+
     /** Returns once Tor has a path through its network. [onProgress]: 0 to 100. */
     suspend fun up(onProgress: (Int) -> Unit): Exit.Tor {
         val tor = bound?.takeIf { !it.hasStopped } ?: start()
@@ -105,6 +108,8 @@ internal class Tor(private val context: Context, private val onEnded: () -> Unit
             "ExitNodes" to Countries.FOR_TOR.joinToString(",") { "{${it.lowercase()}}" },
             // A video's address may only work for who asked for it, so the way out has to stay for as long as one plays.
             "MaxCircuitDirtiness" to "7200",
+            // The site ties a file to the address that asked for its link. With several paths at once the two can differ.
+            "ConfluxEnabled" to "0",
         )
         torrc.writeText(options.entries.joinToString("\n", postfix = "\n") { (name, value) -> "$name $value" })
         return Bound().also { bound = it }

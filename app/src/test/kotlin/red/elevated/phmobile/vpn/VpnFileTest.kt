@@ -61,5 +61,12 @@ class VpnFileTest {
         assertEquals("wg-US", VpnFile.read("1", "wg-US.conf", file().replace("# US-FREE#6", "")).name)
     }
 
+    /** The country is looked up for this address, so it has to be the one of the peer that is used. */
+    @Test fun theServerNeedNotBeTheFirstPeer() {
+        val text = file().replace("[Peer]", "[Peer]\nPublicKey = ${KeyPair().publicKey.toBase64()}\nAllowedIPs = 10.9.0.0/24\n\n[Peer]")
+        assertEquals("192.0.2.1", VpnFile.host(VpnServer("1", "name", text)))
+        assertEquals(1, VpnFile.config(text, "app").peers.size)
+    }
+
     @Test fun theKeyIsNotInWhatGetsLogged() = assertFalse(own.privateKey.toBase64() in VpnFile.read("1", null, file()).toString())
 }

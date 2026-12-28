@@ -10,7 +10,10 @@ import androidx.core.content.edit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,6 +62,8 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
     private val tor = Tor(context, ::ended)
     private val wireGuard = WireGuard(context, ::ended)
     private val turn = Mutex()
+    /** For [job], [exit] and the state together: they are changed from several threads, also by an attempt that was cancelled. */
+    private val lock = Any()
     private var job: Job? = null
 
     private val _wanted = MutableStateFlow(prefs.getBoolean(KEY, false))
@@ -72,7 +77,7 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
     /** The way out while it is connected. */
     @Volatile internal var exit: Exit? = null
         private set
-    val web = WebExit { exit }
+    val web = WebExit({ exit }, { _wanted.value })
 
     /** Nothing may be asked of the internet now. */
     val isBlocking: Boolean get() = _wanted.value && exit == null
@@ -90,30 +95,28 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
 
     fun turnOn() {
         prefs.edit(commit = true) { putBoolean(KEY, true) }
-        _state.value = VpnState.Connecting()
         _wanted.value = true
         connect()
     }
 
     fun turnOff() {
-        job?.cancel()
         prefs.edit(commit = true) { putBoolean(KEY, false) }
+        // At once, not after an attempt that still runs: switched on again in the meantime, it would be switched off by that.
+        synchronized(lock) {
+            job?.cancel()
+            job = null
+            _wanted.value = false
+            _state.value = VpnState.Off
+            leave()
+        }
         scope.launch(Dispatchers.IO) {
-            turn.withLock {
-                if (_wanted.value) {
-                    _wanted.value = false
-                    _state.value = VpnState.Off
-                    leave()
-                    tor.down()
-                    wireGuard.down()
-                }
-            }
+            turn.withLock { if (!_wanted.value) { tor.down(); wireGuard.down() } }
         }
     }
 
     /** When the app starts or comes back to the screen: Android doesn't always let a VPN start in the background. */
     fun resume() {
-        if (_wanted.value && _state.value !is VpnState.On && job?.isActive != true) connect()
+        if (synchronized(lock) { _wanted.value && _state.value !is VpnState.On && job?.isActive != true }) connect()
     }
 
     /** Through Tor: other computers carry the traffic from now on, and the site sees another address. */
@@ -122,29 +125,39 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
     }
 
     private fun connect() {
-        job?.cancel()
-        leave()
-        job = scope.launch(Dispatchers.IO) {
-            loaded.join()
-            for (pause in PAUSES) {
-                _state.value = VpnState.Connecting()
-                val failed = turn.withLock { attempt() } ?: return@launch
-                _state.value = failed
-                val problem = failed.problem
-                AppLog.w("vpn", "not connected: $problem ${failed.country.orEmpty()}")
-                if (problem != VpnProblem.NO_ANSWER && problem != VpnProblem.TOR_NO_ANSWER) return@launch
-                delay(pause)
+        synchronized(lock) {
+            if (!_wanted.value) return
+            job?.cancel()
+            leave()
+            _state.value = VpnState.Connecting()
+            job = scope.launch(Dispatchers.IO) {
+                val mine = coroutineContext.job
+                loaded.join()
+                for (pause in PAUSES) {
+                    say(mine, VpnState.Connecting())
+                    val failed = turn.withLock { attempt(mine) } ?: return@launch
+                    say(mine, failed)
+                    val problem = failed.problem
+                    AppLog.w("vpn", "not connected: $problem ${failed.country.orEmpty()}")
+                    if (problem != VpnProblem.NO_ANSWER && problem != VpnProblem.TOR_NO_ANSWER) return@launch
+                    delay(pause)
+                }
             }
         }
     }
 
-    private suspend fun attempt(): VpnState.Failed? {
+    /** An attempt that was cancelled may still run for a moment. What it finds is about the way before, so it says nothing. */
+    private fun say(mine: Job, state: VpnState) {
+        synchronized(lock) { if (mine.isActive) _state.value = state }
+    }
+
+    private suspend fun attempt(mine: Job): VpnState.Failed? {
         val started = System.currentTimeMillis()
         val server = _servers.value.server
         val found = try {
             if (server == null) {
                 wireGuard.down()
-                tor.up { _state.value = VpnState.Connecting(it) }
+                tor.up { say(mine, VpnState.Connecting(it)) }
             } else {
                 tor.down()
                 wireGuard.up(server)
@@ -158,17 +171,24 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
             AppLog.i("vpn", "server in ${country ?: "?"}")
             Countries.problem(country)?.let { wireGuard.down(); return VpnState.Failed(it, country) }
         }
-        exit = found
-        withContext(Dispatchers.Main) { web.apply() }
-        _state.value = VpnState.On(System.currentTimeMillis())
+        synchronized(lock) {
+            mine.ensureActive()
+            // It can have ended since it was up, while the country was asked for: nobody listened to that yet.
+            if (!(if (found is Exit.Tor) tor.isUp else wireGuard.isUp)) return VpnState.Failed(VpnProblem.ENDED)
+            exit = found
+            _state.value = VpnState.On(System.currentTimeMillis())
+        }
+        scope.launch(Dispatchers.Main) { web.apply() }
         AppLog.i("vpn", "connected${if (server == null) " through Tor" else ""} in ${System.currentTimeMillis() - started} ms")
         return null
     }
 
     private fun ended() {
-        if (_state.value !is VpnState.On) return
-        leave()
-        _state.value = VpnState.Failed(VpnProblem.ENDED)
+        synchronized(lock) {
+            if (_state.value !is VpnState.On) return
+            leave()
+            _state.value = VpnState.Failed(VpnProblem.ENDED)
+        }
         if (_servers.value.server == null) scope.launch(Dispatchers.IO) { turn.withLock { tor.down() } }
     }
 
@@ -193,7 +213,17 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
     /** Adds the file at [uri] and uses it from now on. Fails with [VpnFileException] or an [IOException]. */
     suspend fun add(uri: Uri): VpnServer = withContext(Dispatchers.IO) {
         loaded.join()
-        val text = context.contentResolver.openInputStream(uri)?.use { it.readNBytes(MOST_BYTES).decodeToString() } ?: throw FileNotFoundException()
+        val text = context.contentResolver.openInputStream(uri)?.use { input ->
+            // Not readNBytes: Android has that from 13 on.
+            val bytes = ByteArray(MOST_BYTES)
+            var size = 0
+            while (size < bytes.size) {
+                val n = input.read(bytes, size, bytes.size - size)
+                if (n < 0) break
+                size += n
+            }
+            bytes.decodeToString(0, size)
+        } ?: throw FileNotFoundException()
         val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
         val server = VpnFile.read(UUID.randomUUID().toString(), name, text)
         change { c -> VpnStore.Content(c.servers.filter { it.text != text } + server, server.id) }
@@ -214,16 +244,17 @@ class VpnManager(private val context: Context, private val scope: CoroutineScope
 
     suspend fun remove(id: String) = change { c -> VpnStore.Content(c.servers.filter { it.id != id }, c.chosen.takeIf { it != id }) }
 
-    private suspend fun change(edit: (VpnStore.Content) -> VpnStore.Content) {
+    private suspend fun change(edit: (VpnStore.Content) -> VpnStore.Content) = withContext(NonCancellable) {
         val before = _servers.value.server
-        withContext(Dispatchers.IO) {
-            loaded.join()
-            _servers.update(edit)
-            store.write(_servers.value)
-        }
-        if (_wanted.value && _servers.value.server?.id != before?.id) {
-            _state.value = VpnState.Connecting()
-            connect()
+        try {
+            withContext(Dispatchers.IO) {
+                loaded.join()
+                _servers.update(edit)
+                store.write(_servers.value)
+            }
+        } finally {
+            // Also when the page that asked is closed by now or the file was not written: else the way before would stay in use.
+            if (_servers.value.server?.id != before?.id) connect()
         }
     }
 
