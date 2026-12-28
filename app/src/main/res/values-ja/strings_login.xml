@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">ログイン</string>
+    <string name="login_reason_expired">セッションの有効期限が切れました。続けるには、もう一度ログインしてください。</string>
+    <string name="login_reason_signed_out">ログアウトしています。</string>
+    <string name="login_reason_add">別のアカウントを追加します。</string>
+    <string name="login_reason_first">アプリを使うにはアカウントが必要です。</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">保存済みのアカウント</string>
+    <string name="login_account_ready">ログイン済みです。タップして続行します。</string>
+    <string name="login_account_ended">セッションが終了しました。タップしてログインしてください。</string>
+    <string name="login_user">ユーザー名またはメールアドレス</string>
+    <string name="login_password">パスワード</string>
+    <string name="login_password_show">パスワードを表示</string>
+    <string name="login_password_hide">パスワードを隠す</string>
+    <string name="login_remember">パスワードを記憶する（このデバイスで暗号化）</string>
+    <string name="login_submit">ログイン</string>
+    <string name="login_cancel">キャンセル</string>
+    <string name="login_forgot">パスワードをお忘れですか？</string>
+    <string name="login_or">または</string>
+    <string name="login_with">%1$s で続行</string>
+    <string name="login_create">アカウントを作成</string>
+    <string name="login_create_hint">サイトのページがブラウザのタブで開きます。アカウントを作成したら、ここに戻ってログインしてください。</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">ログインしています…</string>
+    <string name="login_step_account">アカウントを読み込んでいます…</string>
+    <string name="login_error_wrong">ユーザー名またはパスワードが違います。</string>
+    <string name="login_error_too_many">試行回数が多すぎます。後でもう一度お試しください。</string>
+    <string name="login_error_account">ログインしましたが、サイトのアカウントページを読み取れませんでした。もう一度お試しください。</string>
+    <string name="login_error_other">ログインできませんでした。もう一度お試しください。</string>
+    <string name="login_error_load">サイトのログインページを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="login_error_no_webview">Android System WebView が必要ですが、このスマートフォンでは無効になっているか、見つかりません。</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">ログインの完了</string>
+    <string name="login_web_form_changed">ログインフォームが変更されました。下でログインを完了してください。</string>
+    <string name="login_web_captcha">サイトが CAPTCHA を求めています。下で解決すると、自動的にログインが続きます。</string>
+    <string name="login_web_code">下に確認コードを入力すると、自動的にログインが続きます。</string>
+    <string name="login_web_unfinished">ログインが自動で完了しませんでした。下で完了してください。</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">%1$s を開いています…</string>
+    <string name="login_provider_page">これは %1$s のページです。ここに入力した内容は、アプリではなく %1$s に送られます。</string>
+    <string name="login_provider_press">下の %1$s ボタンを押してください。</string>
+    <string name="login_provider_waiting">サイトの応答を待っています…</string>
+    <string name="login_provider_more">サイトであと 1 つ操作が必要です。下で完了してください。</string>
+    <string name="login_refused_google">Google では、アプリ内でのログインが許可されていません</string>
+    <string name="login_refused">%1$s でログインできませんでした</string>
+    <string name="login_refused_answer">サイトからのメッセージ: %1$s</string>
+    <string name="login_refused_help">代わりに次の方法が使えます。「パスワードをお忘れですか？」を使うと、同じアカウントにパスワードを設定できます。%1$s アカウントのメールアドレスを入力してください。パスワードを設定したら、そのアドレスと新しいパスワードを使ってここでログインします。</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">パスワードをお忘れですか？</string>
+    <string name="forgot_text">アカウントのメールアドレスを入力してください。新しいパスワードを設定するためのリンクがサイトから届きます。</string>
+    <string name="forgot_email">メールアドレス</string>
+    <string name="forgot_continue">続行</string>
+    <string name="forgot_loading">サイトのフォームを読み込んでいます…</string>
+    <string name="forgot_form">これはサイトのフォームです。CAPTCHA を解決して送信してください。</string>
+    <string name="forgot_sending">サイトの応答を待っています…</string>
+    <string name="forgot_error_load">サイトのフォームを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="forgot_retry">再試行</string>
+    <string name="forgot_browser">ブラウザで開く</string>
+    <string name="forgot_answer">サイトの返答</string>
+    <string name="forgot_answer_none">アプリで読み取れる返答がサイトからありませんでした。このアドレスがアカウントに登録されていれば、数分以内にメールが届きます。迷惑メールフォルダも確認してください。</string>
+    <string name="forgot_next">メールのリンクを開いて、新しいパスワードを設定してください。その後、ここに戻ってメールアドレスでログインしてください。</string>
+    <string name="forgot_done">完了</string>
+</resources>

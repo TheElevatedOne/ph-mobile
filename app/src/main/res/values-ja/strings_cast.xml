@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">デバイスにキャスト</string>
+    <string name="cast_setting_text">Wi-Fi 上の Chromecast やテレビに動画を表示します。プレーヤーにボタンが追加されます。</string>
+    <string name="cast_confirm_title">本当によろしいですか？</string>
+    <string name="cast_confirm_text">動画は、他の人にも見えたり聞こえたりする画面で再生されます。リストにはネットワーク上のすべてのデバイスが表示されるため、別の部屋のデバイスや、共有ネットワークにある隣の家のテレビなどを誤って選びやすくなっています。\n\nデバイスが何かを再生していることは、ネットワーク上の他のスマートフォンからわかる場合があります。ここで許可しない限り、デバイスにはタイトルではなく「%1$s」という言葉だけが伝わります。\n\nChromecast、Google TV、DLNA 対応のテレビで使えます。動画の再生中は、スマートフォンを Wi-Fi に接続したままにしてください。</string>
+    <string name="cast_confirm_yes">オンにする</string>
+    <string name="cast_cancel">キャンセル</string>
+    <string name="cast_send_title">デバイスにタイトルを表示</string>
+    <string name="cast_send_title_text">オフ: デバイスには「%1$s」とだけ表示されます。</string>
+    <string name="cast_neutral_title">動画</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">ネットワーク上のデバイス</string>
+    <string name="cast_devices_text">プレーヤーで選べるデバイスです。接続するには、動画を開き、プレーヤーのキャストボタンをタップしてください。</string>
+    <string name="cast_search">検索</string>
+    <string name="cast_search_stop">検索を終了</string>
+    <string name="cast_last">前回使用</string>
+    <string name="cast_forget">削除</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">デバイスが見つかりませんか？</string>
+    <string name="cast_help_wifi">スマートフォンとデバイスは同じ Wi-Fi に接続されている必要があります。ゲストネットワークでは互いに見つけられません。</string>
+    <string name="cast_help_restart">デバイスの電源を入れてください。すでに入っている場合は、再起動してください。</string>
+    <string name="cast_help_dlna">Chromecast のないテレビでは、ネットワーク設定で DLNA またはメディア共有を探してオンにしてください。</string>
+    <string name="cast_help_vpn">スマートフォンで VPN を使っている場合は、オフにしてお試しください。</string>
+    <string name="cast_help_address">それでも見つからない場合は、プレーヤーのリストで「アドレスを入力」をタップし、デバイスのアドレスを入力してください。</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">デバイスを探しています…</string>
+    <string name="cast_none">デバイスはまだ見つかっていません。電源が入っていて、スマートフォンと同じ Wi-Fi に接続されている必要があります。</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">DLNA テレビ</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">接続しています…</string>
+    <string name="cast_connecting_again">接続が切れました。再接続しています…</string>
+    <string name="cast_allow_there">テレビを確認してください。スマートフォンを許可するかどうか尋ねている場合があります。</string>
+    <string name="cast_connected">接続済み</string>
+    <string name="cast_playing_on">%1$s で再生中</string>
+    <string name="cast_stop">キャストを停止</string>
+    <string name="cast_volume">デバイスの音量</string>
+    <string name="cast_mute">デバイスをミュート</string>
+    <string name="cast_unmute">デバイスのミュートを解除</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">アドレスを入力</string>
+    <string name="cast_address">デバイスのアドレス</string>
+    <string name="cast_address_help">例: 192.168.1.20。デバイスのネットワーク設定に表示されます。</string>
+    <string name="cast_connect">接続</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">テレビを見つけて動画を送るには、ネットワーク上のデバイスへのアクセスが必要です。Android では「付近のデバイス」として確認されます。キャスト中にのみ使われます。</string>
+    <string name="cast_permission_allow">アクセスを許可</string>
+    <string name="cast_permission_denied">このアクセスがないと、アプリはデバイスを探せません。Android のこのアプリの設定で許可するか、Android のリストから Chromecast を選んでください。</string>
+    <string name="cast_permission_settings">設定を開く</string>
+    <string name="cast_permission_pick">Android のリストから選択</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s が応答しません。電源が入っていて、同じ Wi-Fi に接続されていますか？</string>
+    <string name="cast_problem_no_receiver">%1$s は応答しましたが、動画プレーヤーが起動しませんでした。もう一度試すか、デバイスを再起動してください。</string>
+    <string name="cast_problem_not_allowed">%1$s が接続を許可しませんでした。</string>
+    <string name="cast_problem_no_picture">%1$s は音声しか再生できません。</string>
+    <string name="cast_problem_cannot_play">%1$s ではこの動画を再生できませんでした。</string>
+    <string name="cast_problem_no_file">%1$s で再生できるのは MP4 ファイルだけですが、サイトにはこの動画の MP4 がありません。</string>
+    <string name="cast_problem_no_access">%1$s はこの動画をスマートフォンから受け取る必要があります。そのために、ネットワーク上のデバイスへのアクセスをアプリに許可してください。</string>
+    <string name="cast_problem_lost">%1$s との接続が切れました。</string>
+    <string name="cast_problem_stopped_there">%1$s でキャストが停止されました。</string>
+    <string name="cast_problem_taken_over">別のスマートフォンが %1$s で再生しています。</string>
+    <string name="cast_problem_bad_address">「%1$s」はアドレスではありません。正しい例: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">%1$s に Chromecast や DLNA テレビはありません。</string>
+    <string name="cast_the_device">デバイス</string>
+</resources>
