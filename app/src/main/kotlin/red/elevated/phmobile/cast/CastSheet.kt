@@ -8,11 +8,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -32,8 +34,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -54,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -65,8 +66,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
+import coil3.compose.AsyncImage
+import kotlinx.coroutines.delay
 import red.elevated.phmobile.R
 import red.elevated.phmobile.ui.theme.accentBorder
 import red.elevated.phmobile.ui.theme.accentButtonColors
@@ -78,13 +82,7 @@ import kotlin.math.roundToInt
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CastSheet(
-    cast: CastManager,
-    /** The address that was typed in last time, and what to do with a new one. */
-    address: String = "",
-    onAddress: (String) -> Unit = {},
-    onDismiss: () -> Unit,
-) {
+fun CastSheet(cast: CastManager, onDismiss: () -> Unit) {
     val connection by cast.connection.collectAsState()
     val notice by cast.notice.collectAsState()
     // What went wrong some time ago is no news when the sheet is opened; turning the screen does not count as opening it.
@@ -108,15 +106,18 @@ fun CastSheet(
                 Text(it.text(LocalContext.current), color = MaterialTheme.colorScheme.error, modifier = Beside.semantics { liveRegion = LiveRegionMode.Polite })
             }
             when (val c = connection) {
-                null -> Choice(cast, address, onAddress) { chosenHere = true }
-                else -> if (c.step == CastManager.Step.CONNECTING) Connecting(c, cast::disconnect) else Connected(cast, c)
+                null -> DeviceFinder(cast, onPick = { chosenHere = true }) {
+                    AddressField(cast.memory.state.value.address) { text -> chosenHere = true; cast.memory.setAddress(text); cast.connectTo(text) }
+                }
+                else -> if (c.step == CastManager.Step.CONNECTING) Connecting(c, cast::disconnect) else Connected(cast, c, onStop = onDismiss)
             }
         }
     }
 }
 
-/** Everything keeps this distance to the edge; the rows of the list bring their own and can be touched up to the edge. */
-private val Beside = Modifier.padding(horizontal = 16.dp)
+/** Everything keeps this distance to the edge; the rows of the list can be touched up to the edge. */
+private val EDGE = 16.dp
+private val Beside = Modifier.padding(horizontal = EDGE)
 /** For buttons without a border, so that their text lines up with the rest. */
 private val BesideText = Modifier.padding(horizontal = 4.dp)
 /** The part of a bar that is not filled; the theme's own colour for it cannot be seen on a dark sheet. */
@@ -124,41 +125,86 @@ private val emptyTrack: Color @Composable get() = MaterialTheme.colorScheme.onSu
 
 // ---- nothing is connected ----
 
+/**
+ * Searches while it is on the screen and lists what it finds; before that it asks for the permission Android 17 wants.
+ * With [onPick], which is told when the user picks one, a tap connects to a device; without it the list only shows them.
+ * [help]: says what to look at when nothing is found. [below] comes after the list, once the search is allowed.
+ */
 @Composable
-private fun Choice(cast: CastManager, address: String, onAddress: (String) -> Unit, onChosen: () -> Unit) {
+internal fun DeviceFinder(cast: CastManager, edge: Dp = EDGE, help: Boolean = true, onPick: (() -> Unit)?, below: @Composable () -> Unit = {}) {
     var allowed by remember { mutableStateOf(cast.isNetworkAllowed) }
     LifecycleStartEffect(allowed) {
         allowed = cast.isNetworkAllowed // it may have been changed in Android's settings meanwhile
         if (allowed) cast.startSearch()
         onStopOrDispose { cast.stopSearch() }
     }
+    val beside = Modifier.padding(horizontal = edge)
     if (!allowed) {
-        Permission(onAllowed = { allowed = true }, onPick = if (cast.canPickWithAndroid) ({ onChosen(); cast.pickWithAndroid() }) else null)
+        Permission(beside, onAllowed = { allowed = true }, onPick = if (onPick != null && cast.canPickWithAndroid) ({ onPick(); cast.pickWithAndroid() }) else null)
         return
     }
-    val devices by cast.devices.collectAsState()
-    Column(Beside, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val found by cast.devices.collectAsState()
+    val memory by cast.memory.state.collectAsState()
+    val last = memory.device?.id
+    val devices = remember(found, last) { found.sortedBy { it.id != last } } // the one used last comes first, the others stay as they are
+    // Most devices answer within two seconds. When nobody has after ten, waiting longer does not help.
+    var isLate by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { delay(10_000); isLate = true }
+    Column(beside, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(if (devices.isEmpty()) R.string.cast_none else R.string.cast_searching), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val searching = stringResource(R.string.cast_searching)
         LinearProgressIndicator(Modifier.fillMaxWidth().semantics { contentDescription = searching }, trackColor = emptyTrack)
     }
     Column {
-        devices.forEach { d -> key(d.id) { DeviceRow(d) { onChosen(); cast.connect(d) } } }
+        devices.forEach { d ->
+            key(d.id) {
+                val kind = kindOf(d)
+                DeviceRow(d, if (d.id == last) stringResource(R.string.cast_kind_and_model, kind, stringResource(R.string.cast_last)) else kind, edge, onClick = onPick?.let { { it(); cast.connect(d) } })
+            }
+        }
     }
-    AddressField(address) { text -> onChosen(); onAddress(text); cast.connectTo(text) }
+    if (help && devices.isEmpty() && isLate) CastHelp(beside)
+    below()
+}
+
+/** What to look at when the search finds nothing. */
+@Composable
+internal fun CastHelp(modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.cast_help_title), style = MaterialTheme.typography.titleSmall)
+        listOf(R.string.cast_help_wifi, R.string.cast_help_restart, R.string.cast_help_dlna, R.string.cast_help_vpn, R.string.cast_help_address).forEach {
+            Row {
+                Text("•", Modifier.padding(end = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(it), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+/** "Chromecast · Google TV Streamer" */
+@Composable
+private fun kindOf(device: CastDevice): String {
+    val kind = stringResource(device.kind.label)
+    return device.model?.let { stringResource(R.string.cast_kind_and_model, kind, it) } ?: kind
 }
 
 @Composable
-private fun DeviceRow(device: CastDevice, status: String? = null, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
-    val kind = stringResource(device.kind.label)
-    ListItem(
-        headlineContent = { Text(device.name, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-        supportingContent = { Text(status ?: device.model?.let { stringResource(R.string.cast_kind_and_model, kind, it) } ?: kind) },
-        leadingContent = { Icon(if (device.kind == DeviceKind.CHROMECAST) Icons.Default.Cast else Icons.Default.Tv, null) },
-        trailingContent = trailing,
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
-    )
+private fun DeviceRow(device: CastDevice, line: String, edge: Dp = EDGE, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null) =
+    DeviceRow(device.kind, device.name, line, edge, trailing, onClick)
+
+@Composable
+internal fun DeviceRow(kind: DeviceKind, name: String, line: String, edge: Dp = EDGE, trailing: @Composable (() -> Unit)? = null, onClick: (() -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).heightIn(min = 64.dp).padding(horizontal = edge, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(if (kind == DeviceKind.CHROMECAST) Icons.Default.Cast else Icons.Default.Tv, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        trailing?.invoke()
+    }
 }
 
 /** For networks that keep devices from finding each other. */
@@ -182,12 +228,12 @@ private fun AddressField(last: String, onConnect: (String) -> Unit) {
 
 /** Android 17 and later. The reason comes first, Android's own question after it. */
 @Composable
-private fun Permission(onAllowed: () -> Unit, onPick: (() -> Unit)?) {
+private fun Permission(beside: Modifier, onAllowed: () -> Unit, onPick: (() -> Unit)?) {
     val context = LocalContext.current
     var denied by rememberSaveable { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) onAllowed() else denied = true }
-    Text(stringResource(if (denied) R.string.cast_permission_denied else R.string.cast_permission_text), Beside)
-    FlowRow(Beside, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(stringResource(if (denied) R.string.cast_permission_denied else R.string.cast_permission_text), beside)
+    FlowRow(beside, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (denied) {
             // Android does not ask a third time, so from here on only its settings help.
             Button(border = accentBorder(), colors = accentButtonColors(), onClick = {
@@ -210,16 +256,18 @@ private fun Connecting(connection: CastManager.Connection, onCancel: () -> Unit)
 }
 
 @Composable
-private fun Connected(cast: CastManager, connection: CastManager.Connection) {
+internal fun Connected(cast: CastManager, connection: CastManager.Connection, edge: Dp = EDGE, onStop: () -> Unit = {}) {
+    val beside = Modifier.padding(horizontal = edge)
     val remote by cast.remote.collectAsState()
     val lost = connection.step == CastManager.Step.RECONNECTING
     DeviceRow(
-        connection.device, stringResource(if (lost) R.string.cast_connecting_again else R.string.cast_connected),
+        connection.device, stringResource(if (lost) R.string.cast_connecting_again else R.string.cast_connected), edge,
         trailing = if (lost) ({ CircularProgressIndicator(Modifier.size(24.dp)) }) else null,
     )
-    if (connection.askingThere) Text(stringResource(R.string.cast_allow_there), modifier = Beside.semantics { liveRegion = LiveRegionMode.Polite })
+    if (connection.askingThere) Text(stringResource(R.string.cast_allow_there), modifier = beside.semantics { liveRegion = LiveRegionMode.Polite })
     remote.volume?.let { volume ->
-        Row(Modifier.padding(start = 4.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        // The button is 12 dp wider than its icon on each side.
+        Row(Modifier.padding(start = (edge - 12.dp).coerceAtLeast(0.dp), end = edge), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { cast.setDeviceMuted(!remote.deviceMuted) }) {
                 Icon(
                     if (remote.deviceMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
@@ -233,7 +281,7 @@ private fun Connected(cast: CastManager, connection: CastManager.Connection) {
             )
         }
     }
-    Button(border = accentBorder(), colors = accentButtonColors(), onClick = cast::disconnect, modifier = Beside) { Text(stringResource(R.string.cast_stop)) }
+    Button(border = accentBorder(), colors = accentButtonColors(), onClick = { cast.disconnect(); onStop() }, modifier = beside) { Text(stringResource(R.string.cast_stop)) }
 }
 
 // ---- in the player and the settings ----
@@ -246,21 +294,30 @@ fun CastButton(cast: CastManager, tint: Color = Color.White, onClick: () -> Unit
     IconButton(onClick = onClick) { Icon(if (connected) Icons.Default.CastConnected else Icons.Default.Cast, stringResource(R.string.cast_title), tint = tint) }
 }
 
-/** Covers the picture on the phone while the video plays somewhere else. */
+/** The device the video plays on, or null while the phone plays by itself (also while it still connects). */
 @Composable
-fun CastOverlay(cast: CastManager, modifier: Modifier = Modifier) {
-    val connection by cast.connection.collectAsState()
-    val c = connection ?: return
-    if (c.step == CastManager.Step.CONNECTING) return // it still plays here
-    Column(
-        modifier.fillMaxSize().background(Color.Black).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Icon(Icons.Default.CastConnected, null, tint = Color.White, modifier = Modifier.size(40.dp))
-        Text(
-            if (c.step == CastManager.Step.RECONNECTING) stringResource(R.string.cast_connecting_again) else stringResource(R.string.cast_playing_on, c.device.name),
-            color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        )
+fun CastManager.playingOn(): CastDevice? = connection.collectAsState().value?.takeIf { it.step != CastManager.Step.CONNECTING }?.device
+
+/** "Playing on Living room", or that the connection is being repaired; null while the phone plays by itself. */
+@Composable
+fun CastManager.placeText(): String? {
+    val c = connection.collectAsState().value?.takeIf { it.step != CastManager.Step.CONNECTING } ?: return null
+    return if (c.step == CastManager.Step.RECONNECTING) stringResource(R.string.cast_connecting_again) else stringResource(R.string.cast_playing_on, c.device.name)
+}
+
+/**
+ * Takes the place of the picture on the phone while the video plays somewhere else: its [thumbnail], darkened, with a
+ * [sign] and the [words] where it plays.
+ */
+@Composable
+fun CastOverlay(cast: CastManager, thumbnail: Any?, sign: Boolean, words: Boolean, modifier: Modifier = Modifier) {
+    val text = cast.placeText() ?: return
+    Box(modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        AsyncImage(thumbnail, null, contentScale = ContentScale.Fit, alpha = 0.5f, modifier = Modifier.fillMaxSize())
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (sign) Icon(Icons.Default.CastConnected, if (words) null else text, tint = Color.White, modifier = Modifier.size(if (words) 40.dp else 24.dp))
+            if (words) Text(text, color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -269,7 +326,7 @@ fun CastOverlay(cast: CastManager, modifier: Modifier = Modifier) {
 fun CastConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) = AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(R.string.cast_confirm_title)) },
-    text = { Text(stringResource(R.string.cast_confirm_text), Modifier.verticalScroll(rememberScrollState())) },
+    text = { Text(stringResource(R.string.cast_confirm_text, stringResource(R.string.cast_neutral_title)), Modifier.verticalScroll(rememberScrollState())) },
     confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.cast_confirm_yes)) } },
     dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cast_cancel)) } },
 )

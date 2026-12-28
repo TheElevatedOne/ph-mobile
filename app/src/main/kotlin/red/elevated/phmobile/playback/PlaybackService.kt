@@ -53,11 +53,13 @@ class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
-    /** Swiping the app away stops playback unless it is playing in the background on purpose. */
+    /** Swiping the app away stops playback unless it is playing in the background on purpose, or on a TV. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         val p = session?.player
-        if (p == null || !p.playWhenReady || p.mediaItemCount == 0 || !container.playback.settings.backgroundPlayback) {
+        val pb = container.playback
+        if (p == null || !p.playWhenReady || p.mediaItemCount == 0 || !(pb.settings.backgroundPlayback || pb.cast.isStreaming)) {
             p?.pause()
+            pb.cast.disconnect()
             stopSelf()
         }
     }

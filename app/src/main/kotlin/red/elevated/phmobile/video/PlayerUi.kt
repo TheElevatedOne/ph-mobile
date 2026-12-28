@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CastConnected
 import androidx.compose.material.icons.filled.FastForward
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.FullscreenExit
@@ -96,20 +97,27 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.ui.compose.ContentFrame
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.toBitmap
 import red.elevated.phmobile.R
+import red.elevated.phmobile.cast.CastButton
+import red.elevated.phmobile.cast.CastOverlay
+import red.elevated.phmobile.cast.placeText
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.Settings
@@ -128,7 +136,7 @@ private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
 /**
  * Player surface + controls. Tap toggles controls; double-tap left/right seeks; vertical swipe on the
  * left/right half = brightness/volume; press-and-hold = temporary fast playback; seek bar with storyboard frames.
- * Each gesture can be turned off in Settings.
+ * Each gesture can be turned off in Settings. While the video plays on a TV the same controls steer the TV.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -148,7 +156,6 @@ fun VideoPlayer(
     onFullscreen: () -> Unit,
     onPip: () -> Unit,
     onMinimize: () -> Unit,
-    onBeforePlay: () -> Unit,
     modifier: Modifier = Modifier,
     /** Fullscreen: the uploader under the title. */
     uploader: String? = null,
@@ -161,12 +168,19 @@ fun VideoPlayer(
     uploaderCard: (@Composable () -> Unit)? = null,
     /** Shrinking into / shown as the mini player: just the picture, no controls or gestures. */
     compact: Boolean = false,
+    /** What stands for the video while it plays on a TV. */
+    thumbnail: Any? = null,
 ) {
     val context = LocalContext.current
+    val pb = context.container.playback
+    // "Playing on Living room" while the video plays on a TV and this is its remote control.
+    val place = pb.cast.placeText()
+    val remote = place != null
     var controls by remember { mutableStateOf(true) }
     var position by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
-    var playing by remember { mutableStateOf(player.isPlaying) }
+    // Also true while it loads and will go on by itself: the button shows what a tap does.
+    var playing by remember { mutableStateOf(!Util.shouldShowPlayButton(player)) }
     var buffering by remember { mutableStateOf(false) }
     var scrubbing by remember { mutableStateOf<Float?>(null) }
     var gestureLabel by remember { mutableStateOf<String?>(null) }
@@ -187,11 +201,14 @@ fun VideoPlayer(
 
     DisposableEffect(player) {
         val l = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying }
-            override fun onPlaybackStateChanged(state: Int) { buffering = state == Player.STATE_BUFFERING }
+            override fun onEvents(player: Player, events: Player.Events) {
+                playing = !Util.shouldShowPlayButton(player)
+                buffering = player.playbackState == Player.STATE_BUFFERING
+            }
         }
         player.addListener(l)
-        playing = player.isPlaying
+        playing = !Util.shouldShowPlayButton(player)
+        buffering = player.playbackState == Player.STATE_BUFFERING
         onDispose { player.removeListener(l) }
     }
     LaunchedEffect(player) {
@@ -201,7 +218,11 @@ fun VideoPlayer(
             delay(250)
         }
     }
-    LaunchedEffect(controls, interaction, playing, menuOpen, moreOpen) { if (controls && playing && !menuOpen && !moreOpen) { delay(3000); controls = false } }
+    // With the picture on a TV there is nothing to hide the controls for.
+    LaunchedEffect(remote) { if (remote) controls = true }
+    LaunchedEffect(controls, interaction, playing, buffering, menuOpen, moreOpen, remote) {
+        if (controls && playing && !buffering && !menuOpen && !moreOpen && !remote) { delay(3000); controls = false }
+    }
     LaunchedEffect(hudTick) { if (hud != null) { delay(900); hud = null } }
     LaunchedEffect(seekTick) { if (seekSide != 0) { delay(800); seekSide = 0; seekSeconds = 0 } }
     LaunchedEffect(gestureLabel) { if (gestureLabel != null && !holding) { delay(700); gestureLabel = null } }
@@ -210,13 +231,15 @@ fun VideoPlayer(
     // seek renders the current frame again.
     LaunchedEffect(Unit) {
         delay(100) // after the view has its surface
-        if (!player.isPlaying && player.playbackState != Player.STATE_IDLE) player.seekTo(player.currentPosition)
+        if (!pb.cast.isStreaming && !player.isPlaying && player.playbackState != Player.STATE_IDLE) player.seekTo(player.currentPosition)
     }
     Box(modifier.background(Color.Black)) {
         // The picture resizes with the minimize / expand morph: a TextureView follows layout changes frame by frame
         // (a SurfaceView lags or flashes while resized). One view type throughout, so entering fullscreen or
         // minimizing never re-attaches the player (a paused video would go black).
         ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
+        // Behind the controls it is only the picture; they say where the video plays themselves.
+        if (remote) CastOverlay(pb.cast, thumbnail, sign = compact || inPip || !controls, words = !compact && (inPip || !controls))
         if (inPip || compact) return@Box
 
         // Gestures
@@ -236,8 +259,8 @@ fun VideoPlayer(
                         },
                     )
                 }
-                .pointerInput(settings.holdForSpeed, settings.holdSpeed) {
-                    if (!settings.holdForSpeed) return@pointerInput
+                .pointerInput(settings.holdForSpeed, settings.holdSpeed, remote) {
+                    if (!settings.holdForSpeed || remote) return@pointerInput
                     awaitEachGesture {
                         awaitFirstDown(requireUnconsumed = false)
                         // Distinguish "still held after the timeout" from "lifted or cancelled by a drag".
@@ -256,7 +279,7 @@ fun VideoPlayer(
                 }
                 // Brightness/volume swipes only in fullscreen; otherwise vertical drags fall through to the
                 // page's drag-down-to-minimize, as on YouTube.
-                .pointerInput(settings.swipeBrightness, settings.swipeVolume, fullscreen) {
+                .pointerInput(settings.swipeBrightness, settings.swipeVolume, fullscreen, remote) {
                     if (!fullscreen) return@pointerInput
                     // Left third: brightness, right third: volume, middle: swipe down leaves fullscreen.
                     var zone = 0
@@ -267,15 +290,15 @@ fun VideoPlayer(
                     ) { change, dy ->
                         val delta = -dy / size.height
                         when {
-                            zone < 0 && settings.swipeBrightness -> {
+                            zone < 0 && settings.swipeBrightness && !remote -> {
                                 change.consume()
                                 val label = adjustBrightness(context, delta)
                                 hud = GestureHud(true, VideoBrightness.level.coerceAtLeast(0f), label); hudTick++
                             }
                             zone > 0 && settings.swipeVolume -> {
                                 change.consume()
-                                val pct = adjustVolume(context, player, delta)
-                                hud = GestureHud(false, pct / 100f, "$pct"); hudTick++
+                                val pct = if (remote) adjustDeviceVolume(player, delta) else adjustVolume(context, player, delta)
+                                if (pct != null) { hud = GestureHud(false, pct / 100f, "$pct"); hudTick++ }
                             }
                             zone == 0 -> { change.consume(); total += dy }
                         }
@@ -355,18 +378,19 @@ fun VideoPlayer(
 
         AnimatedVisibility(controls || scrubbing != null, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize().background(Color(0x66000000))) {
+                val narrow = LocalConfiguration.current.screenWidthDp < 600
+                val title: @Composable (Modifier) -> Unit = { mod ->
+                    val nowPlaying by pb.now.collectAsState()
+                    Column(mod) {
+                        red.elevated.phmobile.ui.components.VideoTitle(nowPlaying.title, nowPlaying.isLocal,
+                            color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                        if (uploader != null) Text(uploader, color = Color(0xFFCCCCCC), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
                 Row(Modifier.fillMaxWidth().align(Alignment.TopStart).padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onMinimize) { Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.player_minimize), tint = Color.White) }
                     // Fullscreen shows the title next to the ⌄ button, like YouTube.
-                    if (fullscreen) {
-                        val nowPlaying by context.container.playback.now.collectAsState()
-                        Column(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) {
-                            red.elevated.phmobile.ui.components.VideoTitle(nowPlaying.title, nowPlaying.isLocal,
-                                color = Color.White, style = MaterialTheme.typography.titleMedium, maxLines = 1)
-                            if (uploader != null) Text(uploader, color = Color(0xFFCCCCCC), style = MaterialTheme.typography.bodySmall, maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        }
-                    } else Box(Modifier.weight(1f))
+                    if (fullscreen && !narrow) title(Modifier.weight(1f).padding(start = 4.dp, end = 8.dp)) else Box(Modifier.weight(1f))
                     // Autoplay switch, like YouTube's top-row toggle: plays the next related video at the end.
                     val autoplayScope = androidx.compose.runtime.rememberCoroutineScope()
                     androidx.compose.material3.Switch(
@@ -400,10 +424,17 @@ fun VideoPlayer(
                         Icon(if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                             stringResource(if (muted) R.string.common_unmute else R.string.common_mute), tint = Color.White)
                     }
-                    IconButton(onClick = onPip) { Icon(Icons.Default.PictureInPictureAlt, stringResource(R.string.player_pip), tint = Color.White) }
+                    // Small screens have no room for all of them; leaving the app opens the small window as well.
+                    if (!remote && (!settings.streaming || LocalConfiguration.current.screenWidthDp >= 348)) IconButton(onClick = onPip) {
+                        Icon(Icons.Default.PictureInPictureAlt, stringResource(R.string.player_pip), tint = Color.White)
+                    }
+                    if (settings.streaming) CastButton(pb.cast) { pb.showCastSheet(true) }
                     IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.Settings, stringResource(R.string.common_settings), tint = Color.White) }
                 }
-                Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                // The buttons fill the row of an upright phone, so there the title goes below them.
+                if (fullscreen && narrow) title(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 56.dp))
+                // The card with the next video has buttons of its own in this place.
+                if (upNext == null) Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                     // In a playlist queue the left button is "previous" (like YouTube); otherwise back N seconds.
                     val pbq = context.container.playback
                     val q by pbq.queue.collectAsState()
@@ -416,7 +447,7 @@ fun VideoPlayer(
                     }
                     RoundButton(72.dp, {
                         interaction = System.currentTimeMillis()
-                        if (player.isPlaying) player.pause() else { onBeforePlay(); player.play() }
+                        pb.playOrPause()
                     }) {
                         Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.common_pause else R.string.common_play), tint = Color.White, modifier = Modifier.size(44.dp))
                     }
@@ -434,7 +465,15 @@ fun VideoPlayer(
                         color = Color.White, style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.clip(CircleShape).background(Color(0x99000000)).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
-                    Box(Modifier.weight(1f))
+                    Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                        if (place != null) Row(
+                            Modifier.clip(CircleShape).background(Color(0x99000000)).clickable(role = Role.Button) { pb.showCastSheet(true) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Default.CastConnected, null, tint = Color.White, modifier = Modifier.size(16.dp))
+                            Text(place, color = Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
                     if (fullscreen) IconButton(onClick = onFullscreen) { Icon(Icons.Default.FullscreenExit, stringResource(R.string.player_fullscreen_exit), tint = Color.White, modifier = Modifier.size(28.dp)) }
                     else RoundButton(44.dp, onFullscreen) { Icon(Icons.Default.Fullscreen, stringResource(R.string.player_fullscreen), tint = Color.White) }
                 }
@@ -448,7 +487,6 @@ fun VideoPlayer(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     // Narrow (portrait) screens: the actions scroll and "More videos" shrinks to its thumbnail.
-                    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
                     Row(Modifier.weight(1f, fill = false).clip(CircleShape).background(Color(0x66000000))
                         .horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         actions()
@@ -470,7 +508,11 @@ fun VideoPlayer(
                 }
             }
         }
-        if (menuOpen) AppDirection { PlayerMenu(streams, quality, player.playbackParameters.speed, onQuality, onSpeed) { menuOpen = false } }
+        if (menuOpen) AppDirection {
+            // Not every TV can change the speed.
+            val speed = player.playbackParameters.speed.takeIf { player.isCommandAvailable(Player.COMMAND_SET_SPEED_AND_PITCH) }
+            PlayerMenu(streams, quality, speed, onQuality, onSpeed) { menuOpen = false }
+        }
         if (moreOpen) AppDirection { MoreVideosPanel(moreVideos, uploaderCard, onOpen = { moreOpen = false; onOpenVideo(it) }, onClose = { moreOpen = false }) }
         // Thin seek line along the bottom edge: always visible in the normal view, only with the controls in fullscreen.
         if (!fullscreen || controls || scrubbing != null) ThinSeekBar(
@@ -533,7 +575,8 @@ internal fun fmtSpeed(s: Float) = NumberFormat.getInstance(AppLanguages.locale).
 private fun PlayerMenu(
     streams: List<StreamVariant>,
     current: StreamVariant?,
-    speed: Float,
+    /** Null when it can't be changed. */
+    speed: Float?,
     onQuality: (StreamVariant) -> Unit,
     onSpeed: (Float) -> Unit,
     onClose: () -> Unit,
@@ -567,7 +610,7 @@ private fun PlayerMenu(
                 2 -> SPEEDS.forEach { sp -> Item(null, if (sp == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(sp), checked = sp == speed) { onClose(); onSpeed(sp) } }
                 else -> {
                     Item(Icons.Default.Tune, stringResource(R.string.common_quality), current?.let { "${it.height}p" } ?: stringResource(R.string.player_auto)) { page = 1 }
-                    Item(Icons.Default.Speed, stringResource(R.string.player_speed), if (speed == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(speed)) { page = 2 }
+                    if (speed != null) Item(Icons.Default.Speed, stringResource(R.string.player_speed), if (speed == 1f) stringResource(R.string.player_speed_normal) else fmtSpeed(speed)) { page = 2 }
                 }
             }
         }
@@ -634,6 +677,17 @@ private fun adjustVolume(context: Context, player: Player, delta: Float): Int {
 }
 
 private const val HALF_STEP_GAIN = 0.7f
+
+/** The volume of the TV while the video plays there. Returns the new level in percent; null when it can't be set from here. */
+private fun adjustDeviceVolume(player: Player, delta: Float): Int? {
+    if (!player.isCommandAvailable(Player.COMMAND_SET_DEVICE_VOLUME_WITH_FLAGS)) return null
+    volumeAccumulator += delta * 100
+    val steps = volumeAccumulator.toInt()
+    volumeAccumulator -= steps
+    val now = (player.deviceVolume + steps).coerceIn(0, 100)
+    if (steps != 0) player.setDeviceVolume(now, 0)
+    return now
+}
 
 /** Crops the right frame out of the storyboard sprite for [seconds]. */
 @Composable

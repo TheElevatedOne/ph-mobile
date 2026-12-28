@@ -114,10 +114,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.ui.compose.ContentFrame
 import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import red.elevated.phmobile.LocalPip
 import red.elevated.phmobile.R
+import red.elevated.phmobile.cast.CastSheet
+import red.elevated.phmobile.cast.placeText
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.AppLanguages
 import red.elevated.phmobile.data.Settings
@@ -235,9 +238,9 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             onFullscreen = { fullscreenToggle = !fullscreen },
             onPip = { pip.enter() },
             onMinimize = { if (fullscreenToggle) fullscreenToggle = false else pb.minimize() },
-            onBeforePlay = pb::ensureFreshStreams,
             modifier = Modifier.fillMaxSize(),
             compact = compact,
+            thumbnail = now.viewKey?.let { red.elevated.phmobile.ui.components.thumbModel(it, now.thumbnailUrl) } ?: now.thumbnailUrl,
             uploader = detail?.uploader?.name,
             actions = if (detail != null && fullscreen) ({
                 FullscreenActions(now, settings, onComments = { showComments = true }, onSave = { showPlaylists = true; pb.loadPlaylists() })
@@ -248,10 +251,10 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
         ) } }
     }
 
+    // They open from the page and from the fullscreen player, and stay open when turning the phone changes one into the other.
+    if (!inPip) VideoSheets(now, showPlaylists, { showPlaylists = it }, showComments, { showComments = it })
     if (fullscreen || inPip) {
         playerUi(Modifier.fillMaxSize())
-        // The comments and save sheets also open from the fullscreen action row.
-        if (!inPip) VideoSheets(now, showPlaylists, { showPlaylists = it }, showComments, { showComments = it })
         return
     }
 
@@ -384,16 +387,17 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
         }
         }
     }
-
-    VideoSheets(now, showPlaylists, { showPlaylists = it }, showComments, { showComments = it })
 }
 
-/** The Save-to-playlist dialog and the comments sheet (normal view and fullscreen). */
+/** The Save-to-playlist dialog, the comments and the devices for streaming (normal view and fullscreen). */
+@androidx.annotation.OptIn(UnstableApi::class)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun VideoSheets(now: NowPlaying, showPlaylists: Boolean, setPlaylists: (Boolean) -> Unit, showComments: Boolean, setComments: (Boolean) -> Unit) {
     val pb = LocalContext.current.container.playback
     val detail = now.detail
+    val castSheet by pb.castSheet.collectAsState()
+    if (castSheet) CastSheet(pb.cast) { pb.showCastSheet(false) }
     if (showPlaylists) {
         PlaylistDialog(
             playlists = now.playlists,
@@ -648,13 +652,15 @@ class SheetMotion(val progress: androidx.compose.animation.core.Animatable<Float
 }
 
 /** The mini player's text and buttons, to the right of the video thumbnail slot, with the progress line below. */
+@androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun MiniBar(now: NowPlaying, modifier: Modifier) {
     val pb = LocalContext.current.container.playback
-    var playing by remember { mutableStateOf(pb.player.isPlaying) }
+    val place = pb.cast.placeText()
+    var playing by remember { mutableStateOf(!Util.shouldShowPlayButton(pb.player)) }
     var progress by remember { mutableFloatStateOf(0f) }
     DisposableEffect(Unit) {
-        val l = object : Player.Listener { override fun onIsPlayingChanged(isPlaying: Boolean) { playing = isPlaying } }
+        val l = object : Player.Listener { override fun onEvents(player: Player, events: Player.Events) { playing = !Util.shouldShowPlayButton(player) } }
         pb.player.addListener(l)
         onDispose { pb.player.removeListener(l) }
     }
@@ -669,9 +675,11 @@ private fun MiniBar(now: NowPlaying, modifier: Modifier) {
         Row(Modifier.padding(start = MINI_THUMB_WIDTH).fillMaxWidth().height(MINI_THUMB_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 red.elevated.phmobile.ui.components.VideoTitle(now.title, now.isLocal, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                now.detail?.uploader?.let { Text(it.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+                (place ?: now.detail?.uploader?.name)?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = if (place != null) Accent else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-            IconButton(onClick = { if (playing) pb.player.pause() else { pb.ensureFreshStreams(); pb.player.play() } }) {
+            IconButton(onClick = pb::playOrPause) {
                 Icon(if (playing) Icons.Default.Pause else Icons.Default.PlayArrow, stringResource(if (playing) R.string.common_pause else R.string.common_play))
             }
             IconButton(onClick = pb::close) { Icon(Icons.Default.Close, stringResource(R.string.common_close)) }

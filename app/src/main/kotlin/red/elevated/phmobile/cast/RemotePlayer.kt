@@ -26,6 +26,7 @@ internal class RemotePlayer(
 ) : SimpleBasePlayer(looper) {
     private val handler = Handler(looper)
     private var control: RemoteControl? = null
+    private var place: String? = null
 
     private var item: MediaItem? = null
     private var uid = Any()
@@ -39,10 +40,14 @@ internal class RemotePlayer(
     private var soundOff = false
     private var error: PlaybackException? = null
 
-    /** Connects the player to a device, or takes it away (null). */
-    fun use(control: RemoteControl?) {
+    /**
+     * Connects the player to a device, or takes it away (null). [place] says where that is ("Playing on Living room"): the
+     * notification and the lock screen show it in the line below the title.
+     */
+    fun use(control: RemoteControl?, place: String? = null) {
         handler.removeCallbacks(give)
         this.control = control
+        this.place = place
         given = false
         error = null
         control?.setRepeat(repeatMode == Player.REPEAT_MODE_ONE)
@@ -156,14 +161,15 @@ internal class RemotePlayer(
         if (item != null) {
             val duration = r.durationMs?.takeIf { given } ?: videoOf(item)?.durationMs
             val from = start
-            val place = if (given) PositionSupplier { r.positionAt(now()) } else PositionSupplier { from }
+            val position = if (given) PositionSupplier { r.positionAt(now()) } else PositionSupplier { from }
+            val shown = place?.let { item.mediaMetadata.buildUpon().setArtist(it).build() } ?: item.mediaMetadata
             state.setPlaylist(
                 listOf(
-                    MediaItemData.Builder(uid).setMediaItem(item).setMediaMetadata(item.mediaMetadata)
+                    MediaItemData.Builder(uid).setMediaItem(item).setMediaMetadata(shown)
                         .setDurationUs(duration?.let { it * 1000 } ?: C.TIME_UNSET).setIsSeekable(r.canSeek).build(),
                 ),
             )
-            state.setCurrentMediaItemIndex(0).setContentPositionMs(place).setContentBufferedPositionMs(place)
+            state.setCurrentMediaItemIndex(0).setContentPositionMs(position).setContentBufferedPositionMs(position)
         }
         return state.build()
     }

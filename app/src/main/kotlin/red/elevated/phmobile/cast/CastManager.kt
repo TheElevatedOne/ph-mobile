@@ -68,8 +68,8 @@ class CastManager(
     /** What the connected device does. */
     val remote: StateFlow<RemoteState> = _remote.asStateFlow()
 
-    /** Shows the video's real title on the device instead of a neutral word. */
-    @Volatile var sendTitle: Boolean = false
+    /** The device used last, a typed address, and whether the device may be told the title. */
+    val memory = CastMemory(app)
 
     /** Whether the player is on a device right now. */
     val isStreaming: Boolean get() = player?.isRemote == true
@@ -97,10 +97,11 @@ class CastManager(
     fun words(error: PlaybackException): String? =
         problem(error)?.let { CastNotice(it, _connection.value?.device?.name ?: app.getString(R.string.cast_the_device)).text(app) }
 
-    /** The site's address was too old for the device: the video has to be loaded again. */
-    fun isExpired(error: PlaybackException): Boolean = problem(error) == CastProblem.EXPIRED
-
-    private fun problem(error: PlaybackException): CastProblem? = (error.cause as? CastException)?.problem
+    /**
+     * What an error of the player means; null when it is the phone's own. [CastProblem.EXPIRED]: the site's address was too
+     * old for the device, so the video has to be loaded again.
+     */
+    fun problem(error: PlaybackException): CastProblem? = (error.cause as? CastException)?.problem
 
     // ---- search ----
 
@@ -178,8 +179,10 @@ class CastManager(
     }
 
     private suspend fun ended(problem: CastProblem?, device: CastDevice) {
-        if (currentCoroutineContext()[Job] !== session) return // the user has chosen the next device already
-        if (problem != null) _notice.value = CastNotice(problem, device.name)
+        val job = currentCoroutineContext()[Job]
+        if (job !== session) return // the user has chosen the next device already
+        // An attempt that the user has cancelled may still fail by itself a little later. That is nothing to tell.
+        if (problem != null && job?.isActive == true) _notice.value = CastNotice(problem, device.name)
         _connection.value = null
     }
 
@@ -197,7 +200,7 @@ class CastManager(
             is CastDevice.Dlna -> DlnaSession(target.tv, lan.sockets(), inner, ::log)
             CastDevice.Unknown -> throw CastException(CastProblem.NOBODY_THERE, "no device")
         }
-        val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed) { if (sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
+        val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed) { if (memory.state.value.sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
         val watchers = CoroutineScope(inner.coroutineContext + SupervisorJob(inner.coroutineContext[Job]) + Dispatchers.Main)
         var problem: CastProblem? = null
         try {
@@ -206,9 +209,10 @@ class CastManager(
             log("connected to a ${device.kind}")
             val control = RemoteControl(session, inner, ::log, delivery::ways)
             this.control = control
-            remotePlayer?.use(control)
+            remotePlayer?.use(control, app.getString(R.string.cast_playing_on, device.name))
             player?.toRemote()
             _connection.value = Connection(device, Step.CONNECTED)
+            memory.setDevice(CastMemory.Device(device.id, device.name, device.kind))
             watchers.launch {
                 control.state.collect { s ->
                     _remote.value = s
