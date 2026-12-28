@@ -124,6 +124,7 @@ dependencies {
     implementation(libs.apksig)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
 
 /** Copies the helper-app templates built by :stub into the assets as helper/<kind>.apk (see privacy/HelperApp.kt). */

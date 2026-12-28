@@ -152,10 +152,10 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                             menu = false
                             if (!c.mayChange()) return@DropdownMenuItem
                             // Local-first: hidden at once, removal queued for the site; Undo queues the re-add.
-                            c.sync.removeFromPlaylist(v, id)
+                            c.sync.removeFromPlaylist(v, id, title)
                             hidden = hidden + v.viewKey
                             c.playback.undoable(context.getString(R.string.playlist_removed)) {
-                                withContext(Dispatchers.Main) { c.sync.addToPlaylist(v, id); hidden = hidden - v.viewKey }
+                                withContext(Dispatchers.Main) { c.sync.addToPlaylist(v, id, title); hidden = hidden - v.viewKey }
                             }
                         },
                     )
@@ -185,7 +185,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
             onDismissRequest = { deleting = false },
             title = { Text(stringResource(R.string.playlist_delete_title)) },
             text = { Text(stringResource(R.string.playlist_delete_text, title)) },
-            confirmButton = { TextButton(onClick = { deleting = false; run(context.getString(R.string.playlist_deleted), { c.api.deletePlaylist(id) }, onDeleted) }) { Text(stringResource(R.string.common_delete)) } },
+            confirmButton = { TextButton(onClick = { deleting = false; run(context.getString(R.string.playlist_deleted), { c.api.deletePlaylist(id); c.sync.forgetPlaylist(id) }, onDeleted) }) { Text(stringResource(R.string.common_delete)) } },
             dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
