@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="links_button">Liens</string>
+    <string name="links_no_browser">Aucun navigateur trouvé sur ce téléphone.</string>
+    <string name="site_form_password">Modifier le mot de passe</string>
+    <string name="site_form_email">Modifier l\'adresse e-mail</string>
+    <string name="site_form_username">Modifier le nom d\'utilisateur</string>
+    <string name="site_form_deactivate">Désactiver le compte</string>
+    <string name="site_page_loading">Chargement du formulaire du site…</string>
+    <string name="site_page_error">Impossible de charger la page du site. Vérifiez votre accès à Internet et réessayez.</string>
+    <string name="site_page_error_code">Le site a répondu par l\'erreur %1$d. Réessayez plus tard.</string>
+    <string name="site_page_no_webview">Il faut pour cela Android System WebView, qui est désactivé ou absent sur ce téléphone.</string>
+    <string name="site_page_retry">Réessayer</string>
+    <string name="site_page_elsewhere">La page suivante est sur %1$s, en dehors de l\'appli.</string>
+    <string name="site_page_browser">Ouvrir dans le navigateur</string>
+    <string name="site_page_stay">Rester ici</string>
+</resources>
