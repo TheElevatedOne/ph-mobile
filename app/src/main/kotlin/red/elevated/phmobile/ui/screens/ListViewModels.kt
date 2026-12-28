@@ -156,8 +156,8 @@ class VideoListViewModel(app: Application) : SiteViewModel(app) {
             red.elevated.phmobile.extractor.model.Page(local, 1, null)
         }
     }.also { flow = it }
-    /** The account's watch history on the site. */
-    fun watched(username: String) = flow ?: videos(own = true) { c.api.recentlyWatched(username, it) }.also { flow = it }
+    /** The account's watch history on the site, or what of it has [search] in it. */
+    fun watched(username: String, search: String) = flow ?: videos(own = true) { c.api.recentlyWatched(username, it, search) }.also { flow = it }
     fun playlist(id: Long) = flow ?: savedVideos("playlist_$id", perAccount = true, own = true) { c.api.playlistVideos(id, it) }.also { flow = it }
     fun watchLater() = flow ?: videos(own = true) {
         try {

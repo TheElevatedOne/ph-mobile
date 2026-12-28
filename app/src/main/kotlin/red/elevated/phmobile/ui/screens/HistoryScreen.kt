@@ -52,6 +52,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Date
 import android.icu.text.DateFormat
+import kotlinx.coroutines.CancellationException
+import red.elevated.phmobile.data.errorText
 
 
 /** Watch history: what was played in the app (kept on this device), and the account's own history on the site. */
@@ -69,13 +71,37 @@ fun HistoryScreen(settings: Settings, onOpen: (VideoSummary) -> Unit) {
     }
 }
 
-/** `/users/<me>/videos/recent`: everything watched with this account, in the browser too. The site can't remove single entries. */
+/** `/users/<me>/videos/recent`: everything watched with this account, in the browser too. */
 @Composable
 private fun SiteHistory(settings: Settings, onOpen: (VideoSummary) -> Unit) {
-    val user = LocalContext.current.container.accounts.active.collectAsState().value
+    val context = LocalContext.current
+    val c = context.container
+    val resources = LocalResources.current
+    val user = c.accounts.active.collectAsState().value
     if (user == null) { EmptyBox(stringResource(R.string.history_signed_out)); return }
-    val vm: VideoListViewModel = viewModel(key = "site_history:$user")
-    VideoGrid(vm.watched(user).collectAsLazyPagingItems(), settings, onOpen, compact = true)
+    var search by rememberSaveable(user) { mutableStateOf("") }
+    val vm: VideoListViewModel = viewModel(key = "site_history:$user:$search")
+    var gone by remember(user) { mutableStateOf(setOf<String>()) }
+    /** The site has no way back, so it is only said once it is done. */
+    fun forget(v: VideoSummary) {
+        if (!c.mayChange()) return
+        gone += v.viewKey
+        c.userAction {
+            try {
+                c.api.forgetWatched(v.viewKey)
+                c.playback.message(resources.getString(R.string.history_removed))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                gone -= v.viewKey
+                c.report(e)
+                c.playback.message(context.errorText(e))
+            }
+        }
+    }
+    VideoGrid(vm.watched(user, search).collectAsLazyPagingItems(), settings, onOpen, compact = true, hidden = gone,
+        header = { DirectorySearch(search, R.string.search_hint) { search = it } },
+        rowTrailing = { v -> RowMenu(v, stringResource(R.string.history_remove)) { forget(v) } })
 }
 
 /** Local history, grouped by day like YouTube's history page, with remove and clear. */
