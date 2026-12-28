@@ -2,6 +2,7 @@ package red.elevated.phmobile.extractor.parser
 
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.filter.ContentFilter
+import red.elevated.phmobile.extractor.model.ActionMark
 import red.elevated.phmobile.extractor.model.ClipSource
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.LinkRef
@@ -11,6 +12,7 @@ import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.model.UploaderRef
 import red.elevated.phmobile.extractor.model.VideoDetail
+import red.elevated.phmobile.extractor.model.VrFormat
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import org.jsoup.nodes.Document
@@ -22,6 +24,7 @@ object VideoPageParser {
     private val RATINGS = Regex("""WIDGET_RATINGS_LIKE_FAV\s*=""")
     private val VIDEO_SHOW = Regex("""VIDEO_SHOW\s*=""")
     private val CLIPS_DATA = Regex("""CLIPS_DATA\s*=""")
+    private val VR_PROPS = Regex("""\bvrProps\s*=""")
 
     fun parse(doc: Document, html: String): VideoDetail {
         val idMatch = FLASHVARS.find(html) ?: throw ExtractorException.ParseFailure(PAGE, "var flashvars_<id>")
@@ -103,7 +106,27 @@ object VideoPageParser {
             },
             hotspots = (flash["hotspots"] as? JsonArray).orEmpty().mapNotNull { it.int() },
             clipSource = if (clipKey == null) clipSource(html) else null,
+            marks = marks(flash["actionTags"].str(), flash["video_duration"].int()),
+            vr = InlineJson.extract(html, VR_PROPS).obj()?.let(::vrFormat),
         )
+    }
+
+    /** `actionTags`: "Missionary:170,Doggystyle:344,…", name and second. */
+    internal fun marks(text: String?, duration: Int?): List<ActionMark> = text.orEmpty().split(',').mapNotNull { part ->
+        val name = Text.clean(part.substringBeforeLast(':', "")) ?: return@mapNotNull null
+        val at = part.substringAfterLast(':').trim().toIntOrNull()?.takeIf { it >= 0 && (duration == null || it < duration) } ?: return@mapNotNull null
+        ActionMark(name, at)
+    }.distinct().sortedBy { it.atSeconds }
+
+    /** `vrProps`, read the way the site's own player does: projection 2 goes all around, everything else half; stereoType 2 and 4 are one above the other. */
+    private fun vrFormat(o: JsonObject): VrFormat? {
+        if (o["enabled"].bool() != true) return null
+        val eyes = when {
+            o["stereoSrc"].bool() != true -> VrFormat.Eyes.ONE
+            o["stereoType"].int() in setOf(2, 4) -> VrFormat.Eyes.TOP_BOTTOM
+            else -> VrFormat.Eyes.LEFT_RIGHT
+        }
+        return VrFormat(if (o["projection"].int() == 2) 360 else 180, eyes)
     }
 
     /** `CLIPS_DATA`: only there where the uploader lets others cut clips from the video. */
