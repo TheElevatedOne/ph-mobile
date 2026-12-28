@@ -468,7 +468,7 @@
     <string name="player_fullscreen">Полный экран</string>
     <string name="player_fullscreen_exit">Выйти из полного экрана</string>
     <string name="player_more_videos">Другие видео</string>
-    <string name="player_speed">Скорость воспроизведения</string>
+    <string name="player_speed">Скорость</string>
     <string name="player_speed_normal">Обычная</string>
     <string name="player_auto">Авто</string>
     <plurals name="player_seconds">
@@ -1070,7 +1070,7 @@
     <string name="lock_wait_minutes">Повторите через %1$d мин %2$d с</string>
     <string name="lock_checking">Проверка…</string>
     <string name="lock_unlock">Разблокировать</string>
-    <string name="lock_use_biometrics">Использовать отпечаток пальца или лицо</string>
+    <string name="lock_use_biometrics">Отпечаток пальца или лицо</string>
 
     <!-- Settings: Privacy, App name and icon -->
     <string name="disguise_title">Название и значок приложения</string>

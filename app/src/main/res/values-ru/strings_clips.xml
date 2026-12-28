@@ -12,7 +12,7 @@
     <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
     <string name="clip_make">Клип</string>
     <string name="clip_new">Новый клип</string>
-    <string name="clip_details">Оформление</string>
+    <string name="clip_details">О клипе</string>
     <string name="clip_next">Далее</string>
     <string name="clip_publish">Опубликовать</string>
     <string name="clip_length">%1$s с</string>
