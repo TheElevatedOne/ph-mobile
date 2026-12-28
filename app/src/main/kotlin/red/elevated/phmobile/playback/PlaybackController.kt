@@ -39,6 +39,8 @@ import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.video.ClipMaker
+import red.elevated.phmobile.video.ClipMakers
+import red.elevated.phmobile.video.GifMaker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -229,23 +231,28 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     // ---- making a clip ----
 
-    private val _clip = MutableStateFlow<ClipMaker?>(null)
-    /** The clip that is being made of the open video. Its editor covers the player page. */
-    val clip: StateFlow<ClipMaker?> = _clip.asStateFlow()
+    private val _clip = MutableStateFlow<ClipMakers?>(null)
+    /** The clip or GIF that is being made of the open video. Its editor covers the player page. */
+    val clip: StateFlow<ClipMakers?> = _clip.asStateFlow()
     private val _clipsPublished = MutableStateFlow(0)
     /** Goes up with every clip published here, so that the list of one's own clips is loaded again. */
     val clipsPublished: StateFlow<Int> = _clipsPublished.asStateFlow()
 
     /** Opens the clip maker, with the last half minute as the part to begin with. Only where the site allows clips. */
     fun startClip() {
-        val source = _now.value.detail?.clipSource ?: return
+        val d = _now.value.detail ?: return
+        val source = d.clipSource ?: return
         if (_clip.value != null || !c.mayChange()) return
         cancelUpNext()
         player.pause()
-        _clip.value = ClipMaker(
-            { c.api }, source, player.currentPosition / 1000.0, CoroutineScope(scope.coroutineContext + Dispatchers.Main),
-            onError = { e, unseen -> c.report(e); if (unseen) message(context.errorText(e)) },
-            onPublished = { unseen -> _clipsPublished.value++; if (unseen) message(context.getString(R.string.clip_published)) },
+        val position = player.currentPosition / 1000.0
+        val main = CoroutineScope(scope.coroutineContext + Dispatchers.Main)
+        val failed = { e: Throwable, unseen: Boolean -> c.report(e); if (unseen) message(context.errorText(e)) }
+        _clip.value = ClipMakers(
+            ClipMaker({ c.api }, source, position, main, onError = failed,
+                onPublished = { unseen -> _clipsPublished.value++; if (unseen) message(context.getString(R.string.clip_published)) }),
+            GifMaker({ c.api }, d.viewKey, position, d.title, (d.tags + d.categories).map { it.name }.distinctBy { it.lowercase() }.take(12), main, onError = failed,
+                onMade = { unseen -> if (unseen) message(context.getString(R.string.gif_done)) }),
         )
     }
 

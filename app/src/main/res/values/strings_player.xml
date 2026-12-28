@@ -7,4 +7,17 @@
     <string name="player_report_copied">The video\'s address is copied. Paste it into the form.</string>
     <!-- Chip above the list below a video: other videos like it. The chip beside it says "Playlists" (nav_playlists). -->
     <string name="player_related">Related</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <!-- Heading of the list of marks; also the TalkBack name of the button with the present one -->
+    <string name="player_marks">Jump to</string>
+
+    <!-- VR videos -->
+    <!-- Switch in the player's menu; off shows the picture as it was filmed, both eyes side by side -->
+    <string name="player_vr">VR view</string>
+    <string name="player_vr_about">Drag the picture or turn the phone to look around.</string>
+    <!-- Switch below it: one picture for each eye, for a holder with lenses that the phone is put into -->
+    <string name="player_vr_headset">For a VR headset</string>
+    <!-- Button: makes the direction the phone points to the middle of the picture again -->
+    <string name="player_vr_center">Look straight ahead</string>
 </resources>

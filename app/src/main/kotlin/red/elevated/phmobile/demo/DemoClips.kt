@@ -7,6 +7,8 @@ import red.elevated.phmobile.extractor.model.ClipDraft
 import red.elevated.phmobile.extractor.model.ClipShape
 import red.elevated.phmobile.extractor.model.ClipSort
 import red.elevated.phmobile.extractor.model.ClipSource
+import red.elevated.phmobile.extractor.model.GifSource
+import red.elevated.phmobile.extractor.model.MadeGif
 import red.elevated.phmobile.extractor.model.MyClip
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.extractor.model.Production
@@ -74,6 +76,19 @@ internal class DemoClips(private val data: DemoData) : ClipsApi {
         mine.add(0, clip)
         published[part(source, cut.start, cut.end)] = clip
     }
+
+    override suspend fun gifSource(viewKey: String): GifSource {
+        data.slow()
+        return GifSource(viewKey, if ((viewKey.removePrefix("demo").toIntOrNull() ?: 0) % 5 == 4) 12 else 20, "/demo/gif?token=t")
+    }
+
+    override suspend fun makeGif(source: GifSource, startSeconds: Int, seconds: Int, title: String, tags: List<String>): MadeGif {
+        delay(3_000)
+        if ("refused" in title.lowercase()) throw ExtractorException.ActionFailed("Please choose another title.")
+        return MadeGif(4000L + ++last, data.thumb(startSeconds), data.thumb(startSeconds), "/demo/gif/delete?token=t")
+    }
+
+    override suspend fun deleteGif(gif: MadeGif) = data.slow()
 
     private fun part(source: ClipSource, start: Double, end: Double) = "${source.videoId} $start $end"
 }

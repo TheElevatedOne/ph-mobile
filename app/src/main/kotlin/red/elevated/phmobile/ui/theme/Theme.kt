@@ -210,7 +210,8 @@ fun tabChipColors(container: Color = MaterialTheme.colorScheme.surfaceContainerH
     return if (LocalMaterialStyle.current) androidx.compose.material3.FilterChipDefaults.filterChipColors(
         containerColor = container, selectedContainerColor = c.secondaryContainer, selectedLabelColor = c.onSecondaryContainer)
     else androidx.compose.material3.FilterChipDefaults.filterChipColors(
-        containerColor = container, selectedContainerColor = c.onSurface, selectedLabelColor = c.surface)
+        containerColor = container, selectedContainerColor = c.onSurface, selectedLabelColor = c.surface,
+        selectedLeadingIconColor = c.surface, selectedTrailingIconColor = c.surface)
 }
 
 /** The strongest button fill (Subscribe): a white pill in the app's own look, the primary colour in Material. */

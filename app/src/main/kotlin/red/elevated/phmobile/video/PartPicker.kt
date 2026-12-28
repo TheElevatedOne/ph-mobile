@@ -127,7 +127,13 @@ internal fun PartPicker(
                     drawRoundRect(onAccent, Offset(x + edge / 2 - 1.dp.toPx(), size.height * 0.3f), Size(2.dp.toPx(), size.height * 0.4f), CornerRadius(1.dp.toPx()))
                 }
                 val at = position()
-                if (at in part.start..part.end) drawRect(Color.White, Offset(edge + (at - part.window) * perTenth - 1.dp.toPx(), line), Size(2.dp.toPx(), size.height - 2 * line))
+                if (at in part.start..part.end) {
+                    val x = edge + (at - part.window) * perTenth
+                    // White with a dark edge, to be seen on every picture.
+                    listOf(Color(0x99000000) to 4.dp.toPx(), Color.White to 2.dp.toPx()).forEach { (color, width) ->
+                        drawRect(color, Offset(x - width / 2, line), Size(width, size.height - 2 * line))
+                    }
+                }
             }
         }
         Times(part.window, part.windowEnd)

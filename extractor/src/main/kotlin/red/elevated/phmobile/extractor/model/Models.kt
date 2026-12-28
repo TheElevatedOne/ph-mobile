@@ -139,6 +139,16 @@ data class Comment(
     fun withoutLinks() = copy(rateUrl = null, replyUrl = null, deleteUrl = null)
 }
 
+/** What happens from [atSeconds] on, in the site's words. */
+@Serializable
+data class ActionMark(val name: String, val atSeconds: Int)
+
+/** How a VR video was filmed: how far around it goes and where in the picture the two eyes are. */
+@Serializable
+data class VrFormat(val degrees: Int, val eyes: Eyes) {
+    enum class Eyes { ONE, LEFT_RIGHT, TOP_BOTTOM }
+}
+
 @Serializable
 data class VideoDetail(
     val id: Long,
@@ -186,6 +196,10 @@ data class VideoDetail(
     val hotspots: List<Int> = emptyList(),
     /** Set where clips may be cut from this video. */
     val clipSource: ClipSource? = null,
+    /** The site's "jump to" marks, in the order of the video; mostly studio videos have some. */
+    val marks: List<ActionMark> = emptyList(),
+    /** Set for a VR video. */
+    val vr: VrFormat? = null,
 ) {
     /** A clip plays like a video, but the site's like, favourite, playlist and comment calls don't take it. */
     val isClip: Boolean get() = isClipKey(viewKey)

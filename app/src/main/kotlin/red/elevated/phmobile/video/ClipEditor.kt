@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
@@ -90,6 +91,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
@@ -138,18 +140,29 @@ private const val BEFORE_END = 20
 /** A time with tenths of a second: "1:20.5", in German "1:20,5". */
 internal fun timeText(tenths: Int): String = formatDuration(tenths / 10L) + DecimalFormatSymbols.getInstance(AppLanguages.locale).decimalSeparator + "%d".format(tenths % 10)
 
-/** Makes a clip of the open video. It covers the player page while [red.elevated.phmobile.playback.PlaybackController.clip] is there. */
+/** Makes a clip or a GIF of the open video. It covers the player page while [red.elevated.phmobile.playback.PlaybackController.clip] is there. */
 @Composable
-fun ClipEditor(maker: ClipMaker, now: NowPlaying) {
-    val s by maker.state.collectAsState()
+fun ClipEditor(makers: ClipMakers, now: NowPlaying) {
+    val pb = LocalContext.current.container.playback
+    val s by makers.clip.state.collectAsState()
     val preview = rememberPreview(now.streams, s.part)
+    var gif by rememberSaveable { mutableStateOf(false) }
+    val choice: @Composable () -> Unit = {
+        Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+            listOf(false to R.string.clip_make, true to R.string.title_gif).forEach { (which, label) ->
+                FilterChip(gif == which, { gif = which }, { Text(stringResource(label)) }, shape = CircleShape, border = null, colors = tabChipColors(), enabled = s.work == null)
+            }
+        }
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) { ClipPages(maker, s, now, preview) }
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (gif) GifEditor(makers.gif, makers.clip.source, now, preview, pb::closeClip, choice) else ClipPages(makers.clip, s, now, preview, choice)
+        }
     }
 }
 
 @Composable
-private fun ColumnScope.ClipPages(maker: ClipMaker, s: ClipMaker.State, now: NowPlaying, preview: Preview) {
+private fun ColumnScope.ClipPages(maker: ClipMaker, s: ClipMaker.State, now: NowPlaying, preview: Preview, choice: @Composable () -> Unit) {
     val pb = LocalContext.current.container.playback
     val nav = LocalAppNav.current
     val free = s.work == null
@@ -183,6 +196,8 @@ private fun ColumnScope.ClipPages(maker: ClipMaker, s: ClipMaker.State, now: Now
         picture = { modifier -> PreviewPicture(preview, now, modifier, strip, cropped = !choosing, onStrip = maker::setLeft.takeIf { free }) },
         controls = {
             if (choosing) {
+                // With a draft on the site the way to a GIF is to discard it first.
+                if (!s.hasDraft) choice()
                 PartControls(s.part, maker.source, STEP, free, now, preview, maker::setPart)
                 ShapeControls(maker, s)
             } else DetailControls(maker, s, preview)
@@ -208,7 +223,9 @@ internal fun ColumnScope.Halves(picture: @Composable (Modifier) -> Unit, control
 internal fun EditorBar(@StringRes title: Int, icon: androidx.compose.ui.graphics.vector.ImageVector, @StringRes iconText: Int, onIcon: () -> Unit, action: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 4.dp, end = 16.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
         IconButton(onClick = onIcon) { Icon(icon, stringResource(iconText)) }
-        Text(stringResource(title), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
+        // Smaller letters before words are cut off: in some languages the button beside it is long.
+        Text(stringResource(title), Modifier.weight(1f).semantics { heading() }, autoSize = TextAutoSize.StepBased(14.sp, MaterialTheme.typography.titleLarge.fontSize, 1.sp),
+            style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         action()
     }
 }

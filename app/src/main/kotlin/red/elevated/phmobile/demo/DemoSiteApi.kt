@@ -144,7 +144,10 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
             inPlaylists = (1L..4L).map { p -> red.elevated.phmobile.extractor.model.PlaylistCard(p, "Sample playlist #$p", thumb((n + p).toInt()), 10 + p.toInt(), 100_000 / p, 50 + p, owner = "Member $p") },
             actionToken = "demo", uploaderAvatar = thumb(n + 7), subscription = Subscription(1, n % 2 == 0, "/x", "/y"),
             fullVideo = if (clip) LinkRef(s.title, "/view_video.php?viewkey=demo$n") else null,
+            marks = if (clip || n % 3 == 2) emptyList() else listOf("Sunrise" to 0, "Clouds" to 4, "Harbor" to 9, "City lights" to 14).map { (name, at) -> red.elevated.phmobile.extractor.model.ActionMark(name, at) },
+            vr = if (clip || n % 7 != 3) null else red.elevated.phmobile.extractor.model.VrFormat(180, red.elevated.phmobile.extractor.model.VrFormat.Eyes.LEFT_RIGHT),
             hotspots = if (clip) emptyList() else List(60) { (4_000 + 2_000 * kotlin.math.sin(it / 6.0 + n) + 1_500 * kotlin.math.sin(it / 2.3)).toInt() },
+            languages = if (n % 3 == 0) listOf(red.elevated.phmobile.extractor.model.SpokenLanguage.ENGLISH, red.elevated.phmobile.extractor.model.SpokenLanguage.CZECH) else emptyList(),
             clipSource = if (clip) null else red.elevated.phmobile.extractor.model.ClipSource(s.id ?: 0, s.title, if (vertical) 12 else 20, vertical, 0.0, "demo"),
         )
     }
