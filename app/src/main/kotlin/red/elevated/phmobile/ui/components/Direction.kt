@@ -36,10 +36,23 @@ fun AppDirection(content: @Composable () -> Unit) {
 
 /**
  * Joins what stands beside each other in one line: words of the app, numbers, names and dates from the site. In a language
- * written from right to left the line begins on the right, and every part keeps the direction of its own letters.
- * Otherwise "3 years ago" from the site reads "years ago 3" among Arabic words.
+ * written from right to left the line begins on the right, and what begins with a Latin letter is kept together: otherwise
+ * "3 years ago" from the site reads "years ago 3" among Arabic words. Only such parts are isolated (U+2066), the others are
+ * held apart by marks (U+200F), because Android puts numbers inside isolated Arabic words on the wrong side.
  */
 fun List<String>.inOneLine(
     between: String = " · ",
     rightToLeft: Boolean = TextUtils.getLayoutDirectionFromLocale(AppLanguages.locale) == View.LAYOUT_DIRECTION_RTL,
-): String = if (rightToLeft) joinToString(between, prefix = "\u200F") { "\u2068$it\u2069" } else joinToString(between)
+): String =
+    if (!rightToLeft) joinToString(between)
+    else joinToString(between, prefix = "\u200F") { if (it.isLeftToRight()) "\u2066$it\u2069" else "\u200F$it\u200F" }
+
+/** By the first letter. Digits and signs have no direction of their own. */
+private fun String.isLeftToRight(): Boolean {
+    for (letter in codePoints().toArray()) when (Character.getDirectionality(letter)) {
+        Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return true
+        Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return false
+        else -> Unit
+    }
+    return false
+}

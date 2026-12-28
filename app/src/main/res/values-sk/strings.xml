@@ -107,7 +107,7 @@
         <item quantity="many">%1$s× v obľúbených</item>
         <item quantity="other">%1$s× v obľúbených</item>
     </plurals>
-    <string name="common_liked">Páči sa %1$d %%</string>
+    <string name="common_liked">Páči sa %1$d\u00A0%%</string>
 
     <!-- Orders and periods, on buttons above lists -->
     <string name="sort_all">Všetko</string>
@@ -488,7 +488,7 @@
     <string name="video_description">Popis</string>
     <string name="video_likes">Páči sa mi to</string>
     <string name="video_views">Zhliadnutia</string>
-    <string name="video_rating">%1$d %% hodnotení je Páči sa mi to</string>
+    <string name="video_rating">%1$d\u00A0%% hodnotení je Páči sa mi to</string>
     <string name="video_tags">Tagy</string>
     <string name="video_collapse">Zbaliť</string>
     <string name="video_expand">Rozbaliť</string>
@@ -715,7 +715,7 @@
     <string name="downloads_waiting">Čaká sa…</string>
     <string name="downloads_metadata">Zapisujú sa metadáta…</string>
     <string name="downloads_running">Sťahuje sa…</string>
-    <string name="downloads_running_percent">Sťahuje sa %1$d %%</string>
+    <string name="downloads_running_percent">Sťahuje sa %1$d\u00A0%%</string>
     <string name="downloads_open_with">Otvoriť v aplikácii…</string>
     <string name="downloads_share_file">Zdieľať súbor</string>
     <string name="downloads_cancel">Zrušiť sťahovanie</string>
@@ -726,7 +726,7 @@
     <string name="downloads_notification_video">Video</string>
     <string name="downloads_notification_public">Sťahovanie</string>
     <string name="downloads_notification_starting">Začína sa…</string>
-    <string name="downloads_notification_progress">%1$d %% · %2$s z %3$s · %4$s</string>
+    <string name="downloads_notification_progress">%1$d\u00A0%% · %2$s z %3$s · %4$s</string>
     <string name="downloads_notification_done">Stiahnuté · klepnutím prehráš</string>
 
     <!-- Download options over a video -->
