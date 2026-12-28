@@ -2,7 +2,6 @@ package red.elevated.phmobile.video
 
 import android.content.Context
 import android.content.Intent
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -48,6 +47,7 @@ import red.elevated.phmobile.extractor.model.GifDetail
 import red.elevated.phmobile.extractor.model.GifSource
 import red.elevated.phmobile.extractor.model.MadeGif
 import red.elevated.phmobile.playback.NowPlaying
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.screens.ActionPill
 import red.elevated.phmobile.ui.screens.GifDownload
@@ -64,7 +64,7 @@ internal fun ColumnScope.GifEditor(maker: GifMaker, source: ClipSource, now: Now
     LaunchedEffect(maker) { maker.load() }
     SideEffect { s.part?.let { preview.part = it } }
     LaunchedEffect(s.part == null) { s.part?.let { preview.playFrom(it.start) } }
-    BackHandler { if (s.page == GifMaker.Page.DETAILS && free) maker.back() else close() }
+    BackFirst { if (s.page == GifMaker.Page.DETAILS && free) maker.back() else close() }
     if (asking) AlertDialog(
         onDismissRequest = { asking = false },
         title = { Text(stringResource(R.string.gif_ask_title)) },
