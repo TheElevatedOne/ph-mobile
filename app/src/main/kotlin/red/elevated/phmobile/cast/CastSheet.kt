@@ -85,6 +85,7 @@ import kotlin.math.roundToInt
 fun CastSheet(cast: CastManager, onDismiss: () -> Unit) {
     val connection by cast.connection.collectAsState()
     val notice by cast.notice.collectAsState()
+    val memory by cast.memory.state.collectAsState()
     // What went wrong some time ago is no news when the sheet is opened; turning the screen does not count as opening it.
     var isNew by rememberSaveable { mutableStateOf(true) }
     var chosenHere by rememberSaveable { mutableStateOf(false) }
@@ -107,7 +108,7 @@ fun CastSheet(cast: CastManager, onDismiss: () -> Unit) {
             }
             when (val c = connection) {
                 null -> DeviceFinder(cast, onPick = { chosenHere = true }) {
-                    AddressField(cast.memory.state.value.address) { text -> chosenHere = true; cast.memory.setAddress(text); cast.connectTo(text) }
+                    AddressField(memory.address) { text -> chosenHere = true; cast.memory.setAddress(text); cast.connectTo(text) }
                 }
                 else -> if (c.step == CastManager.Step.CONNECTING) Connecting(c, cast::disconnect) else Connected(cast, c, onStop = onDismiss)
             }
@@ -228,12 +229,12 @@ private fun AddressField(last: String, onConnect: (String) -> Unit) {
 
 /** Android 17 and later. The reason comes first, Android's own question after it. */
 @Composable
-private fun Permission(beside: Modifier, onAllowed: () -> Unit, onPick: (() -> Unit)?) {
+private fun Permission(modifier: Modifier, onAllowed: () -> Unit, onPick: (() -> Unit)?) {
     val context = LocalContext.current
     var denied by rememberSaveable { mutableStateOf(false) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { yes -> if (yes) onAllowed() else denied = true }
-    Text(stringResource(if (denied) R.string.cast_permission_denied else R.string.cast_permission_text), beside)
-    FlowRow(beside, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Text(stringResource(if (denied) R.string.cast_permission_denied else R.string.cast_permission_text), modifier)
+    FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (denied) {
             // Android does not ask a third time, so from here on only its settings help.
             Button(border = accentBorder(), colors = accentButtonColors(), onClick = {

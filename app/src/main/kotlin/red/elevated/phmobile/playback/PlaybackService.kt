@@ -30,28 +30,17 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        // The player only ever holds the current video, so "next" (notification, lock screen, headset
-        // button) is advertised here and routed to the app's own next logic (queue or related video).
-        val pb = container.playback
-        val player = object : androidx.media3.common.ForwardingPlayer(pb.player) {
-            private fun next() = androidx.media3.common.Player.COMMAND_SEEK_TO_NEXT
-            override fun getAvailableCommands(): androidx.media3.common.Player.Commands =
-                super.getAvailableCommands().buildUpon()
-                    .add(androidx.media3.common.Player.COMMAND_SEEK_TO_NEXT)
-                    .add(androidx.media3.common.Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM)
-                    .build()
-            override fun isCommandAvailable(command: Int): Boolean =
-                command == next() || command == androidx.media3.common.Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM || super.isCommandAvailable(command)
-            override fun hasNextMediaItem(): Boolean = true
-            override fun seekToNext() = pb.playNext()
-            override fun seekToNextMediaItem() = pb.playNext()
-            override fun seekToPrevious() = pb.playPrevious()
-            override fun seekToPreviousMediaItem() = pb.playPrevious()
-        }
-        session = MediaSession.Builder(this, player).setSessionActivity(open).build()
+        session = MediaSession.Builder(this, container.playback.publicPlayer).setSessionActivity(open).build()
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    /**
+     * Another app gets the session only when the phone trusts it with what is playing (the system itself, apps with access
+     * to the notifications); otherwise any app could ask here for the title. The notification, the lock screen, headsets and
+     * Bluetooth do not come this way: they use the system's own session. A button pressed while the service is not running
+     * comes here in this app's name.
+     */
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
+        session?.takeIf { controllerInfo.isTrusted || controllerInfo.packageName == packageName }
 
     /** Swiping the app away stops playback unless it is playing in the background on purpose, or on a TV. */
     override fun onTaskRemoved(rootIntent: Intent?) {
