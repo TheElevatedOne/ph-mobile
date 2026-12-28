@@ -147,10 +147,13 @@ class LiveSiteTest {
         fun gifs(p: Page<GifSummary>) = "${p.items.size}, next=${p.nextPage}, mp4=${p.items.count { it.mp4Url != null }}"
         val gif = check("GIFs", ::gifs) { api.gifs() }?.items?.firstOrNull()
         check("GIF search", ::gifs) { api.searchGifs("dance") }
+        check("GIF search, most viewed", ::gifs) { api.searchGifs("dance", 1, GifSearchSort.MOST_VIEWED) }
+        check("own favourite GIFs", ::gifs) { api.favouriteGifs(name) }
         gif?.let { g -> check<GifDetail>("GIF page", { d -> "mp4=${d.mp4Url != null}, likes=${d.likes != null}, vote=${d.voteUrl != null}, fav=${d.favouriteUrl != null}, source=${d.sourceVideo != null}, related=${d.related.size}" }) { api.gif(g.id) } }
         fun albums(p: Page<AlbumSummary>) = "${p.items.size}, next=${p.nextPage}, cover=${p.items.count { it.coverUrl != null }}, count=${p.items.count { it.photoCount != null }}"
         val album = check("albums", ::albums) { api.albums() }?.items?.firstOrNull()
         check("photo search", ::albums) { api.albums("outdoor") }
+        check("albums by verified members", ::albums) { api.albums(sort = AlbumSort.TOP_RATED, verified = true) }
         album?.let { a -> check<Album>("album", { d -> "${d.photos.items.size} photos, next=${d.photos.nextPage}, owner=${d.owner != null}" }) { api.album(a.id) }?.photos?.items?.firstOrNull()?.let { ph ->
             check<PhotoDetail>("photo", { d -> "image=${d.imageUrl != null}, next=${d.nextId != null}, rate=${d.rateUrl != null}, fav=${d.favouriteUrl != null}" }) { api.photo(ph.id) } } }
 
