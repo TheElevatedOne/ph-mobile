@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Einschlaf-Timer</string>
+    <string name="sleep_off">Aus</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+    <string name="sleep_end">Ende dieses Videos</string>
+    <string name="sleep_left">Noch %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">%1$d Minute hinzufügen</item>
+        <item quantity="other">%1$d Minuten hinzufügen</item>
+    </plurals>
+    <string name="sleep_stopped">Der Einschlaf-Timer hat das Video pausiert.</string>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">Passende Videos fehlen in allen Listen. Das bleibt auf deinem Handy, die Website erfährt nichts davon.</string>
+    <string name="hide_switch">Passende Videos ausblenden</string>
+    <string name="hide_kind_word">Wort</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Uploader</string>
+    <string name="hide_words">Wörter im Titel</string>
+    <string name="hide_tags">Tags</string>
+    <string name="hide_uploaders">Uploader</string>
+    <string name="hide_field_word">Wort oder Wörter im Titel</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Name des Kanals, Models oder Nutzers</string>
+    <string name="hide_hint_word">Nur ganze Wörter zählen. Mit * am Ende zählen auch längere: Schnee* blendet auch „Schneemann“ aus.</string>
+    <string name="hide_hint_tag">In Listen steht nicht, welche Tags ein Video hat. Ab jetzt merkt sich die App die Tags der Videos, die du öffnest. Bei allen anderen sucht sie den Tag im Titel.</string>
+    <string name="hide_hint_uploader">Der ganze Name, so wie er unter dem Video steht.</string>
+    <string name="hide_add">Ausblenden</string>
+    <string name="hide_empty">Noch ist nichts ausgeblendet.</string>
+    <string name="hide_menu_uploader">Videos von %1$s ausblenden</string>
+    <string name="hide_remove">„%1$s“ wieder anzeigen</string>
+    <string name="hide_added">Ausgeblendet: %1$s</string>
+    <string name="hide_removed">Nicht mehr ausgeblendet: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">Neue Videos</string>
+    <string name="new_videos_switch">Über neue Videos informieren</string>
+    <string name="new_videos_switch_hint">Eine Benachrichtigung, wenn Kanäle oder Models, die du abonniert hast, neue Videos haben. Die App fragt die Website alle paar Stunden, während das Handy online ist.</string>
+    <string name="new_videos_names">Namen anzeigen</string>
+    <string name="new_videos_names_hint">Aus: Die Benachrichtigung nennt nur die Anzahl.</string>
+    <string name="new_videos_names_locked">Mit App-Sperre zeigt die Benachrichtigung nie Namen.</string>
+    <string name="new_videos_every">Wie oft</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">%1$d-stündlich</item>
+        <item quantity="other">Alle %1$d Stunden</item>
+    </plurals>
+    <string name="new_videos_off">Benachrichtigungen sind für diese App ausgeschaltet.</string>
+    <string name="new_videos_settings">Benachrichtigungseinstellungen</string>
+    <string name="new_videos_channel">Neue Videos</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d neues Video</item>
+        <item quantity="other">%1$d neue Videos</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d oder mehr neue Videos</item>
+        <item quantity="other">%1$d oder mehr neue Videos</item>
+    </plurals>
+    <string name="new_videos_from">Von %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">Von %1$s und %2$d weiteren</item>
+        <item quantity="other">Von %1$s und %2$d weiteren</item>
+    </plurals>
+</resources>

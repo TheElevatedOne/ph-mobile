@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">Abonniert</string>
+    <string name="community_everyone">Alle</string>
+    <string name="community_members">Mitglieder</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">Nachrichten</string>
+    <plurals name="community_messages_unread">
+        <item quantity="one">Nachrichten, %1$s ungelesen</item>
+        <item quantity="other">Nachrichten, %1$s ungelesen</item>
+    </plurals>
+    <string name="community_notifications">Benachrichtigungen</string>
+    <string name="community_contests">Wettbewerbe</string>
+    <string name="community_write">Beitrag schreiben</string>
+    <string name="community_no_undo">Das lässt sich nicht rückgängig machen.</string>
+    <string name="community_activity">Aktivität</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">Alle Aktivitäten</string>
+    <string name="feed_videos">Videos</string>
+    <string name="feed_people_videos">Videos von Models und Pornostars</string>
+    <string name="feed_channel_videos">Videos von Kanälen</string>
+    <string name="feed_photos">Fotos</string>
+    <string name="feed_playlists">Playlists</string>
+    <string name="feed_posts">Beiträge</string>
+    <string name="feed_comments">Kommentare</string>
+    <string name="feed_favorites">Favoriten</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">Hier ist noch nichts. Was die Leute und Kanäle, die du abonnierst, auf der Website machen, erscheint hier.</string>
+    <string name="feed_everyone_empty">Nichts passt zu diesen Filtern.</string>
+    <string name="feed_member_empty">Hier ist nichts. Vielleicht hält das Mitglied es privat.</string>
+    <string name="feed_all_hidden">Alles, was hier stehen würde, hast du ausgeblendet.</string>
+    <string name="feed_load_more">Mehr laden</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">Filter</string>
+    <string name="community_filters_count">Filter (%1$s)</string>
+    <string name="community_filters_reset">Zurücksetzen</string>
+    <string name="community_filters_show">Ergebnisse anzeigen</string>
+    <string name="community_filters_order">Reihenfolge</string>
+    <string name="community_filters_order_top">Top</string>
+    <string name="community_filters_content">Was</string>
+    <string name="community_filters_content_all">Alles</string>
+    <string name="community_filters_members">Wer</string>
+    <string name="community_filters_members_verified">Verifizierte Mitglieder</string>
+    <string name="community_filters_members_partners">Partner</string>
+    <string name="community_filters_members_models">Verifizierte Models</string>
+    <string name="community_filters_section">Bereich der Website</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="one">+%1$s ähnlicher Beitrag</item>
+        <item quantity="other">+%1$s ähnliche Beiträge</item>
+    </plurals>
+    <string name="feed_only_one">Nur einen anzeigen</string>
+    <string name="feed_show_more">Mehr anzeigen</string>
+    <string name="feed_show_less">Weniger anzeigen</string>
+    <plurals name="feed_comment_count">
+        <item quantity="one">%1$s Kommentar</item>
+        <item quantity="other">%1$s Kommentare</item>
+    </plurals>
+    <string name="feed_comment">Kommentieren</string>
+    <plurals name="feed_all_photos">
+        <item quantity="one">%1$s Foto ansehen</item>
+        <item quantity="other">Alle %1$s Fotos ansehen</item>
+    </plurals>
+    <string name="feed_photo">Foto %1$s von %2$s</string>
+    <string name="feed_open_site">Auf der Website öffnen</string>
+    <string name="feed_copy_text">Text kopieren</string>
+    <string name="feed_copied">Kopiert</string>
+    <string name="feed_delete_title">Diesen Beitrag löschen?</string>
+    <string name="feed_delete_text">Er verschwindet für alle von deinem Profil. Das lässt sich nicht rückgängig machen.</string>
+    <string name="feed_deleted">Beitrag gelöscht</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">Diesen Link öffnen?</string>
+    <string name="community_link_text">Er führt nicht zur Website. Sei vorsichtig mit Links von Leuten, die du nicht kennst.</string>
+    <string name="community_link_open">Im Browser öffnen</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">Titel</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">Was möchtest du sagen?</string>
+    <string name="post_public">Auf dem Profil von %1$s kann das jeder lesen.</string>
+    <string name="post_send">Posten</string>
+    <string name="post_sent">Dein Beitrag ist online</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">Leute</string>
+    <string name="messages_notices">Neue Videos</string>
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">Nachrichtenanfragen</string>
+    <plurals name="messages_request_count">
+        <item quantity="one">%1$s Person möchte dir schreiben</item>
+        <item quantity="other">%1$s Personen möchten dir schreiben</item>
+    </plurals>
+    <string name="messages_empty">Keine Nachrichten.</string>
+    <string name="messages_notices_empty">Keine Nachrichten über neue Videos.</string>
+    <string name="messages_requests_empty">Keine Nachrichtenanfragen.</string>
+    <plurals name="messages_unread">
+        <item quantity="one">%1$s ungelesen</item>
+        <item quantity="other">%1$s ungelesen</item>
+    </plurals>
+    <string name="messages_muted">Stummgeschaltet</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">Nachricht</string>
+    <string name="chat_empty">Noch keine Nachrichten.</string>
+    <string name="chat_profile">Profil öffnen</string>
+    <string name="chat_delete">Unterhaltung löschen</string>
+    <string name="chat_delete_title">Diese Unterhaltung löschen?</string>
+    <string name="chat_delete_text">Alle Nachrichten mit %1$s werden aus deinem Konto entfernt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="chat_deleted">Unterhaltung gelöscht</string>
+    <string name="chat_mute">Neue Videos stummschalten</string>
+    <string name="chat_unmute">Neue Videos wieder melden</string>
+    <string name="chat_mute_done">Keine Nachrichten mehr über neue Videos von %1$s</string>
+    <string name="chat_unmute_done">Du bekommst wieder Nachrichten über neue Videos von %1$s</string>
+    <string name="chat_block">Blockieren</string>
+    <string name="chat_block_title">%1$s blockieren?</string>
+    <string name="chat_block_text">%1$s kann dir dann nicht mehr schreiben und erfährt nichts davon. Rückgängig machen kannst du das in den Kontoeinstellungen.</string>
+    <string name="chat_block_done">%1$s ist blockiert</string>
+    <string name="chat_private">Der private Modus ist an: Du kannst lesen, aber nicht schreiben.</string>
+    <string name="chat_read_only">Hier kannst du nicht schreiben.</string>
+    <string name="chat_request">%1$s möchte dir schreiben.</string>
+    <string name="chat_request_accept">Annehmen</string>
+    <string name="chat_request_accepted">Du und %1$s könnt euch jetzt schreiben</string>
+    <string name="chat_request_delete_title">Diese Anfrage löschen?</string>
+    <string name="chat_request_deleted">Anfrage gelöscht</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">Keine Benachrichtigungen.</string>
+    <string name="notes_new">Neu</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">Läuft gerade</string>
+    <string name="contest_earlier">Frühere Wettbewerbe</string>
+    <string name="contest_empty">Keine Wettbewerbe.</string>
+    <string name="contest_no_entries">Noch keine Teilnehmer.</string>
+    <string name="contest_vote">Auf der Website abstimmen</string>
+    <string name="contest_fame">Ruhmeshalle</string>
+    <string name="contest_fame_about">Alle, die gewonnen haben, und ihre Siegervideos</string>
+    <string name="contest_fame_empty">Es hat noch niemand gewonnen.</string>
+    <string name="contest_winners">Gewinner</string>
+    <string name="contest_winning_videos">Siegervideos</string>
+    <string name="contest_views">Aufrufe</string>
+    <string name="contest_videos">Videos</string>
+    <string name="contest_subscribers">Abonnenten</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">Name des Mitglieds</string>
+    <string name="members_all">Alle Mitglieder</string>
+    <string name="members_popular_verified">Beliebte verifizierte Mitglieder</string>
+    <string name="members_most_viewed">Meistgesehene Mitglieder</string>
+    <string name="members_most_subscribed_models">Models mit den meisten Abonnenten</string>
+    <string name="members_most_subscribed">Mitglieder mit den meisten Abonnenten</string>
+    <string name="members_best_videos">Mitglieder mit den bestbewerteten Videos</string>
+    <string name="members_best_albums">Mitglieder mit den besten Fotoalben</string>
+    <string name="members_top_commenters">Beste Kommentatoren</string>
+    <string name="members_active_posters">Aktivste Verfasser von Beiträgen</string>
+    <string name="members_empty">Kein Mitglied passt.</string>
+    <string name="members_gender">Geschlecht</string>
+    <string name="members_orientation">Orientierung</string>
+    <string name="members_relationship">Beziehung</string>
+    <string name="members_age">Alter</string>
+    <string name="members_any">Egal</string>
+    <string name="members_man">Mann</string>
+    <string name="members_woman">Frau</string>
+    <string name="members_couple">Paar</string>
+    <string name="members_trans_woman">Trans-Frau</string>
+    <string name="members_trans_man">Trans-Mann</string>
+    <string name="members_couple_women">Paar, zwei Frauen</string>
+    <string name="members_couple_men">Paar, zwei Männer</string>
+    <string name="members_non_binary">Nichtbinär</string>
+    <string name="members_group">Gruppe</string>
+    <string name="members_other">Andere</string>
+    <string name="members_straight">Hetero</string>
+    <string name="members_gay">Schwul</string>
+    <string name="members_bisexual">Bisexuell</string>
+    <string name="members_lesbian">Lesbisch</string>
+    <string name="members_transgender">Transgender</string>
+    <string name="members_single">Single</string>
+    <string name="members_taken">In einer Beziehung</string>
+    <string name="members_open">Offene Beziehung</string>
+    <string name="members_ages">%1$s bis %2$s</string>
+    <string name="members_ages_open">%1$s oder älter</string>
+    <string name="members_more">Mehr</string>
+    <string name="members_online">Gerade online</string>
+    <string name="members_verified">Verifiziert</string>
+    <string name="members_picture">Mit Profilbild</string>
+    <string name="members_videos">Mit Videos</string>
+    <string name="members_photos">Mit Fotos</string>
+    <string name="members_playlists">Mit Playlists</string>
+</resources>

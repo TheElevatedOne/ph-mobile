@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Frauen</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbisch</string>
+    <string name="photo_kind_male">Männer</string>
+    <string name="photo_kind_gay">Schwul</string>
+    <string name="photo_kind_transgender">Trans</string>
+    <string name="photo_kind_misc">Verschiedenes</string>
+    <string name="photo_kind_uncategorized">Ohne Kategorie</string>
+    <string name="photo_kinds_one">Mindestens eine Art bleibt an.</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d von %2$d Foto</item>
+        <item quantity="other">%1$d von %2$d Fotos</item>
+    </plurals>
+    <string name="media_notification_done">Heruntergeladen · zum Öffnen tippen</string>
+    <string name="media_download_photo">Dieses Foto</string>
+    <string name="media_download_album">Das ganze Album</string>
+    <string name="media_download_gif">GIF (größer)</string>
+    <string name="media_download_clip">%1$s (kleiner)</string>
+    <string name="media_download_album_button">Album herunterladen</string>
+    <string name="media_download_there">Dieses Album ist schon in den Downloads.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d Download · %2$s im App-Speicher · neue landen hier: %3$s</item>
+        <item quantity="other">%1$d Downloads · %2$s im App-Speicher · neue landen hier: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Mit „Herunterladen“ behältst du ein Video, ein Foto, ein Album oder ein GIF auch offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d Foto</item>
+        <item quantity="other">%1$d Fotos</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d ist nicht mehr auf der Website</item>
+        <item quantity="other">%1$d sind nicht mehr auf der Website</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d von %2$d</string>
+    <string name="media_photo_number">Foto %1$d von %2$d</string>
+    <string name="media_files_gone">Die Dateien sind nicht mehr da.</string>
+    <string name="media_cannot_show">Diese Datei kann nicht angezeigt werden.</string>
+    <string name="media_share_album">Fotos teilen</string>
+</resources>
