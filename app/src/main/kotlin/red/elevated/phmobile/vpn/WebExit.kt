@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import red.elevated.phmobile.data.AppLog
 
 /**
  * Sends what the app's web pages load through Tor. They have connections of their own, which [VpnGate] does not see.
@@ -49,7 +50,11 @@ class WebExit internal constructor(private val exit: () -> Exit?, private val wa
     @WorkerThread
     fun isRight(): Boolean {
         val port = port()
-        return applied.value == port || runBlocking { withTimeoutOrNull(3_000) { applied.first { it == port } } } != null
+        if (applied.value == port) return true
+        // The first page of all starts Android's whole browser, which takes seconds on a slow phone.
+        val isThere = runBlocking { withTimeoutOrNull(12_000) { applied.first { it == port } } } != null
+        if (!isThere) AppLog.w("web", "the way out for pages is not set yet")
+        return isThere
     }
 
     companion object {
