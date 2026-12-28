@@ -1,7 +1,6 @@
 package red.elevated.phmobile.ui.screens.community
 
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,13 +29,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import red.elevated.phmobile.R
-import red.elevated.phmobile.data.AppLog
-import red.elevated.phmobile.extractor.SiteLink
-import red.elevated.phmobile.extractor.SiteLinks
+import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.AppNav
+import red.elevated.phmobile.ui.LinkRules
+import red.elevated.phmobile.ui.LinkTarget
+import red.elevated.phmobile.ui.Links
 import red.elevated.phmobile.ui.LocalAppNav
+import red.elevated.phmobile.ui.web.WebGuard
 
 internal const val SITE = "https://www.pornhub.com"
 
@@ -66,36 +66,25 @@ internal fun communityRoute(path: String): String? = when {
 /** One entry of somebody's stream: the app has the whole stream, but no page for a single entry. */
 private val ENTRY = Regex("""/(?:users|model|pornstar|channels)/[^/]+/stream/.+""")
 
-/** The site's own page, shown inside the app. */
-internal fun AppNav.sitePage(address: String) = page("sitepage?url=" + Uri.encode(if (address.startsWith("/")) SITE + address else address))
+/** The site's own page, shown inside the app under [title]. */
+internal fun AppNav.sitePage(address: String, title: String = "") =
+    page("sitepage?url=${Uri.encode(if (address.startsWith("/")) SITE + address else address)}&title=${Uri.encode(title)}")
 
-/** Opens an [address] of the site (complete or without the host): on the app's page for it, else on the site's own. */
-internal fun AppNav.site(address: String) {
+/** Opens an [address] of the site (complete or without the host): on the app's page for it, else the site's own inside the app. */
+internal fun AppNav.site(context: Context, address: String, title: String = "") {
     val url = if (address.startsWith("/")) SITE + address else address
     val path = url.substringAfter("://").let { a -> a.indexOf('/').let { if (it < 0) "/" else a.substring(it) } }
     communityRoute(path)?.let { return page(it) }
-    if (ENTRY.containsMatchIn(path)) return sitePage(url)
-    when (val l = SiteLinks.parse(url)) {
-        is SiteLink.Video -> videoKey(l.viewKey, "")
-        is SiteLink.Short -> shorts(listOf(l.viewKey), true)
-        is SiteLink.Gif -> gif(l.id, "")
-        is SiteLink.Album -> album(l.id, "")
-        is SiteLink.Photo -> photo(l.id)
-        is SiteLink.Uploader -> profile(l.path, l.name)
-        is SiteLink.Playlist -> playlist(l.id, "")
-        is SiteLink.Category -> category(l.path, l.name)
-        is SiteLink.Search -> search(l.query)
-        is SiteLink.GifSearch -> page("gifs?q=${Uri.encode(l.query)}&title=${Uri.encode(l.query)}")
-        is SiteLink.PhotoSearch -> page("albums?q=${Uri.encode(l.query)}&title=${Uri.encode(l.query)}")
-        SiteLink.Home, null -> sitePage(url)
-    }
+    val screen = !ENTRY.containsMatchIn(path) && LinkRules.target(url) is LinkTarget.Screen
+    if (!screen || !Links.open(context, url)) sitePage(url, title.ifEmpty { context.getString(R.string.app_name) })
 }
 
 /** Gives what opens an address in a text. One that leads away from the site is asked about first. */
 @Composable
-internal fun rememberLinkOpener(): (String) -> Unit {
+internal fun rememberLinkOpener(): (LinkTarget) -> Unit {
     val nav = LocalAppNav.current
     val context = LocalContext.current
+    fun browser(url: String) { if (!Links.browser(context, url)) context.container.playback.message(context.getString(R.string.links_no_browser)) }
     var outside by rememberSaveable { mutableStateOf<String?>(null) }
     outside?.let { url ->
         AlertDialog(
@@ -107,17 +96,18 @@ internal fun rememberLinkOpener(): (String) -> Unit {
                     Text(stringResource(R.string.community_link_text))
                 }
             },
-            confirmButton = { TextButton(onClick = { outside = null; openOutside(context, url) }) { Text(stringResource(R.string.community_link_open)) } },
+            confirmButton = { TextButton(onClick = { outside = null; browser(url) }) { Text(stringResource(R.string.community_link_open)) } },
             dismissButton = { TextButton(onClick = { outside = null }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
-    // Read the way a browser reads it: "https://site@elsewhere" leads elsewhere.
-    return { url -> if (SiteLinks.isSiteHost(url.toHttpUrlOrNull()?.host)) nav.site(url) else outside = url }
-}
-
-private fun openOutside(context: Context, url: String) {
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        .onFailure { AppLog.w("community", "no browser", it) }
+    return { link ->
+        when (link) {
+            is LinkTarget.Web -> outside = link.url
+            is LinkTarget.Screen -> nav.site(context, link.url)
+            // The site's help is another site, which its pages inside the app don't show.
+            is LinkTarget.Site -> if (WebGuard.isSite(Uri.parse(link.url).host.orEmpty())) nav.site(context, link.url) else browser(link.url)
+        }
+    }
 }
 
 /** Text in which web addresses can be tapped. [onCut] tells whether [maxLines] hides some of it. */
@@ -136,7 +126,8 @@ internal fun LinkedText(
         val look = TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline))
         buildAnnotatedString {
             append(text)
-            findLinks(text).forEach { l -> addLink(LinkAnnotation.Clickable(l.url, look) { open(l.url) }, l.start, l.end) }
+            // Advertising and the site's partners aren't offered anywhere in the app: their addresses stay plain text.
+            findLinks(text).forEach { l -> LinkRules.target(l.url)?.let { t -> addLink(LinkAnnotation.Clickable(l.url, look) { open(t) }, l.start, l.end) } }
         }
     }
     Text(shown, modifier, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, onTextLayout = { onCut(it.hasVisualOverflow) })

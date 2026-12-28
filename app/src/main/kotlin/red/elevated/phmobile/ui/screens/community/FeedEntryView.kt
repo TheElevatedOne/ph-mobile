@@ -140,7 +140,7 @@ private fun EntryMenu(item: FeedItem, onDelete: () -> Unit) {
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            item.path?.let { DropdownMenuItem(text = { Text(stringResource(R.string.feed_open_site)) }, onClick = { open = false; nav.sitePage(it) }) }
+            item.path?.let { DropdownMenuItem(text = { Text(stringResource(R.string.feed_open_site)) }, onClick = { open = false; nav.sitePage(it, item.author.name) }) }
             item.text?.let {
                 DropdownMenuItem(text = { Text(stringResource(R.string.feed_copy_text)) }, onClick = { open = false; copyText(context, it) })
             }

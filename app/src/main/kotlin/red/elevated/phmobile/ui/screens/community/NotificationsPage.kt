@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -132,6 +133,7 @@ internal class NotificationsViewModel(app: Application) : SiteViewModel(app) {
 @Composable
 internal fun NotificationsPage() {
     val nav = LocalAppNav.current
+    val context = LocalContext.current
     val vm: NotificationsViewModel = viewModel()
     val state by vm.state.collectAsState()
     val scroll = rememberLazyListState()
@@ -139,7 +141,7 @@ internal fun NotificationsPage() {
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = 16.dp)) {
             itemsIndexed(state.items, key = { i, n -> "${n.mark}#$i" }) { _, n ->
-                NotificationRow(n, n.mark in state.fresh) { n.path?.let(nav::site) }
+                NotificationRow(n, n.mark in state.fresh) { n.path?.let { nav.site(context, it) } }
             }
             val error = state.error
             when {

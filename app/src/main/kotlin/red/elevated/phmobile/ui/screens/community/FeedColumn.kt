@@ -86,14 +86,16 @@ internal fun FeedColumn(feed: LoadedFeed, @StringRes empty: Int, modifier: Modif
     val settings = rememberSettings()
     val scroll = rememberLazyListState()
     var unfolded by rememberSaveable(stateSaver = listSaver<Set<String>, String>({ it.toList() }, { it.toSet() })) { mutableStateOf(emptySet()) }
-    val lines = remember(state.rows, unfolded) {
-        state.rows.flatMap { row ->
+    val hidden = rememberHidden()
+    val rows = remember(state.rows, hidden) { state.rows.without(hidden) }
+    val lines = remember(rows, unfolded) {
+        rows.flatMap { row ->
             val open = row.first.key in unfolded
             if (row.same.isEmpty()) listOf(FeedLine.Entry(row.first, true))
             else listOf(FeedLine.Entry(row.first, false)) + (if (open) row.same.map { FeedLine.Entry(it, false) } else emptyList()) + FeedLine.Fold(row, open)
         }
     }
-    LoadMore(scroll, state.rows.size, enabled = state.more && !state.ask && !state.loading && state.error == null, more = list::more)
+    LoadMore(scroll, rows.size, enabled = state.more && !state.ask && !state.loading && state.error == null, more = list::more)
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = list::refresh, modifier = modifier.fillMaxSize().keyboardPadding()) {
         LazyColumn(Modifier.fillMaxSize(), scroll, contentPadding = PaddingValues(bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             if (header != null) item(key = "header", contentType = "header") { header() }
@@ -116,7 +118,7 @@ internal fun FeedColumn(feed: LoadedFeed, @StringRes empty: Int, modifier: Modif
             when {
                 error != null -> item(key = "error") { ErrorBox(error) { list.retry() } }
                 state.loading && !state.refreshing -> item(key = "loading") { LoadingBox() }
-                state.rows.isEmpty() && !state.more -> item(key = "empty") { EmptyBox(stringResource(empty)) }
+                rows.isEmpty() && !state.more -> item(key = "empty") { EmptyBox(stringResource(empty)) }
                 state.ask -> item(key = "ask") { OutlinedButton(onClick = list::more, modifier = Modifier.padding(16.dp)) { Text(stringResource(R.string.feed_load_more)) } }
             }
         }

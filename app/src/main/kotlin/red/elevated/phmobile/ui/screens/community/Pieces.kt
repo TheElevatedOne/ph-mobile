@@ -72,9 +72,10 @@ import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.UploaderRef
-import red.elevated.phmobile.extractor.model.UploaderType
+import red.elevated.phmobile.extractor.parser.VideoItemParser
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.theme.accentBorder
 import red.elevated.phmobile.ui.theme.accentButtonColors
@@ -92,22 +93,23 @@ internal fun <T : Any> jsonSaver(of: KSerializer<T>): Saver<T, String> =
 
 internal fun <T> decoded(of: KSerializer<T>, text: String?): T? = text?.let { runCatching { json.decodeFromString(of, it) }.getOrNull() }
 
-internal fun ProfileCard.uploader() = UploaderRef(
-    name, path,
-    when (path.trimStart('/').substringBefore('/')) {
-        "channels" -> UploaderType.CHANNEL
-        "model" -> UploaderType.MODEL
-        "pornstar" -> UploaderType.PORNSTAR
-        else -> UploaderType.USER
-    },
-    verified,
-)
+/** For the marks beside a name: they depend on the kind of profile, which its address tells. */
+internal fun ProfileCard.uploader() = UploaderRef(name, path, VideoItemParser.uploaderType(path.substringAfter("pornhub.com")), verified)
 
 @Composable
 internal fun rememberSettings(): Settings {
     val c = LocalContext.current.container
     val settings by c.settings.settings.collectAsState(c.playback.settings)
     return settings
+}
+
+/** Follows the user's rules: a new one, and its Undo, show at once. */
+@Composable
+internal fun rememberHidden(): Hidden {
+    val context = LocalContext.current
+    val rules by context.hideRules.matcher.collectAsState()
+    val notInterested by context.container.notInterested.collectAsState()
+    return remember(rules, notInterested) { Hidden(rules, notInterested) }
 }
 
 /**

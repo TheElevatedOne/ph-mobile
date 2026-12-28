@@ -7,6 +7,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import red.elevated.phmobile.data.HideMatcher
+import red.elevated.phmobile.data.HideRule
+import red.elevated.phmobile.data.HideState
 import red.elevated.phmobile.extractor.model.FeedItem
 import red.elevated.phmobile.extractor.model.FeedItemKind
 import red.elevated.phmobile.extractor.model.Page
@@ -48,6 +51,22 @@ class FeedTest {
         assertEquals(11, e.voted(1).item.votes)
         assertEquals(9, e.voted(1).voted(0).item.votes)
         assertEquals(e, e.voted(0).voted(null))
+    }
+
+    @Test fun whatTheUserHidesIsLeftOut() {
+        val seen = video("a").copy(title = "Snow at the harbor")
+        val other = video("b").copy(title = "Rain")
+        val rules = HideMatcher(HideState(rules = listOf(HideRule(HideRule.Kind.WORD, "snow"), HideRule(HideRule.Kind.UPLOADER, "Bob", "/users/bob"))))
+        val hidden = Hidden(rules, setOf("c"))
+        val ann = post("1", "ann", null).copy(videos = listOf(seen, other, video("c")))
+        assertEquals(listOf("b"), ann.without(hidden)?.videos?.map { it.viewKey })
+        assertNull("Nothing is left of it.", ann.copy(videos = listOf(seen)).without(hidden))
+        assertEquals("Its words are left.", 0, ann.copy(videos = listOf(seen), text = "Look!").without(hidden)?.videos?.size)
+        assertNull(post("2", "bob", "Snow").without(hidden))
+        assertEquals("Words hide videos, not posts.", "Snow", post("3", "cid", "Snow").without(hidden)?.text)
+        val r = rows(post("2", "bob", "x"), post("4", "bob", "x"), post("3", "cid", "Snow"), post("5", "cid", "Snow"))
+        assertEquals(listOf("3" to 1), r.without(hidden).map { it.first.item.id to it.same.size })
+        assertTrue(r.without(Hidden(HideMatcher(HideState()), emptySet())) === r)
     }
 
     // ---- The list ----

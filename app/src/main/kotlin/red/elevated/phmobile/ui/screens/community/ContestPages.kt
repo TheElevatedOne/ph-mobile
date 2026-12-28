@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,14 +48,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.filter
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import red.elevated.phmobile.R
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.data.sitePager
 import red.elevated.phmobile.extractor.model.Contest
 import red.elevated.phmobile.extractor.model.ContestEntry
@@ -107,7 +111,11 @@ internal class HallOfFameViewModel(app: Application) : OnceViewModel<HallOfFame>
 
 internal class ContestViewModel(app: Application) : SiteViewModel(app) {
     private var flow: Flow<PagingData<ContestEntry>>? = null
-    fun entries(of: Contest) = flow ?: sitePager(c::report) { c.api.contestEntries(of, it) }.cachedIn(viewModelScope).also { flow = it }
+    /** Behind `cachedIn`, so that a new rule of what to hide shows without loading again. */
+    fun entries(of: Contest) = flow ?: combine(sitePager(c::report) { c.api.contestEntries(of, it) }.cachedIn(viewModelScope), context.hideRules.matcher, c.notInterested) { all, rules, notInterested ->
+        val hidden = Hidden(rules, notInterested)
+        if (hidden.nothing) all else all.filter { !hidden.hides(it.video) }
+    }.also { flow = it }
 }
 
 private fun LazyGridScope.headline(key: String, text: @Composable () -> String) = item(key = key, span = { GridItemSpan(maxLineSpan) }) {
@@ -181,7 +189,7 @@ internal fun ContestPage(contest: Contest) {
                     }
                     // Only the running contest takes votes.
                     val page = e.path
-                    if (contest.date == null && page != null) OutlinedButton(onClick = { nav.sitePage(page) }, contentPadding = PaddingValues(horizontal = 14.dp)) {
+                    if (contest.date == null && page != null) OutlinedButton(onClick = { nav.sitePage(page, contest.title) }, contentPadding = PaddingValues(horizontal = 14.dp)) {
                         Text(stringResource(R.string.contest_vote))
                         Icon(Icons.AutoMirrored.Filled.OpenInNew, null, Modifier.padding(start = 6.dp).size(16.dp))
                     }
@@ -200,7 +208,8 @@ internal fun HallOfFamePage() {
     val vm: HallOfFameViewModel = viewModel()
     val state by vm.state.collectAsState()
     val settings = rememberSettings()
-    val fame = state.data
+    val hidden = rememberHidden()
+    val fame = remember(state.data, hidden) { state.data?.let { f -> f.copy(videos = f.videos.filterNot(hidden::hides)) } }
     val error = state.error
     LazyVerticalGrid(GridCells.Adaptive(320.dp), Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

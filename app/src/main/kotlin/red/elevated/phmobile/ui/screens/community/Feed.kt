@@ -11,10 +11,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.R
+import red.elevated.phmobile.data.HideMatcher
 import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.FeedItem
 import red.elevated.phmobile.extractor.model.Page
+import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.VideoSummary
 
 /** An entry of a feed with what the user did to it since it was loaded. */
@@ -82,6 +84,29 @@ private fun plainWords(text: String): String? = text.lowercase().filter { it.isL
 /** The videos of an entry under the comment they got. The same comment on several videos counts as one. */
 internal fun FeedItem.videosByRemark(): List<Pair<String?, List<VideoSummary>>> =
     videos.groupBy { v -> remarks[v.viewKey]?.let(::plainWords) }.values.map { l -> remarks[l.first().viewKey] to l }
+
+/** What lists leave out: what the user hides by word, tag or uploader, and videos just marked "Not interested". */
+internal class Hidden(private val rules: HideMatcher, private val notInterested: Set<String>) {
+    val nothing: Boolean get() = rules.isEmpty && notInterested.isEmpty()
+    fun hides(video: VideoSummary): Boolean = video.viewKey in notInterested || rules.hides(video)
+    /** The rules know videos only: one without a title stands for the person. */
+    fun hides(who: ProfileCard): Boolean = rules.hides(VideoSummary(null, "", "", null, null, null, null, who.uploader()))
+}
+
+/** The entry without hidden videos and people; null if it is by somebody who is hidden, or if nothing of it is left. */
+internal fun FeedItem.without(hidden: Hidden): FeedItem? {
+    if (hidden.hides(author)) return null
+    val v = videos.filterNot(hidden::hides)
+    val p = people.filterNot(hidden::hides)
+    if (v.size == videos.size && p.size == people.size) return this
+    val rest = v.isNotEmpty() || p.isNotEmpty() || gifs.isNotEmpty() || text != null || album != null || playlist != null
+    return if (rest) copy(videos = v, people = p) else null
+}
+
+internal fun List<FeedRow>.without(hidden: Hidden): List<FeedRow> = if (hidden.nothing) this else mapNotNull { row ->
+    val left = (listOf(row.first) + row.same).mapNotNull { e -> e.item.without(hidden)?.let { e.copy(item = it) } }
+    left.firstOrNull()?.let { FeedRow(it, left.drop(1)) }
+}
 
 /**
  * A feed as far as it is loaded. Votes, comments and deletions change its entries where they are. [tell] says that the list
