@@ -186,6 +186,15 @@ class DirectoryTest {
         assertTrue(api.favouriteGifs("ada-test").items.isEmpty())
     }
 
+    @Test fun theGifsOfAProfileGoOnUntilAPageIsEmpty() = runTest {
+        val button = """<button id="moreDataBtn" type="button" onclick="loadMoreData('/pornstar/ada-test/gifs/video/ajax', '', '0');">More</button>"""
+        page("""<ul id="moreData" class="gifs"><li id="gif7"><a href="/gif/7"><img src="https://img.example/7.jpg" alt="one gif"></a></li></ul>$button""")
+        assertEquals(2, api.profileGifs("/pornstar/ada-test").nextPage)
+        page(button)
+        api.profileGifs("/pornstar/ada-test", 2).let { assertTrue(it.items.isEmpty()); assertNull(it.nextPage) }
+        sent(); assertEquals("/pornstar/ada-test/gifs/video?page=2", sent().target)
+    }
+
     @Test fun albumsByVerifiedMembers() = runTest {
         page("""<ul class="albumList"><li id="albumphoto1"><a href="/album/1"><img src="https://img.example/1.jpg"></a><a class="albumInfoTitle" href="/album/1">One</a></li></ul>""")
         assertEquals(1, api.albums("beach", AlbumSort.TOP_RATED, 2, setOf(PhotoSegment.GAY), verified = true).items.size)

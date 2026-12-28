@@ -43,12 +43,14 @@ object GifListParser {
     fun parse(doc: Document, pageName: String, page: Int): Page<GifSummary> {
         // Profile GIF pages (desktop): `ul#moreData.gifs` (all) or `ul#fromVideosGifsSection` (from their videos).
         val list = doc.selectFirst("ul#moreData.gifs, ul#fromVideosGifsSection, ul.gifs")
-            // A profile without GIFs has the site's "nothing here" box instead of a list.
-            ?: if (doc.selectFirst(".emptyIcon.gifs, .emptyBoxWrapper, .emptyBlockSpace") != null) return Page(emptyList(), page, null)
+            // A profile without GIFs has the site's "nothing here" box instead of a list, and the page after its last one has neither.
+            ?: if (page > 1 || doc.selectFirst(".emptyIcon.gifs, .emptyBoxWrapper, .emptyBlockSpace") != null) return Page(emptyList(), page, null)
             else throw ExtractorException.ParseFailure(pageName, "ul.gifs")
         val seen = HashSet<Long>()
         val items = list.select("li[id^=gif] > a[href^=/gif/]").mapNotNull { a -> item(a) }.filter { seen.add(it.id) }
-        return Page(items, page, NumberedPagination.nextPage(doc, page))
+        // Long lists of a profile have a button for more instead of numbers. It stays on every page, so the first empty one is the end.
+        val more = (page + 1).takeIf { items.isNotEmpty() && doc.selectFirst("button#moreDataBtn") != null }
+        return Page(items, page, NumberedPagination.nextPage(doc, page) ?: more)
     }
 
     /** One tile: the link holds the still image and the `.gifPreviewWrapper` with the clip URLs. */
