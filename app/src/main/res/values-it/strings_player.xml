@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_report">Segnala</string>
+    <string name="player_report_copied">L\'indirizzo del video è copiato. Incollalo nel modulo.</string>
+    <string name="player_related">Correlati</string>
+</resources>

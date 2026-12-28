@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">كل المقاطع</string>
+    <string name="clips_mine">مقاطعي</string>
+    <string name="clips_mine_about">افتح فيديو وانقر على المقص لإنشاء مقطع منه.</string>
+    <string name="clips_signed_out">سجّل الدخول لعرض مقاطعك.</string>
+    <string name="clip_delete_title">هل تريد حذف هذا المقطع؟</string>
+    <string name="clip_delete_text">سيتم حذف «%1$s» من الموقع.</string>
+    <string name="clip_deleted">تم حذف المقطع</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">مقطع</string>
+    <string name="clip_new">مقطع جديد</string>
+    <string name="clip_details">الغلاف والعنوان</string>
+    <string name="clip_next">التالي</string>
+    <string name="clip_publish">نشر</string>
+    <string name="clip_length">%1$s ث</string>
+    <string name="clip_start">البداية</string>
+    <string name="clip_end">النهاية</string>
+    <string name="clip_start_earlier">تقديم البداية</string>
+    <string name="clip_start_later">تأخير البداية</string>
+    <string name="clip_end_earlier">تقديم النهاية</string>
+    <string name="clip_end_later">تأخير النهاية</string>
+    <string name="clip_landscape">أفقي</string>
+    <string name="clip_portrait">عمودي</string>
+    <string name="clip_portrait_about">اسحب الشريط الفاتح إلى جزء الصورة الذي تريده في المقطع.</string>
+    <string name="clip_strip">جزء من الصورة</string>
+    <string name="clip_preview_failed">تعذّر تشغيل المعاينة.</string>
+    <string name="clip_cutting">الموقع يقصّ المقطع…</string>
+    <string name="clip_publishing">جارٍ نشر المقطع. يمكنك إغلاق هذه الصفحة في هذه الأثناء.</string>
+    <string name="clip_cover">صورة الغلاف</string>
+    <string name="clip_cover_about">اسحب لاختيار الصورة التي تمثّل المقطع في القوائم. وإلا فسيختار الموقع واحدة.</string>
+    <string name="clip_title">العنوان</string>
+    <string name="clip_title_length">من %1$d إلى %2$d حرفًا</string>
+    <string name="clip_public">يمكن للجميع رؤية المقطع على ملفك الشخصي، مع اسمك.</string>
+    <string name="clip_open_other">فتح ذلك المقطع</string>
+    <string name="clip_done">مقطعك متاح للجميع</string>
+    <string name="clip_done_about">قد يستغرق الأمر بضع دقائق حتى يعرضه الموقع في كل مكان.</string>
+    <string name="clip_published">تم نشر مقطعك.</string>
+    <string name="clip_discard_title">هل تريد تجاهل هذا المقطع؟</string>
+    <string name="clip_discard_text">لم يُنشر بعد.</string>
+    <string name="clip_discard">تجاهل</string>
+    <string name="clip_keep">مواصلة التعديل</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">صورة GIF جديدة</string>
+    <string name="gif_about">من 1 إلى 10 ثوانٍ، بدون صوت.</string>
+    <string name="gif_details">العنوان والوسوم</string>
+    <string name="gif_tags_about">%1$d على الأقل. اختر من وسوم الفيديو أو اكتب وسومك الخاصة.</string>
+    <string name="gif_tag_add">إضافة وسم</string>
+    <string name="gif_public">تصبح صورة GIF متاحة للجميع فور إنشائها. يمكن لأي شخص رؤيتها على ملفك الشخصي، مع اسمك.</string>
+    <string name="gif_make">إنشاء GIF</string>
+    <string name="gif_ask_title">هل تريد إنشاء صورة GIF هذه؟</string>
+    <string name="gif_ask_text">سيراها الجميع على الفور، مع اسمك. ويمكنك حذفها لاحقًا.</string>
+    <string name="gif_making">الموقع ينشئ صورة GIF. قد يستغرق ذلك دقيقة.</string>
+    <string name="gif_done">صورة GIF متاحة للجميع</string>
+    <string name="gif_done_about">تجدها على ملفك الشخصي. قد يستغرق الأمر بضع دقائق حتى يعرضها الموقع في كل مكان.</string>
+    <string name="gif_delete_title">هل تريد حذف صورة GIF هذه؟</string>
+    <string name="gif_deleted">تم حذف صورة GIF</string>
+</resources>

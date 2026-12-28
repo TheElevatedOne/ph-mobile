@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <string name="player_report">Nahlásiť</string>
+    <string name="player_report_copied">Adresa videa je skopírovaná. Vlož ju do formulára.</string>
+    <string name="player_related">Súvisiace</string>
+</resources>

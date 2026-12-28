@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_report">Raportează</string>
+    <string name="player_report_copied">Adresa videoclipului este copiată. Lipește-o în formular.</string>
+    <string name="player_related">Similare</string>
+</resources>

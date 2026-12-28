@@ -29,6 +29,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">Подходящие видео убираются из всех списков. Это остаётся на вашем телефоне, сайт об этом не узнает.</string>
+    <string name="hide_watched">Скрывать просмотренные видео</string>
+    <string name="hide_watched_about">То, что вы смотрели на этом телефоне или на сайте, больше не появляется в лентах и в поиске. Ваши собственные списки остаются полными.</string>
     <string name="hide_switch">Скрывать подходящие видео</string>
     <string name="hide_kind_word">Слово</string>
     <string name="hide_kind_tag">Тег</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <string name="player_report">I-report</string>
+    <string name="player_report_copied">Nakopya na ang address ng video. I-paste ito sa form.</string>
+    <string name="player_related">Kaugnay</string>
+</resources>

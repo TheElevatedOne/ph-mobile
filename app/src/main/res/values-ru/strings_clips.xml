@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">Все клипы</string>
+    <string name="clips_mine">Мои клипы</string>
+    <string name="clips_mine_about">Чтобы сделать клип, откройте видео и нажмите на ножницы.</string>
+    <string name="clips_signed_out">Войдите, чтобы увидеть свои клипы.</string>
+    <string name="clip_delete_title">Удалить этот клип?</string>
+    <string name="clip_delete_text">«%1$s» будет удалён с сайта.</string>
+    <string name="clip_deleted">Клип удалён</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Клип</string>
+    <string name="clip_new">Новый клип</string>
+    <string name="clip_details">Обложка и название</string>
+    <string name="clip_next">Далее</string>
+    <string name="clip_publish">Опубликовать</string>
+    <string name="clip_length">%1$s с</string>
+    <string name="clip_start">Начало</string>
+    <string name="clip_end">Конец</string>
+    <string name="clip_start_earlier">Начать раньше</string>
+    <string name="clip_start_later">Начать позже</string>
+    <string name="clip_end_earlier">Закончить раньше</string>
+    <string name="clip_end_later">Закончить позже</string>
+    <string name="clip_landscape">Горизонтально</string>
+    <string name="clip_portrait">Вертикально</string>
+    <string name="clip_portrait_about">Перетащите светлую полосу на ту часть кадра, которая должна попасть в клип.</string>
+    <string name="clip_strip">Часть кадра</string>
+    <string name="clip_preview_failed">Не удаётся воспроизвести предпросмотр.</string>
+    <string name="clip_cutting">Сайт вырезает клип…</string>
+    <string name="clip_publishing">Клип публикуется. Эту страницу пока можно закрыть.</string>
+    <string name="clip_cover">Обложка</string>
+    <string name="clip_cover_about">Перетащите ползунок, чтобы выбрать картинку, с которой клип будет показан в списках. Иначе её выберет сайт.</string>
+    <string name="clip_title">Название</string>
+    <string name="clip_title_length">От %1$d до %2$d символов</string>
+    <string name="clip_public">Клип будет виден всем в вашем профиле, с вашим именем.</string>
+    <string name="clip_open_other">Открыть тот клип</string>
+    <string name="clip_done">Ваш клип доступен всем</string>
+    <string name="clip_done_about">Может пройти несколько минут, прежде чем сайт покажет его везде.</string>
+    <string name="clip_published">Ваш клип опубликован.</string>
+    <string name="clip_discard_title">Удалить этот клип?</string>
+    <string name="clip_discard_text">Он ещё не опубликован.</string>
+    <string name="clip_discard">Удалить</string>
+    <string name="clip_keep">Продолжить</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">Новый GIF</string>
+    <string name="gif_about">От 1 до 10 секунд, без звука.</string>
+    <string name="gif_details">Название и теги</string>
+    <string name="gif_tags_about">Не меньше %1$d. Выберите из тегов видео или напишите свои.</string>
+    <string name="gif_tag_add">Добавить тег</string>
+    <string name="gif_public">GIF становится доступен всем сразу после создания. Он будет виден в вашем профиле, с вашим именем.</string>
+    <string name="gif_make">Создать GIF</string>
+    <string name="gif_ask_title">Создать этот GIF?</string>
+    <string name="gif_ask_text">Он сразу будет виден всем, с вашим именем. Потом его можно удалить.</string>
+    <string name="gif_making">Сайт создаёт GIF. Это может занять минуту.</string>
+    <string name="gif_done">Ваш GIF доступен всем</string>
+    <string name="gif_done_about">Он в вашем профиле. Может пройти несколько минут, прежде чем сайт покажет его везде.</string>
+    <string name="gif_delete_title">Удалить этот GIF?</string>
+    <string name="gif_deleted">GIF удалён</string>
+</resources>

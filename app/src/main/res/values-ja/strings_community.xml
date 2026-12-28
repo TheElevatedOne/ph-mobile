@@ -14,8 +14,6 @@
     <string name="community_contests">コンテスト</string>
     <string name="community_write">投稿を書く</string>
     <string name="community_no_undo">この操作は取り消せません。</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">すべてのアクティビティ</string>
     <string name="feed_videos">動画</string>
     <string name="feed_people_videos">モデルとポルノスターの動画</string>

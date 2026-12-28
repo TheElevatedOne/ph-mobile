@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">Všechny klipy</string>
+    <string name="clips_mine">Moje klipy</string>
+    <string name="clips_mine_about">Klip vytvoříš tak, že otevřeš video a klepneš na nůžky.</string>
+    <string name="clips_signed_out">Přihlas se a uvidíš svoje klipy.</string>
+    <string name="clip_delete_title">Smazat tento klip?</string>
+    <string name="clip_delete_text">„%1$s“ se smaže z webu.</string>
+    <string name="clip_deleted">Klip smazán</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Klip</string>
+    <string name="clip_new">Nový klip</string>
+    <string name="clip_details">Obrázek a název</string>
+    <string name="clip_next">Další</string>
+    <string name="clip_publish">Zveřejnit</string>
+    <string name="clip_length">%1$s s</string>
+    <string name="clip_start">Začátek</string>
+    <string name="clip_end">Konec</string>
+    <string name="clip_start_earlier">Začít dříve</string>
+    <string name="clip_start_later">Začít později</string>
+    <string name="clip_end_earlier">Skončit dříve</string>
+    <string name="clip_end_later">Skončit později</string>
+    <string name="clip_landscape">Na šířku</string>
+    <string name="clip_portrait">Na výšku</string>
+    <string name="clip_portrait_about">Posuň světlý pruh na tu část obrazu, která má být v klipu.</string>
+    <string name="clip_strip">Část obrazu</string>
+    <string name="clip_preview_failed">Ukázku nejde přehrát.</string>
+    <string name="clip_cutting">Web stříhá klip…</string>
+    <string name="clip_publishing">Klip se zveřejňuje. Tuto stránku můžeš mezitím zavřít.</string>
+    <string name="clip_cover">Titulní obrázek</string>
+    <string name="clip_cover_about">Tažením vyber obrázek, který se u klipu zobrazí v seznamech. Jinak ho vybere web.</string>
+    <string name="clip_title">Název</string>
+    <string name="clip_title_length">%1$d až %2$d znaků</string>
+    <string name="clip_public">Klip uvidí každý na tvém profilu, i s tvým jménem.</string>
+    <string name="clip_open_other">Otevřít ten klip</string>
+    <string name="clip_done">Tvůj klip je veřejný</string>
+    <string name="clip_done_about">Může trvat několik minut, než ho web zobrazí všude.</string>
+    <string name="clip_published">Tvůj klip je zveřejněný.</string>
+    <string name="clip_discard_title">Zahodit tento klip?</string>
+    <string name="clip_discard_text">Ještě není zveřejněný.</string>
+    <string name="clip_discard">Zahodit</string>
+    <string name="clip_keep">Upravovat dál</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">Nový GIF</string>
+    <string name="gif_about">1 až 10 sekund, bez zvuku.</string>
+    <string name="gif_details">Název a tagy</string>
+    <string name="gif_tags_about">Alespoň %1$d. Vyber z tagů videa nebo napiš vlastní.</string>
+    <string name="gif_tag_add">Přidat tag</string>
+    <string name="gif_public">GIF je veřejný hned po vytvoření. Každý ho uvidí na tvém profilu, i s tvým jménem.</string>
+    <string name="gif_make">Vytvořit GIF</string>
+    <string name="gif_ask_title">Vytvořit tento GIF?</string>
+    <string name="gif_ask_text">Hned ho uvidí každý, i s tvým jménem. Kdykoli ho můžeš smazat.</string>
+    <string name="gif_making">Web vytváří GIF. Může to trvat minutu.</string>
+    <string name="gif_done">Tvůj GIF je veřejný</string>
+    <string name="gif_done_about">Najdeš ho na svém profilu. Může trvat několik minut, než ho web zobrazí všude.</string>
+    <string name="gif_delete_title">Smazat tento GIF?</string>
+    <string name="gif_deleted">GIF smazán</string>
+</resources>

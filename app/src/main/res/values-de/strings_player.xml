@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <string name="player_report">Melden</string>
+    <string name="player_report_copied">Die Adresse des Videos ist kopiert. Füge sie in das Formular ein.</string>
+    <string name="player_related">Ähnliche</string>
+</resources>

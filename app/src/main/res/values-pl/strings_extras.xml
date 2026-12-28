@@ -29,6 +29,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">Pasujące filmy są pomijane na wszystkich listach. To zostaje na twoim telefonie, serwis się o tym nie dowie.</string>
+    <string name="hide_watched">Ukrywaj obejrzane filmy</string>
+    <string name="hide_watched_about">Filmy obejrzane na tym telefonie lub w serwisie nie pojawią się już w propozycjach ani w wynikach wyszukiwania. Twoje własne listy pozostaną pełne.</string>
     <string name="hide_switch">Ukrywaj pasujące filmy</string>
     <string name="hide_kind_word">Słowo</string>
     <string name="hide_kind_tag">Tag</string>

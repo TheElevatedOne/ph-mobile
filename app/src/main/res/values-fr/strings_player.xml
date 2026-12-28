@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="player_report">Signaler</string>
+    <string name="player_report_copied">L\'adresse de la vidéo est copiée. Collez-la dans le formulaire.</string>
+    <string name="player_related">Similaires</string>
+</resources>

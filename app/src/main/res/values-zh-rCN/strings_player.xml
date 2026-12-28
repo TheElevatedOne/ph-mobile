@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <string name="player_report">举报</string>
+    <string name="player_report_copied">视频地址已复制。请将其粘贴到表单中。</string>
+    <string name="player_related">相关视频</string>
+</resources>

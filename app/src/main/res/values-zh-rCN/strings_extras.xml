@@ -20,6 +20,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">符合条件的视频会从所有列表中去除。这只保存在你的手机上，网站不会知道。</string>
+    <string name="hide_watched">隐藏看过的视频</string>
+    <string name="hide_watched_about">你在这部手机或网站上看过的视频不会再出现在推荐内容和搜索结果中。你自己的列表仍保持完整。</string>
     <string name="hide_switch">隐藏符合条件的视频</string>
     <string name="hide_kind_word">词语</string>
     <string name="hide_kind_tag">标签</string>

@@ -29,6 +29,8 @@
 
     <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
     <string name="hide_intro">Videá, ktoré tomu zodpovedajú, sa vynechajú zo všetkých zoznamov. Ostáva to v tvojom telefóne, web sa to nedozvie.</string>
+    <string name="hide_watched">Skrývať pozreté videá</string>
+    <string name="hide_watched_about">Videá, ktoré máš pozreté v tomto telefóne alebo na webe, sa už nezobrazia v ponuke videí ani vo vyhľadávaní. Tvoje vlastné zoznamy ostanú úplné.</string>
     <string name="hide_switch">Skrývať tieto videá</string>
     <string name="hide_kind_word">Slovo</string>
     <string name="hide_kind_tag">Tag</string>

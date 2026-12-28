@@ -14,8 +14,6 @@
     <string name="community_contests">竞赛</string>
     <string name="community_write">写帖子</string>
     <string name="community_no_undo">此操作无法撤消。</string>
-
-    <!-- Following: which entries to show (a menu) -->
     <string name="feed_all">全部动态</string>
     <string name="feed_videos">视频</string>
     <string name="feed_people_videos">模特和色情明星的视频</string>

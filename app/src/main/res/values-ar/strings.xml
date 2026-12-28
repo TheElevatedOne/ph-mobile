@@ -582,6 +582,16 @@
     </plurals>
     <string name="playlist_play_all">تشغيل الكل</string>
     <string name="playlist_shuffle">تشغيل عشوائي</string>
+    <string name="playlist_edit">تعديل قائمة التشغيل</string>
+    <string name="playlist_edited">تم تعديل قائمة التشغيل</string>
+    <string name="playlist_by">بواسطة %1$s</string>
+    <string name="playlist_remove_watched">إزالة الفيديوهات التي تمت مشاهدتها</string>
+    <string name="playlist_remove_watched_title">هل تريد إزالة الفيديوهات التي تمت مشاهدتها؟</string>
+    <string name="playlist_remove_watched_text">ستتم إزالة كل الفيديوهات التي سبق أن شاهدتها من «%1$s».</string>
+    <string name="playlist_remove_all">إزالة كل الفيديوهات</string>
+    <string name="playlist_remove_all_title">هل تريد إزالة كل الفيديوهات؟</string>
+    <string name="playlist_remove_all_text">ستصبح قائمة التشغيل «%1$s» فارغة، لكنها لن تُحذف.</string>
+    <string name="playlist_emptied">تمت إزالة الفيديوهات</string>
     <string name="playlist_delete">حذف قائمة التشغيل</string>
     <string name="playlist_delete_title">هل تريد حذف قائمة التشغيل؟</string>
     <string name="playlist_delete_text">سيتم حذف «%1$s» من حسابك.</string>
