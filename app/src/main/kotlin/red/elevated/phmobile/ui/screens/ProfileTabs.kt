@@ -50,11 +50,14 @@ import red.elevated.phmobile.extractor.model.GifSummary
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.SubscriptionKind
+import red.elevated.phmobile.extractor.model.UploaderRef
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.extractor.parser.VideoItemParser
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.UploaderBadges
 import red.elevated.phmobile.ui.components.VideoRow
 import red.elevated.phmobile.ui.components.videosText
 import red.elevated.phmobile.ui.labelRes
@@ -228,7 +231,8 @@ private fun <T> TabList(
 private fun PersonRow(p: ProfileCard, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         InitialAvatar(p.name, 44.dp, p.imageUrl)
-        Text(p.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(p.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false).padding(start = 16.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        UploaderBadges(UploaderRef(p.name, p.path, VideoItemParser.uploaderType(p.path), p.verified))
     }
 }
 

@@ -271,12 +271,13 @@ private fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) 
 private fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
     u ?: return
     Row(
-        // Channels, models and pornstars have pages in the app; plain user profiles don't.
-        Modifier.fillMaxWidth().clickable(enabled = u.path?.startsWith("/users/") == false) { onUploader(u) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(enabled = u.path != null) { onUploader(u) }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         red.elevated.phmobile.ui.components.InitialAvatar(u.name, 32.dp)
-        Text(u.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+        Text(u.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp))
+        red.elevated.phmobile.ui.components.UploaderBadges(u)
     }
 }
 
@@ -846,13 +847,14 @@ private fun ShortOverlay(
                 Row(Modifier.clip(CircleShape).clickable(onClick = onUploader), verticalAlignment = Alignment.CenterVertically) {
                     red.elevated.phmobile.ui.components.InitialAvatar(n, 34.dp, s.uploaderAvatar)
                     Text(n, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(shadow = shadow), fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 6.dp))
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp))
+                    red.elevated.phmobile.ui.components.UploaderBadges(UploaderRef(n, s.uploaderPath, red.elevated.phmobile.extractor.parser.VideoItemParser.uploaderType(s.uploaderPath)), 16.dp)
                     // YouTube's Subscribe pill beside the name (white = not subscribed).
                     if (s.uploaderId != null) Text(
                         stringResource(if (s.isSubscribed) R.string.common_subscribed else R.string.common_subscribe),
                         color = if (s.isSubscribed) Color.White else Color.Black,
                         style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(start = 4.dp).clip(CircleShape)
+                        modifier = Modifier.padding(start = 10.dp).clip(CircleShape)
                             .background(if (s.isSubscribed) Color(0x66303030) else Color.White)
                             .clickable(onClick = onSubscribe).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
