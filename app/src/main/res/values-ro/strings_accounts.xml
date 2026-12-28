@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_picture_title">Imagine pentru %1$s</string>
+    <string name="account_picture_hint">Te ajută să îți deosebești conturile. Rămâne pe acest telefon: nici site-ul, nici alte persoane nu o văd.</string>
+    <string name="account_picture_choose">Alege o imagine</string>
+    <string name="account_picture_replace">Alege altă imagine</string>
+    <string name="account_picture_remove">Elimină imaginea</string>
+    <string name="account_picture_color">Sau o culoare cu inițiale</string>
+    <string name="account_picture_color_n">Culoarea %1$d</string>
+    <string name="account_picture_color_own">Culoare personalizată</string>
+    <string name="account_picture_color_reset">Înapoi la prima culoare</string>
+    <string name="account_picture_done">Gata</string>
+    <string name="account_picture_crop">Mută și mărește</string>
+    <string name="account_picture_crop_hint">Trage imaginea și apropie sau depărtează degetele pentru zoom. Se păstrează partea din cerc.</string>
+    <string name="account_picture_zoom">Zoom</string>
+    <string name="account_picture_use">Folosește imaginea</string>
+    <string name="account_picture_cancel">Anulează</string>
+    <string name="account_picture_error">Această imagine nu a putut fi deschisă.</string>
+    <string name="account_picture_change">Schimbă imaginea</string>
+    <string name="account_profile">Profilul tău</string>
+    <string name="account_comments">Comentariile tale</string>
+    <string name="site_account_about">Aceste setări aparțin contului tău de pe site și sunt valabile oriunde ești conectat.</string>
+    <string name="site_account_private">Modul privat este activat: poți vedea setările contului tău, dar nu le poți schimba.</string>
+    <string name="site_account_group_account">Cont</string>
+    <string name="site_account_username">Nume de utilizator</string>
+    <string name="site_account_email">Adresă de e-mail</string>
+    <string name="site_account_password">Parolă</string>
+    <string name="site_account_preference">Preferința de conținut</string>
+    <string name="site_account_change">Schimbă pe site</string>
+    <string name="site_account_group_emails">E-mailuri de la site</string>
+    <string name="site_account_group_profile">Ce văd alții pe profilul tău</string>
+    <string name="site_account_group_stream">Fluxul tău</string>
+    <string name="site_account_group_other">Mai multe</string>
+    <string name="site_account_not_changed">„%1$s” nu a fost schimbată. %2$s</string>
+    <string name="site_account_renamed">De acum și aplicația numește acest cont %1$s.</string>
+    <string name="site_account_group_sessions">Conectări active</string>
+    <string name="site_account_session_here">Acest dispozitiv</string>
+    <string name="site_account_session_since">din %1$s</string>
+    <string name="site_account_session_unknown">Țară necunoscută</string>
+    <string name="site_account_session_end">Deconectează</string>
+    <string name="site_account_sessions_end_all">Deconectează toate celelalte dispozitive</string>
+    <string name="site_account_session_question">Deconectezi acel dispozitiv?</string>
+    <string name="site_account_sessions_question">Deconectezi toate celelalte dispozitive?</string>
+    <string name="site_account_session_next">Pentru a folosi contul tău acolo, cineva trebuie să se conecteze din nou.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">%1$d dispozitiv a fost deconectat.</item>
+        <item quantity="few">%1$d dispozitive au fost deconectate.</item>
+        <item quantity="other">%1$d de dispozitive au fost deconectate.</item>
+    </plurals>
+    <string name="site_account_group_blocked">Membri blocați</string>
+    <string name="site_account_blocked_none">Nu ai blocat pe nimeni.</string>
+    <string name="site_account_unblock">Deblochează</string>
+    <string name="site_account_unblocked">%1$s nu mai este blocat.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Afișează încă %1$d</item>
+        <item quantity="few">Afișează încă %1$d</item>
+        <item quantity="other">Afișează încă %1$d</item>
+    </plurals>
+    <string name="site_account_deactivate">Dezactivează contul</string>
+    <string name="site_account_deactivate_about">Numai pentru a părăsi site-ul. Deconectarea sau eliminarea contului din aplicație nu afectează contul în sine.</string>
+    <string name="site_account_deactivate_button">Dezactivează…</string>
+    <string name="site_account_deactivate_question">Îți dezactivezi contul?</string>
+    <string name="site_account_deactivate_next">Pagina următoare este chiar a site-ului. Îți spune ce se întâmplă cu profilul tău și nu se schimbă nimic până nu confirmi acolo.</string>
+    <string name="site_account_continue">Continuă</string>
+</resources>
