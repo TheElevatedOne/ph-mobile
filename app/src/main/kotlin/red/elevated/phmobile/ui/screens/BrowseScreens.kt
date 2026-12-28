@@ -544,6 +544,9 @@ fun ChannelScreen(
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ProfileTab.VIDEOS) }
     val tabs = profileTabs(path, header.data)
     val current = if (tab in tabs) tab else ProfileTab.VIDEOS
+    val account by androidx.compose.ui.platform.LocalContext.current.container.accounts.active.collectAsState()
+    /** The page of the account in use, which can't subscribe to itself. */
+    val own = path.startsWith("/users/") && path.trimEnd('/').substringAfterLast('/').equals(account, ignoreCase = true)
     val headerContent: @Composable () -> Unit = {
         // Current YouTube channel layout: rounded banner, big avatar + name + stats, full-width
         // Subscribe pill, tabs, then sort chips.
@@ -555,7 +558,7 @@ fun ChannelScreen(
                 }
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     red.elevated.phmobile.ui.components.InitialAvatar(ch.name, 72.dp, ch.avatarUrl)
-                    Column(Modifier.padding(start = 16.dp)) {
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
                         Text(ch.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val stats = listOfNotNull(
                             ch.subscriberCount?.let { pluralStringResource(R.plurals.common_subscribers, countForPlural(it), formatCount(it)) },
@@ -563,8 +566,9 @@ fun ChannelScreen(
                         ).joinToString(" · ")
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    red.elevated.phmobile.ui.LinksButton(ch.links)
                 }
-                Text(
+                if (!own) Text(
                     stringResource(if (ch.subscribed) R.string.common_subscribed else R.string.common_subscribe),
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -598,7 +602,7 @@ fun ChannelScreen(
     when (current) {
         ProfileTab.VIDEOS -> VideoGrid(items, settings, onOpen, header = headerContent)
         ProfileTab.UPLOADS -> VideoGrid(vm.uploads.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
-        ProfileTab.CLIPS -> VideoGrid(vm.clips.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
+        ProfileTab.CO_STARS -> CoStarsTab(path, headerContent, nav)
         ProfileTab.WATCHED -> VideoGrid(vm.watched.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
         ProfileTab.ABOUT -> if (ch != null) ProfileAbout(ch, headerContent)
         else -> ProfileExtraTab(path, ch, current, headerContent, onOpen, nav)
@@ -608,7 +612,7 @@ fun ChannelScreen(
 /** The tabs a profile page can have. */
 enum class ProfileTab(@StringRes val label: Int) {
     VIDEOS(R.string.profile_videos), UPLOADS(R.string.profile_uploads), SHORTS(R.string.nav_shorts), CLIPS(R.string.profile_clips),
-    WATCHED(R.string.profile_watched), PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
+    CO_STARS(R.string.profile_co_stars), WATCHED(R.string.profile_watched), PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
     SUBSCRIPTIONS(R.string.title_subscriptions), ACTIVITY(R.string.profile_activity), ACHIEVEMENTS(R.string.profile_achievements), ABOUT(R.string.profile_about),
 }
 
@@ -622,13 +626,15 @@ private fun profileTabs(path: String, ch: red.elevated.phmobile.extractor.model.
     // Not a page of its own on the site: the Shorts player lists them for every uploader.
     if (!user && (ch.userId ?: ch.id) != null) add(ProfileTab.SHORTS)
     if (has("/clips")) add(ProfileTab.CLIPS)
+    if (path.startsWith("/pornstar/")) add(ProfileTab.CO_STARS)
     if (user && has("/videos/recent")) add(ProfileTab.WATCHED)
     if (has("/playlists")) add(ProfileTab.PLAYLISTS)
     if (has("/gifs")) add(ProfileTab.GIFS)
     if (has("/photos")) add(ProfileTab.PHOTOS)
     if (user && has("/subscriptions", "/pornstar_subscriptions", "/channel_subscriptions")) add(ProfileTab.SUBSCRIPTIONS)
     if (has("/stream")) add(ProfileTab.ACTIVITY)
-    if (has("/achievements")) add(ProfileTab.ACHIEVEMENTS)
+    // The account's own page has them at another address.
+    if (has("/achievements", "/myachievements")) add(ProfileTab.ACHIEVEMENTS)
     if (ch.about != null || ch.facts.isNotEmpty()) add(ProfileTab.ABOUT)
 }
 
