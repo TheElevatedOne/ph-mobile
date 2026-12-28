@@ -1,6 +1,7 @@
 package red.elevated.phmobile
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
 import okhttp3.Cookie
@@ -19,6 +20,9 @@ import java.io.File
  * domain, path, expiry) signs in with an existing session; `blank_images` replaces every picture with a plain colour.
  */
 object DebugHooks {
+    /** `am start --es page community`: opens a page of the app. */
+    fun page(intent: Intent): String? = intent.getStringExtra("page")
+
     private fun session(context: Context) = File(context.filesDir, "test_session.tsv").takeIf { it.isFile }?.readLines()?.filter { it.isNotBlank() }
     private fun List<String>.field(name: String) = firstOrNull { it.startsWith("#$name\t") }?.substringAfter('\t')
 

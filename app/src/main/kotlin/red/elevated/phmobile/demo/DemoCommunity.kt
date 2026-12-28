@@ -57,7 +57,7 @@ internal class DemoCommunity(private val data: DemoData) : CommunityApi {
         val kind = n % KINDS
         val round = n / KINDS + seed
         val author = by ?: data.member(if (kind in 2..6) 40 + round else round * 3 + kind)
-        val at = if (n < 20) "${n + 1} hours ago" else "${n / 12} days ago"
+        val at = if (n == 0) "1 hour ago" else if (n < 20) "${n + 1} hours ago" else "${n / 12} days ago"
         fun item(kind: FeedItemKind, table: String, action: String) = FeedItem(kind, table, "${seed * 1000 + n}", author, action, at, path = "${author.path}/stream/${seed * 1000 + n}")
         fun video(i: Int) = data.video(n * 5 + i, 40 + seed)
         val item = when (kind) {

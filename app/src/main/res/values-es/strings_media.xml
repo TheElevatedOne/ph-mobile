@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_kind_female">Mujeres</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbianas</string>
+    <string name="photo_kind_male">Hombres</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgénero</string>
+    <string name="photo_kind_misc">Varios</string>
+    <string name="photo_kind_uncategorized">Sin categoría</string>
+    <string name="photo_kinds_one">Al menos un tipo queda activado.</string>
+    <string name="profile_co_stars">Coprotagonistas</string>
+    <string name="profile_no_co_stars">No se conocen coprotagonistas.</string>
+    <string name="profile_clips_by">De %1$s</string>
+    <string name="profile_clips_others">De otros miembros</string>
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d de %2$d foto</item>
+        <item quantity="many">%1$d de %2$d de fotos</item>
+        <item quantity="other">%1$d de %2$d fotos</item>
+    </plurals>
+    <string name="media_notification_done">Descargado · toca para abrir</string>
+    <string name="media_download_photo">Esta foto</string>
+    <string name="media_download_album">El álbum completo</string>
+    <string name="media_download_gif">GIF (grande)</string>
+    <string name="media_download_clip">%1$s (más pequeño)</string>
+    <string name="media_download_album_button">Descargar álbum</string>
+    <string name="media_download_there">Este álbum ya está en Descargas.</string>
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d descarga · %2$s en el almacenamiento de la app · las descargas nuevas van a: %3$s</item>
+        <item quantity="many">%1$d de descargas · %2$s en el almacenamiento de la app · las descargas nuevas van a: %3$s</item>
+        <item quantity="other">%1$d descargas · %2$s en el almacenamiento de la app · las descargas nuevas van a: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Usa «Descargar» en un video, una foto, un álbum o un GIF para tenerlo sin conexión.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="many">%1$d de fotos</item>
+        <item quantity="other">%1$d fotos</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d ya no está en el sitio</item>
+        <item quantity="many">%1$d ya no están en el sitio</item>
+        <item quantity="other">%1$d ya no están en el sitio</item>
+    </plurals>
+    <string name="media_position">%1$d de %2$d</string>
+    <string name="media_photo_number">Foto %1$d de %2$d</string>
+    <string name="media_files_gone">Los archivos ya no están ahí.</string>
+    <string name="media_cannot_show">No se puede mostrar este archivo.</string>
+    <string name="media_share_album">Compartir fotos</string>
+    <string name="media_hand_over_failed">El teléfono no pudo pasarlo a otra app.</string>
+</resources>

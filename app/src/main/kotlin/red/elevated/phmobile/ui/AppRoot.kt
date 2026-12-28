@@ -353,6 +353,7 @@ private fun MainNavContent(settings: Settings) {
                     p.playId?.let { id -> c.downloads.refreshNow().firstOrNull { it.meta.id == id && it.complete }?.let(pb::openDownload) }
                 }
                 PendingOpen.Subscriptions -> nav.navigate("subscriptions") { launchSingleTop = true }
+                is PendingOpen.Page -> nav.navigate(p.route)
                 is PendingOpen.Unsupported -> {
                     val r = snackbar.showSnackbar(context.getString(R.string.main_link_unsupported), actionLabel = context.getString(R.string.main_link_browser), duration = androidx.compose.material3.SnackbarDuration.Long)
                     if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) Links.browser(context, p.url)

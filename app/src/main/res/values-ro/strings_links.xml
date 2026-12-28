@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="links_button">Linkuri</string>
+    <string name="links_no_browser">Nu s-a găsit niciun browser pe acest telefon.</string>
+    <string name="site_form_password">Schimbă parola</string>
+    <string name="site_form_email">Schimbă adresa de e-mail</string>
+    <string name="site_form_username">Schimbă numele de utilizator</string>
+    <string name="site_form_deactivate">Dezactivează contul</string>
+    <string name="site_page_loading">Se încarcă formularul site-ului…</string>
+    <string name="site_page_error">Pagina site-ului nu a putut fi încărcată. Verifică conexiunea și încearcă din nou.</string>
+    <string name="site_page_error_code">Site-ul a răspuns cu eroarea %1$d. Încearcă din nou mai târziu.</string>
+    <string name="site_page_no_webview">Este nevoie de Android System WebView, care este dezactivat sau lipsește de pe acest telefon.</string>
+    <string name="site_page_retry">Încearcă din nou</string>
+    <string name="site_page_elsewhere">Pagina următoare este pe %1$s, în afara aplicației.</string>
+    <string name="site_page_browser">Deschide în browser</string>
+    <string name="site_page_stay">Rămâi aici</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_kind_female">Femei</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbiene</string>
+    <string name="photo_kind_male">Bărbați</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgender</string>
+    <string name="photo_kind_misc">Diverse</string>
+    <string name="photo_kind_uncategorized">Fără categorie</string>
+    <string name="photo_kinds_one">Cel puțin un tip rămâne activat.</string>
+    <string name="profile_co_stars">Parteneri de scenă</string>
+    <string name="profile_no_co_stars">Nu se cunosc parteneri de scenă.</string>
+    <string name="profile_clips_by">De la %1$s</string>
+    <string name="profile_clips_others">De la alți membri</string>
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d din %2$d fotografie</item>
+        <item quantity="few">%1$d din %2$d fotografii</item>
+        <item quantity="other">%1$d din %2$d de fotografii</item>
+    </plurals>
+    <string name="media_notification_done">Descărcat · atinge pentru a deschide</string>
+    <string name="media_download_photo">Această fotografie</string>
+    <string name="media_download_album">Tot albumul</string>
+    <string name="media_download_gif">GIF (mare)</string>
+    <string name="media_download_clip">%1$s (mai mic)</string>
+    <string name="media_download_album_button">Descarcă albumul</string>
+    <string name="media_download_there">Acest album este deja în Descărcări.</string>
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d descărcare · %2$s în stocarea aplicației · descărcările noi merg în: %3$s</item>
+        <item quantity="few">%1$d descărcări · %2$s în stocarea aplicației · descărcările noi merg în: %3$s</item>
+        <item quantity="other">%1$d de descărcări · %2$s în stocarea aplicației · descărcările noi merg în: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Folosește „Descarcă” la un videoclip, o fotografie, un album sau un GIF pentru a-l avea offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d fotografie</item>
+        <item quantity="few">%1$d fotografii</item>
+        <item quantity="other">%1$d de fotografii</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d nu mai este pe site</item>
+        <item quantity="few">%1$d nu mai sunt pe site</item>
+        <item quantity="other">%1$d nu mai sunt pe site</item>
+    </plurals>
+    <string name="media_position">%1$d din %2$d</string>
+    <string name="media_photo_number">Fotografia %1$d din %2$d</string>
+    <string name="media_files_gone">Fișierele nu mai sunt acolo.</string>
+    <string name="media_cannot_show">Acest fișier nu poate fi afișat.</string>
+    <string name="media_share_album">Distribuie fotografiile</string>
+    <string name="media_hand_over_failed">Telefonul nu a putut trimite asta către altă aplicație.</string>
+</resources>

@@ -130,7 +130,7 @@ private fun AccountPicture(username: String, look: AccountLook, size: Dp, modifi
                 remember(username) { AccountPictures.initials(username) },
                 color = if (background.luminance() > 0.4f) Color(0xFF1A1A1A) else Color.White,
                 // Belongs to the circle, not to the text around it: it doesn't grow with the phone's font size.
-                fontSize = with(LocalDensity.current) { (size * 0.42f).toSp() }, fontWeight = FontWeight.Medium, maxLines = 1,
+                fontSize = with(LocalDensity.current) { (size * 0.42f).toSp() }, lineHeight = with(LocalDensity.current) { (size * 0.5f).toSp() }, fontWeight = FontWeight.Medium, maxLines = 1,
             )
         }
     }

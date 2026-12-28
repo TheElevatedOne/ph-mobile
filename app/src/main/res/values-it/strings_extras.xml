@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_title">Timer di spegnimento</string>
+    <string name="sleep_off">Disattivato</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minuti</item>
+        <item quantity="other">%1$d minuti</item>
+    </plurals>
+    <string name="sleep_end">Alla fine di questo video</string>
+    <string name="sleep_left">Ancora %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Aggiungi %1$d minuto</item>
+        <item quantity="many">Aggiungi %1$d minuti</item>
+        <item quantity="other">Aggiungi %1$d minuti</item>
+    </plurals>
+    <string name="sleep_stopped">Il timer ha messo in pausa il video.</string>
+    <plurals name="library_pending_refused">
+        <item quantity="one">%1$d modifica rifiutata dal sito</item>
+        <item quantity="many">%1$d di modifiche rifiutate dal sito</item>
+        <item quantity="other">%1$d modifiche rifiutate dal sito</item>
+    </plurals>
+    <string name="hide_intro">I video corrispondenti vengono tolti da tutti gli elenchi. Resta tutto sul tuo telefono; il sito non ne sa niente.</string>
+    <string name="hide_switch">Nascondi i video corrispondenti</string>
+    <string name="hide_kind_word">Parola</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Autore</string>
+    <string name="hide_words">Parole nel titolo</string>
+    <string name="hide_tags">Tag</string>
+    <string name="hide_uploaders">Autori</string>
+    <string name="hide_field_word">Parola o parole nel titolo</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Nome del canale, della modella o dell\'utente</string>
+    <string name="hide_hint_word">Contano solo le parole intere. Con * alla fine contano anche quelle più lunghe: sole* nasconde anche “soleggiato”.</string>
+    <string name="hide_hint_tag">Gli elenchi non dicono quali tag ha un video. D\'ora in poi l\'app ricorda i tag dei video che apri. Per tutti gli altri cerca il tag nel titolo.</string>
+    <string name="hide_hint_uploader">Il nome intero, come compare sotto il video.</string>
+    <string name="hide_add">Nascondi</string>
+    <string name="hide_empty">Ancora niente di nascosto.</string>
+    <string name="hide_menu_uploader">Nascondi i video di %1$s</string>
+    <string name="hide_remove">Mostra di nuovo “%1$s”</string>
+    <string name="hide_added">Nascosto: %1$s</string>
+    <string name="hide_removed">Non più nascosto: %1$s</string>
+    <string name="new_videos_title">Nuovi video</string>
+    <string name="new_videos_switch">Avvisami dei nuovi video</string>
+    <string name="new_videos_switch_hint">Una notifica quando i canali o le modelle che segui hanno nuovi video. L\'app chiede al sito ogni poche ore, quando il telefono è online.</string>
+    <string name="new_videos_names">Mostra i nomi</string>
+    <string name="new_videos_names_hint">Disattivato: la notifica dice solo quanti sono.</string>
+    <string name="new_videos_names_locked">Con il blocco dell\'app attivo, la notifica non mostra mai i nomi.</string>
+    <string name="new_videos_every">Frequenza</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Ogni %1$d ora</item>
+        <item quantity="many">Ogni %1$d ore</item>
+        <item quantity="other">Ogni %1$d ore</item>
+    </plurals>
+    <string name="new_videos_off">Le notifiche sono disattivate per questa app.</string>
+    <string name="new_videos_settings">Impostazioni delle notifiche</string>
+    <string name="new_videos_channel">Nuovi video</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d nuovo video</item>
+        <item quantity="many">%1$d di nuovi video</item>
+        <item quantity="other">%1$d nuovi video</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d o più nuovi video</item>
+        <item quantity="many">%1$d o più nuovi video</item>
+        <item quantity="other">%1$d o più nuovi video</item>
+    </plurals>
+    <string name="new_videos_from">Di %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">Di %1$s e %2$d altro</item>
+        <item quantity="many">Di %1$s e altri %2$d</item>
+        <item quantity="other">Di %1$s e altri %2$d</item>
+    </plurals>
+</resources>

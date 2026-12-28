@@ -26,7 +26,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -237,7 +237,7 @@ internal fun RequestAnswers(of: Conversation, inbox: InboxStore, modifier: Modif
     FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), itemVerticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = { if (c.mayChange()) ask = Ask.BLOCK }) { Text(stringResource(R.string.chat_block)) }
         TextButton(onClick = { if (c.mayChange()) ask = Ask.DELETE }) { Text(stringResource(R.string.common_delete)) }
-        FilledTonalButton(onClick = { inbox.accept(of) }) { Text(stringResource(R.string.chat_request_accept)) }
+        Button(onClick = { inbox.accept(of) }) { Text(stringResource(R.string.chat_request_accept)) }
     }
     when (ask) {
         Ask.DELETE -> AskFirst(stringResource(R.string.chat_request_delete_title), stringResource(R.string.community_no_undo), stringResource(R.string.common_delete), { ask = null }) { inbox.decline(of) }
