@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The picture or colour of an account, which only exists in the app (ui/components/AccountPicture.kt). -->
+<!-- The picture or color of an account, which only exists in the app (ui/components/AccountPicture.kt). -->
 <resources>
     <!-- %1$s is the account's name. -->
     <string name="account_picture_title">Picture for %1$s</string>
@@ -7,12 +7,12 @@
     <string name="account_picture_choose">Choose a picture</string>
     <string name="account_picture_replace">Choose another picture</string>
     <string name="account_picture_remove">Remove the picture</string>
-    <!-- Heading above a row of colours. The account's initials are drawn on the colour. -->
-    <string name="account_picture_color">Or a colour with initials</string>
-    <!-- Read out by TalkBack for one of the colours. %1$d counts them. -->
-    <string name="account_picture_color_n">Colour %1$d</string>
-    <string name="account_picture_color_own">Own colour</string>
-    <string name="account_picture_color_reset">Back to the first colour</string>
+    <!-- Heading above a row of colors. The account's initials are drawn on the color. -->
+    <string name="account_picture_color">Or a color with initials</string>
+    <!-- Read out by TalkBack for one of the colors. %1$d counts them. -->
+    <string name="account_picture_color_n">Color %1$d</string>
+    <string name="account_picture_color_own">Own color</string>
+    <string name="account_picture_color_reset">Back to the first color</string>
     <string name="account_picture_done">Done</string>
     <!-- The screen where the picture is moved and zoomed under a circle. -->
     <string name="account_picture_crop">Move and zoom</string>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">Obraz dla %1$s</string>
+    <string name="account_picture_hint">Pomaga odróżnić konta. Zostaje na tym telefonie: serwis ani inne osoby nigdy go nie zobaczą.</string>
+    <string name="account_picture_choose">Wybierz obraz</string>
+    <string name="account_picture_replace">Wybierz inny obraz</string>
+    <string name="account_picture_remove">Usuń obraz</string>
+    <string name="account_picture_color">Albo kolor z inicjałami</string>
+    <string name="account_picture_color_n">Kolor %1$d</string>
+    <string name="account_picture_color_own">Własny kolor</string>
+    <string name="account_picture_color_reset">Wróć do pierwszego koloru</string>
+    <string name="account_picture_done">Gotowe</string>
+    <string name="account_picture_crop">Przesuń i powiększ</string>
+    <string name="account_picture_crop_hint">Przeciągnij obraz, powiększ go dwoma palcami. Zostanie część w kółku.</string>
+    <string name="account_picture_zoom">Powiększenie</string>
+    <string name="account_picture_use">Użyj obrazu</string>
+    <string name="account_picture_cancel">Anuluj</string>
+    <string name="account_picture_error">Nie udało się otworzyć tego obrazu.</string>
+    <string name="account_picture_change">Zmień obraz</string>
+    <string name="account_profile">Twój profil</string>
+    <string name="account_comments">Twoje komentarze</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">Te ustawienia należą do twojego konta w serwisie i działają wszędzie, gdzie jest zalogowane.</string>
+    <string name="site_account_private">Tryb prywatny jest włączony: możesz oglądać ustawienia konta, ale nie zmieniać.</string>
+    <string name="site_account_group_account">Konto</string>
+    <string name="site_account_username">Nazwa użytkownika</string>
+    <string name="site_account_email">Adres e-mail</string>
+    <string name="site_account_password">Hasło</string>
+    <string name="site_account_preference">Preferowane treści</string>
+    <string name="site_account_change">Zmień w serwisie</string>
+    <string name="site_account_group_emails">E-maile z serwisu</string>
+    <string name="site_account_group_profile">Co widzą inni na twoim profilu</string>
+    <string name="site_account_group_stream">Posty na profilu</string>
+    <string name="site_account_group_other">Inne</string>
+    <string name="site_account_not_changed">Nie zmieniono ustawienia „%1$s”. %2$s</string>
+    <string name="site_account_renamed">Teraz także w aplikacji to konto nazywa się %1$s.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">Zalogowane urządzenia</string>
+    <string name="site_account_session_here">To urządzenie</string>
+    <string name="site_account_session_since">od %1$s</string>
+    <string name="site_account_session_unknown">Nieznany kraj</string>
+    <string name="site_account_session_end">Wyloguj</string>
+    <string name="site_account_sessions_end_all">Wyloguj wszystkie inne urządzenia</string>
+    <string name="site_account_session_question">Wylogować to urządzenie?</string>
+    <string name="site_account_sessions_question">Wylogować wszystkie inne urządzenia?</string>
+    <string name="site_account_session_next">Aby używać tam twojego konta, trzeba się będzie ponownie zalogować.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">Wylogowano %1$d urządzenie.</item>
+        <item quantity="few">Wylogowano %1$d urządzenia.</item>
+        <item quantity="many">Wylogowano %1$d urządzeń.</item>
+        <item quantity="other">Wylogowano %1$d urządzenia.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">Zablokowani użytkownicy</string>
+    <string name="site_account_blocked_none">Nikt nie jest zablokowany.</string>
+    <string name="site_account_unblock">Odblokuj</string>
+    <string name="site_account_unblocked">Odblokowano: %1$s</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Pokaż jeszcze %1$d</item>
+        <item quantity="few">Pokaż jeszcze %1$d</item>
+        <item quantity="many">Pokaż jeszcze %1$d</item>
+        <item quantity="other">Pokaż jeszcze %1$d</item>
+    </plurals>
+    <string name="site_account_deactivate">Dezaktywuj konto</string>
+    <string name="site_account_deactivate_about">Tylko jeśli chcesz odejść z serwisu. Wylogowanie lub usunięcie konta z aplikacji nie zmienia samego konta.</string>
+    <string name="site_account_deactivate_button">Dezaktywuj…</string>
+    <string name="site_account_deactivate_question">Dezaktywować twoje konto?</string>
+    <string name="site_account_deactivate_next">Następna strona należy do serwisu. Dowiesz się z niej, co stanie się z twoim profilem, i nic się nie zmieni, dopóki tego tam nie potwierdzisz.</string>
+    <string name="site_account_continue">Dalej</string>
+</resources>

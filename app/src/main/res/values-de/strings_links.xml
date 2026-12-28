@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">Links</string>
+    <string name="links_no_browser">Auf diesem Handy wurde kein Browser gefunden.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">Passwort ändern</string>
+    <string name="site_form_email">E-Mail-Adresse ändern</string>
+    <string name="site_form_username">Benutzernamen ändern</string>
+    <string name="site_form_deactivate">Konto deaktivieren</string>
+    <string name="site_page_loading">Das Formular der Website wird geladen…</string>
+    <string name="site_page_error">Die Seite der Website konnte nicht geladen werden. Prüfe die Verbindung und versuch es erneut.</string>
+    <string name="site_page_error_code">Die Website antwortete mit Fehler %1$d. Versuch es später erneut.</string>
+    <string name="site_page_no_webview">Dafür wird Android System WebView gebraucht, das auf diesem Handy ausgeschaltet ist oder fehlt.</string>
+    <string name="site_page_retry">Erneut versuchen</string>
+    <string name="site_page_elsewhere">Die nächste Seite liegt auf %1$s, außerhalb der App.</string>
+    <string name="site_page_browser">Im Browser öffnen</string>
+    <string name="site_page_stay">Hier bleiben</string>
+</resources>

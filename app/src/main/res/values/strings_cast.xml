@@ -6,7 +6,7 @@
     <string name="cast_setting_text">Show the video on a Chromecast or TV in your Wi-Fi. Adds a button to the player.</string>
     <string name="cast_confirm_title">Are you sure?</string>
     <!-- %1$s is the neutral word below (cast_neutral_title) -->
-    <string name="cast_confirm_text">The video then plays on a screen that other people may see and hear. The list shows every device in the network, so a wrong one is quickly picked: another room, or a neighbour\'s TV in a shared network.\n\nOther phones in the network can notice that the device plays something. It is not told the title, only the word \"%1$s\", unless you allow that here.\n\nIt works with Chromecast, Google TV and TVs with DLNA. The phone has to stay in the Wi-Fi while the video plays.</string>
+    <string name="cast_confirm_text">The video then plays on a screen that other people may see and hear. The list shows every device in the network, so a wrong one is quickly picked: another room, or a neighbor\'s TV in a shared network.\n\nOther phones in the network can notice that the device plays something. It is not told the title, only the word \"%1$s\", unless you allow that here.\n\nIt works with Chromecast, Google TV and TVs with DLNA. The phone has to stay in the Wi-Fi while the video plays.</string>
     <string name="cast_confirm_yes">Turn on</string>
     <!-- Also ends an attempt to connect -->
     <string name="cast_cancel">Cancel</string>

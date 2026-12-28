@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">女性</string>
+    <string name="photo_kind_straight">异性恋</string>
+    <string name="photo_kind_lesbian">女同</string>
+    <string name="photo_kind_male">男性</string>
+    <string name="photo_kind_gay">男同</string>
+    <string name="photo_kind_transgender">跨性别</string>
+    <string name="photo_kind_misc">杂项</string>
+    <string name="photo_kind_uncategorized">未分类</string>
+    <string name="photo_kinds_one">至少要保留一种。</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">合作演员</string>
+    <string name="profile_no_co_stars">没有已知的合作演员。</string>
+    <string name="profile_clips_by">由 %1$s 发布</string>
+    <string name="profile_clips_others">由其他成员发布</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="other">%1$d / %2$d 张照片</item>
+    </plurals>
+    <string name="media_notification_done">已下载 · 点按打开</string>
+    <string name="media_download_photo">这张照片</string>
+    <string name="media_download_album">整个相册</string>
+    <string name="media_download_gif">GIF（较大）</string>
+    <string name="media_download_clip">%1$s（较小）</string>
+    <string name="media_download_album_button">下载相册</string>
+    <string name="media_download_there">此相册已在“下载”中。</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="other">%1$d 个下载 · 应用存储空间占用 %2$s · 新下载保存到：%3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">在视频、照片、相册或 GIF 上点按“下载”，即可离线保存。</string>
+    <plurals name="media_photos">
+        <item quantity="other">%1$d 张照片</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="other">%1$d 张已不在网站上</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d / %2$d</string>
+    <string name="media_photo_number">第 %1$d 张照片，共 %2$d 张</string>
+    <string name="media_files_gone">文件已不在那里。</string>
+    <string name="media_cannot_show">无法显示此文件。</string>
+    <string name="media_share_album">分享照片</string>
+    <string name="media_hand_over_failed">手机无法将其交给其他应用。</string>
+</resources>

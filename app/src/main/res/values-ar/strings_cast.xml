@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">البثّ إلى جهاز</string>
+    <string name="cast_setting_text">عرض الفيديو على جهاز Chromecast أو تلفزيون في شبكة Wi-Fi لديك. يُضاف زر إلى المشغّل.</string>
+    <string name="cast_confirm_title">هل أنت متأكد؟</string>
+    <string name="cast_confirm_text">سيُعرض الفيديو على شاشة قد يراها ويسمعها أشخاص آخرون. تعرض القائمة كل الأجهزة في الشبكة، لذا من السهل اختيار جهاز خاطئ: في غرفة أخرى، أو تلفزيون أحد الجيران في شبكة مشتركة.\n\nيمكن للهواتف الأخرى في الشبكة أن تلاحظ أن الجهاز يشغّل شيئًا ما. لا يُرسَل العنوان إلى الجهاز، بل كلمة «%1$s» فقط، ما لم تسمح بذلك هنا.\n\nتعمل هذه الميزة مع Chromecast وGoogle TV وأجهزة التلفزيون التي تدعم DLNA. يجب أن يبقى الهاتف متصلاً بشبكة Wi-Fi أثناء تشغيل الفيديو.</string>
+    <string name="cast_confirm_yes">تفعيل</string>
+    <string name="cast_cancel">إلغاء</string>
+    <string name="cast_send_title">إظهار العنوان على الجهاز</string>
+    <string name="cast_send_title_text">متوقّف: يعرض الجهاز «%1$s» فقط.</string>
+    <string name="cast_neutral_title">فيديو</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">الأجهزة في شبكتك</string>
+    <string name="cast_devices_text">هذا ما سيعرضه المشغّل. للاتصال، افتح فيديو وانقر على زر البثّ في المشغّل.</string>
+    <string name="cast_search">بحث</string>
+    <string name="cast_search_stop">إنهاء البحث</string>
+    <string name="cast_last">آخر جهاز مستخدَم</string>
+    <string name="cast_forget">إزالة</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">هل جهازك غير موجود؟</string>
+    <string name="cast_help_wifi">يجب أن يكون الهاتف والجهاز على شبكة Wi-Fi نفسها. تفصل شبكة الضيوف بينهما.</string>
+    <string name="cast_help_restart">شغّل الجهاز. إذا كان يعمل، فأعد تشغيله.</string>
+    <string name="cast_help_dlna">إذا لم يكن في التلفزيون Chromecast، فابحث في إعدادات الشبكة لديه عن DLNA أو مشاركة الوسائط وفعّلها.</string>
+    <string name="cast_help_vpn">إذا كانت شبكة VPN تعمل على الهاتف، فجرّب بدونها.</string>
+    <string name="cast_help_address">إذا لم ينفع أي من ذلك، فانقر على «إدخال عنوان» في قائمة المشغّل واكتب عنوان الجهاز.</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">جارٍ البحث عن أجهزة…</string>
+    <string name="cast_none">لم يتم العثور على جهاز بعد. يجب أن يكون الجهاز مشغّلاً وعلى شبكة Wi-Fi نفسها مثل الهاتف.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">تلفزيون DLNA</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">جارٍ الاتصال…</string>
+    <string name="cast_connecting_again">انقطع الاتصال، جارٍ إعادة الاتصال…</string>
+    <string name="cast_allow_there">انظر إلى التلفزيون: قد يسأل إن كان مسموحًا للهاتف بالاتصال.</string>
+    <string name="cast_connected">متصل</string>
+    <string name="cast_playing_on">قيد التشغيل على %1$s</string>
+    <string name="cast_stop">إيقاف البثّ</string>
+    <string name="cast_volume">مستوى صوت الجهاز</string>
+    <string name="cast_mute">كتم صوت الجهاز</string>
+    <string name="cast_unmute">تشغيل صوت الجهاز</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">إدخال عنوان</string>
+    <string name="cast_address">عنوان الجهاز</string>
+    <string name="cast_address_help">على سبيل المثال 192.168.1.20. يعرضه الجهاز في إعدادات الشبكة لديه.</string>
+    <string name="cast_connect">اتصال</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">للعثور على تلفزيون وإرسال الفيديو إليه، يحتاج التطبيق إلى الوصول إلى الأجهزة في شبكتك. يطلب Android ذلك تحت اسم «الأجهزة المجاورة». يُستخدم هذا الإذن أثناء البثّ فقط.</string>
+    <string name="cast_permission_allow">السماح بالوصول</string>
+    <string name="cast_permission_denied">بدون هذا الإذن لا يستطيع التطبيق البحث عن الأجهزة بنفسه. يمكنك السماح به في إعدادات Android لهذا التطبيق، أو اختيار جهاز Chromecast من قائمة Android نفسها.</string>
+    <string name="cast_permission_settings">فتح الإعدادات</string>
+    <string name="cast_permission_pick">الاختيار من قائمة Android</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">لا يستجيب %1$s. هل هو مشغّل وعلى شبكة Wi-Fi نفسها؟</string>
+    <string name="cast_problem_no_receiver">استجاب %1$s، لكنه لم يبدأ مشغّل الفيديو. أعد المحاولة أو أعد تشغيل الجهاز.</string>
+    <string name="cast_problem_not_allowed">لم يسمح %1$s بالاتصال.</string>
+    <string name="cast_problem_no_picture">يشغّل %1$s الصوت فقط.</string>
+    <string name="cast_problem_cannot_play">تعذّر على %1$s تشغيل هذا الفيديو.</string>
+    <string name="cast_problem_no_file">يشغّل %1$s ملفات MP4 فقط، ولا يتوفّر على الموقع ملف كهذا لهذا الفيديو.</string>
+    <string name="cast_problem_no_access">يجب أن يحصل %1$s على هذا الفيديو من الهاتف. اسمح للتطبيق لهذا الغرض بالوصول إلى الأجهزة في شبكتك.</string>
+    <string name="cast_problem_lost">انقطع الاتصال بـ %1$s.</string>
+    <string name="cast_problem_stopped_there">تم إيقاف البثّ على %1$s.</string>
+    <string name="cast_problem_taken_over">يشغّل هاتف آخر شيئًا على %1$s الآن.</string>
+    <string name="cast_problem_bad_address">«%1$s» ليس عنوانًا. يجب أن يبدو هكذا: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">لا يوجد Chromecast أو تلفزيون DLNA على العنوان %1$s.</string>
+    <string name="cast_the_device">الجهاز</string>
+</resources>

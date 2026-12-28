@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">المتابَعون</string>
+    <string name="community_everyone">الجميع</string>
+    <string name="community_members">الأعضاء</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">الرسائل</string>
+    <plurals name="community_messages_unread">
+        <item quantity="zero">الرسائل، لا رسائل غير مقروءة</item>
+        <item quantity="one">الرسائل، رسالة واحدة غير مقروءة</item>
+        <item quantity="two">الرسائل، رسالتان غير مقروءتين</item>
+        <item quantity="few">الرسائل، %1$s رسائل غير مقروءة</item>
+        <item quantity="many">الرسائل، %1$s رسالة غير مقروءة</item>
+        <item quantity="other">الرسائل، %1$s رسالة غير مقروءة</item>
+    </plurals>
+    <string name="community_notifications">الإشعارات</string>
+    <string name="community_contests">المسابقات</string>
+    <string name="community_write">كتابة منشور</string>
+    <string name="community_no_undo">لا يمكن التراجع عن هذا الإجراء.</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">كل النشاط</string>
+    <string name="feed_videos">الفيديوهات</string>
+    <string name="feed_people_videos">فيديوهات الموديلات ونجوم البورن</string>
+    <string name="feed_channel_videos">فيديوهات القنوات</string>
+    <string name="feed_photos">الصور</string>
+    <string name="feed_playlists">قوائم التشغيل</string>
+    <string name="feed_posts">المنشورات</string>
+    <string name="feed_comments">التعليقات</string>
+    <string name="feed_favorites">المفضّلة</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">لا يوجد شيء هنا بعد. سيظهر هنا ما يفعله على الموقع الأشخاص والقنوات الذين تشترك لديهم.</string>
+    <string name="feed_everyone_empty">لا شيء يطابق هذه الفلاتر.</string>
+    <string name="feed_member_empty">لا يوجد شيء هنا. ربما جعله العضو خاصًا.</string>
+    <string name="feed_all_hidden">لقد أخفيت كل ما كان سيظهر هنا.</string>
+    <string name="feed_load_more">تحميل المزيد</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">الفلاتر</string>
+    <string name="community_filters_count">الفلاتر (%1$s)</string>
+    <string name="community_filters_reset">إعادة الضبط</string>
+    <string name="community_filters_show">عرض النتائج</string>
+    <string name="community_filters_order">الترتيب</string>
+    <string name="community_filters_order_top">الأفضل</string>
+    <string name="community_filters_content">ماذا</string>
+    <string name="community_filters_content_all">كل شيء</string>
+    <string name="community_filters_members">من</string>
+    <string name="community_filters_members_verified">الأعضاء الموثَّقون</string>
+    <string name="community_filters_members_partners">الشركاء</string>
+    <string name="community_filters_members_models">الموديلات الموثَّقون</string>
+    <string name="community_filters_section">قسم الموقع</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="zero">+%1$s من هذا القبيل</item>
+        <item quantity="one">+%1$s من هذا القبيل</item>
+        <item quantity="two">+%1$s من هذا القبيل</item>
+        <item quantity="few">+%1$s من هذا القبيل</item>
+        <item quantity="many">+%1$s من هذا القبيل</item>
+        <item quantity="other">+%1$s من هذا القبيل</item>
+    </plurals>
+    <string name="feed_only_one">عرض واحد فقط</string>
+    <string name="feed_show_more">عرض المزيد</string>
+    <string name="feed_show_less">عرض أقل</string>
+    <plurals name="feed_comment_count">
+        <item quantity="zero">لا تعليقات</item>
+        <item quantity="one">تعليق واحد</item>
+        <item quantity="two">تعليقان</item>
+        <item quantity="few">%1$s تعليقات</item>
+        <item quantity="many">%1$s تعليقًا</item>
+        <item quantity="other">%1$s تعليق</item>
+    </plurals>
+    <string name="feed_comment">تعليق</string>
+    <plurals name="feed_all_photos">
+        <item quantity="zero">عرض كل الصور (%1$s)</item>
+        <item quantity="one">عرض الصورة</item>
+        <item quantity="two">عرض الصورتين</item>
+        <item quantity="few">عرض كل الصور (%1$s)</item>
+        <item quantity="many">عرض كل الصور (%1$s)</item>
+        <item quantity="other">عرض كل الصور (%1$s)</item>
+    </plurals>
+    <string name="feed_photo">الصورة %1$s من %2$s</string>
+    <string name="feed_open_site">فتح على الموقع</string>
+    <string name="feed_copy_text">نسخ النص</string>
+    <string name="feed_copied">تم النسخ</string>
+    <string name="feed_delete_title">هل تريد حذف هذا المنشور؟</string>
+    <string name="feed_delete_text">سيختفي من ملفك الشخصي للجميع. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="feed_deleted">تم حذف المنشور</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">هل تريد فتح هذا الرابط؟</string>
+    <string name="community_link_text">لا يؤدي هذا الرابط إلى الموقع. احذر من الروابط الواردة من أشخاص لا تعرفهم.</string>
+    <string name="community_link_open">فتح في المتصفّح</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">العنوان</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">ماذا تريد أن تقول؟</string>
+    <string name="post_public">يمكن للجميع قراءة هذا على الملف الشخصي لـ %1$s.</string>
+    <string name="post_send">نشر</string>
+    <string name="post_sent">تم نشر منشورك</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">الأشخاص</string>
+    <string name="messages_notices">فيديوهات جديدة</string>
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">طلبات المراسلة</string>
+    <plurals name="messages_request_count">
+        <item quantity="zero">لا أحد يريد مراسلتك</item>
+        <item quantity="one">شخص واحد يريد مراسلتك</item>
+        <item quantity="two">شخصان يريدان مراسلتك</item>
+        <item quantity="few">%1$s أشخاص يريدون مراسلتك</item>
+        <item quantity="many">%1$s شخصًا يريدون مراسلتك</item>
+        <item quantity="other">%1$s شخص يريدون مراسلتك</item>
+    </plurals>
+    <string name="messages_empty">لا توجد رسائل.</string>
+    <string name="messages_notices_empty">لا توجد رسائل عن فيديوهات جديدة.</string>
+    <string name="messages_requests_empty">لا توجد طلبات مراسلة.</string>
+    <plurals name="messages_unread">
+        <item quantity="zero">لا رسائل غير مقروءة</item>
+        <item quantity="one">رسالة واحدة غير مقروءة</item>
+        <item quantity="two">رسالتان غير مقروءتين</item>
+        <item quantity="few">%1$s رسائل غير مقروءة</item>
+        <item quantity="many">%1$s رسالة غير مقروءة</item>
+        <item quantity="other">%1$s رسالة غير مقروءة</item>
+    </plurals>
+    <string name="messages_muted">تم الكتم</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">رسالة</string>
+    <string name="chat_empty">لا توجد رسائل بعد.</string>
+    <string name="chat_profile">فتح الملف الشخصي</string>
+    <string name="chat_delete">حذف المحادثة</string>
+    <string name="chat_delete_title">هل تريد حذف هذه المحادثة؟</string>
+    <string name="chat_delete_text">ستُزال كل الرسائل مع %1$s من حسابك. لا يمكن التراجع عن هذا الإجراء.</string>
+    <string name="chat_deleted">تم حذف المحادثة</string>
+    <string name="chat_mute">كتم رسائل الفيديوهات الجديدة</string>
+    <string name="chat_unmute">إلغاء كتم رسائل الفيديوهات الجديدة</string>
+    <string name="chat_mute_done">لن تصلك رسائل عن فيديوهات %1$s الجديدة بعد الآن</string>
+    <string name="chat_unmute_done">ستصلك من جديد رسائل عن فيديوهات %1$s الجديدة</string>
+    <string name="chat_block">حظر</string>
+    <string name="chat_block_title">هل تريد حظر %1$s؟</string>
+    <string name="chat_block_text">لن يتمكّن %1$s من مراسلتك بعد الآن ولن يعلم بذلك. يمكنك التراجع عن هذا في إعدادات الحساب.</string>
+    <string name="chat_block_done">تم حظر %1$s</string>
+    <string name="chat_private">وضع الخصوصية مفعّل: يمكنك القراءة، لكن لا يمكنك الكتابة.</string>
+    <string name="chat_read_only">لا يمكنك الكتابة هنا.</string>
+    <string name="chat_request">يريد %1$s مراسلتك.</string>
+    <string name="chat_request_accept">قبول</string>
+    <string name="chat_request_accepted">يمكنك الآن أنت و%1$s التراسل</string>
+    <string name="chat_request_delete_title">هل تريد حذف هذا الطلب؟</string>
+    <string name="chat_request_deleted">تم حذف الطلب</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">لا توجد إشعارات.</string>
+    <string name="notes_new">جديد</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">الجارية الآن</string>
+    <string name="contest_earlier">المسابقات السابقة</string>
+    <string name="contest_empty">لا توجد مسابقات.</string>
+    <string name="contest_no_entries">لا توجد مشاركات بعد.</string>
+    <string name="contest_vote">التصويت على الموقع</string>
+    <string name="contest_fame">قاعة المشاهير</string>
+    <string name="contest_fame_about">كل الفائزين والفيديوهات التي فازوا بها</string>
+    <string name="contest_fame_empty">لم يفز أحد بعد.</string>
+    <string name="contest_winners">الفائزون</string>
+    <string name="contest_winning_videos">الفيديوهات الفائزة</string>
+    <string name="contest_views">المشاهدات</string>
+    <string name="contest_videos">الفيديوهات</string>
+    <string name="contest_subscribers">المشتركون</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">اسم العضو</string>
+    <string name="members_all">كل الأعضاء</string>
+    <string name="members_popular_verified">أشهر الأعضاء الموثَّقين</string>
+    <string name="members_most_viewed">الأعضاء الأكثر مشاهدة</string>
+    <string name="members_most_subscribed_models">الموديلات الأكثر مشتركين</string>
+    <string name="members_most_subscribed">الأعضاء الأكثر مشتركين</string>
+    <string name="members_best_videos">أعضاء بأعلى الفيديوهات تقييمًا</string>
+    <string name="members_best_albums">أعضاء بأفضل ألبومات الصور</string>
+    <string name="members_top_commenters">أبرز المعلّقين</string>
+    <string name="members_active_posters">الأعضاء الأكثر نشرًا</string>
+    <string name="members_empty">لا يوجد عضو مطابق.</string>
+    <string name="members_gender">الجنس</string>
+    <string name="members_orientation">الميل الجنسي</string>
+    <string name="members_relationship">الحالة الاجتماعية</string>
+    <string name="members_age">العمر</string>
+    <string name="members_any">لا يهم</string>
+    <string name="members_man">رجل</string>
+    <string name="members_woman">امرأة</string>
+    <string name="members_couple">ثنائي</string>
+    <string name="members_trans_woman">امرأة عابرة</string>
+    <string name="members_trans_man">رجل عابر</string>
+    <string name="members_couple_women">ثنائي، امرأتان</string>
+    <string name="members_couple_men">ثنائي، رجلان</string>
+    <string name="members_non_binary">لا ثنائي الجنس</string>
+    <string name="members_group">مجموعة</string>
+    <string name="members_other">غير ذلك</string>
+    <string name="members_straight">مغاير</string>
+    <string name="members_gay">مثلي</string>
+    <string name="members_bisexual">ثنائي الميل</string>
+    <string name="members_lesbian">مثلية</string>
+    <string name="members_transgender">عابر</string>
+    <string name="members_single">أعزب</string>
+    <string name="members_taken">في علاقة</string>
+    <string name="members_open">علاقة مفتوحة</string>
+    <string name="members_ages">من %1$s إلى %2$s</string>
+    <string name="members_ages_open">%1$s أو أكبر</string>
+    <string name="members_more">المزيد</string>
+    <string name="members_online">متصل الآن</string>
+    <string name="members_verified">موثَّق</string>
+    <string name="members_picture">مع صورة شخصية</string>
+    <string name="members_videos">مع فيديوهات</string>
+    <string name="members_photos">مع صور</string>
+    <string name="members_playlists">مع قوائم تشغيل</string>
+</resources>

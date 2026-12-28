@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">الروابط</string>
+    <string name="links_no_browser">لم يتم العثور على متصفّح على هذا الهاتف.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">تغيير كلمة المرور</string>
+    <string name="site_form_email">تغيير عنوان البريد الإلكتروني</string>
+    <string name="site_form_username">تغيير اسم المستخدم</string>
+    <string name="site_form_deactivate">إيقاف الحساب</string>
+    <string name="site_page_loading">جارٍ تحميل نموذج الموقع…</string>
+    <string name="site_page_error">تعذّر تحميل صفحة الموقع. تحقّق من الاتصال وأعد المحاولة.</string>
+    <string name="site_page_error_code">ردّ الموقع بالخطأ %1$d. أعد المحاولة لاحقًا.</string>
+    <string name="site_page_no_webview">يتطلّب ذلك Android System WebView، وهو متوقّف أو غير موجود على هذا الهاتف.</string>
+    <string name="site_page_retry">إعادة المحاولة</string>
+    <string name="site_page_elsewhere">الصفحة التالية على %1$s، خارج التطبيق.</string>
+    <string name="site_page_browser">فتح في المتصفّح</string>
+    <string name="site_page_stay">البقاء هنا</string>
+</resources>

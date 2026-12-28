@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Vrouwen</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbisch</string>
+    <string name="photo_kind_male">Mannen</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgender</string>
+    <string name="photo_kind_misc">Diversen</string>
+    <string name="photo_kind_uncategorized">Zonder categorie</string>
+    <string name="photo_kinds_one">Minstens één soort blijft aan.</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Co-sterren</string>
+    <string name="profile_no_co_stars">Er zijn geen co-sterren bekend.</string>
+    <string name="profile_clips_by">Van %1$s</string>
+    <string name="profile_clips_others">Van andere leden</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d van %2$d foto</item>
+        <item quantity="other">%1$d van %2$d foto\'s</item>
+    </plurals>
+    <string name="media_notification_done">Gedownload · tik om te openen</string>
+    <string name="media_download_photo">Deze foto</string>
+    <string name="media_download_album">Het hele album</string>
+    <string name="media_download_gif">GIF (groot)</string>
+    <string name="media_download_clip">%1$s (kleiner)</string>
+    <string name="media_download_album_button">Album downloaden</string>
+    <string name="media_download_there">Dit album staat al bij Downloads.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d download · %2$s in de app-opslag · nieuwe downloads gaan naar: %3$s</item>
+        <item quantity="other">%1$d downloads · %2$s in de app-opslag · nieuwe downloads gaan naar: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Tik op “Downloaden” bij een video, foto, album of GIF om die offline te bewaren.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="other">%1$d foto\'s</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d staat niet meer op de site</item>
+        <item quantity="other">%1$d staan niet meer op de site</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d van %2$d</string>
+    <string name="media_photo_number">Foto %1$d van %2$d</string>
+    <string name="media_files_gone">De bestanden zijn er niet meer.</string>
+    <string name="media_cannot_show">Dit bestand kan niet worden getoond.</string>
+    <string name="media_share_album">Foto\'s delen</string>
+    <string name="media_hand_over_failed">De telefoon kon dit niet aan een andere app doorgeven.</string>
+</resources>

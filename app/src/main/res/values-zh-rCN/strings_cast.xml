@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">投放到设备</string>
+    <string name="cast_setting_text">在你的 Wi-Fi 中的 Chromecast 或电视上显示视频。播放器中会多出一个按钮。</string>
+    <string name="cast_confirm_title">确定吗？</string>
+    <string name="cast_confirm_text">视频会在其他人可能看到和听到的屏幕上播放。列表会显示网络中的所有设备，因此很容易选错：比如另一个房间的设备，或共享网络中邻居的电视。\n\n网络中的其他手机可能会发现该设备正在播放内容。除非你在此允许，否则设备不会得知标题，只会得到“%1$s”这个词。\n\n适用于 Chromecast、Google TV 和支持 DLNA 的电视。播放视频期间，手机必须保持连接 Wi-Fi。</string>
+    <string name="cast_confirm_yes">开启</string>
+    <string name="cast_cancel">取消</string>
+    <string name="cast_send_title">在设备上显示标题</string>
+    <string name="cast_send_title_text">关闭：设备只显示“%1$s”。</string>
+    <string name="cast_neutral_title">视频</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">你网络中的设备</string>
+    <string name="cast_devices_text">这就是播放器会提供的设备。要连接，请打开视频，然后点按播放器中的投放按钮。</string>
+    <string name="cast_search">搜索</string>
+    <string name="cast_search_stop">停止搜索</string>
+    <string name="cast_last">上次使用</string>
+    <string name="cast_forget">移除</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">找不到你的设备？</string>
+    <string name="cast_help_wifi">手机和设备必须在同一个 Wi-Fi 中。访客网络会将它们隔开。</string>
+    <string name="cast_help_restart">打开设备。如果已打开，请重启设备。</string>
+    <string name="cast_help_dlna">如果电视没有 Chromecast，请在其网络设置中找到 DLNA 或媒体共享并将其开启。</string>
+    <string name="cast_help_vpn">如果手机上正在使用 VPN，请关闭后再试。</string>
+    <string name="cast_help_address">如果以上方法都无效，请在播放器的列表中点按“输入地址”，然后输入设备的地址。</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">正在查找设备…</string>
+    <string name="cast_none">尚未找到设备。设备必须已打开，并与手机在同一个 Wi-Fi 中。</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">DLNA 电视</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">正在连接…</string>
+    <string name="cast_connecting_again">连接已断开，正在重新连接…</string>
+    <string name="cast_allow_there">请查看电视：它可能会询问是否允许这部手机。</string>
+    <string name="cast_connected">已连接</string>
+    <string name="cast_playing_on">正在 %1$s 上播放</string>
+    <string name="cast_stop">停止投放</string>
+    <string name="cast_volume">设备音量</string>
+    <string name="cast_mute">将设备静音</string>
+    <string name="cast_unmute">打开设备的声音</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">输入地址</string>
+    <string name="cast_address">设备的地址</string>
+    <string name="cast_address_help">例如 192.168.1.20。可在设备的网络设置中找到。</string>
+    <string name="cast_connect">连接</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">为了找到电视并向其发送视频，应用需要访问你网络中的设备。Android 会以“附近的设备”为名请求此权限。仅在投放时使用。</string>
+    <string name="cast_permission_allow">允许访问</string>
+    <string name="cast_permission_denied">没有此权限，应用就无法自行查找设备。你可以在 Android 中本应用的设置里允许，或从 Android 自己的列表中选择 Chromecast。</string>
+    <string name="cast_permission_settings">打开设置</string>
+    <string name="cast_permission_pick">从 Android 的列表中选择</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s 没有响应。它是否已打开并在同一个 Wi-Fi 中？</string>
+    <string name="cast_problem_no_receiver">%1$s 有响应，但没有启动视频播放器。请重试，或重启设备。</string>
+    <string name="cast_problem_not_allowed">%1$s 不允许连接。</string>
+    <string name="cast_problem_no_picture">%1$s 只能播放声音。</string>
+    <string name="cast_problem_cannot_play">%1$s 无法播放此视频。</string>
+    <string name="cast_problem_no_file">%1$s 只能播放 MP4 文件，而网站没有此视频的 MP4 文件。</string>
+    <string name="cast_problem_no_access">%1$s 必须从手机获取此视频。为此，请允许应用访问你网络中的设备。</string>
+    <string name="cast_problem_lost">与 %1$s 的连接已断开。</string>
+    <string name="cast_problem_stopped_there">投放已在 %1$s 上停止。</string>
+    <string name="cast_problem_taken_over">另一部手机正在 %1$s 上播放内容。</string>
+    <string name="cast_problem_bad_address">“%1$s”不是地址。地址应类似于：192.168.1.20</string>
+    <string name="cast_problem_nobody_there">%1$s 处没有 Chromecast 或 DLNA 电视。</string>
+    <string name="cast_the_device">该设备</string>
+</resources>

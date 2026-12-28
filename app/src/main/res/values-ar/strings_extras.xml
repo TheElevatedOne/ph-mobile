@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">مؤقّت النوم</string>
+    <string name="sleep_off">متوقّف</string>
+    <plurals name="sleep_minutes">
+        <item quantity="zero">%1$d دقيقة</item>
+        <item quantity="one">دقيقة واحدة</item>
+        <item quantity="two">دقيقتان</item>
+        <item quantity="few">%1$d دقائق</item>
+        <item quantity="many">%1$d دقيقة</item>
+        <item quantity="other">%1$d دقيقة</item>
+    </plurals>
+    <string name="sleep_end">نهاية هذا الفيديو</string>
+    <string name="sleep_left">المتبقّي: %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="zero">إضافة %1$d دقيقة</item>
+        <item quantity="one">إضافة دقيقة واحدة</item>
+        <item quantity="two">إضافة دقيقتين</item>
+        <item quantity="few">إضافة %1$d دقائق</item>
+        <item quantity="many">إضافة %1$d دقيقة</item>
+        <item quantity="other">إضافة %1$d دقيقة</item>
+    </plurals>
+    <string name="sleep_stopped">أوقف مؤقّت النوم الفيديو مؤقتًا.</string>
+
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="zero">لم يرفض الموقع أي تغيير</item>
+        <item quantity="one">رفض الموقع تغييرًا واحدًا</item>
+        <item quantity="two">رفض الموقع تغييرين</item>
+        <item quantity="few">رفض الموقع %1$d تغييرات</item>
+        <item quantity="many">رفض الموقع %1$d تغييرًا</item>
+        <item quantity="other">رفض الموقع %1$d تغيير</item>
+    </plurals>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">تُستبعد الفيديوهات المطابقة من كل القوائم. يبقى ذلك على هاتفك ولا يعلم به الموقع.</string>
+    <string name="hide_switch">إخفاء الفيديوهات المطابقة</string>
+    <string name="hide_kind_word">كلمة</string>
+    <string name="hide_kind_tag">وسم</string>
+    <string name="hide_kind_uploader">ناشر</string>
+    <string name="hide_words">كلمات في العنوان</string>
+    <string name="hide_tags">الوسوم</string>
+    <string name="hide_uploaders">الناشرون</string>
+    <string name="hide_field_word">كلمة أو كلمات في العنوان</string>
+    <string name="hide_field_tag">وسم</string>
+    <string name="hide_field_uploader">اسم القناة أو الموديل أو المستخدم</string>
+    <string name="hide_hint_word">تُحتسب الكلمات الكاملة فقط. عند وضع * في النهاية تُحتسب الكلمات الأطول أيضًا: snow* يخفي أيضًا «snowman».</string>
+    <string name="hide_hint_tag">لا تذكر القوائم وسوم الفيديوهات. من الآن فصاعدًا يتذكّر التطبيق وسوم الفيديوهات التي تفتحها. أما البقية فيبحث عن الوسم في عناوينها.</string>
+    <string name="hide_hint_uploader">الاسم الكامل كما يظهر أسفل الفيديو.</string>
+    <string name="hide_add">إخفاء</string>
+    <string name="hide_empty">لم يتم إخفاء أي شيء بعد.</string>
+    <string name="hide_menu_uploader">إخفاء فيديوهات %1$s</string>
+    <string name="hide_remove">إظهار «%1$s» من جديد</string>
+    <string name="hide_added">تم الإخفاء: %1$s</string>
+    <string name="hide_removed">لم يعد مخفيًا: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">فيديوهات جديدة</string>
+    <string name="new_videos_switch">إعلامي بالفيديوهات الجديدة</string>
+    <string name="new_videos_switch_hint">إشعار عندما تنشر القنوات أو الموديلات التي تشترك فيها فيديوهات جديدة. يسأل التطبيق الموقع كل بضع ساعات ما دام الهاتف متصلاً بالإنترنت.</string>
+    <string name="new_videos_names">إظهار الأسماء</string>
+    <string name="new_videos_names_hint">متوقّف: يذكر الإشعار العدد فقط.</string>
+    <string name="new_videos_names_locked">عند تفعيل قفل التطبيق، لا يعرض الإشعار الأسماء أبدًا.</string>
+    <string name="new_videos_every">عدد مرات التحقّق</string>
+    <plurals name="new_videos_hours">
+        <item quantity="zero">كل %1$d ساعة</item>
+        <item quantity="one">كل ساعة</item>
+        <item quantity="two">كل ساعتين</item>
+        <item quantity="few">كل %1$d ساعات</item>
+        <item quantity="many">كل %1$d ساعة</item>
+        <item quantity="other">كل %1$d ساعة</item>
+    </plurals>
+    <string name="new_videos_off">الإشعارات متوقّفة لهذا التطبيق.</string>
+    <string name="new_videos_settings">إعدادات الإشعارات</string>
+    <string name="new_videos_channel">فيديوهات جديدة</string>
+    <plurals name="new_videos_count">
+        <item quantity="zero">لا فيديوهات جديدة</item>
+        <item quantity="one">فيديو جديد واحد</item>
+        <item quantity="two">فيديوهان جديدان</item>
+        <item quantity="few">%1$d فيديوهات جديدة</item>
+        <item quantity="many">%1$d فيديو جديدًا</item>
+        <item quantity="other">%1$d فيديو جديد</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="zero">الفيديوهات الجديدة: %1$d أو أكثر</item>
+        <item quantity="one">الفيديوهات الجديدة: %1$d أو أكثر</item>
+        <item quantity="two">الفيديوهات الجديدة: %1$d أو أكثر</item>
+        <item quantity="few">الفيديوهات الجديدة: %1$d أو أكثر</item>
+        <item quantity="many">الفيديوهات الجديدة: %1$d أو أكثر</item>
+        <item quantity="other">الفيديوهات الجديدة: %1$d أو أكثر</item>
+    </plurals>
+    <string name="new_videos_from">من %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="zero">من %1$s و%2$d آخرين</item>
+        <item quantity="one">من %1$s و%2$d آخر</item>
+        <item quantity="two">من %1$s و%2$d آخرين</item>
+        <item quantity="few">من %1$s و%2$d آخرين</item>
+        <item quantity="many">من %1$s و%2$d آخرين</item>
+        <item quantity="other">من %1$s و%2$d آخرين</item>
+    </plurals>
+</resources>

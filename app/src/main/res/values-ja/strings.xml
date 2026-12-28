@@ -1,0 +1,1001 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">ja</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">成人向け</string>
+    <string name="age_text">このアプリには性的に露骨なコンテンツが含まれています。18 歳以上（またはお住まいの地域の成人年齢以上）で、閲覧が法律で認められている場合にのみ続行してください。</string>
+    <string name="age_once">この確認は、このデバイスで 1 回だけ表示されます。</string>
+    <string name="age_confirm">18 歳以上です。続行する</string>
+    <string name="age_leave">終了</string>
+    <string name="intro_skip">イントロをスキップ</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">ホーム</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">探索</string>
+    <string name="nav_categories">カテゴリ</string>
+    <string name="nav_pornstars">ポルノスター</string>
+    <string name="nav_channels">チャンネル</string>
+    <string name="nav_gifs">GIF</string>
+    <string name="nav_photos">写真</string>
+    <string name="nav_clips">クリップ</string>
+    <string name="nav_community">コミュニティ</string>
+    <string name="nav_downloads">ダウンロード</string>
+    <string name="nav_history">履歴</string>
+    <string name="nav_playlists">再生リスト</string>
+    <string name="nav_settings">設定</string>
+    <string name="nav_you">マイページ</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">アルバム</string>
+    <string name="title_favorite_photos">お気に入りの写真</string>
+    <string name="title_favorite_playlists">お気に入りの再生リスト</string>
+    <string name="title_favorites">お気に入り</string>
+    <string name="title_filter_videos">動画を絞り込む</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">高く評価した動画</string>
+    <string name="title_pending">保留中の変更</string>
+    <string name="title_photo">写真</string>
+    <string name="title_playlist">再生リスト</string>
+    <string name="title_subscriptions">登録チャンネル</string>
+    <string name="title_watch_later">後で見る</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">カテゴリで絞り込む</string>
+    <string name="main_link_unsupported">このリンクはアプリで表示できません</string>
+    <string name="main_link_browser">ブラウザ</string>
+    <string name="main_segment">表示中: %1$s。変更する</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">戻る</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_clear">クリア</string>
+    <string name="common_close">閉じる</string>
+    <string name="common_comments">コメント</string>
+    <string name="common_delete">削除</string>
+    <string name="common_download">ダウンロード</string>
+    <string name="common_more">その他</string>
+    <string name="common_dislike">低く評価</string>
+    <string name="common_full_video">本編</string>
+    <string name="common_like">高く評価</string>
+    <string name="common_mute">ミュート</string>
+    <string name="common_nothing_here">ここには何もありません。</string>
+    <string name="common_pause">一時停止</string>
+    <string name="common_play">再生</string>
+    <string name="common_quality">画質</string>
+    <string name="common_remove">削除</string>
+    <string name="common_resume">再開</string>
+    <string name="common_retry">再試行</string>
+    <string name="common_save">保存</string>
+    <string name="common_search">検索</string>
+    <string name="common_settings">設定</string>
+    <string name="common_share">共有</string>
+    <string name="common_subscribe">登録</string>
+    <string name="common_subscribed">登録済み</string>
+    <string name="common_undo">元に戻す</string>
+    <string name="common_yes">はい</string>
+    <string name="common_no">いいえ</string>
+    <string name="common_other">その他</string>
+    <string name="common_selected">選択中</string>
+    <string name="common_unmute">ミュートを解除</string>
+    <string name="common_unsubscribed">登録を解除しました</string>
+    <string name="common_liked_done">高く評価しました</string>
+    <string name="common_disliked_done">低く評価しました</string>
+    <plurals name="common_views">
+        <item quantity="other">%1$s 回視聴</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="other">動画 %1$s 本</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="other">登録者 %1$s 人</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="other">お気に入り %1$s 件</item>
+    </plurals>
+    <string name="common_liked">高評価 %1$d%%</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">すべて</string>
+    <string name="sort_featured">注目</string>
+    <string name="sort_last_online">最近オンライン</string>
+    <string name="sort_last_subscribed">最近登録</string>
+    <string name="sort_latest">最新</string>
+    <string name="sort_longest">長い順</string>
+    <string name="sort_most_popular">人気順</string>
+    <string name="sort_most_recent">新しい順</string>
+    <string name="sort_most_relevant">関連性が高い順</string>
+    <string name="sort_hottest">話題</string>
+    <string name="sort_most_subscribed">登録者数順</string>
+    <string name="sort_most_videos">動画数順</string>
+    <string name="sort_most_viewed">視聴回数順</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">古い順</string>
+    <string name="sort_recently_updated">最近の更新</string>
+    <string name="search_pornstars">ポルノスターを検索</string>
+    <string name="search_channels">チャンネルを検索</string>
+    <string name="search_directory_none">「%1$s」に一致する人は見つかりませんでした。</string>
+    <string name="search_channels_none">「%1$s」に一致するチャンネルは見つかりませんでした。</string>
+    <string name="search_related">関連する検索</string>
+    <string name="sort_random">ランダム</string>
+    <string name="sort_new_members">新しいメンバー</string>
+    <string name="sort_rank">チャンネルランキング</string>
+    <string name="sort_newest">新しい順</string>
+    <string name="sort_popular">人気</string>
+    <string name="sort_relevance">関連性</string>
+    <string name="sort_top_rated">高評価順</string>
+    <string name="sort_trending">トレンド</string>
+    <string name="period_all">全期間</string>
+    <string name="period_today">今日</string>
+    <string name="period_week">今週</string>
+    <string name="period_month">今月</string>
+    <string name="period_year">今年</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">ストレート</string>
+    <string name="segment_gay">ゲイ</string>
+    <string name="segment_sapphic">レズビアン</string>
+    <string name="segment_trans">トランス</string>
+    <string name="segment_missing_trans_videos">サイトにトランスの動画がないため、ストレートを表示しています</string>
+    <string name="segment_missing_trans_categories">サイトにトランスのカテゴリがないため、ストレートを表示しています</string>
+    <string name="segment_missing_trans_pornstars">サイトにトランスのポルノスターがいないため、ストレートを表示しています</string>
+    <string name="segment_missing_trans_channels">サイトにトランスのチャンネルがないため、ストレートを表示しています</string>
+    <string name="segment_missing">サイトのこのセクションにはこのページがないため、ストレートを表示しています</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">全員</string>
+    <string name="performers_pornstars">ポルノスター</string>
+    <string name="performers_amateurs">アマチュア</string>
+    <string name="gender_any">すべての性別</string>
+    <string name="gender_women">女性</string>
+    <string name="gender_men">男性</string>
+    <string name="gender_trans_women">トランス女性</string>
+    <string name="gender_trans_men">トランス男性</string>
+    <string name="subscriptions_users">ユーザー</string>
+    <string name="subscriptions_pornstars">ポルノスター</string>
+    <string name="subscriptions_channels">チャンネル</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_per_second">%1$s/秒</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">サイトがリクエスト数を制限しています。1 分ほど待ってから再試行してください。</string>
+    <string name="error_session_expired">セッションの有効期限が切れました。もう一度ログインしてください。</string>
+    <string name="error_not_signed_in">ログインしてください。</string>
+    <string name="error_private_mode">プライバシーモードがオンのため、アカウントの内容は変更されません。この操作をするにはオフにしてください。</string>
+    <string name="error_region">お住まいの地域では利用できません</string>
+    <string name="error_region_video">この動画はお住まいの国では視聴できません</string>
+    <string name="error_region_age_check">この地域では、サイト独自の年齢確認が必要です</string>
+    <string name="error_not_found">このページはもう存在しません。</string>
+    <string name="error_paid">これは有料コンテンツのため、このアプリでは表示されません。</string>
+    <string name="error_site_changed">サイトが変更されました（%1$s）。アプリの更新が必要です。</string>
+    <string name="error_not_supported">これにはまだ対応していません。</string>
+    <string name="error_refused">サイトが操作を拒否しました。</string>
+    <string name="error_http">サイトから HTTP %1$s が返されました。</string>
+    <string name="error_network_timeout">ネットワークエラー（タイムアウト）。下に引っ張って更新するか、再試行してください。</string>
+    <string name="error_network_offline">ネットワークエラー（DNS なし / オフライン）。下に引っ張って更新するか、再試行してください。</string>
+    <string name="error_network_refused">ネットワークエラー（接続できません）。下に引っ張って更新するか、再試行してください。</string>
+    <string name="error_network_tls">ネットワークエラー（TLS: %1$s）。下に引っ張って更新するか、再試行してください。</string>
+    <string name="error_network_other">ネットワークエラー（%1$s）。下に引っ張って更新するか、再試行してください。</string>
+    <string name="error_rating">評価できませんでした</string>
+    <string name="error_favorite">お気に入りを変更できませんでした</string>
+    <string name="error_watch_later_save">「後で見る」に保存できませんでした</string>
+    <string name="error_watch_later_remove">「後で見る」から削除できませんでした</string>
+    <string name="error_like_remove">高評価を取り消せませんでした</string>
+    <string name="error_subscription">登録を変更できませんでした</string>
+    <string name="error_no_subscribe_button">動画ページに登録ボタンがありません</string>
+    <string name="error_comment">コメントを送信できませんでした</string>
+    <string name="error_comment_vote">コメントを評価できませんでした</string>
+    <string name="error_comment_delete">コメントを削除できませんでした</string>
+    <string name="error_playlist_create">再生リストを作成できませんでした</string>
+    <string name="error_playlist_rename">名前を変更できませんでした</string>
+    <string name="error_playlist_delete">再生リストを削除できませんでした</string>
+    <string name="error_playlist_remove">再生リストから削除できませんでした</string>
+    <string name="error_playlist_not_yours">編集できるのは自分の再生リストだけです</string>
+    <string name="error_title_short">タイトルは 3 文字以上にしてください</string>
+    <string name="error_title_characters">タイトルに &lt; や > は使えません</string>
+    <string name="error_tags">3～20 文字のタグが 2 個以上必要です</string>
+    <string name="error_cannot_write">このメンバーにはメッセージを送れません。</string>
+    <string name="error_banned_words">サイトで許可されていない言葉が含まれています。</string>
+    <string name="error_bad_characters">サイトで許可されていない文字が含まれています。</string>
+    <string name="error_text_long">文章が長すぎます。</string>
+    <string name="error_clip_exists">この部分のクリップはすでにあります: %1$s</string>
+    <string name="error_account_setting">サイトがこの設定を保存しませんでした。</string>
+    <string name="error_message_request">サイトがこの返答を受け付けませんでした。</string>
+    <string name="error_mute">新着動画のお知らせの設定を変更できませんでした。</string>
+    <string name="error_not_interested">サイトがこれを受け付けませんでした。</string>
+    <string name="error_download_link_expired">ダウンロードリンクの有効期限が切れました（HTTP %1$s）。動画を開いて、もう一度ダウンロードしてください。</string>
+    <string name="error_download_no_link">この動画のアドレスがありません（署名付きリンクの期限が切れた可能性があります）</string>
+    <string name="error_download_resume">再開できないため、最初からやり直します</string>
+    <string name="error_download_cut_off">接続が途中で切れました</string>
+    <string name="error_download_folder">ダウンロードフォルダにアクセスできなくなりました</string>
+    <string name="error_download_create">ダウンロードフォルダにファイルを作成できませんでした</string>
+    <string name="error_download_write">ダウンロードフォルダに書き込めませんでした</string>
+    <string name="error_backup_write">バックアップファイルに書き込めませんでした</string>
+    <string name="error_backup_read">ファイルを読み取れませんでした</string>
+    <string name="error_backup_not_ours">これはこのアプリのバックアップではありません</string>
+    <string name="error_backup_password">このバックアップのアカウント用パスワードが違います</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">「後で見る」に保存</string>
+    <string name="card_watch_later_saved">「後で見る」に保存しました</string>
+    <string name="card_watch_later_remove">「後で見る」から削除</string>
+    <string name="card_watch_later_removed">「後で見る」から削除しました</string>
+    <string name="card_favorites_add">お気に入りに追加</string>
+    <string name="card_favorites_added">お気に入りに追加しました</string>
+    <string name="card_favorites_remove">お気に入りから削除</string>
+    <string name="card_favorites_removed">お気に入りから削除しました</string>
+    <string name="card_liked_remove">高く評価した動画から削除</string>
+    <string name="card_liked_removed">高く評価した動画から削除しました</string>
+    <string name="card_save_to_playlist">再生リストに保存</string>
+    <string name="card_copy_link">リンクをコピー</string>
+    <string name="card_link_copied">リンクをコピーしました</string>
+    <string name="card_verified">認証済みアマチュア</string>
+    <string name="card_professional">チャンネルまたはポルノスター</string>
+    <string name="card_share_stream">自分のプロフィールで共有</string>
+    <string name="card_share_stream_about">「%1$s」がサイト上のあなたのプロフィールに表示されます。他の人も見ることができます。</string>
+    <string name="card_share_stream_words">ひとこと（任意）</string>
+    <string name="card_share_stream_done">プロフィールで共有しました</string>
+    <string name="card_share_video">動画を共有</string>
+    <string name="card_added_in_app">アプリで追加 · 同期中</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">続きを見る</string>
+    <string name="explore_performers">ポルノスターとモデル</string>
+    <string name="explore_filter">カテゴリで動画を絞り込む</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">動画</string>
+    <string name="profile_uploads">アップロード</string>
+    <string name="profile_clips">クリップ</string>
+    <string name="profile_watched">視聴済み</string>
+    <string name="profile_activity">アクティビティ</string>
+    <string name="profile_achievements">実績</string>
+    <string name="profile_about">概要</string>
+    <string name="profile_no_gifs">GIF はありません。</string>
+    <string name="profile_no_shorts">Shorts はありません。</string>
+    <string name="profile_no_photos">写真はありません。</string>
+    <string name="profile_no_playlists">公開されている再生リストはありません。</string>
+    <string name="profile_no_achievements">実績はありません。</string>
+
+    <!-- Search -->
+    <string name="search_hint">動画を検索</string>
+    <string name="search_filters">フィルタ</string>
+    <string name="search_filters_active">フィルタ（適用中）</string>
+    <string name="filters_count">フィルタ（%1$d）</string>
+    <string name="filters_reset">リセット</string>
+    <string name="filters_apply">適用</string>
+    <string name="search_use">この検索語句を使う</string>
+    <string name="search_recent">最近の検索</string>
+    <string name="search_removed">「%1$s」を削除しました</string>
+    <string name="search_filters_title">検索フィルタ</string>
+    <string name="search_sort">並べ替え</string>
+    <string name="search_date">日付</string>
+    <string name="search_production">制作</string>
+    <string name="search_production_all">すべて</string>
+    <string name="search_production_professional">プロ</string>
+    <string name="search_production_homemade">ホームメイド</string>
+    <string name="search_production_homemade_about">チャンネルとポルノスターの動画を除きます。</string>
+    <string name="search_production_homemade_verified">認証済みアマチュアの動画のみを表示します。</string>
+    <string name="search_duration">長さ（分）</string>
+    <string name="search_duration_any">指定なし</string>
+    <string name="search_quality">画質</string>
+    <string name="search_quality_hd">HD のみ</string>
+    <string name="trending_searches">トレンドの検索</string>
+    <string name="trending_people">トレンドのポルノスター</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">国別の話題の動画</string>
+    <string name="country_here">現在地</string>
+    <string name="country_world">全世界</string>
+    <string name="country_find">国を検索</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">あなたへのおすすめ</string>
+    <string name="recommend_personal_about">アカウントの視聴内容に基づいて選ばれています</string>
+    <string name="recommend_general">すべての人向け</string>
+    <string name="recommend_general_about">視聴内容には基づきません。アカウントの設定が変わります</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">興味なし</string>
+    <string name="card_not_interested_done">この動画は今後おすすめされません</string>
+    <string name="not_interested_empty">⋮ メニューで「興味なし」にした動画がここに表示されます。ここで取り消すことができます。</string>
+    <string name="not_interested_about">サイトはこれらの動画をあなたにおすすめしません。</string>
+    <string name="not_interested_undo">もう一度表示する</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">その他</string>
+    <string name="list_community_about">投稿、メンバー、メッセージ、コンテスト</string>
+    <string name="list_clips_about">メンバーが動画から切り出した短いシーン</string>
+    <string name="list_random">ランダムな動画</string>
+    <string name="list_random_about">サイトの動画をランダムに 1 本開きます</string>
+    <string name="list_random_looking">探しています…</string>
+    <string name="list_women">女性に人気</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">バーチャル リアリティ</string>
+    <string name="list_interactive">インタラクティブ</string>
+    <string name="list_described">音声解説付き</string>
+    <string name="list_sfw">ヌードなし</string>
+    <string name="list_spoken">話されている言語別</string>
+    <string name="list_spoken_in">言語: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">種類</string>
+    <string name="performer_gender">性別</string>
+    <string name="performer_period">期間</string>
+    <string name="performer_ethnicity">人種・民族</string>
+    <string name="performer_hair">髪</string>
+    <string name="performer_breasts">胸</string>
+    <string name="performer_natural">天然</string>
+    <string name="performer_fake">豊胸</string>
+    <string name="performer_cup">カップサイズ</string>
+    <string name="performer_tattoos">タトゥー</string>
+    <string name="performer_piercings">ピアス</string>
+    <string name="ethnicity_asian">アジア系</string>
+    <string name="ethnicity_black">黒人</string>
+    <string name="ethnicity_indian">インド系</string>
+    <string name="ethnicity_latin">ラテン系</string>
+    <string name="ethnicity_middle_eastern">中東系</string>
+    <string name="ethnicity_white">白人</string>
+    <string name="ethnicity_mixed">ミックス</string>
+    <string name="hair_blonde">ブロンド</string>
+    <string name="hair_brunette">ブルネット</string>
+    <string name="hair_black">黒</string>
+    <string name="hair_red">赤</string>
+    <string name="hair_auburn">赤褐色</string>
+    <string name="hair_grey">グレー</string>
+    <string name="hair_bald">スキンヘッド</string>
+    <string name="hair_various">いろいろ</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">1 回タップすると含める（最大 %1$d 件、すべてに一致）、もう 1 回で除外（最大 10 件）、3 回目で解除されます。</string>
+    <string name="filter_find">カテゴリを検索</string>
+    <string name="filter_show">動画を表示</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">GIF を検索</string>
+    <string name="gifs_empty">GIF は見つかりませんでした。</string>
+    <string name="gifs_from_video">元の動画</string>
+    <string name="gifs_from_video_at">元の動画（%1$s の場面）</string>
+    <string name="gifs_related">関連する GIF</string>
+    <string name="gifs_favorite_added">お気に入りの GIF に追加しました</string>
+    <string name="gifs_favorite_removed">お気に入りの GIF から削除しました</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">写真を検索</string>
+    <string name="photos_no_albums">アルバムは見つかりませんでした。</string>
+    <string name="photos_album_empty">このアルバムに写真はありません。</string>
+    <string name="photos_favorites_empty">お気に入りの写真はまだありません。</string>
+    <string name="photos_favorite_add">お気に入りに追加</string>
+    <string name="photos_favorite">追加済み</string>
+    <string name="photos_favorite_added">お気に入りの写真に追加しました</string>
+    <string name="photos_favorite_removed">お気に入りの写真から削除しました</string>
+    <string name="photos_favorite_remove">お気に入りから削除</string>
+    <string name="photos_previous">前の写真</string>
+    <string name="photos_next">次の写真</string>
+    <string name="photos_album">アルバム: %1$s</string>
+    <string name="photos_select_hint">長押しで選択</string>
+    <string name="photos_select_clear">選択を解除</string>
+    <plurals name="photos_selected">
+        <item quantity="other">%1$d 件を選択中</item>
+    </plurals>
+    <string name="photos_selected_mark">選択済み</string>
+    <string name="photos_columns_list">1 行に 1 枚（リスト）</string>
+    <plurals name="photos_columns">
+        <item quantity="other">1 行に %1$d 枚</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="other">%1$d 件をお気に入りに追加しました</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="other">%1$d 件をお気に入りから削除しました</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="other">%1$d 件をお気に入りに追加しました。%2$d 件は失敗: %3$s</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="other">%1$d 件をお気に入りから削除しました。%2$d 件は失敗: %3$s</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">ここに Shorts はありません。</string>
+    <string name="shorts_empty_tag">「%1$s」タグの Shorts はありません。</string>
+    <string name="shorts_paused">一時停止中</string>
+    <string name="shorts_find_tag">タグで Shorts を検索</string>
+    <string name="shorts_search">タグまたはカテゴリ（例: blonde）</string>
+    <string name="shorts_search_close">検索を閉じる</string>
+    <string name="shorts_all">すべての Shorts に戻る</string>
+    <string name="shorts_favorite">お気に入り</string>
+    <string name="shorts_open_video">動画として開く</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">再生できる動画がありません</string>
+    <string name="player_offline">オフライン: 保存済みのページを表示しています</string>
+    <string name="player_error">再生エラー: %1$s</string>
+    <string name="player_unplayable">この動画は現在再生できません</string>
+    <string name="player_comment_posted">コメントを投稿しました</string>
+    <string name="player_reply_posted">返信を投稿しました</string>
+    <string name="player_comment_deleted">コメントを削除しました</string>
+    <string name="player_playlist_saved">再生リストに保存しました</string>
+    <string name="player_playlist_created">この動画を入れた「%1$s」を作成しました</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">最小化</string>
+    <string name="player_autoplay">自動再生</string>
+    <string name="player_loop_video">ループ: この動画</string>
+    <string name="player_loop_playlist">ループ: 再生リスト</string>
+    <string name="player_loop_off">ループ: オフ</string>
+    <string name="player_pip">ピクチャー イン ピクチャー</string>
+    <string name="player_previous">前へ</string>
+    <string name="player_next">次へ</string>
+    <string name="player_back">%1$d 秒戻る</string>
+    <string name="player_fullscreen">全画面</string>
+    <string name="player_fullscreen_exit">全画面を終了</string>
+    <string name="player_more_videos">他の動画</string>
+    <string name="player_speed">再生速度</string>
+    <string name="player_speed_normal">標準</string>
+    <string name="player_auto">自動</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+    <string name="player_up_next">%1$d 秒後に次の動画</string>
+    <string name="player_play_now">今すぐ再生</string>
+
+    <!-- Video page -->
+    <string name="video_open">動画を開く</string>
+    <string name="video_more">…もっと見る</string>
+    <string name="video_saved">保存済み</string>
+    <string name="video_downloaded_copy">ダウンロード済み</string>
+    <string name="video_description">説明</string>
+    <string name="video_likes">高評価</string>
+    <string name="video_views">視聴回数</string>
+    <string name="video_rating">評価の %1$d%% が高評価</string>
+    <string name="video_tags">タグ</string>
+    <string name="video_collapse">折りたたむ</string>
+    <string name="video_expand">展開</string>
+    <string name="video_queue">再生リスト · %1$d / %2$d</string>
+    <string name="video_queue_next">再生リスト · %1$d / %2$d · 次: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">人気順</string>
+    <string name="comments_empty">コメントはまだありません。</string>
+    <string name="comments_replying">返信先: @%1$s</string>
+    <string name="comments_reply_hint">返信を追加…</string>
+    <string name="comments_hint">コメントを追加…</string>
+    <string name="comments_send">送信</string>
+    <string name="comments_like">コメントを高く評価</string>
+    <string name="comments_dislike">コメントを低く評価</string>
+    <string name="comments_reply">返信</string>
+    <string name="comments_delete">コメントを削除</string>
+    <string name="comments_you">自分</string>
+    <string name="comments_now">たった今</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">アカウント</string>
+    <string name="library_accounts">アカウント</string>
+    <string name="library_account_active">使用中</string>
+    <string name="library_switch_account">アカウントを切り替える</string>
+    <string name="library_add_account">アカウントを追加</string>
+    <plurals name="library_pending_paused">
+        <item quantity="other">同期を一時停止中 · アプリ内に %1$d 件の変更</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="other">アプリ内だけの変更が %1$d 件</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="other">同期待ちの変更が %1$d 件</item>
+    </plurals>
+    <string name="library_pending_tap">タップすると確認できます。</string>
+    <string name="library_view_all">すべて表示</string>
+    <string name="library_history_empty">このスマートフォンではまだ何も視聴していません。</string>
+    <string name="library_downloads_count">ダウンロード · %1$d</string>
+    <string name="library_pending_count">保留中の変更 · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">非公開</string>
+    <string name="playlist_private_playlist">非公開 · 再生リスト</string>
+    <string name="playlist_public_playlist">公開 · 再生リスト</string>
+    <string name="playlist_view_full">再生リスト全体を見る</string>
+    <plurals name="playlist_count">
+        <item quantity="other">再生リスト · 動画 %1$s 本</item>
+    </plurals>
+    <string name="playlist_play_all">すべて再生</string>
+    <string name="playlist_shuffle">シャッフル</string>
+    <string name="playlist_rename">名前を変更</string>
+    <string name="playlist_rename_title">再生リストの名前を変更</string>
+    <string name="playlist_renamed">再生リストの名前を変更しました</string>
+    <string name="playlist_title">タイトル</string>
+    <string name="playlist_delete">再生リストを削除</string>
+    <string name="playlist_delete_title">再生リストを削除しますか？</string>
+    <string name="playlist_delete_text">「%1$s」がアカウントから削除されます。</string>
+    <string name="playlist_deleted">再生リストを削除しました</string>
+    <string name="playlist_remove">再生リストから削除</string>
+    <string name="playlist_removed">再生リストから削除しました</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">ここに再生リストはありません。</string>
+    <string name="playlists_favorites_empty">お気に入りの再生リストはまだありません。</string>
+    <string name="playlists_favorites_none_saved">このデバイスに保存されたお気に入りの再生リストはまだありません。</string>
+    <string name="playlist_sent_later">ここに保存しました。後でサイトに送信されます（%1$s）</string>
+    <string name="playlist_like">再生リストを高く評価</string>
+    <string name="playlist_dislike">再生リストを低く評価</string>
+    <string name="playlist_favorite">お気に入りに追加</string>
+    <string name="playlist_favorited">追加済み</string>
+    <string name="playlist_favorite_added">お気に入りの再生リストに追加しました</string>
+    <string name="playlist_favorite_removed">お気に入りの再生リストから削除しました</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">新しい再生リスト</string>
+    <string name="playlist_none">再生リストはまだありません。</string>
+    <string name="playlist_new_title">タイトル（3 文字以上）</string>
+    <string name="playlist_new_tags">タグ（カンマ区切り、2 個以上、各 3～20 文字）</string>
+    <string name="playlist_new_description">説明</string>
+    <string name="playlist_new_private">非公開</string>
+    <string name="playlist_create">作成</string>
+    <string name="playlist_created">「%1$s」を作成しました</string>
+
+    <!-- History page -->
+    <string name="history_device">このデバイス</string>
+    <string name="history_site">サイト上</string>
+    <string name="history_signed_out">ログインすると、サイトで視聴した動画が表示されます。</string>
+    <string name="history_empty">視聴した動画がここに表示されます。</string>
+    <plurals name="history_count">
+        <item quantity="other">動画 %1$d 本 · このデバイスに保存</item>
+    </plurals>
+    <string name="history_yesterday">昨日</string>
+    <string name="history_remove">履歴から削除</string>
+    <string name="history_removed">履歴から削除しました</string>
+    <string name="history_clear_all">すべて消去</string>
+    <string name="history_clear_title">視聴履歴を消去しますか？</string>
+    <string name="history_clear_text">アプリに保存された履歴と、動画の再生再開位置が消去されます。</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">モデル、ポルノスター、チャンネルを登録すると、ここに表示されます。</string>
+    <string name="subscriptions_count">登録済み（%1$d）</string>
+    <string name="subscriptions_new">新着動画</string>
+    <string name="subscriptions_all">すべて表示</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">同期を一時停止中</string>
+    <string name="sync_done">すべて同期されています</string>
+    <string name="sync_nothing_to_send">送信するものはありません</string>
+    <plurals name="sync_about">
+        <item quantity="other">変更はアプリ内ですぐに反映され、バックグラウンドでサイトに送信されます。サイトから %1$d 分を超えて待つよう求められた場合、再開するまで同期は一時停止します。</item>
+    </plurals>
+    <string name="sync_now">今すぐ同期</string>
+    <string name="sync_keep_all">すべてアプリ内に残す</string>
+    <string name="sync_empty">待機中の変更はありません。高評価、お気に入り、「後で見る」、再生リストと登録の変更は、サイトに届くまでここに表示されます。</string>
+    <string name="sync_change_local">アプリ内だけに保存し、サイトには送信しません</string>
+    <string name="sync_change_failed">%1$d 回失敗しました（%2$s）。再試行します</string>
+    <string name="sync_change_paused">待機中（同期を一時停止中）</string>
+    <string name="sync_change_waiting">同期待ち</string>
+    <string name="sync_change_send">この変更を同期</string>
+    <string name="sync_change_again">再試行</string>
+    <string name="sync_change_remove">この変更を削除</string>
+    <string name="sync_change_removed">変更を削除しました</string>
+    <string name="sync_change_refused">サイトに拒否されました: %1$s</string>
+    <string name="sync_remove_all">すべて削除</string>
+    <string name="sync_remove_all_title">待機中の変更をすべて削除しますか？</string>
+    <string name="sync_remove_all_text">サイトには送信されません。このスマートフォンで変わった内容も元に戻ります。</string>
+    <string name="sync_action_playlist_add_to">「%1$s」に追加</string>
+    <string name="sync_action_playlist_remove_from">「%1$s」から削除</string>
+    <string name="sync_gone_playlist">「%1$s」の再生リストがサイトにないため、待機中の変更は破棄されました。</string>
+    <string name="sync_gone_playlist_named">再生リスト「%1$s」がサイトにないため、「%2$s」の待機中の変更は破棄されました。</string>
+    <string name="sync_gone_video">「%1$s」がサイトにないため、待機中の変更は破棄されました。</string>
+    <plurals name="sync_gone_several">
+        <item quantity="other">再生リストまたは動画がサイトにないため、待機中の変更 %1$d 件が破棄されました。</item>
+    </plurals>
+    <string name="sync_change_keep">アプリ内だけに残す</string>
+    <string name="sync_action_favorite">お気に入りに追加</string>
+    <string name="sync_action_unlike">高評価を取り消す</string>
+    <string name="sync_action_playlist">再生リストに追加</string>
+    <string name="sync_action_subscribe">%1$s を登録</string>
+    <string name="sync_action_subscribe_channel">チャンネルを登録</string>
+    <string name="sync_action_unsubscribe">%1$s の登録を解除</string>
+    <string name="sync_action_unsubscribe_channel">チャンネル登録を解除</string>
+    <string name="sync_status_stay">「今すぐ同期」をタップするまで、変更はアプリ内に残ります。</string>
+    <string name="sync_status_paused">同期を一時停止中です。「今すぐ同期」をタップするまで、変更はアプリ内に残ります。</string>
+    <string name="sync_status_paused_by_you">同期を手動で一時停止しています。「今すぐ同期」をタップするまで、変更はアプリ内に残ります。</string>
+    <string name="sync_status_paused_by_site">サイトから %1$d 分待つよう求められたため、同期を一時停止しています。「今すぐ同期」をタップするまで、変更はアプリ内に残ります。</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="other">%1$d 件の変更を同期しています…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="other">%1$d 秒待機中（サイトの制限）、変更 %2$d 件が待機</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="other">オフライン、変更 %1$d 件が待機</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="other">変更 %1$d 件は、プライバシーモードがオフになるまで待機します。</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="other">ログアウト中、変更 %1$d 件が待機</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="other">セッションの期限切れ、変更 %1$d 件が待機</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">選んだフォルダ内</string>
+    <string name="downloads_failed">ダウンロードできませんでした</string>
+    <string name="downloads_failed_reason">ダウンロードできませんでした: %1$s</string>
+    <string name="downloads_paused">一時停止中</string>
+    <string name="downloads_waiting">待機中…</string>
+    <string name="downloads_metadata">メタデータを書き込んでいます…</string>
+    <string name="downloads_running">ダウンロードしています…</string>
+    <string name="downloads_running_percent">ダウンロード中 %1$d%%</string>
+    <string name="downloads_open_with">アプリで開く…</string>
+    <string name="downloads_share_file">ファイルを共有</string>
+    <string name="downloads_cancel">ダウンロードをキャンセル</string>
+    <string name="downloads_delete">ダウンロードから削除</string>
+    <string name="downloads_delete_title">ダウンロードを削除しますか？</string>
+    <string name="downloads_channel_running">進行中のダウンロード</string>
+    <string name="downloads_channel_done">完了したダウンロード</string>
+    <string name="downloads_notification_video">動画</string>
+    <string name="downloads_notification_public">ダウンロード</string>
+    <string name="downloads_notification_starting">開始しています…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s / %3$s · %4$s</string>
+    <string name="downloads_notification_done">ダウンロード完了 · タップして再生</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">この動画にはダウンロードできるファイルがありません。</string>
+    <string name="download_file_name">ファイル名</string>
+    <string name="download_metadata_about">タイトル、チャンネル、タグ、ポルノスター、アップロード日、動画の URL と ID を MP4 に書き込みます。</string>
+    <string name="download_container">形式: MP4（サイトの元ファイルを再エンコードせずにコピーします）。</string>
+    <string name="download_save_to">保存先</string>
+    <string name="download_choose">選択…</string>
+    <string name="download_app_storage">アプリのストレージ</string>
+    <string name="download_folder_app">アプリのストレージ（アプリと一緒に削除されます）</string>
+    <string name="download_folder_named">フォルダ: %1$s</string>
+    <string name="download_folder_chosen">選択したフォルダ</string>
+    <string name="download_started">%1$s をダウンロードしています…</string>
+    <string name="download_started_quiet">%1$s をダウンロードしています… 進行状況は「ダウンロード」ページで確認できます（通知はオフです）。</string>
+
+    <!-- Color editor (Settings, Appearance) -->
+    <string name="color_editor">カスタムカラー</string>
+    <string name="color_lightness">明度</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">この色を使う</string>
+    <string name="color_wheel">カラーホイール: 色相と彩度</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">アカウント</string>
+    <string name="settings_accounts_summary">切り替え、追加、ログアウト</string>
+    <string name="settings_site_title">サイトのアカウント</string>
+    <string name="settings_site_summary">メール、公開範囲、ログイン状況、ブロックしたメンバー</string>
+    <string name="settings_appearance_title">外観</string>
+    <string name="settings_appearance_summary">スタイル、テーマ、アクセントカラー</string>
+    <string name="settings_language_title">言語</string>
+    <string name="settings_language_summary">アプリの表示、サイトのタイトルとカテゴリ</string>
+    <string name="settings_privacy_title">プライバシー</string>
+    <string name="settings_privacy_summary">アプリロック、アプリの名前とアイコン、サイトへのリンク</string>
+    <string name="settings_hidden_title">非表示の動画</string>
+    <string name="settings_hidden_summary">見たくない言葉、タグ、投稿者</string>
+    <string name="settings_notices_title">通知</string>
+    <string name="settings_notices_summary">登録チャンネルの新着動画</string>
+    <string name="settings_bar_title">下部バー</string>
+    <string name="settings_bar_summary">ボタンを 5 個まで選んで並べ替え</string>
+    <string name="settings_quality_title">画質</string>
+    <string name="settings_quality_summary">Wi-Fi とモバイルデータ</string>
+    <string name="settings_playback_title">再生</string>
+    <string name="settings_playback_summary">バックグラウンド、ピクチャー イン ピクチャー、自動再生、速度</string>
+    <string name="settings_streaming_title">デバイスにキャスト</string>
+    <string name="settings_streaming_summary">同じネットワークのテレビで再生</string>
+    <string name="settings_gestures_title">ジェスチャー</string>
+    <string name="settings_gestures_summary">ダブルタップ、スワイプ、長押しで速度アップ</string>
+    <string name="settings_layout_title">レイアウト</string>
+    <string name="settings_layout_summary">コメント、関連動画、シーク時のサムネイル</string>
+    <string name="settings_previews_title">サムネイルのプレビュー</string>
+    <string name="settings_previews_summary">長押しでプレビュー、スクロール時の自動再生</string>
+    <string name="settings_ads_title">広告ブロック</string>
+    <string name="settings_ads_summary">uBlock Origin のフィルタリスト</string>
+    <string name="settings_downloads_title">ダウンロード</string>
+    <string name="settings_downloads_summary">フォルダ、ファイル名、メタデータ</string>
+    <string name="settings_history_title">履歴とデータ</string>
+    <string name="settings_history_summary">視聴履歴、検索履歴、リセット</string>
+    <string name="settings_backup_title">バックアップと復元</string>
+    <string name="settings_backup_summary">設定、履歴、アカウントのエクスポートとインポート</string>
+    <string name="settings_about_title">このアプリについて</string>
+    <string name="settings_about_summary">バージョン、フィルタリスト、ライセンス</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">使用中</string>
+    <string name="settings_accounts_switch">タップして切り替え</string>
+    <string name="settings_accounts_signed_out">ログアウト中 · タップしてログイン</string>
+    <string name="settings_accounts_forget_password">パスワードを消去</string>
+    <string name="settings_accounts_log_out">ログアウト</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">スタイル</string>
+    <string name="settings_style_default">デフォルト</string>
+    <string name="settings_style_material_about">Material 3: 色味のある背景、ラベル付きの下部バー、壁紙やアクセントカラーに合わせた配色です。</string>
+    <string name="settings_style_default_about">アプリ独自のデザインです。Material You にすると、Android の Material 3 デザインに切り替わります。</string>
+    <string name="settings_wallpaper">壁紙の色を使う</string>
+    <string name="settings_wallpaper_about">オフ: 下のアクセントカラーから配色を作ります。</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="settings_theme_amoled">AMOLED ブラック</string>
+    <string name="settings_theme_dark">ダーク</string>
+    <string name="settings_theme_dark_grey">ダークグレー</string>
+    <string name="settings_theme_light">ライト</string>
+    <string name="settings_theme_system">システム</string>
+    <string name="settings_accent">アクセントカラー</string>
+    <string name="settings_accent_wallpaper">アクセントカラー（壁紙の色がオフのときに使用）</string>
+    <string name="color_orange">オレンジ</string>
+    <string name="color_red">赤</string>
+    <string name="color_pink">ピンク</string>
+    <string name="color_purple">紫</string>
+    <string name="color_blue">青</string>
+    <string name="color_teal">青緑</string>
+    <string name="color_green">緑</string>
+    <string name="color_yellow">黄</string>
+    <string name="color_custom">カスタム</string>
+    <string name="color_selected">%1$s（選択中）</string>
+    <string name="settings_outline">色付きの部品に縁を付ける</string>
+    <string name="settings_outline_about">ボタン、スイッチ、シークバーのつまみに細い縁を付けて、とても暗いアクセントカラー（黒、ダークグレー）でも見えるようにします。</string>
+    <string name="settings_colors">カスタムカラー</string>
+    <string name="settings_colors_number">カスタムカラー %1$d</string>
+    <string name="settings_colors_edit">色を編集</string>
+    <plurals name="settings_colors_about">
+        <item quantity="other">新しい色は他の色の横に追加され、最新の %1$d 色が残ります。</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">アプリの言語</string>
+    <string name="language_phone">スマートフォンと同じ</string>
+    <string name="language_site">サイトのタイトルとカテゴリ</string>
+    <string name="language_same">アプリと同じ</string>
+    <string name="language_site_other">サイトはこの言語に対応していません。代わりに表示する言語: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">ボタンは 5 個まで、この順に並びます。「マイページ」は常に表示されます（アカウントと設定が入っています）。</string>
+    <string name="settings_bar_chosen">バーに表示</string>
+    <string name="settings_bar_add">追加</string>
+    <string name="settings_bar_move_left">%1$s を左に移動</string>
+    <string name="settings_bar_move_right">%1$s を右に移動</string>
+    <string name="settings_bar_remove">%1$s を外す</string>
+    <string name="settings_bar_full">バーがいっぱいです。別のボタンを追加するには、どれかを外してください。</string>
+    <string name="settings_bar_reset">ホーム、Shorts、探索、マイページに戻す</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">Wi-Fi 接続時</string>
+    <string name="settings_quality_mobile">モバイルデータ使用時</string>
+    <string name="settings_quality_highest">最高画質</string>
+    <string name="settings_quality_site">サイトの標準</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">バックグラウンド再生</string>
+    <string name="settings_background_about">画面がオフのときや、アプリがバックグラウンドにあるときも再生を続けます（通知から操作できます）。</string>
+    <string name="settings_pip">アプリを離れるときにピクチャー イン ピクチャー</string>
+    <string name="settings_pip_about">アプリを離れると、再生中の動画が小さなフローティング ウィンドウになります。</string>
+    <string name="settings_autoplay">次の動画を自動再生</string>
+    <string name="settings_autoplay_about">動画が終わると、最初の関連動画を再生します。</string>
+    <string name="settings_mute">最初からミュートで再生</string>
+    <string name="settings_mute_about">すべての動画がミュートで始まります。プレーヤーのスピーカーをタップするとミュートを解除できます。</string>
+    <string name="settings_resume">前回の続きから再生</string>
+    <string name="settings_speed">再生速度を記憶</string>
+    <string name="settings_speed_about">最後に選んだ速度をすべての動画に使います。</string>
+    <string name="settings_rotate">回転時に全画面</string>
+    <string name="settings_rotate_about">スマートフォンを横向きにすると、横長の動画が全画面で開きます。</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">シークバーをジェスチャー領域の上に表示</string>
+    <string name="settings_raise_seek_about">Shorts と全画面の動画が対象です。画面の端でタップが反応しない場合に、シークバーを「ホーム」や「戻る」のスワイプ領域より上にずらします。</string>
+    <string name="settings_double_tap">ダブルタップでシーク</string>
+    <string name="settings_seconds">%1$d 秒</string>
+    <string name="settings_swipe_brightness">スワイプで明るさを調整</string>
+    <string name="settings_swipe_brightness_about">全画面のとき: 画面の左 3 分の 1 を縦にスワイプします。</string>
+    <string name="settings_swipe_volume">スワイプで音量を調整</string>
+    <string name="settings_swipe_volume_about">全画面のとき: 画面の右 3 分の 1 を縦にスワイプします。</string>
+    <string name="settings_hold_speed">長押しで速く再生</string>
+    <string name="settings_hold_speed_about">プレーヤーを長押ししている間、速く再生します。</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">イントロ アニメーション</string>
+    <string name="settings_intro_about">アプリの起動時にオープニング アニメーションを再生します。タップするとスキップできます。</string>
+    <string name="settings_seek_thumbnails">シークバーのサムネイル</string>
+    <string name="settings_seek_thumbnails_about">シークバーをドラッグしている間、その位置の画像を表示します。</string>
+    <string name="settings_hide_comments">コメントを非表示</string>
+    <string name="settings_hide_related">関連動画を非表示</string>
+    <string name="settings_marks">投稿者の横のマーク</string>
+    <string name="settings_marks_about">認証済みアマチュアにはバッジ、チャンネルとポルノスターにはテレビのマークが付きます。</string>
+    <string name="settings_homemade">ホームメイドの動画</string>
+    <string name="settings_homemade_about">「ホームメイド」フィルタと、ホームメイド動画の検索で表示する内容です。</string>
+    <string name="homemade_no_professionals">チャンネルとポルノスターを除く</string>
+    <string name="homemade_verified_only">認証済みアマチュアのみ</string>
+    <string name="homemade_as_listed">サイトにあるすべての動画</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">長押しでプレビュー</string>
+    <string name="settings_previews_scroll">スクロール時に自動再生</string>
+    <string name="settings_previews_off">オフ</string>
+    <string name="settings_previews_wifi">Wi-Fi 接続時のみプレビュー</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">アプリはサイトのページを表示せずに内容だけを読み取るため、ページの広告は一切読み込まれません。広告枠、Premium、外部へのリンク（ライブカム、アフィリエイト）は取り除かれます。ログイン、アカウントのフォーム、コンテスト、ヘルプなど、一部のページはサイトのものをそのまま表示します。そこでは uBlock Origin の標準フィルタリストが広告をブロックします。</string>
+    <string name="settings_ads_updating">フィルタリストを更新しています…</string>
+    <string name="settings_ads_missing">フィルタリストはまだダウンロードされていません</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="other">ルール %1$s 件、更新: %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="other">%2$d 件中 %1$d 件のリストをダウンロードできませんでした</item>
+    </plurals>
+    <string name="settings_ads_update">フィルタリストを更新</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">ダウンロードフォルダ</string>
+    <string name="settings_folder_about">フォルダ（例: Download/Pornhub）を選ぶと、他のアプリやファイル マネージャーからも動画を見られます。アプリがアクセスできるのはそのフォルダだけです。</string>
+    <string name="settings_folder_choose">フォルダを選択…</string>
+    <string name="settings_folder_app">アプリのストレージを使う</string>
+    <string name="settings_folder_find">フォルダ内にすでにある動画を探す</string>
+    <string name="settings_folder_finding">探しています…</string>
+    <string name="settings_folder_find_about">以前そこにダウンロードした動画（再インストール前のものを含む）を「ダウンロード」に戻します。</string>
+    <string name="settings_folder_none_found">フォルダに新しい動画は見つかりませんでした</string>
+    <plurals name="settings_folder_found">
+        <item quantity="other">フォルダの動画 %1$d 本を「ダウンロード」に追加しました</item>
+    </plurals>
+    <string name="settings_folder_app_about">アプリのストレージは、アンインストールすると削除されます。再インストール後もダウンロードを残すには、フォルダを選んでください。</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_notifications_on">ダウンロードの進行状況は、「一時停止」と「キャンセル」が付いた通知に表示されます。</string>
+    <string name="settings_notifications_off">通知がオフのため、ダウンロードの進行状況は「ダウンロード」ページにのみ表示されます。</string>
+    <string name="settings_notifications_open">通知の設定…</string>
+    <string name="settings_names">ファイル名</string>
+    <string name="settings_names_keep">スペースを残す</string>
+    <string name="settings_names_underscores">スペース → _</string>
+    <string name="settings_names_dashes">スペース → -</string>
+    <string name="settings_metadata">メタデータを書き込む</string>
+    <string name="settings_metadata_about">タイトル、チャンネル、タグ、ポルノスター、アップロード日、URL、動画 ID を MP4 に書き込みます（再エンコードなし）。</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">視聴履歴を保存</string>
+    <string name="settings_history_clear">視聴履歴を消去</string>
+    <string name="settings_searches_clear">検索履歴を消去</string>
+    <string name="settings_reset">アプリをリセット</string>
+    <string name="settings_reset_about">すべてのアカウントとその画像、保存したパスワード、履歴、リスト、同期待ちの変更、すべての設定を削除します（非表示にしたもの、アプリロック、18 歳以上の確認も含みます）。ダウンロードしたファイルは残ります。</string>
+    <string name="settings_reset_title">アプリをリセットしますか？</string>
+    <string name="settings_reset_text">アプリ内のすべてのアカウント、保存したパスワード、履歴、リスト、設定が削除されます。まだ同期されていない変更は失われます。</string>
+    <string name="settings_reset_confirm">リセット</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">エクスポート</string>
+    <string name="backup_export_about">設定、視聴履歴と検索履歴、アプリ内のリスト（お気に入り、「後で見る」、高評価）、同期待ちの変更、アカウントの画像、非表示にしたもの、保存済みのプロフィール画像を、選んだファイルに保存します。</string>
+    <string name="backup_accounts">アカウントを含める</string>
+    <string name="backup_accounts_about">ログイン状態（と記憶したパスワード）を、下のパスワードで暗号化して含めます。ファイルとパスワードの両方を持つ人は、誰でもアカウントを使えます。</string>
+    <string name="backup_password_new">バックアップのパスワード（8 文字以上）</string>
+    <string name="backup_export_button">エクスポート…</string>
+    <string name="backup_saved">バックアップを保存しました</string>
+    <string name="backup_failed">バックアップできませんでした: %1$s</string>
+    <string name="backup_import">インポート</string>
+    <string name="backup_import_about">バックアップをこのアプリに統合します。設定は置き換えられ、履歴とアカウントは追加されます。</string>
+    <string name="backup_import_button">インポート…</string>
+    <string name="backup_unreadable">このファイルを読み取れません: %1$s</string>
+    <string name="backup_restore_title">アカウントを復元しますか？</string>
+    <string name="backup_restore_text">このバックアップにはアカウントが含まれています。アカウントも復元するにはパスワードを入力してください。復元しない場合はスキップできます。</string>
+    <string name="backup_password">バックアップのパスワード</string>
+    <string name="backup_restore_all">すべて復元</string>
+    <string name="backup_restore_skip">アカウントをスキップ</string>
+    <string name="backup_restored">バックアップを復元しました</string>
+    <string name="backup_restore_failed">復元できませんでした: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">個人利用のための非公式クライアントです。サイトとは提携しておらず、サイトの承認も受けていません。</string>
+    <string name="about_site">サイト</string>
+    <string name="about_site_support">サポートに問い合わせる</string>
+    <string name="about_site_report">コンテンツを報告</string>
+    <string name="about_site_terms">利用規約とプライバシー</string>
+    <string name="about_filters">広告ブロック用のフィルタリスト（使用中にダウンロードされ、アプリには含まれません）</string>
+    <string name="about_filters_easylist">EasyList と EasyPrivacy: GPL-3.0 または CC BY-SA 3.0（easylist.to）</string>
+    <string name="about_filters_lowe">Peter Lowe の広告サーバーリスト: 利用条件は pgl.yoyo.org を参照</string>
+    <string name="about_diagnostics">診断</string>
+    <string name="about_log_about">フリーズやエラーの原因を調べるため、アプリは小さなログを保存しています（トークン、Cookie、パスワード、メールアドレスは含みません）。</string>
+    <string name="about_log_view">ログを表示</string>
+    <string name="about_log_share">ログを共有</string>
+    <string name="about_log_title">アプリのログ</string>
+    <string name="about_log_empty">空です。</string>
+    <string name="about_libraries">ライブラリ</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">プライバシーモード</string>
+    <string name="private_on">プライバシーモードはオンです</string>
+    <string name="private_about">アカウントなしでサイトにアクセスするため、視聴や検索の内容はサイトに記録されません。アプリも履歴、再生位置、検索を保存しません。高評価、お気に入り、再生リスト、登録、コメント、メッセージは、オフにするまで変更されません。ログインした状態は続き、自分のリストを開くこともできます。</string>
+    <string name="private_short_on">何も記録されず、アカウントの内容も変わりません</string>
+    <string name="private_short_off">何も残さずに視聴できます</string>
+    <string name="private_stay">オンのままにする</string>
+    <string name="private_turn_off">オフにする</string>
+    <string name="privacy_lock">アプリロック</string>
+    <string name="privacy_lock_off">オフです。PIN またはパスワードでアプリをロックできます。指紋認証や顔認証を追加することもできます。</string>
+    <string name="privacy_lock_on_pin">オン（PIN）。</string>
+    <string name="privacy_lock_on_password">オン（パスワード）。</string>
+    <string name="privacy_set_pin">PIN を設定</string>
+    <string name="privacy_set_password">パスワードを設定</string>
+    <string name="privacy_change">変更</string>
+    <string name="privacy_turn_off">オフにする</string>
+    <string name="privacy_biometrics">指紋認証または顔認証</string>
+    <string name="privacy_biometrics_pin">最初に求められます。「PIN を使用」で PIN の入力に戻れます。</string>
+    <string name="privacy_biometrics_password">最初に求められます。「パスワードを使用」でパスワードの入力に戻れます。</string>
+    <string name="privacy_biometrics_missing">このスマートフォンでは設定されていません（スマートフォンの設定で指紋または顔を追加してください）。</string>
+    <string name="privacy_lock_again">再びロックするタイミング</string>
+    <string name="privacy_lock_leaving">アプリを離れたとき</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="other">%1$d 分後</item>
+    </plurals>
+    <string name="privacy_lock_start">アプリの起動時のみ</string>
+    <string name="privacy_lock_about">ロック中はスマートフォンの動画が一時停止し、最近使ったアプリのカードには何も表示されません。キャスト先のテレビでは再生が続きます。ロックを設定している間は、ダウンロードの通知にタイトルやサムネイルが表示されません。</string>
+    <string name="privacy_screenshots">スクリーンショットをブロック</string>
+    <string name="privacy_screenshots_about">アプリのスクリーンショットや画面録画ができなくなり、最近使ったアプリのカードには何も表示されません。</string>
+    <string name="privacy_links">サイトへのリンク</string>
+    <string name="privacy_links_about">他のアプリにあるサイトへのリンクを、このアプリで開けます。どのアプリを使うかは Android が確認します。常にこのアプリで開くには、[デフォルトで開く] → [リンクを追加] でサイトのアドレスを選択してください。</string>
+    <string name="privacy_links_open">デフォルトで開く…</string>
+    <string name="privacy_set_pin_title">PIN を設定</string>
+    <string name="privacy_set_password_title">パスワードを設定</string>
+    <string name="privacy_pin_label">PIN（4～12 桁）</string>
+    <string name="privacy_password_label">パスワード（6 文字以上）</string>
+    <string name="privacy_type_again">もう一度入力</string>
+    <string name="privacy_forget_warning">忘れた場合は、アプリのデータを消去する以外に開く方法がありません（スマートフォンの設定 → アプリ → このアプリ → ストレージ）。その場合、アカウント、履歴、設定、ダウンロードの一覧が削除されます。残しておきたい場合は、先にバックアップをエクスポートしてください。</string>
+    <string name="privacy_lock_on">アプリロックをオンにしました</string>
+    <string name="privacy_current_pin">現在の PIN</string>
+    <string name="privacy_current_password">現在のパスワード</string>
+    <string name="privacy_wait">間違いが多すぎます。しばらくお待ちください。</string>
+    <string name="privacy_continue">続行</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">%1$s のロックを解除</string>
+    <string name="lock_use_pin">PIN を使用</string>
+    <string name="lock_use_password">パスワードを使用</string>
+    <string name="lock_enter_pin">PIN を入力してください</string>
+    <string name="lock_enter_password">パスワードを入力してください</string>
+    <string name="lock_wrong_pin">PIN が違います</string>
+    <string name="lock_wrong_password">パスワードが違います</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="other">PIN が違います · あと %1$d 回間違えると、しばらく入力できなくなります</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="other">パスワードが違います · あと %1$d 回間違えると、しばらく入力できなくなります</item>
+    </plurals>
+    <string name="lock_blocked">間違いが多すぎます</string>
+    <string name="lock_wait_seconds">%1$d 秒後にもう一度お試しください</string>
+    <string name="lock_wait_minutes">%1$d 分 %2$d 秒後にもう一度お試しください</string>
+    <string name="lock_checking">確認しています…</string>
+    <string name="lock_unlock">ロックを解除</string>
+    <string name="lock_use_biometrics">指紋または顔を使用</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">アプリの名前とアイコン</string>
+    <string name="disguise_about">アプリを別の名前とアイコンで表示します。内蔵のアイコンをタップするか、アイコンパックのアイコンや自分の画像を選び、好きな名前を入力してください。</string>
+    <string name="disguise_name">アプリの名前</string>
+    <string name="disguise_icon">アイコン</string>
+    <string name="disguise_icon_pack">アイコンパック</string>
+    <string name="disguise_icon_packs">アイコンパック</string>
+    <string name="disguise_icon_packs_none">アイコンパックはインストールされていません。</string>
+    <string name="disguise_icon_pack_empty">このパックにはアイコンの一覧がありません。</string>
+    <string name="disguise_icon_search">アイコンを検索</string>
+    <string name="disguise_image">画像</string>
+    <string name="disguise_image_unreadable">その画像を開けませんでした。</string>
+    <string name="disguise_helper_about">Android では、インストール済みのアプリの名前を変更できません。そのため、このアプリを開く小さな補助アプリに名前とアイコンを付けます。このアプリ自体はアプリ一覧に表示されなくなります。Android がインストールの許可を求めます。</string>
+    <string name="disguise_name_missing">先に名前を入力してください。</string>
+    <string name="disguise_apply">適用</string>
+    <string name="disguise_done">完了しました。ランチャーによっては反映まで少し時間がかかります。ホーム画面のアプリアイコンが消えることがあります。その場合はアプリ一覧から追加し直してください。</string>
+    <string name="disguise_done_confirm">完了しました。続けて、古い項目の削除を確認してください。</string>
+    <string name="disguise_done_helper">完了しました。アプリ一覧の「%1$s」からこのアプリが開きます。このアプリ自体の項目は表示されなくなりました。元に戻すには、内蔵のアイコンをその名前のまま選ぶか、「%1$s」をアンインストールしてください。</string>
+    <string name="disguise_done_removed">完了しました。古い項目は削除されました。</string>
+    <string name="disguise_working">アプリの項目を作成しています…</string>
+    <string name="disguise_confirm">Android の画面で確認してください。求められた場合は、このアプリによるアプリのインストールを許可してから戻ってください。</string>
+    <string name="disguise_failed">アプリの項目を作成できませんでした（%1$s）。</string>
+    <string name="disguise_not_installed">インストールされなかったため、何も変わっていません。</string>
+    <string name="disguise_kept">古い項目はそのまま残りました。</string>
+    <string name="disguise_refused">Android に拒否されました。</string>
+    <string name="disguise_refused_reason">Android に拒否されました: %1$s</string>
+    <string name="disguise_refused_question">Android に拒否されました: 確認画面を表示できませんでした</string>
+    <string name="disguise_shortcut_removed">削除されました。このショートカットをホーム画面から削除してください。</string>
+    <string name="disguise_calculator">電卓</string>
+    <string name="disguise_camera">カメラ</string>
+    <string name="disguise_gallery">ギャラリー</string>
+    <string name="disguise_notes">メモ</string>
+</resources>

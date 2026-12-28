@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Slaaptimer</string>
+    <string name="sleep_off">Uit</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
+    <string name="sleep_end">Einde van deze video</string>
+    <string name="sleep_left">Nog %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">%1$d minuut toevoegen</item>
+        <item quantity="other">%1$d minuten toevoegen</item>
+    </plurals>
+    <string name="sleep_stopped">De slaaptimer heeft de video gepauzeerd.</string>
+
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="one">%1$d wijziging is door de site geweigerd</item>
+        <item quantity="other">%1$d wijzigingen zijn door de site geweigerd</item>
+    </plurals>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">Video\'s die hieraan voldoen, blijven weg uit elke lijst. Dit blijft op je telefoon; de site krijgt het niet te horen.</string>
+    <string name="hide_switch">Zulke video\'s verbergen</string>
+    <string name="hide_kind_word">Woord</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Uploader</string>
+    <string name="hide_words">Woorden in de titel</string>
+    <string name="hide_tags">Tags</string>
+    <string name="hide_uploaders">Uploaders</string>
+    <string name="hide_field_word">Woord of woorden in de titel</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Naam van het kanaal, het model of de gebruiker</string>
+    <string name="hide_hint_word">Alleen hele woorden tellen. Met * aan het eind tellen ook langere woorden: sneeuw* verbergt ook “sneeuwpop”.</string>
+    <string name="hide_hint_tag">In lijsten staat niet welke tags een video heeft. Vanaf nu onthoudt de app de tags van video\'s die je opent. Bij alle andere zoekt de app de tag in de titel.</string>
+    <string name="hide_hint_uploader">De hele naam, zoals die onder de video staat.</string>
+    <string name="hide_add">Verbergen</string>
+    <string name="hide_empty">Er is nog niets verborgen.</string>
+    <string name="hide_menu_uploader">Video\'s van %1$s verbergen</string>
+    <string name="hide_remove">“%1$s” weer tonen</string>
+    <string name="hide_added">Verborgen: %1$s</string>
+    <string name="hide_removed">Niet meer verborgen: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">Nieuwe video\'s</string>
+    <string name="new_videos_switch">Nieuwe video\'s melden</string>
+    <string name="new_videos_switch_hint">Een melding als kanalen of modellen die je volgt nieuwe video\'s hebben. De app vraagt het de site om de paar uur, zolang de telefoon online is.</string>
+    <string name="new_videos_names">Namen tonen</string>
+    <string name="new_videos_names_hint">Uit: de melding zegt alleen hoeveel het er zijn.</string>
+    <string name="new_videos_names_locked">Met appvergrendeling toont de melding nooit namen.</string>
+    <string name="new_videos_every">Hoe vaak</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Elke %1$d uur</item>
+        <item quantity="other">Elke %1$d uur</item>
+    </plurals>
+    <string name="new_videos_off">Meldingen staan uit voor deze app.</string>
+    <string name="new_videos_settings">Instellingen voor meldingen</string>
+    <string name="new_videos_channel">Nieuwe video\'s</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d nieuwe video</item>
+        <item quantity="other">%1$d nieuwe video\'s</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d of meer nieuwe video\'s</item>
+        <item quantity="other">%1$d of meer nieuwe video\'s</item>
+    </plurals>
+    <string name="new_videos_from">Van %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">Van %1$s en %2$d ander</item>
+        <item quantity="other">Van %1$s en %2$d anderen</item>
+    </plurals>
+</resources>

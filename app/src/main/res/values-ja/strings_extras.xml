@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">スリープ タイマー</string>
+    <string name="sleep_off">オフ</string>
+    <plurals name="sleep_minutes">
+        <item quantity="other">%1$d 分</item>
+    </plurals>
+    <string name="sleep_end">この動画の終わり</string>
+    <string name="sleep_left">残り %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="other">%1$d 分延長</item>
+    </plurals>
+    <string name="sleep_stopped">スリープ タイマーで動画を一時停止しました。</string>
+
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="other">変更 %1$d 件がサイトに拒否されました</item>
+    </plurals>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">条件に一致する動画は、すべてのリストから除かれます。設定はこのスマートフォンにのみ保存され、サイトには伝わりません。</string>
+    <string name="hide_switch">一致する動画を非表示</string>
+    <string name="hide_kind_word">言葉</string>
+    <string name="hide_kind_tag">タグ</string>
+    <string name="hide_kind_uploader">投稿者</string>
+    <string name="hide_words">タイトルに含まれる言葉</string>
+    <string name="hide_tags">タグ</string>
+    <string name="hide_uploaders">投稿者</string>
+    <string name="hide_field_word">タイトルに含まれる言葉</string>
+    <string name="hide_field_tag">タグ</string>
+    <string name="hide_field_uploader">チャンネル、モデル、ユーザーの名前</string>
+    <string name="hide_hint_word">単語全体が一致した場合だけが対象です。最後に * を付けると、続きのある単語も対象になります。例: snow* で「snowman」も非表示になります。</string>
+    <string name="hide_hint_tag">リストには動画のタグが含まれていません。今後開いた動画のタグはアプリが記憶します。それ以外の動画では、タイトルからタグを探します。</string>
+    <string name="hide_hint_uploader">動画の下に表示される名前をそのまま入力してください。</string>
+    <string name="hide_add">非表示にする</string>
+    <string name="hide_empty">非表示にしたものはまだありません。</string>
+    <string name="hide_menu_uploader">%1$s の動画を非表示</string>
+    <string name="hide_remove">「%1$s」を再び表示</string>
+    <string name="hide_added">非表示にしました: %1$s</string>
+    <string name="hide_removed">非表示を解除しました: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">新着動画</string>
+    <string name="new_videos_switch">新着動画を知らせる</string>
+    <string name="new_videos_switch_hint">登録しているチャンネルやモデルが新しい動画を公開したときに通知します。スマートフォンがオンラインの間、数時間ごとにサイトを確認します。</string>
+    <string name="new_videos_names">名前を表示</string>
+    <string name="new_videos_names_hint">オフ: 通知には件数だけが表示されます。</string>
+    <string name="new_videos_names_locked">アプリロックがオンのときは、通知に名前が表示されることはありません。</string>
+    <string name="new_videos_every">確認する間隔</string>
+    <plurals name="new_videos_hours">
+        <item quantity="other">%1$d 時間ごと</item>
+    </plurals>
+    <string name="new_videos_off">このアプリの通知はオフになっています。</string>
+    <string name="new_videos_settings">通知の設定</string>
+    <string name="new_videos_channel">新着動画</string>
+    <plurals name="new_videos_count">
+        <item quantity="other">新しい動画 %1$d 本</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="other">新しい動画 %1$d 本以上</item>
+    </plurals>
+    <string name="new_videos_from">投稿者: %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="other">投稿者: %1$s、他 %2$d 人</item>
+    </plurals>
+</resources>

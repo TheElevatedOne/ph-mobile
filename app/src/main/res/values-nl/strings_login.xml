@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Inloggen</string>
+    <string name="login_reason_expired">Je sessie is verlopen. Log opnieuw in om door te gaan.</string>
+    <string name="login_reason_signed_out">Je bent uitgelogd.</string>
+    <string name="login_reason_add">Voeg nog een account toe.</string>
+    <string name="login_reason_first">Je hebt een account nodig om de app te gebruiken.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Opgeslagen accounts</string>
+    <string name="login_account_ready">Ingelogd. Tik om door te gaan.</string>
+    <string name="login_account_ended">Sessie beëindigd. Tik om in te loggen.</string>
+    <string name="login_user">Gebruikersnaam of e-mailadres</string>
+    <string name="login_password">Wachtwoord</string>
+    <string name="login_password_show">Wachtwoord tonen</string>
+    <string name="login_password_hide">Wachtwoord verbergen</string>
+    <string name="login_remember">Wachtwoord onthouden (versleuteld op dit apparaat)</string>
+    <string name="login_submit">Inloggen</string>
+    <string name="login_cancel">Annuleren</string>
+    <string name="login_forgot">Wachtwoord vergeten?</string>
+    <string name="login_or">of</string>
+    <string name="login_with">Doorgaan met %1$s</string>
+    <string name="login_create">Een account maken</string>
+    <string name="login_create_hint">De pagina van de site opent in een browsertabblad. Kom terug en log hier in als je account klaar is.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Inloggen…</string>
+    <string name="login_step_account">Je account laden…</string>
+    <string name="login_error_wrong">Verkeerde gebruikersnaam of verkeerd wachtwoord.</string>
+    <string name="login_error_too_many">Te veel pogingen. Probeer het later opnieuw.</string>
+    <string name="login_error_account">Je bent ingelogd, maar de accountpagina van de site kon niet worden gelezen. Probeer het opnieuw.</string>
+    <string name="login_error_other">Inloggen mislukt. Probeer het opnieuw.</string>
+    <string name="login_error_load">De inlogpagina van de site kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="login_error_no_webview">Hiervoor is Android System WebView nodig. Dat staat uit of ontbreekt op deze telefoon.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Inloggen afronden</string>
+    <string name="login_web_form_changed">Het inlogformulier is veranderd. Rond het inloggen hieronder af.</string>
+    <string name="login_web_captcha">De site wil een captcha. Los hem hieronder op; het inloggen gaat dan vanzelf verder.</string>
+    <string name="login_web_code">Vul hieronder de verificatiecode in; het inloggen gaat dan vanzelf verder.</string>
+    <string name="login_web_unfinished">Het inloggen is niet vanzelf afgerond. Maak het hieronder af.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">%1$s openen…</string>
+    <string name="login_provider_page">Dit is de pagina van %1$s. Wat je hier typt, gaat naar %1$s, niet naar de app.</string>
+    <string name="login_provider_press">Druk hieronder op de knop van %1$s.</string>
+    <string name="login_provider_waiting">Wachten op de site…</string>
+    <string name="login_provider_more">De site heeft nog iets van je nodig. Rond het hieronder af.</string>
+    <string name="login_refused_google">Google staat inloggen binnen een app niet toe</string>
+    <string name="login_refused">%1$s heeft je niet ingelogd</string>
+    <string name="login_refused_answer">De site zegt: %1$s</string>
+    <string name="login_refused_help">Dit werkt wel: met “Wachtwoord vergeten?” krijgt hetzelfde account een wachtwoord. Vul daar het e-mailadres van je %1$s-account in. Heb je een wachtwoord ingesteld, log dan hier in met dat adres en het nieuwe wachtwoord.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Wachtwoord vergeten?</string>
+    <string name="forgot_text">Vul het e-mailadres van je account in. De site stuurt daar een link naartoe om een nieuw wachtwoord in te stellen.</string>
+    <string name="forgot_email">E-mailadres</string>
+    <string name="forgot_continue">Doorgaan</string>
+    <string name="forgot_loading">Het formulier van de site laden…</string>
+    <string name="forgot_form">Dit formulier is van de site. Los de captcha op en verstuur het.</string>
+    <string name="forgot_sending">Wachten op het antwoord van de site…</string>
+    <string name="forgot_error_load">Het formulier van de site kon niet worden geladen. Controleer de verbinding en probeer het opnieuw.</string>
+    <string name="forgot_retry">Opnieuw proberen</string>
+    <string name="forgot_browser">Openen in de browser</string>
+    <string name="forgot_answer">Het antwoord van de site</string>
+    <string name="forgot_answer_none">De site gaf geen antwoord dat de app kon lezen. Als dit adres bij een account hoort, komt de e-mail binnen een paar minuten. Kijk ook in de map met spam.</string>
+    <string name="forgot_next">Open de link in de e-mail en stel een nieuw wachtwoord in. Kom dan terug en log hier in met je e-mailadres.</string>
+    <string name="forgot_done">Klaar</string>
+</resources>

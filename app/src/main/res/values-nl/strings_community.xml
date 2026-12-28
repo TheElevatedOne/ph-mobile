@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">Gevolgd</string>
+    <string name="community_everyone">Iedereen</string>
+    <string name="community_members">Leden</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">Berichten</string>
+    <plurals name="community_messages_unread">
+        <item quantity="one">Berichten, %1$s ongelezen</item>
+        <item quantity="other">Berichten, %1$s ongelezen</item>
+    </plurals>
+    <string name="community_notifications">Meldingen</string>
+    <string name="community_contests">Wedstrijden</string>
+    <string name="community_write">Een post schrijven</string>
+    <string name="community_no_undo">Dit kan niet ongedaan worden gemaakt.</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">Alle activiteit</string>
+    <string name="feed_videos">Video\'s</string>
+    <string name="feed_people_videos">Video\'s van modellen en pornosterren</string>
+    <string name="feed_channel_videos">Video\'s van kanalen</string>
+    <string name="feed_photos">Foto\'s</string>
+    <string name="feed_playlists">Afspeellijsten</string>
+    <string name="feed_posts">Posts</string>
+    <string name="feed_comments">Reacties</string>
+    <string name="feed_favorites">Favorieten</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">Hier staat nog niets. Wat de mensen en kanalen op wie je bent geabonneerd op de site doen, verschijnt hier.</string>
+    <string name="feed_everyone_empty">Niets past bij deze filters.</string>
+    <string name="feed_member_empty">Hier staat niets. Misschien houdt dit lid het privé.</string>
+    <string name="feed_all_hidden">Alles wat hier zou staan, heb je verborgen.</string>
+    <string name="feed_load_more">Meer laden</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">Filters</string>
+    <string name="community_filters_count">Filters (%1$s)</string>
+    <string name="community_filters_reset">Resetten</string>
+    <string name="community_filters_show">Resultaten tonen</string>
+    <string name="community_filters_order">Volgorde</string>
+    <string name="community_filters_order_top">Beste</string>
+    <string name="community_filters_content">Wat</string>
+    <string name="community_filters_content_all">Alles</string>
+    <string name="community_filters_members">Wie</string>
+    <string name="community_filters_members_verified">Geverifieerde leden</string>
+    <string name="community_filters_members_partners">Partners</string>
+    <string name="community_filters_members_models">Geverifieerde modellen</string>
+    <string name="community_filters_section">Deel van de site</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="one">+%1$s vergelijkbare</item>
+        <item quantity="other">+%1$s vergelijkbare</item>
+    </plurals>
+    <string name="feed_only_one">Maar één tonen</string>
+    <string name="feed_show_more">Meer tonen</string>
+    <string name="feed_show_less">Minder tonen</string>
+    <plurals name="feed_comment_count">
+        <item quantity="one">%1$s reactie</item>
+        <item quantity="other">%1$s reacties</item>
+    </plurals>
+    <string name="feed_comment">Reageren</string>
+    <plurals name="feed_all_photos">
+        <item quantity="one">%1$s foto bekijken</item>
+        <item quantity="other">Alle %1$s foto\'s bekijken</item>
+    </plurals>
+    <string name="feed_photo">Foto %1$s van %2$s</string>
+    <string name="feed_open_site">Openen op de site</string>
+    <string name="feed_copy_text">Tekst kopiëren</string>
+    <string name="feed_copied">Gekopieerd</string>
+    <string name="feed_delete_title">Deze post verwijderen?</string>
+    <string name="feed_delete_text">Hij verdwijnt voor iedereen van je profiel. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="feed_deleted">Post verwijderd</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">Deze link openen?</string>
+    <string name="community_link_text">Hij leidt niet naar de site. Wees voorzichtig met links van mensen die je niet kent.</string>
+    <string name="community_link_open">Openen in de browser</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">Titel</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">Wat wil je zeggen?</string>
+    <string name="post_public">Iedereen kan dit lezen op het profiel van %1$s.</string>
+    <string name="post_send">Plaatsen</string>
+    <string name="post_sent">Je post staat online</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">Mensen</string>
+    <string name="messages_notices">Nieuwe video\'s</string>
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">Berichtverzoeken</string>
+    <plurals name="messages_request_count">
+        <item quantity="one">%1$s persoon wil je schrijven</item>
+        <item quantity="other">%1$s mensen willen je schrijven</item>
+    </plurals>
+    <string name="messages_empty">Geen berichten.</string>
+    <string name="messages_notices_empty">Geen berichten over nieuwe video\'s.</string>
+    <string name="messages_requests_empty">Geen berichtverzoeken.</string>
+    <plurals name="messages_unread">
+        <item quantity="one">%1$s ongelezen</item>
+        <item quantity="other">%1$s ongelezen</item>
+    </plurals>
+    <string name="messages_muted">Gedempt</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">Bericht</string>
+    <string name="chat_empty">Nog geen berichten.</string>
+    <string name="chat_profile">Profiel openen</string>
+    <string name="chat_delete">Gesprek verwijderen</string>
+    <string name="chat_delete_title">Dit gesprek verwijderen?</string>
+    <string name="chat_delete_text">Alle berichten met %1$s worden uit je account verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="chat_deleted">Gesprek verwijderd</string>
+    <string name="chat_mute">Nieuwe video\'s niet meer melden</string>
+    <string name="chat_unmute">Nieuwe video\'s weer melden</string>
+    <string name="chat_mute_done">Je krijgt geen berichten meer over nieuwe video\'s van %1$s</string>
+    <string name="chat_unmute_done">Je krijgt weer berichten over nieuwe video\'s van %1$s</string>
+    <string name="chat_block">Blokkeren</string>
+    <string name="chat_block_title">%1$s blokkeren?</string>
+    <string name="chat_block_text">%1$s kan je niet meer schrijven en krijgt dat niet te horen. In de accountinstellingen kun je dit terugdraaien.</string>
+    <string name="chat_block_done">%1$s is geblokkeerd</string>
+    <string name="chat_private">De privémodus staat aan: je kunt lezen, maar niet schrijven.</string>
+    <string name="chat_read_only">Hier kun je niet schrijven.</string>
+    <string name="chat_request">%1$s wil je schrijven.</string>
+    <string name="chat_request_accept">Accepteren</string>
+    <string name="chat_request_accepted">Jij en %1$s kunnen elkaar nu schrijven</string>
+    <string name="chat_request_delete_title">Dit verzoek verwijderen?</string>
+    <string name="chat_request_deleted">Verzoek verwijderd</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">Geen meldingen.</string>
+    <string name="notes_new">Nieuw</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">Nu bezig</string>
+    <string name="contest_earlier">Eerdere wedstrijden</string>
+    <string name="contest_empty">Geen wedstrijden.</string>
+    <string name="contest_no_entries">Nog geen inzendingen.</string>
+    <string name="contest_vote">Stemmen op de site</string>
+    <string name="contest_fame">Eregalerij</string>
+    <string name="contest_fame_about">Iedereen die heeft gewonnen, en met welke video\'s</string>
+    <string name="contest_fame_empty">Er heeft nog niemand gewonnen.</string>
+    <string name="contest_winners">Winnaars</string>
+    <string name="contest_winning_videos">Winnende video\'s</string>
+    <string name="contest_views">Weergaven</string>
+    <string name="contest_videos">Video\'s</string>
+    <string name="contest_subscribers">Abonnees</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">Naam van lid</string>
+    <string name="members_all">Alle leden</string>
+    <string name="members_popular_verified">Populaire geverifieerde leden</string>
+    <string name="members_most_viewed">Meest bekeken leden</string>
+    <string name="members_most_subscribed_models">Modellen met de meeste abonnees</string>
+    <string name="members_most_subscribed">Leden met de meeste abonnees</string>
+    <string name="members_best_videos">Leden met de best beoordeelde video\'s</string>
+    <string name="members_best_albums">Leden met de beste fotoalbums</string>
+    <string name="members_top_commenters">Beste reageerders</string>
+    <string name="members_active_posters">Actiefste posters</string>
+    <string name="members_empty">Er past geen lid bij.</string>
+    <string name="members_gender">Geslacht</string>
+    <string name="members_orientation">Geaardheid</string>
+    <string name="members_relationship">Relatie</string>
+    <string name="members_age">Leeftijd</string>
+    <string name="members_any">Maakt niet uit</string>
+    <string name="members_man">Man</string>
+    <string name="members_woman">Vrouw</string>
+    <string name="members_couple">Stel</string>
+    <string name="members_trans_woman">Transvrouw</string>
+    <string name="members_trans_man">Transman</string>
+    <string name="members_couple_women">Stel, twee vrouwen</string>
+    <string name="members_couple_men">Stel, twee mannen</string>
+    <string name="members_non_binary">Non-binair</string>
+    <string name="members_group">Groep</string>
+    <string name="members_other">Anders</string>
+    <string name="members_straight">Hetero</string>
+    <string name="members_gay">Gay</string>
+    <string name="members_bisexual">Biseksueel</string>
+    <string name="members_lesbian">Lesbisch</string>
+    <string name="members_transgender">Transgender</string>
+    <string name="members_single">Single</string>
+    <string name="members_taken">In een relatie</string>
+    <string name="members_open">Open relatie</string>
+    <string name="members_ages">%1$s tot %2$s</string>
+    <string name="members_ages_open">%1$s of ouder</string>
+    <string name="members_more">Meer</string>
+    <string name="members_online">Nu online</string>
+    <string name="members_verified">Geverifieerd</string>
+    <string name="members_picture">Met profielfoto</string>
+    <string name="members_videos">Met video\'s</string>
+    <string name="members_photos">Met foto\'s</string>
+    <string name="members_playlists">Met afspeellijsten</string>
+</resources>

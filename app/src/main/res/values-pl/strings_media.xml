@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Kobiety</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbijskie</string>
+    <string name="photo_kind_male">Mężczyźni</string>
+    <string name="photo_kind_gay">Gejowskie</string>
+    <string name="photo_kind_transgender">Trans</string>
+    <string name="photo_kind_misc">Różne</string>
+    <string name="photo_kind_uncategorized">Bez kategorii</string>
+    <string name="photo_kinds_one">Co najmniej jeden rodzaj pozostaje włączony.</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Partnerzy z planu</string>
+    <string name="profile_no_co_stars">Brak znanych partnerów z planu.</string>
+    <string name="profile_clips_by">Od: %1$s</string>
+    <string name="profile_clips_others">Od innych użytkowników</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d z %2$d zdjęcia</item>
+        <item quantity="few">%1$d z %2$d zdjęć</item>
+        <item quantity="many">%1$d z %2$d zdjęć</item>
+        <item quantity="other">%1$d z %2$d zdjęcia</item>
+    </plurals>
+    <string name="media_notification_done">Pobrano · dotknij, aby otworzyć</string>
+    <string name="media_download_photo">To zdjęcie</string>
+    <string name="media_download_album">Cały album</string>
+    <string name="media_download_gif">GIF (większy)</string>
+    <string name="media_download_clip">%1$s (mniejszy)</string>
+    <string name="media_download_album_button">Pobierz album</string>
+    <string name="media_download_there">Ten album jest już na stronie Pobrane.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d pobrany element · %2$s w pamięci aplikacji · nowe trafiają tu: %3$s</item>
+        <item quantity="few">%1$d pobrane elementy · %2$s w pamięci aplikacji · nowe trafiają tu: %3$s</item>
+        <item quantity="many">%1$d pobranych elementów · %2$s w pamięci aplikacji · nowe trafiają tu: %3$s</item>
+        <item quantity="other">%1$d pobranego elementu · %2$s w pamięci aplikacji · nowe trafiają tu: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Użyj „Pobierz” przy filmie, zdjęciu, albumie lub GIF-ie, aby mieć je offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d zdjęcie</item>
+        <item quantity="few">%1$d zdjęcia</item>
+        <item quantity="many">%1$d zdjęć</item>
+        <item quantity="other">%1$d zdjęcia</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d nie ma już w serwisie</item>
+        <item quantity="few">%1$d nie ma już w serwisie</item>
+        <item quantity="many">%1$d nie ma już w serwisie</item>
+        <item quantity="other">%1$d nie ma już w serwisie</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d z %2$d</string>
+    <string name="media_photo_number">Zdjęcie %1$d z %2$d</string>
+    <string name="media_files_gone">Tych plików już tam nie ma.</string>
+    <string name="media_cannot_show">Nie można pokazać tego pliku.</string>
+    <string name="media_share_album">Udostępnij zdjęcia</string>
+    <string name="media_hand_over_failed">Nie udało się przekazać tego innej aplikacji.</string>
+</resources>
