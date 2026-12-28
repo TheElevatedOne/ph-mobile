@@ -193,13 +193,23 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     val inPip by pip.inPip.collectAsState()
     val detail = now.detail
     val vertical = now.isVertical
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val configuration = LocalConfiguration.current
+    val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
     val sheet by pb.sheet.collectAsState()
     var fullscreenToggle by rememberSaveable { mutableStateOf(false) }
+    // Left while the phone lies on its side, which would bring it back at once: until the phone is held upright, the page is.
+    var leftFullscreen by rememberSaveable { mutableStateOf(false) }
+    // Only a phone lets an app turn the screen, and only while the app has all of it. Elsewhere the page stays as it lies.
+    val turnable = configuration.smallestScreenWidthDp < 600 && !activity.isInMultiWindowMode
+    if (leftFullscreen) {
+        if (turnable) WhenHeldUpright { leftFullscreen = false }
+        else if (!landscape) LaunchedEffect(Unit) { leftFullscreen = false }
+    }
     val making by pb.clip.collectAsState()
     // The mini player stays small when the phone is turned: it must not cover the page the user went to.
     val fullscreen = making == null &&
-        (fullscreenToggle || (landscape && !vertical && settings.autoFullscreenOnRotate && sheet == red.elevated.phmobile.playback.SheetState.EXPANDED))
+        (fullscreenToggle || (landscape && !leftFullscreen && !vertical && settings.autoFullscreenOnRotate && sheet == red.elevated.phmobile.playback.SheetState.EXPANDED))
+    val leaveFullscreen = { leftFullscreen = landscape && !vertical && settings.autoFullscreenOnRotate; fullscreenToggle = false }
     // The video whose playlists or comments are open, so that they don't stay open for the next one.
     var playlistsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var commentsFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -218,10 +228,11 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     // The editor may be turned as the user likes, whatever fullscreen has fixed.
     val makeClip = { pb.startClip(); if (pb.clip.value != null) fullscreenToggle = false }
 
-    LaunchedEffect(fullscreenToggle, vertical) {
+    LaunchedEffect(fullscreenToggle, vertical, leftFullscreen, turnable) {
         activity.requestedOrientation = when {
             fullscreenToggle && !vertical -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             fullscreenToggle && vertical -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            leftFullscreen && turnable -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
@@ -241,9 +252,9 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             activity.window.attributes = activity.window.attributes.apply { screenBrightness = -1f }
         }
     }
-    // Back minimizes the page; while minimized the app's own back handling applies.
-    BackFirst(enabled = fullscreenToggle || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
-        if (fullscreenToggle) fullscreenToggle = false else pb.minimize()
+    // Back leaves fullscreen, then minimizes the page; while minimized the app's own back handling applies.
+    BackFirst(enabled = fullscreen || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
+        if (fullscreen) leaveFullscreen() else pb.minimize()
     }
     // Leave fullscreen when the video ends and nothing plays next (autoplay off), like Morphe's option.
     val currentSettings by androidx.compose.runtime.rememberUpdatedState(settings)
@@ -285,9 +296,9 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             loopMode = loopMode,
             onLoop = pb::cycleLoop,
             onNext = if (next != null) pb::playNext else null,
-            onFullscreen = { fullscreenToggle = !fullscreen },
+            onFullscreen = { if (fullscreen) leaveFullscreen() else fullscreenToggle = true },
             onPip = { pip.enter() },
-            onMinimize = { if (fullscreenToggle) fullscreenToggle = false else pb.minimize() },
+            onMinimize = { if (fullscreen) leaveFullscreen() else pb.minimize() },
             modifier = Modifier.fillMaxSize(),
             compact = compact,
             thumbnail = now.viewKey?.let { red.elevated.phmobile.ui.components.thumbModel(it, now.thumbnailUrl) } ?: now.thumbnailUrl,

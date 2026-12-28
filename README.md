@@ -20,7 +20,7 @@ The site has no public API, so the app reads the website itself, with its own Ko
 | Tools | `tools/` | `har_analyze.py` (site map from recordings of the site), `make_samples.py` and `make_fixtures.py` (test pages without anything of an account) and `fake_receivers.py` (a pretend Chromecast and DLNA TV for trying out streaming) |
 | Site map | `docs/site-map.md` | Endpoints, selectors, tokens, filter markers, and the captures that are still missing |
 
-![Home feed, video page, You page and the player's menu, with made-up videos](docs/screenshots/overview_2026-12.png)
+![Home feed, video page, community and You page, with made-up videos](docs/screenshots/overview_2.0.png)
 
 ## Features
 

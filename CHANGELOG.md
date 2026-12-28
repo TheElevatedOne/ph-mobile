@@ -49,7 +49,7 @@ The whole site in the app: community, clips, account settings and 16 languages.
   nothing else, and one whose playlist or video was deleted is dropped with a message.
 - Favorites can be sorted. Sapphic has its own Shorts, and Gay and Sapphic their own clips.
 - Fixed: the most viewed playlists of all time were those of this month, the most viewed pornstars of this month those of
-  all time, and the GIFs of a profile ended after the first page.
+  all time, and the GIFs of a profile ended after the first page. Fullscreen can be left while the phone lies on its side.
 
 ## 1.3.0
 
