@@ -70,7 +70,7 @@ import red.elevated.phmobile.ui.web.run
 import red.elevated.phmobile.ui.web.siteWebView
 
 /**
- * The site's "Lost password" form (`/front/lost_password`, docs/site-map.md §2). It has a captcha, so it runs in a WebView
+ * The site's "Lost password" form (`/front/lost_password`, docs/site-map.md §15). It has a captcha, so it runs in a WebView
  * that shows nothing but the form, with the address filled in. Main thread only.
  */
 class ForgotPassword(private val container: AppContainer, private val context: Context, private val scope: CoroutineScope) {
