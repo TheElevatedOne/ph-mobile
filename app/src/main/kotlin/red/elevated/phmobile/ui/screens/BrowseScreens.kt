@@ -83,6 +83,7 @@ import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.ChannelSort
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.inOneLine
@@ -135,11 +136,12 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
         val sort = HOME_TABS[tab].first
         val personal by vm.personal.collectAsState()
         var newest by rememberSaveable { mutableStateOf(false) }
+        var period by rememberSaveable { mutableStateOf(Period.ALL) }
         val detected by vm.country.collectAsState()
         val items = when (sort) {
             null -> vm.recommended(newest)
             BrowseSort.HOTTEST -> vm.hottest(settings.hottestCountry)
-            else -> vm.feed(sort)
+            else -> vm.feed(sort, period)
         }.collectAsLazyPagingItems()
         // "Continue watching": partly watched videos from local history, only on the default tab.
         val history by c.library.history.collectAsState()
@@ -188,7 +190,11 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                     }
                 }
             })
-            else -> null
+            else -> if (sort.supportsPeriod) ({
+                Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)) {
+                    ChoiceChip(Period.entries, period, Period.ALL, { stringResource(it.labelRes) }) { period = it }
+                }
+            }) else null
         })
     }
 }

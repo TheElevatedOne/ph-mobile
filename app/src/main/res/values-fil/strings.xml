@@ -31,6 +31,7 @@
     <!-- Titles of other pages -->
     <string name="title_album">Album</string>
     <string name="title_favorite_photos">Mga paboritong larawan</string>
+    <string name="title_favorite_gifs">Mga paboritong GIF</string>
     <string name="title_favorite_playlists">Mga paboritong playlist</string>
     <string name="title_favorites">Mga Paborito</string>
     <string name="title_filter_videos">I-filter ang mga video</string>
@@ -370,6 +371,7 @@
     <string name="gifs_related">Mga kaugnay na GIF</string>
     <string name="gifs_favorite_added">Idinagdag sa mga paboritong GIF</string>
     <string name="gifs_favorite_removed">Inalis sa mga paboritong GIF</string>
+    <string name="gifs_favorites_empty">Wala pang paboritong GIF.</string>
 
     <!-- Photos and albums -->
     <string name="photos_search">Maghanap ng mga larawan</string>

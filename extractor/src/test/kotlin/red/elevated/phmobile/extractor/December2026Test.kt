@@ -223,9 +223,9 @@ class December2026Test {
         val albums = page("""<ul class="albumList"><li id="albumphoto1"><a href="/album/1"><img src="https://ei.example/1.jpg"></a><a class="albumInfoTitle" href="/album/1">One</a></li></ul>""")
         suspend fun asked(body: String, call: suspend () -> Unit): String { reply(body); call(); return server.takeRequest().target }
         val expected = mapOf(
-            Segment.STRAIGHT to listOf("/gifs?o=tr&page=2", "/gifs/search?search=dance", "/albums/female-straight?o=tr", "/albums/female-straight-uncategorized?search=beach"),
-            Segment.GAY to listOf("/gay/gifs?o=tr&page=2", "/gay/gifs/search?search=dance", "/albums/gay?o=tr", "/albums/gay?search=beach"),
-            Segment.SAPPHIC to listOf("/lesbian/gifs?o=tr&page=2", "/lesbian/gifs/search?search=dance", "/albums/female-lesbian?o=tr", "/albums/female-lesbian?search=beach"),
+            Segment.STRAIGHT to listOf("/gifs?o=tr&t=a&page=2", "/gifs/search?search=dance", "/albums/female-straight?o=tr", "/albums/female-straight-uncategorized?search=beach"),
+            Segment.GAY to listOf("/gay/gifs?o=tr&t=a&page=2", "/gay/gifs/search?search=dance", "/albums/gay?o=tr", "/albums/gay?search=beach"),
+            Segment.SAPPHIC to listOf("/lesbian/gifs?o=tr&t=a&page=2", "/lesbian/gifs/search?search=dance", "/albums/female-lesbian?o=tr", "/albums/female-lesbian?search=beach"),
             // Trans GIFs can't be sorted.
             Segment.TRANS to listOf("/transgender/gifs?page=2", "/transgender/gifs/search?search=dance", "/albums/female-straight-transgender?o=tr", "/albums/female-straight-transgender?search=beach"),
         )
@@ -272,7 +272,7 @@ class December2026Test {
     @Test fun directoryFilters() = runTest {
         reply(page("""<ul id="popularPornstars"></ul>"""))
         api.performers(2, PerformerFilters(PerformerType.AMATEURS, PerformerSort.MOST_VIEWED, PerformerGender.TRANS_WOMAN))
-        assertEquals("/pornstars?performerType=amateur&gender=m2f&o=mv&page=2", server.takeRequest().target)
+        assertEquals("/pornstars?performerType=amateur&gender=m2f&o=mv&t=m&page=2", server.takeRequest().target)
         reply(page("""<ul id="alphabeticChannelSection"></ul>"""))
         api.channels(1, ChannelListSort.NAME, '#')
         assertEquals("/channels?o=al&l=number", server.takeRequest().target)

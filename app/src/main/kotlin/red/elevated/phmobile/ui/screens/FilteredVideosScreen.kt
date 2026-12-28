@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,11 +25,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +50,8 @@ import red.elevated.phmobile.ui.components.VideoGrid
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.FilterCategory
+import red.elevated.phmobile.extractor.model.Period
+import red.elevated.phmobile.extractor.model.Production
 import red.elevated.phmobile.extractor.model.VideoSummary
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -83,7 +88,8 @@ class FilteredVideosViewModel(app: Application) : SiteViewModel(app) {
 }
 
 /**
- * Category filtering like the site's sidebar: include up to MAX_INCLUDE categories (all must apply; the site's own sidebar stops at 2) and exclude up to 10.
+ * Category filtering like the site's sidebar: include up to MAX_INCLUDE categories (all must apply; the site's own sidebar stops at 2) and exclude up to 10,
+ * and the sidebar's period, production and length, with the choices of the search.
  * URLs are built exactly like the site's own filter script (see `browsePath` in the extractor).
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -94,12 +100,20 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
     val f by vm.filters.collectAsState()
     val cats by vm.categories.collectAsState()
     var picking by remember { mutableStateOf(includeIds.isEmpty()) }
+    var filtering by rememberSaveable { mutableStateOf(false) }
+    val chosen = (if (f.sort.supportsPeriod && f.period != Period.ALL) 1 else 0) + (if (f.production != Production.ALL) 1 else 0) +
+        (if (f.minDuration != null || f.maxDuration != null) 1 else 0)
     val items = vm.videos.collectAsLazyPagingItems()
 
     VideoGrid(items, settings, onOpen, header = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                AssistChip(onClick = { picking = true }, label = { Text(stringResource(R.string.nav_categories)) }, leadingIcon = { Icon(Icons.Default.Tune, null) })
+                AssistChip(onClick = { picking = true }, label = { Text(stringResource(R.string.nav_categories)) }, leadingIcon = { Icon(Icons.Default.Category, null) })
+                FilterChip(
+                    selected = chosen > 0, onClick = { filtering = true }, shape = CircleShape,
+                    label = { Text(if (chosen > 0) stringResource(R.string.filters_count, chosen) else stringResource(R.string.search_filters)) },
+                    leadingIcon = { Icon(Icons.Default.Tune, null) },
+                )
                 f.include.forEach { cat ->
                     FilterChip(selected = true, onClick = { vm.set(f.copy(include = f.include - cat)) }, label = { Text("+ ${cat.name}") }, shape = CircleShape)
                 }
@@ -119,6 +133,15 @@ fun FilteredVideosScreen(settings: Settings, includeIds: List<Int>, onOpen: (Vid
         }
     })
 
+    if (filtering) ModalBottomSheet(onDismissRequest = { filtering = false },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.search_filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            if (f.sort.supportsPeriod) PeriodChoice(f.period) { vm.set(f.copy(period = it)) }
+            ProductionChoice(f.production, settings.homemade) { vm.set(f.copy(production = it)) }
+            DurationChoice(f.minDuration, f.maxDuration) { min, max -> vm.set(f.copy(minDuration = min, maxDuration = max)) }
+        }
+    }
     if (picking) ModalBottomSheet(onDismissRequest = { picking = false },
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         var query by remember { mutableStateOf("") }

@@ -58,6 +58,7 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override suspend fun recentlyWatched(username: String, page: Int, search: String) = of(username).recentlyWatched(username, page, search)
     override suspend fun favouritePlaylists(username: String, page: Int, sort: FavouritePlaylistSort) = of(username).favouritePlaylists(username, page, sort)
     override suspend fun favouritePhotos(username: String, page: Int) = of(username).favouritePhotos(username, page)
+    override suspend fun favouriteGifs(username: String, page: Int) = of(username).favouriteGifs(username, page)
     override suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind, sort: red.elevated.phmobile.extractor.model.SubscriptionSort?) =
         of(profilePath.substringAfterLast('/')).userSubscriptions(profilePath, kind, sort)
 

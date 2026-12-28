@@ -11,6 +11,7 @@ import red.elevated.phmobile.extractor.model.PerformerGender
 import red.elevated.phmobile.extractor.model.PerformerSearchSort
 import red.elevated.phmobile.extractor.model.PerformerSort
 import red.elevated.phmobile.extractor.model.PerformerType
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.PlaylistPeriod
 import red.elevated.phmobile.extractor.model.PlaylistSort
 import red.elevated.phmobile.extractor.model.Segment
@@ -84,6 +85,16 @@ val PlaylistSort.labelRes: Int
         PlaylistSort.DEFAULT -> R.string.sort_most_viewed
         PlaylistSort.MOST_RECENT -> R.string.sort_most_recent
         PlaylistSort.TOP_RATED -> R.string.sort_top_rated
+    }
+
+@get:StringRes
+val Period.labelRes: Int
+    get() = when (this) {
+        Period.ALL -> R.string.period_all
+        Period.DAY -> R.string.period_today
+        Period.WEEK -> R.string.period_week
+        Period.MONTH -> R.string.period_month
+        Period.YEAR -> R.string.period_year
     }
 
 @get:StringRes

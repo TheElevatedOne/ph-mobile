@@ -16,6 +16,7 @@ import red.elevated.phmobile.extractor.model.MadeGif
 import red.elevated.phmobile.extractor.model.MyClip
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.extractor.model.Production
+import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.extractor.parser.ClipListParser
 import red.elevated.phmobile.extractor.parser.InlineJson
@@ -27,7 +28,7 @@ import red.elevated.phmobile.extractor.parser.str
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Clips: short pieces people cut out of videos (`/clips`), and the site's maker for them. */
+/** Clips: short pieces people cut out of videos (`/clips`, `/gay/clips`, `/lesbian/clips`), and the site's maker for them. */
 interface ClipsApi {
     suspend fun clips(sort: ClipSort = ClipSort.NEWEST, production: Production = Production.ALL, page: Int = 1): Page<VideoSummary> = unsupported("Clips")
 
@@ -63,7 +64,9 @@ interface ClipsApi {
 internal class SiteClips(private val core: SiteCore) : ClipsApi {
     override suspend fun clips(sort: ClipSort, production: Production, page: Int): Page<VideoSummary> {
         val q = Query().add("p", production.param).add("o", sort.param).page(page)
-        return ClipListParser.parse(core.fetchDoc("/clips$q", "clips").first, page)
+        // There are none of their own for trans (404).
+        val root = core.segment.effective(SiteSection.VIDEOS).prefix + "/clips"
+        return ClipListParser.parse(core.fetchDoc(root + q, "clips").first, page)
     }
 
     override suspend fun myClips(page: Int): Page<MyClip> = ClipListParser.mine(core.fetchDoc("/myclips" + Query().page(page), "my clips").first, page)

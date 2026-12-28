@@ -3,6 +3,7 @@ package red.elevated.phmobile.extractor
 import red.elevated.phmobile.extractor.model.BrowseFilters
 import red.elevated.phmobile.extractor.model.BrowseSort
 import red.elevated.phmobile.extractor.model.FilterCategory
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.Production
 import red.elevated.phmobile.extractor.parser.FilterCategoriesParser
 import org.junit.Assert.assertEquals
@@ -30,7 +31,17 @@ class CategoryFilterTest {
 
     @Test
     fun oneIncludedCategoryIsC() {
-        assertEquals("/video?c=35&o=tr&page=2", browsePath(BrowseFilters(include = listOf(anal), sort = BrowseSort.TOP_RATED), 2))
+        assertEquals("/video?c=35&o=tr&t=a&page=2", browsePath(BrowseFilters(include = listOf(anal), sort = BrowseSort.TOP_RATED), 2))
+    }
+
+    @Test
+    fun allTimeIsSaid() {
+        // Without `t` the site shows this week's most viewed and this month's top rated.
+        assertEquals("/video?o=mv&t=a", browsePath(BrowseFilters(sort = BrowseSort.MOST_VIEWED), 1))
+        assertEquals("/video/incategories/anal/18-25?p=professional&o=tr&t=w&min_duration=10&max_duration=20",
+            browsePath(BrowseFilters(BrowseSort.TOP_RATED, Period.WEEK, Production.PROFESSIONAL, minDuration = 10, maxDuration = 20, include = listOf(anal, teen)), 1))
+        // The other orders have no period.
+        assertEquals("/video?o=lg&min_duration=30", browsePath(BrowseFilters(BrowseSort.LONGEST, Period.WEEK, minDuration = 30), 1))
     }
 
     @Test

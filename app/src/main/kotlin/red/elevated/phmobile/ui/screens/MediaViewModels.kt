@@ -12,8 +12,10 @@ import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
 import red.elevated.phmobile.extractor.model.GifDetail
+import red.elevated.phmobile.extractor.model.GifSearchSort
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.PhotoDetail
 import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
@@ -28,19 +30,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** GIF and album grids: one cached pager per (sort, query, kinds of albums). */
+/** GIF and album grids: one cached pager per (sort, period, query, kinds of albums, verified only). */
 class MediaListViewModel(app: Application) : SiteViewModel(app) {
     private val gifFlows = HashMap<String, Flow<PagingData<GifSummary>>>()
     private val albumFlows = HashMap<String, Flow<PagingData<AlbumSummary>>>()
     private var favPhotos: Flow<PagingData<PhotoSummary>>? = null
+    private var favGifs: Flow<PagingData<GifSummary>>? = null
 
-    fun gifs(sort: GifSort, query: String?): Flow<PagingData<GifSummary>> = gifFlows.getOrPut("$sort|${query.orEmpty()}") {
-        sitePager(c::report) { page -> if (query.isNullOrBlank()) c.api.gifs(sort, page) else c.api.searchGifs(query, page) }.cachedIn(viewModelScope)
+    fun gifs(sort: GifSort, period: Period): Flow<PagingData<GifSummary>> = gifFlows.getOrPut("$sort|$period") {
+        sitePager(c::report) { page -> c.api.gifs(sort, page, period) }.cachedIn(viewModelScope)
     }
 
-    fun albums(sort: AlbumSort, query: String?, kinds: Set<PhotoSegment>): Flow<PagingData<AlbumSummary>> = albumFlows.getOrPut("$sort|${kinds.sorted()}|${query.orEmpty()}") {
-        sitePager(c::report) { page -> c.api.albums(query, sort, page, kinds) }.cachedIn(viewModelScope)
+    fun searchGifs(query: String, sort: GifSearchSort, period: Period): Flow<PagingData<GifSummary>> = gifFlows.getOrPut("search|$sort|$period|$query") {
+        sitePager(c::report) { page -> c.api.searchGifs(query, page, sort, period) }.cachedIn(viewModelScope)
     }
+
+    fun albums(sort: AlbumSort, query: String?, kinds: Set<PhotoSegment>, verified: Boolean): Flow<PagingData<AlbumSummary>> =
+        albumFlows.getOrPut("$sort|${kinds.sorted()}|$verified|${query.orEmpty()}") {
+            sitePager(c::report) { page -> c.api.albums(query, sort, page, kinds, verified) }.cachedIn(viewModelScope)
+        }
 
     private val _albumTags = MutableStateFlow(emptyList<String>())
     /** The site's own tags for albums, suggested in the search field. */
@@ -55,6 +63,9 @@ class MediaListViewModel(app: Application) : SiteViewModel(app) {
 
     fun favouritePhotos(username: String): Flow<PagingData<PhotoSummary>> = favPhotos
         ?: sitePager(c::report) { page -> c.api.favouritePhotos(username, page) }.cachedIn(viewModelScope).also { favPhotos = it }
+
+    fun favouriteGifs(username: String): Flow<PagingData<GifSummary>> = favGifs
+        ?: sitePager(c::report) { page -> c.api.favouriteGifs(username, page) }.cachedIn(viewModelScope).also { favGifs = it }
 }
 
 /** Shared by the GIF and photo pages: load once, then like / dislike / favourite against the site. */

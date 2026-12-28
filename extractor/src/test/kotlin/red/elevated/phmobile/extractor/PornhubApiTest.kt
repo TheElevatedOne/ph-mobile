@@ -75,6 +75,11 @@ class PornhubApiTest {
         api.search("anal squirt", SearchFilters(sort = SearchSort.MOST_RECENT, period = Period.WEEK, maxDuration = 20))
         // period only applies to mv/tr
         assertEquals("/video/search?search=anal+squirt&o=mr&max_duration=20", server.takeRequest().target)
+        // A search without `t` is about all time, unlike the lists.
+        html("mobile_search.html"); api.search("x", SearchFilters(sort = SearchSort.MOST_VIEWED))
+        assertEquals("/video/search?search=x&o=mv", server.takeRequest().target)
+        html("mobile_search.html"); api.search("x", SearchFilters(sort = SearchSort.TOP_RATED, period = Period.YEAR))
+        assertEquals("/video/search?search=x&o=tr&t=y", server.takeRequest().target)
     }
 
     @Test
@@ -356,7 +361,7 @@ class PornhubApiTest {
         val p = api.gifs(red.elevated.phmobile.extractor.model.GifSort.TOP_RATED, 2)
         assertEquals(33, p.items.size)
         val req = server.takeRequest()
-        assertEquals("/gifs?o=tr&page=2", req.target)
+        assertEquals("/gifs?o=tr&t=a&page=2", req.target)
         assertTrue(req.headers["Cookie"]!!.contains("platform=mobile"))
         assertEquals(null, req.headers[red.elevated.phmobile.extractor.http.RequestOverrides.PLATFORM])
         // The site's platform cookie must not leak into the jar (it would switch every page to mobile).

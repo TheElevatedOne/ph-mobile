@@ -31,6 +31,7 @@
     <!-- Titles of other pages -->
     <string name="title_album">Album</string>
     <string name="title_favorite_photos">Obľúbené fotky</string>
+    <string name="title_favorite_gifs">Obľúbené GIFy</string>
     <string name="title_favorite_playlists">Obľúbené playlisty</string>
     <string name="title_favorites">Obľúbené</string>
     <string name="title_filter_videos">Filtrovať videá</string>
@@ -378,6 +379,7 @@
     <string name="gifs_related">Súvisiace GIFy</string>
     <string name="gifs_favorite_added">Pridané do obľúbených GIFov</string>
     <string name="gifs_favorite_removed">Odstránené z obľúbených GIFov</string>
+    <string name="gifs_favorites_empty">Zatiaľ nemáš žiadne obľúbené GIFy.</string>
 
     <!-- Photos and albums -->
     <string name="photos_search">Hľadať fotky</string>
@@ -508,7 +510,7 @@
     <string name="comments_delete">Vymazať komentár</string>
     <string name="comments_report">Nahlásiť komentár</string>
     <string name="comments_report_spam">Spam alebo reklama</string>
-    <string name="comments_report_minors">Autor tvrdí, že je neplnoletý, alebo komentár opisuje zneužívanie detí</string>
+    <string name="comments_report_minors">Autor tvrdí, že nemá 18 rokov, alebo komentár opisuje zneužívanie detí</string>
     <string name="comments_report_hate">Nenávistné prejavy alebo rasizmus</string>
     <string name="comments_report_harassment">Obťažovanie, násilie alebo niečie osobné údaje</string>
     <string name="comments_report_rules">Porušuje pravidlá webu iným spôsobom</string>

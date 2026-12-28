@@ -9,6 +9,7 @@ import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
 import red.elevated.phmobile.extractor.model.GifDetail
+import red.elevated.phmobile.extractor.model.GifSearchSort
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
 import red.elevated.phmobile.extractor.model.PhotoDetail
@@ -49,7 +50,9 @@ import red.elevated.phmobile.extractor.model.CurrentUser
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.extractor.model.Performer
 import red.elevated.phmobile.extractor.model.PerformerFilters
+import red.elevated.phmobile.extractor.model.PerformerPeriod
 import red.elevated.phmobile.extractor.model.PerformerSort
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.Playlist
 import red.elevated.phmobile.extractor.model.Production
 import red.elevated.phmobile.extractor.model.SearchFilters
@@ -237,16 +240,18 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     suspend fun logout()
 
     // ---- GIFs: `/gifs?o=`, `/gifs/search?search=`, `/gif/<id>` (gif-view-mobile.js for the actions) ----
-    suspend fun gifs(sort: GifSort = GifSort.NEWEST, page: Int = 1): Page<GifSummary> = unsupported("GIFs")
-    suspend fun searchGifs(query: String, page: Int = 1): Page<GifSummary> = unsupported("GIFs")
+    /** [period] counts for the orders that have one ([GifSort.supportsPeriod]), here and in the search. */
+    suspend fun gifs(sort: GifSort = GifSort.NEWEST, page: Int = 1, period: Period = Period.ALL): Page<GifSummary> = unsupported("GIFs")
+    suspend fun searchGifs(query: String, page: Int = 1, sort: GifSearchSort = GifSearchSort.RELEVANCE, period: Period = Period.ALL): Page<GifSummary> = unsupported("GIFs")
+    suspend fun favouriteGifs(username: String, page: Int = 1): Page<GifSummary> = unsupported("GIFs")
     suspend fun gif(id: Long): GifDetail = unsupported("GIFs")
     suspend fun rateGif(gif: GifDetail, like: Boolean): RateResult = unsupported("GIFs")
     /** Returns the new state. */
     suspend fun setGifFavourite(gif: GifDetail, favourite: Boolean): Boolean = unsupported("GIFs")
 
     // ---- Photos: `/albums/…`, `/album/<id>`, `/photo/<id>` (album-show_image-mobile.js for the actions) ----
-    /** Without [query]: the album directory; with it: the site's photo search (`/albums/female-straight-uncategorized?search=`). */
-    suspend fun albums(query: String? = null, sort: AlbumSort = AlbumSort.FEATURED, page: Int = 1, segments: Set<PhotoSegment> = emptySet()): Page<AlbumSummary> = unsupported("Photos")
+    /** Without [query]: the album directory; with it: the site's photo search (`/albums/female-straight-uncategorized?search=`). [verified]: only by verified members. */
+    suspend fun albums(query: String? = null, sort: AlbumSort = AlbumSort.FEATURED, page: Int = 1, segments: Set<PhotoSegment> = emptySet(), verified: Boolean = false): Page<AlbumSummary> = unsupported("Photos")
     /** Tags the site offers for its albums. */
     suspend fun albumTags(): List<String> = unsupported("Photos")
     suspend fun album(id: Long, page: Int = 1): Album = unsupported("Photos")
@@ -412,7 +417,8 @@ class PornhubApi private constructor(
         val q = Query()
             .add("search", query.trim())
             .add("o", filters.sort.param)
-            .add("t", filters.period.param.takeIf { filters.sort.supportsPeriod })
+            // Without `t` a search is about all time, unlike the lists.
+            .add("t", filters.period.param.takeIf { filters.sort.supportsPeriod && filters.period != Period.ALL })
             .add("p", filters.production.param)
             .add("min_duration", filters.minDuration?.toString())
             .add("max_duration", filters.maxDuration?.toString())
@@ -442,7 +448,8 @@ class PornhubApi private constructor(
 
     override suspend fun performers(page: Int, filters: PerformerFilters): Page<Performer> {
         val q = Query().add("performerType", filters.type.param).add("gender", filters.gender.param).add("o", filters.sort.param)
-            .add("t", filters.period.param.takeIf { filters.sort == PerformerSort.MOST_VIEWED }).add("ethnicity", filters.ethnicity?.param).add("hair", filters.hair?.param)
+            // This month's most popular are what the page shows by itself.
+            .add("t", filters.shownPeriod?.takeUnless { filters.sort == PerformerSort.POPULAR && it == PerformerPeriod.MONTH }?.param).add("ethnicity", filters.ethnicity?.param).add("hair", filters.hair?.param)
             .add("breasttype", filters.breasts?.param).add("cup", filters.cup?.param).add("tattoos", yesNo(filters.tattoos)).add("piercings", yesNo(filters.piercings))
             .page(page)
         return PerformersParser.parse(fetchDoc(seg(SiteSection.PORNSTARS, "/pornstars") + q, "pornstars").first, page)
@@ -906,14 +913,21 @@ class PornhubApi private constructor(
 
     private val gifRoot: String get() = if (segment == Segment.TRANS) "/transgender/gifs" else seg(SiteSection.GIFS, "/gifs")
 
-    override suspend fun gifs(sort: GifSort, page: Int): Page<GifSummary> {
+    override suspend fun gifs(sort: GifSort, page: Int, period: Period): Page<GifSummary> {
         // Trans GIFs have no order options: `?o=tr` shows the newest too, and its second page doesn't exist.
-        val order = sort.param.takeIf { segment != Segment.TRANS }
-        return GifListParser.parse(fetchDoc(gifRoot + Query().add("o", order).page(page), "gifs", mobile = true).first, "gifs", page)
+        val order = if (segment == Segment.TRANS) GifSort.NEWEST else sort
+        val q = Query().add("o", order.param).add("t", period.param.takeIf { order.supportsPeriod }).page(page)
+        return GifListParser.parse(fetchDoc(gifRoot + q, "gifs", mobile = true).first, "gifs", page)
     }
 
-    override suspend fun searchGifs(query: String, page: Int): Page<GifSummary> =
-        GifListParser.parse(fetchDoc("$gifRoot/search" + Query().add("search", query).page(page), "gif search", mobile = true).first, "gif search", page)
+    override suspend fun searchGifs(query: String, page: Int, sort: GifSearchSort, period: Period): Page<GifSummary> {
+        val q = Query().add("search", query).add("o", sort.param).add("t", period.param.takeIf { sort.supportsPeriod }).page(page)
+        return GifListParser.parse(fetchDoc("$gifRoot/search$q", "gif search", mobile = true).first, "gif search", page)
+    }
+
+    override suspend fun favouriteGifs(username: String, page: Int): Page<GifSummary> = ownList(page) {
+        GifListParser.parse(fetchDoc("/users/${enc(username)}/gifs/favorites" + Query().page(page), "favourite gifs").first, "favourite gifs", page)
+    }
 
     override suspend fun gif(id: Long): GifDetail {
         val (doc, html) = fetchDoc("/gif/$id", "gif page", mobile = true)
@@ -939,15 +953,16 @@ class PornhubApi private constructor(
 
     // ---- Photos ----
 
-    override suspend fun albums(query: String?, sort: AlbumSort, page: Int, segments: Set<PhotoSegment>): Page<AlbumSummary> {
-        // `/albums/<names joined with "-", in alphabetical order>` takes `search` and `o`; `/albums` alone is female-straight.
+    override suspend fun albums(query: String?, sort: AlbumSort, page: Int, segments: Set<PhotoSegment>, verified: Boolean): Page<AlbumSummary> {
+        // `/albums/<names joined with "-", in alphabetical order>` takes `search`, `o` and `verified`; `/albums` alone is female-straight.
         val search = query?.trim()?.ifEmpty { null }
         val shown = segments.ifEmpty {
             val part = segment.effective(SiteSection.PHOTOS)
             // The site's search box looks through the uncategorized ones as well.
             PhotoSegment.defaults(part) + (if (search != null && part == Segment.STRAIGHT) setOf(PhotoSegment.UNCATEGORIZED) else emptySet())
         }
-        val path = "/albums/" + shown.map { it.slug }.sorted().joinToString("-") + Query().add("search", search).add("o", sort.param).page(page)
+        val path = "/albums/" + shown.map { it.slug }.sorted().joinToString("-") +
+            Query().add("search", search).add("o", sort.param).add("verified", "1".takeIf { verified }).page(page)
         val doc = fetchDoc(path, "albums", mobile = true).first
         AlbumListParser.tags(doc).takeIf { it.isNotEmpty() }?.let { albumTags = it }
         return AlbumListParser.parse(doc, "albums", page)
