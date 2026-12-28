@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import red.elevated.phmobile.R
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.Refusal
+import red.elevated.phmobile.vpn.VpnDownException
 import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -35,6 +36,7 @@ enum class Problem(@StringRes val text: Int) {
     NETWORK_REFUSED(R.string.error_network_refused),
     NETWORK_TLS(R.string.error_network_tls),
     NETWORK_OTHER(R.string.error_network_other),
+    VPN_DOWN(R.string.error_vpn_down),
 
     // The site refused an action without saying why.
     RATING(R.string.error_rating),
@@ -170,6 +172,7 @@ private fun root(e: Throwable): Throwable = generateSequence(e) { it.cause }.las
 
 private fun networkCode(e: Throwable): String? = when (val root = root(e)) {
     is SocketTimeoutException -> code(Problem.NETWORK_TIMEOUT)
+    is VpnDownException -> code(Problem.VPN_DOWN)
     is UnknownHostException -> code(Problem.NETWORK_OFFLINE)
     is ConnectException -> code(Problem.NETWORK_REFUSED)
     is SSLException -> code(Problem.NETWORK_TLS, root.message.orEmpty().take(60))

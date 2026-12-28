@@ -130,7 +130,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         .build()
 
     /** Streaming to a Chromecast or TV (Settings → Stream to a device). */
-    val cast = CastManager(context, scope, c.mediaClient)
+    val cast = CastManager(context, scope, c.mediaClient, isThroughVpn = { c.vpn.wanted.value })
 
     /** What plays the video: the phone, or the TV it is streamed to. The same object in both cases. */
     val player: Player = cast.attach(phone, ::castVideo)

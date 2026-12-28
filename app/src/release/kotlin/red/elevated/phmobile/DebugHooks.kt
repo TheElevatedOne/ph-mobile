@@ -10,6 +10,7 @@ import red.elevated.phmobile.data.AccountStore
 object DebugHooks {
     fun page(intent: Intent): String? = null
     fun userAgent(context: Context): String? = null
+    fun withoutLogin(context: Context): Boolean = false
     fun importSession(context: Context, accounts: AccountStore) = Unit
     fun blankImages(context: Context): Interceptor? = null
 }

@@ -23,8 +23,11 @@ object PageGuard {
      */
     fun checkDocument(doc: Document, requireLogin: Boolean, hadLoginCookie: Boolean) {
         if (doc.getElementById(MAINTENANCE) != null) throw ExtractorException.RateLimited(null)
-        // Real (ID-based) age verification required by the region: out of scope.
-        if (doc.getElementById("age-verification-wrapper") != null || doc.getElementById("mandatoryDobFlag") != null) {
+        // Real (ID-based) age verification required by the region: out of scope. Some states of the USA get a letter to the
+        // users ("your elected officials in Texas are requiring us to verify your age") on every page instead.
+        if (doc.getElementById("age-verification-wrapper") != null || doc.getElementById("mandatoryDobFlag") != null ||
+            (doc.selectFirst("a.button-notice") != null && doc.selectFirst("[data-video-vkey]") == null)
+        ) {
             throw ExtractorException.GeoBlocked("This region requires the site's own age verification")
         }
         if (requireLogin && !isLoggedIn(doc)) {

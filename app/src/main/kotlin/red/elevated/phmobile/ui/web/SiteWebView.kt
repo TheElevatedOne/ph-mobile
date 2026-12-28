@@ -100,6 +100,8 @@ open class SiteWebClient(
 
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url.toString()
+        // A page has its own way to the internet, which would lead around a VPN that is not there.
+        if (container.vpn.isBlocking) return WebResourceResponse("text/plain", "utf-8", 503, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         val allowed = if (request.isForMainFrame) guard.allowsPage(url) else guard.allowsPart(url, type(request))
         // A blocked request gets an empty answer; for a page "204" also means: stay where you are.
         return if (allowed) null else WebResourceResponse("text/plain", "utf-8", 204, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))

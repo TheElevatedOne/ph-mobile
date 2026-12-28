@@ -202,6 +202,7 @@
     <!-- %1$s: a number such as 503. -->
     <string name="error_http">The site answered HTTP %1$s.</string>
     <string name="error_network_timeout">Network error (timed out). Pull down or retry.</string>
+    <string name="error_vpn_down">The VPN is not connected, so nothing is loaded. See Settings → VPN.</string>
     <string name="error_network_offline">Network error (no DNS / offline). Pull down or retry.</string>
     <string name="error_network_refused">Network error (could not connect). Pull down or retry.</string>
     <!-- %1$s: technical details in English. -->

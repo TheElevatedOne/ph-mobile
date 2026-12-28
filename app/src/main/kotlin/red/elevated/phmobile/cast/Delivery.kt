@@ -21,6 +21,8 @@ internal class Delivery(
     private val log: (String) -> Unit = {},
     /** False while Android keeps the devices in the network from reaching the phone. */
     private val isPhoneReachable: () -> Boolean = { true },
+    /** The site made its addresses for the VPN's server, and the device is not in the VPN. */
+    private val isThroughVpn: () -> Boolean = { false },
     /** The name for the video that the device may show. */
     private val titleOf: (CastVideo) -> String,
 ) : Closeable {
@@ -39,7 +41,7 @@ internal class Delivery(
             add(RemoteControl.Way("the download, through the phone") { throughThePhone(video, FileSource(file)) })
             return@buildList
         }
-        if (kind == DeviceKind.CHROMECAST && hls != null) add(RemoteControl.Way("HLS, directly from the site", video.hlsExpiresAt) {
+        if (kind == DeviceKind.CHROMECAST && hls != null && !isThroughVpn()) add(RemoteControl.Way("HLS, directly from the site", video.hlsExpiresAt) {
             val pieces = HlsInfo.mp4Pieces(siteClient, hls)
             log("HLS pieces: ${when (pieces) { true -> "MP4"; false -> "TS"; null -> "unknown" }}")
             media(video, hls, "application/x-mpegURL").copy(mp4Pieces = pieces)

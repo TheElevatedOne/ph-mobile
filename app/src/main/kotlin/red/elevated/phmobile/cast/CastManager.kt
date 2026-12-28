@@ -41,6 +41,7 @@ class CastManager(
     private val scope: CoroutineScope,
     /** The client that loads videos from the site. It never talks to the device. */
     private val siteClient: OkHttpClient,
+    private val isThroughVpn: () -> Boolean = { false },
 ) {
     enum class Step { CONNECTING, CONNECTED, RECONNECTING }
 
@@ -200,7 +201,7 @@ class CastManager(
             is CastDevice.Dlna -> DlnaSession(target.tv, lan.sockets(), inner, ::log)
             CastDevice.Unknown -> throw CastException(CastProblem.NOBODY_THERE, "no device")
         }
-        val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed) { if (memory.state.value.sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
+        val delivery = Delivery(device.kind, session, inner, siteClient, ::log, lan::isAllowed, isThroughVpn) { if (memory.state.value.sendTitle) it.title else app.getString(R.string.cast_neutral_title) }
         val watchers = CoroutineScope(inner.coroutineContext + SupervisorJob(inner.coroutineContext[Job]) + Dispatchers.Main)
         var problem: CastProblem? = null
         try {

@@ -79,6 +79,8 @@ android {
 
     packaging {
         resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+        // WireGuard's parts for rooted phones; the app uses libwg-go.so alone.
+        jniLibs.excludes += setOf("**/libwg.so", "**/libwg-quick.so")
     }
 
     // The language can be changed in the app: a bundle has to bring the texts of all languages along, not only the phone's.
@@ -124,6 +126,9 @@ dependencies {
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    // The app's own VPN (vpn/).
+    implementation(libs.wireguard.tunnel)
 
     // Signs the helper app that carries a custom app name and icon (privacy/HelperApp.kt).
     implementation(libs.apksig)

@@ -71,6 +71,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.zIndex
 import red.elevated.phmobile.LoginReason
 import red.elevated.phmobile.R
+import red.elevated.phmobile.ui.screens.VpnSheet
 import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.Links
 import red.elevated.phmobile.ui.PendingOpen
@@ -255,6 +256,11 @@ private fun Form(reason: LoginReason, login: WebLogin, status: LoginStatus, user
             style = MaterialTheme.typography.bodySmall,
             color = if (noBrowser) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        // Where the site is blocked, the VPN has to be there before the first sign-in.
+        var vpn by rememberSaveable { mutableStateOf(false) }
+        TextButton(onClick = { vpn = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.vpn_title)) }
+        if (vpn) VpnSheet(onDismiss = { vpn = false })
 
         if (reason == LoginReason.ADD_ACCOUNT && accounts.any { it.hasSession }) {
             TextButton(onClick = { login.cancel(); accounts.firstOrNull { it.hasSession }?.let { container.switchAccount(it.username) } }) { Text(stringResource(R.string.login_cancel)) }

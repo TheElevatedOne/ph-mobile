@@ -99,6 +99,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
         if (page == SettingsPage.HIDDEN) HiddenVideosPage(settings)
         if (page == SettingsPage.NOTIFICATIONS) NotificationsPage(settings)
         if (page == SettingsPage.STREAMING) StreamingPage(settings)
+        if (page == SettingsPage.VPN) VpnPage()
         if (page == SettingsPage.ACCOUNTS) {
             var picture by rememberSaveable { mutableStateOf<String?>(null) }
             picture?.let { AccountPictureSheet(it, onDismiss = { picture = null }) }

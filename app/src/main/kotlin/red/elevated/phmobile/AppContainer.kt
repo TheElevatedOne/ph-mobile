@@ -52,6 +52,9 @@ class AppContainer(private val context: Context) {
     fun userAction(block: suspend CoroutineScope.() -> Unit) { appScope.launch(Dispatchers.Main, block = block) }
 
     val settings = SettingsRepository(context)
+    private val vpnGate = red.elevated.phmobile.vpn.VpnGate { vpn }
+    /** Settings → VPN. Every client that asks the internet goes through its gate. */
+    val vpn: red.elevated.phmobile.vpn.VpnManager = red.elevated.phmobile.vpn.VpnManager(context, appScope, vpnGate)
     /** PIN / password lock (Settings → Privacy). */
     val lock = red.elevated.phmobile.privacy.AppLock(context.filesDir)
     /** A link or notification waiting to be opened once the lock, age gate and login are out of the way. */
@@ -91,12 +94,12 @@ class AppContainer(private val context: Context) {
     val http = HttpEngine(
         accounts.cookieJar, DebugHooks.userAgent(context)?.let { HttpConfig(userAgent = it) } ?: HttpConfig(),
         // Request log (method, path, status, time; no query strings, headers or bodies) for diagnosing stalls.
-        baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.HttpLogger).build(),
+        baseClient = vpnGate.guard(okhttp3.OkHttpClient.Builder()).addInterceptor(red.elevated.phmobile.data.AppLog.HttpLogger).build(),
     )
     private val realApi: SiteApi = PornhubApi(http)
     /** The site without the account: another engine with cookies of its own that never holds a login. */
     private val signedOutApi: SiteApi = PornhubApi(
-        HttpEngine(InMemoryCookieJar(), http.config, baseClient = okhttp3.OkHttpClient.Builder().addInterceptor(red.elevated.phmobile.data.AppLog.PrivateHttpLogger).build()),
+        HttpEngine(InMemoryCookieJar(), http.config, baseClient = vpnGate.guard(okhttp3.OkHttpClient.Builder()).addInterceptor(red.elevated.phmobile.data.AppLog.PrivateHttpLogger).build()),
         SiteConfig(requireLogin = false),
     )
     /** Privacy mode (Settings → Privacy and "You"). */
@@ -270,7 +273,7 @@ class AppContainer(private val context: Context) {
     /** uBO filter lists for the login WebView (plain client: no site cookies sent to list hosts). */
     val filters = red.elevated.phmobile.data.FilterListRepository(
         context.filesDir,
-        OkHttpClient.Builder().cookieJar(okhttp3.CookieJar.NO_COOKIES).build(),
+        vpnGate.guard(OkHttpClient.Builder()).cookieJar(okhttp3.CookieJar.NO_COOKIES).build(),
         appScope,
     ).also { it.start() }
 
@@ -287,6 +290,7 @@ class AppContainer(private val context: Context) {
     /** Every screen funnels errors through here so session expiry anywhere sends the user to login. */
     fun report(e: Throwable) {
         red.elevated.phmobile.data.AppLog.w("error", "reported", e)
+        if (DebugHooks.withoutLogin(context)) return
         when (e) {
             is ExtractorException.SessionExpired -> _loginReason.value = LoginReason.SESSION_EXPIRED
             is ExtractorException.NotLoggedIn -> if (_loginReason.value == null) _loginReason.value = LoginReason.SESSION_EXPIRED

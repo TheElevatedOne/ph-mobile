@@ -19,7 +19,8 @@ import java.io.File
  * Debug builds only, for testing the UI against the real site on an emulator. Files put into the app's own storage
  * with `adb shell run-as`: `test_session.tsv` (lines `#user<TAB>name`, `#ua<TAB>user agent`, then cookies as name, value,
  * domain, path, expiry) signs in with an existing session; `blank_images` replaces every picture with a plain colour,
- * `blur_images` with a few soft fields of its own colours.
+ * `blur_images` with a few soft fields of its own colours;
+ * `no_login` shows the site's public pages without asking for an account.
  */
 object DebugHooks {
     /** `am start --es page community`: opens a page of the app. */
@@ -30,6 +31,8 @@ object DebugHooks {
 
     /** The browser the cookies came from. */
     fun userAgent(context: Context): String? = session(context)?.field("ua")
+
+    fun withoutLogin(context: Context): Boolean = File(context.filesDir, "no_login").exists()
 
     fun importSession(context: Context, accounts: AccountStore) {
         val lines = session(context) ?: return

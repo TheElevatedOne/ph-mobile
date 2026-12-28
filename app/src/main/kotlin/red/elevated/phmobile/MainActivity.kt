@@ -202,6 +202,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         container.lock.onForeground()
+        container.vpn.resume()
         // Binding a controller starts the media session service: background playback + notification.
         controller = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
     }

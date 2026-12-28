@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.SettingsBackupRestore
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.ui.graphics.vector.ImageVector
 import red.elevated.phmobile.R
 
@@ -31,6 +32,7 @@ enum class SettingsPage(val icon: ImageVector, @StringRes val title: Int, @Strin
     APPEARANCE(Icons.Default.Palette, R.string.settings_appearance_title, R.string.settings_appearance_summary),
     LANGUAGE(Icons.Default.Language, R.string.settings_language_title, R.string.settings_language_summary),
     PRIVACY(Icons.Default.Lock, R.string.settings_privacy_title, R.string.settings_privacy_summary),
+    VPN(Icons.Default.VpnKey, R.string.vpn_title, R.string.vpn_summary),
     HIDDEN(Icons.Default.VisibilityOff, R.string.settings_hidden_title, R.string.settings_hidden_summary),
     NOTIFICATIONS(Icons.Default.Notifications, R.string.settings_notices_title, R.string.settings_notices_summary),
     BOTTOM_BAR(Icons.Default.Dashboard, R.string.settings_bar_title, R.string.settings_bar_summary),

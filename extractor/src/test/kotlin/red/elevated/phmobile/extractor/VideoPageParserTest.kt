@@ -5,6 +5,7 @@ import red.elevated.phmobile.extractor.model.VrFormat
 import red.elevated.phmobile.extractor.model.ActionMark
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.UploaderType
+import red.elevated.phmobile.extractor.parser.PageGuard
 import red.elevated.phmobile.extractor.parser.VideoPageParser
 import org.jsoup.Jsoup
 import org.junit.Assert.assertEquals
@@ -119,6 +120,15 @@ class VideoPageParserTest {
         val html = Fixtures.text("video_channel.html").replace("\"isPremium\":0", "\"isPremium\":1")
         val e = runCatching { VideoPageParser.parse(Jsoup.parse(html), html) }.exceptionOrNull()
         assertTrue(e is ExtractorException.PaidContent)
+    }
+
+    /** What Texas and other states get instead of every page. */
+    @Test
+    fun letterAboutAgeVerification() {
+        fun check(body: String) = runCatching { PageGuard.checkDocument(Jsoup.parse("<body>$body</body>"), requireLogin = false, hadLoginCookie = false) }.exceptionOrNull()
+        val letter = """<a class="button-notice" href="#">Notice to Users</a><p>Dear user,</p>"""
+        assertTrue(check(letter) is ExtractorException.GeoBlocked)
+        assertNull(check("""$letter<ul class="videoList"><li data-video-vkey="1"></li></ul>"""))
     }
 
     @Test

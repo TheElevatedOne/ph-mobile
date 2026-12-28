@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → VPN: the app's own VPN with a WireGuard file from a VPN provider. -->
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Your own VPN, only for this app</string>
+    <string name="vpn_use">Use a VPN</string>
+    <string name="vpn_use_text">Only this app goes through it. While it is on but not connected, the app loads nothing.</string>
+    <string name="vpn_connecting">Connecting…</string>
+    <!-- %1$s: name of the server, for example US-FREE#6 -->
+    <string name="vpn_connected">Connected to %1$s</string>
+    <!-- %1$s and %2$s: amounts such as 12 MB -->
+    <string name="vpn_traffic">%1$s received, %2$s sent</string>
+    <string name="vpn_not_allowed">Android does not allow the VPN. Another VPN may have taken over.</string>
+    <string name="vpn_no_answer">The server does not answer. The file may have expired, or this network blocks VPNs.</string>
+    <string name="vpn_ended">Android ended the VPN.</string>
+    <string name="vpn_retry">Connect again</string>
+    <string name="vpn_servers">Servers</string>
+    <string name="vpn_servers_text">Import a WireGuard file. VPN providers such as Proton VPN offer one for each server on their website, under your account.</string>
+    <string name="vpn_import">Import a file</string>
+    <string name="vpn_file_not_wireguard">This is not a WireGuard file.</string>
+    <string name="vpn_file_no_server">The file must name exactly one server.</string>
+    <string name="vpn_file_not_everything">This file only leads to a private network, not to the internet.</string>
+    <string name="vpn_file_unreadable">The file could not be read.</string>
+</resources>
