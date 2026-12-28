@@ -4,4 +4,13 @@
     <string name="player_report">報告</string>
     <string name="player_report_copied">動画のアドレスをコピーしました。フォームに貼り付けてください。</string>
     <string name="player_related">関連動画</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">シーンに移動</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">VR 表示</string>
+    <string name="player_vr_about">映像をドラッグするか、スマートフォンの向きを変えると、周りを見回せます。</string>
+    <string name="player_vr_headset">VR ゴーグル用</string>
+    <string name="player_vr_center">正面に戻す</string>
 </resources>

@@ -4,4 +4,13 @@
     <string name="player_report">Пожаловаться</string>
     <string name="player_report_copied">Адрес видео скопирован. Вставьте его в форму.</string>
     <string name="player_related">Похожие</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">Перейти к</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">Режим VR</string>
+    <string name="player_vr_about">Перетаскивайте изображение или поворачивайте телефон, чтобы осмотреться.</string>
+    <string name="player_vr_headset">Для VR-очков</string>
+    <string name="player_vr_center">Центрировать вид</string>
 </resources>

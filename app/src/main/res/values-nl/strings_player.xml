@@ -4,4 +4,13 @@
     <string name="player_report">Melden</string>
     <string name="player_report_copied">Het adres van de video is gekopieerd. Plak het in het formulier.</string>
     <string name="player_related">Gerelateerd</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">Ga naar</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">VR-weergave</string>
+    <string name="player_vr_about">Sleep het beeld of draai de telefoon om rond te kijken.</string>
+    <string name="player_vr_headset">Voor een VR-bril</string>
+    <string name="player_vr_center">Beeld centreren</string>
 </resources>

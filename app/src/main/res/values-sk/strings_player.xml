@@ -4,4 +4,13 @@
     <string name="player_report">Nahlásiť</string>
     <string name="player_report_copied">Adresa videa je skopírovaná. Vlož ju do formulára.</string>
     <string name="player_related">Súvisiace</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">Prejsť na</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">VR zobrazenie</string>
+    <string name="player_vr_about">Ak sa chceš rozhliadnuť, potiahni obraz alebo otoč telefón.</string>
+    <string name="player_vr_headset">Pre VR okuliare</string>
+    <string name="player_vr_center">Vycentrovať pohľad</string>
 </resources>

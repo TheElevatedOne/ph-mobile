@@ -4,4 +4,13 @@
     <string name="player_report">Zgłoś</string>
     <string name="player_report_copied">Adres filmu jest skopiowany. Wklej go do formularza.</string>
     <string name="player_related">Podobne</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">Przejdź do</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">Widok VR</string>
+    <string name="player_vr_about">Przeciągnij obraz lub obróć telefon, aby się rozejrzeć.</string>
+    <string name="player_vr_headset">Do gogli VR</string>
+    <string name="player_vr_center">Wyśrodkuj widok</string>
 </resources>

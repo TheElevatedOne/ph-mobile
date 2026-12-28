@@ -4,4 +4,13 @@
     <string name="player_report">举报</string>
     <string name="player_report_copied">视频地址已复制。请将其粘贴到表单中。</string>
     <string name="player_related">相关视频</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">跳转到</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">VR 视图</string>
+    <string name="player_vr_about">拖动画面或转动手机即可环顾四周。</string>
+    <string name="player_vr_headset">用于 VR 眼镜</string>
+    <string name="player_vr_center">视角回正</string>
 </resources>

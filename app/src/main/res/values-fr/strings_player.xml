@@ -3,4 +3,9 @@
     <string name="player_report">Signaler</string>
     <string name="player_report_copied">L\'adresse de la vidéo est copiée. Collez-la dans le formulaire.</string>
     <string name="player_related">Similaires</string>
+    <string name="player_marks">Aller à</string>
+    <string name="player_vr">Vue VR</string>
+    <string name="player_vr_about">Faites glisser l\'image ou tournez le téléphone pour regarder autour de vous.</string>
+    <string name="player_vr_headset">Pour un casque VR</string>
+    <string name="player_vr_center">Recentrer la vue</string>
 </resources>

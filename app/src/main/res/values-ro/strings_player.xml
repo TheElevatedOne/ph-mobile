@@ -3,4 +3,9 @@
     <string name="player_report">Raportează</string>
     <string name="player_report_copied">Adresa videoclipului este copiată. Lipește-o în formular.</string>
     <string name="player_related">Similare</string>
+    <string name="player_marks">Mergi la</string>
+    <string name="player_vr">Vizualizare VR</string>
+    <string name="player_vr_about">Trage imaginea sau rotește telefonul pentru a privi în jur.</string>
+    <string name="player_vr_headset">Pentru ochelari VR</string>
+    <string name="player_vr_center">Centrează imaginea</string>
 </resources>

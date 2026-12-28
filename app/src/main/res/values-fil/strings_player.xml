@@ -4,4 +4,13 @@
     <string name="player_report">I-report</string>
     <string name="player_report_copied">Nakopya na ang address ng video. I-paste ito sa form.</string>
     <string name="player_related">Kaugnay</string>
+
+    <!-- The site's marks in a video: what happens from which second on -->
+    <string name="player_marks">Pumunta sa</string>
+
+    <!-- VR videos -->
+    <string name="player_vr">VR view</string>
+    <string name="player_vr_about">I-drag ang larawan o iikot ang telepono para tumingin sa paligid.</string>
+    <string name="player_vr_headset">Para sa VR headset</string>
+    <string name="player_vr_center">I-center ang view</string>
 </resources>
