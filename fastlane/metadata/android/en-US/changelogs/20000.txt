@@ -2,10 +2,11 @@ The whole site in the app.
 
 - Privacy mode: nothing is written to your history
 - Community: feeds, posts, members, messages, contests
-- Clips: watch them and make your own
+- Clips and GIFs: watch them and make your own
 - The site's account settings, 16 languages
 - Streaming to a Chromecast or DLNA TV
 - Sign in with Google, X or Discord
 - Downloads for photos, albums and GIFs
-- Hidden videos, account pictures, sleep timer
+- VR view, marks to jump to, sleep timer
+- Hidden videos, playlist editing, account pictures
 - Waiting changes can no longer get stuck

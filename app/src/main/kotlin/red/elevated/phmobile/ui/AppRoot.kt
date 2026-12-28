@@ -393,7 +393,9 @@ private fun MainNavContent(settings: Settings) {
         red.elevated.phmobile.ui.screens.GoneChanges()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
-            modifier = if (isTop) Modifier.nestedScroll(topScroll.nestedScrollConnection) else Modifier,
+            // Behind the video page nothing of the app is there for screen readers.
+            modifier = (if (isTop) Modifier.nestedScroll(topScroll.nestedScrollConnection) else Modifier)
+                .then(if (sheet == SheetState.EXPANDED) Modifier.clearAndSetSemantics { } else Modifier),
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 when {

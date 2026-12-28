@@ -2,14 +2,15 @@
 
 ## 2.0.0
 
-The whole site in the app: community, clips, account settings and 15 languages.
+The whole site in the app: community, clips, account settings and 16 languages.
 
 - **Privacy mode**: a switch in **You** and in the settings. Videos, search and lists load without your login, so the
   site logs nothing, and the phone keeps no history, position or search. Likes, favorites, playlists, comments and the
   like are held back until you switch it off. Your own lists stay readable.
 - **Community**: your feed and everyone's, posts with comments and votes, member search, messages, notifications,
   contests and the hall of fame. It can have a button in the bottom bar.
-- **Clips**: watch, sort and filter them, and cut your own out of a video: section, shape, cover and title.
+- **Clips and GIFs**: watch, sort and filter clips, and cut your own out of a video: section, shape, cover and title. Or
+  make a GIF of up to 10 seconds.
 - **Account on the site**: e-mails, who sees what, devices that are signed in and blocked members, in the app's settings.
   Password, e-mail address and username open the site's own form, because it asks for a captcha.
 - **Languages**: the app in 16 languages, titles and categories in the 15 of the site.
@@ -20,19 +21,24 @@ The whole site in the app: community, clips, account settings and 15 languages.
   **Not interested** in the ⋮ menu takes a video out of all lists.
 - **Search**: related searches above the results, what is trending before you type, only HD. Pornstars and channels can
   be looked up by name in Explore.
-- **Explore**: pornstars by age, hair, body and more; a random video; lists for women, HD, VR, audio description, no
-  nudity, and by spoken language. Photos by 8 kinds that can be combined, and by tag.
+- **Explore**: pornstars by hair, body, ethnicity and more; a random video; lists for women, HD, VR, interactive, audio
+  description, no nudity, and by spoken language. Photos by 8 kinds that can be combined, and by tag.
+- **Profiles** also show co-stars and the clips that others made of their videos.
 - **Marks beside a name**: a badge for verified amateurs, a TV for channels and pornstars. Settings → Layout decides what
   counts as **Homemade**.
 - **Hidden videos**: leave out videos by word, tag or uploader, or all that you have watched, on this phone only.
-  Videos you have watched on the site carry the progress line too.
+- Videos you have watched on the site carry the progress line too.
 - **Playlists** show who made them, what they are about and their tags. Of your own you can change all of that, and remove
   the watched videos or all of them at once. Below a video you see which playlists contain it. Favorites, liked videos
   and Watch later can be played in one go or shuffled.
 - **Comments** on GIFs, photos and playlists too.
 - **Accounts**: every account can have its own picture or color in the app, to tell them apart.
-- **Player**: the seek bar shows which parts are watched most; a sleep timer.
-- **New videos** of your subscriptions can send a notification. It is off by default and says no names.
+- **Player**: the seek bar shows which parts are watched most, and where the site has marked what happens; **Jump to** in
+  the menu lists those places. **VR videos** can be looked around in by dragging or by turning the phone, and shown for a
+  VR headset. A sleep timer. A video can be reported.
+- **New videos** of your subscriptions can send a notification. It is off by default and names nobody unless you allow it.
+- **Sharing** for GIFs, photos, albums, playlists and profiles too, and for a video from the second you are at. Links with a
+  start time begin there.
 - Links: pages of the site open in the app, others in a browser tab over it. Advertising links are gone.
 - Waiting changes are sent even if you close the app right away. Each one can be removed, one the site refuses holds up
   nothing else, and one whose playlist or video was deleted is dropped with a message.

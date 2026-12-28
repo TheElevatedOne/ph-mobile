@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
 import android.os.Message
+import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.JsResult
@@ -125,9 +126,16 @@ class SignInBrowser private constructor(context: Context, private val container:
         val history = front.copyBackForwardList()
         val before = history.currentIndex.takeIf { it > 0 }?.let { history.getItemAtIndex(it - 1) } ?: return false
         if (provider != null && isProviders(front.url) && !isProviders(before.url)) return false
+        // Discord's first page only sends on to the next one: a step back there ends where it began.
+        val here = front.url?.substringBefore('?')
+        if (here != null && here == left?.first && SystemClock.elapsedRealtime() - (left?.second ?: 0) < 15_000) return false
+        left = here?.let { it to SystemClock.elapsedRealtime() }
         front.goBack()
         return true
     }
+
+    /** The page the last step back was made on, and when. */
+    private var left: Pair<String, Long>? = null
 
     private fun isProviders(url: String?): Boolean = url?.let { Uri.parse(it).host }?.let { provider?.showsPagesOf(it) } == true
 

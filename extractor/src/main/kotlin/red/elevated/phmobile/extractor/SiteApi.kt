@@ -935,7 +935,9 @@ class PornhubApi private constructor(
 
     override suspend fun photo(id: Long): PhotoDetail {
         val (doc, html) = fetchDoc("/photo/$id", "photo page", mobile = true)
-        return PhotoPageParser.parse(doc, html)
+        val p = PhotoPageParser.parse(doc, html)
+        // To a visitor without a login the site calls every photo a favourite.
+        return if (http.cookieJar.hasLoginCookie()) p else p.copy(isFavourite = false)
     }
 
     override suspend fun ratePhoto(photo: PhotoDetail, like: Boolean): RateResult {
