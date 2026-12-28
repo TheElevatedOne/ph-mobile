@@ -1,0 +1,997 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">zh-CN</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">仅限成年人</string>
+    <string name="age_text">本应用包含露骨的色情内容。只有当你年满 18 周岁（或达到所在地的法定成年年龄），并且在当地观看此类内容合法时，才可继续。</string>
+    <string name="age_once">在此设备上只会询问一次。</string>
+    <string name="age_confirm">我已年满 18 周岁，继续</string>
+    <string name="age_leave">离开</string>
+    <string name="intro_skip">跳过开场动画</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">首页</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">探索</string>
+    <string name="nav_categories">分类</string>
+    <string name="nav_pornstars">色情明星</string>
+    <string name="nav_channels">频道</string>
+    <string name="nav_gifs">GIF</string>
+    <string name="nav_photos">照片</string>
+    <string name="nav_clips">片段</string>
+    <string name="nav_community">社区</string>
+    <string name="nav_downloads">下载</string>
+    <string name="nav_history">历史记录</string>
+    <string name="nav_playlists">播放列表</string>
+    <string name="nav_settings">设置</string>
+    <string name="nav_you">我</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">相册</string>
+    <string name="title_favorite_photos">收藏的照片</string>
+    <string name="title_favorite_playlists">收藏的播放列表</string>
+    <string name="title_favorites">收藏</string>
+    <string name="title_filter_videos">筛选视频</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">喜欢的视频</string>
+    <string name="title_pending">待处理的更改</string>
+    <string name="title_photo">照片</string>
+    <string name="title_playlist">播放列表</string>
+    <string name="title_subscriptions">订阅</string>
+    <string name="title_watch_later">稍后观看</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">按分类筛选</string>
+    <string name="main_link_unsupported">此链接无法在应用中显示</string>
+    <string name="main_link_browser">浏览器</string>
+    <string name="main_segment">当前显示：%1$s。更改</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">返回</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_clear">清除</string>
+    <string name="common_close">关闭</string>
+    <string name="common_comments">评论</string>
+    <string name="common_delete">删除</string>
+    <string name="common_download">下载</string>
+    <string name="common_more">更多</string>
+    <string name="common_dislike">不喜欢</string>
+    <string name="common_full_video">完整视频</string>
+    <string name="common_like">喜欢</string>
+    <string name="common_mute">静音</string>
+    <string name="common_nothing_here">这里什么都没有。</string>
+    <string name="common_pause">暂停</string>
+    <string name="common_play">播放</string>
+    <string name="common_quality">画质</string>
+    <string name="common_remove">移除</string>
+    <string name="common_resume">继续</string>
+    <string name="common_retry">重试</string>
+    <string name="common_save">保存</string>
+    <string name="common_search">搜索</string>
+    <string name="common_settings">设置</string>
+    <string name="common_share">分享</string>
+    <string name="common_subscribe">订阅</string>
+    <string name="common_subscribed">已订阅</string>
+    <string name="common_undo">撤消</string>
+    <string name="common_yes">是</string>
+    <string name="common_no">否</string>
+    <string name="common_other">其他</string>
+    <string name="common_selected">已选择</string>
+    <string name="common_unmute">取消静音</string>
+    <string name="common_unsubscribed">已取消订阅</string>
+    <string name="common_liked_done">已标记为喜欢</string>
+    <string name="common_disliked_done">已标记为不喜欢</string>
+    <plurals name="common_views">
+        <item quantity="other">%1$s 次观看</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="other">%1$s 个视频</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="other">%1$s 位订阅者</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="other">%1$s 次收藏</item>
+    </plurals>
+    <string name="common_liked">%1$d%% 喜欢</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">全部</string>
+    <string name="sort_featured">精选</string>
+    <string name="sort_last_online">最近在线</string>
+    <string name="sort_last_subscribed">最近订阅</string>
+    <string name="sort_latest">最新</string>
+    <string name="sort_longest">最长</string>
+    <string name="sort_most_popular">最受欢迎</string>
+    <string name="sort_most_recent">最近</string>
+    <string name="sort_most_relevant">最相关</string>
+    <string name="sort_hottest">最热</string>
+    <string name="sort_most_subscribed">订阅最多</string>
+    <string name="sort_most_videos">视频最多</string>
+    <string name="sort_most_viewed">观看最多</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">最早</string>
+    <string name="sort_recently_updated">最近更新</string>
+    <string name="search_pornstars">搜索色情明星</string>
+    <string name="search_channels">搜索频道</string>
+    <string name="search_directory_none">找不到与“%1$s”匹配的人。</string>
+    <string name="search_channels_none">找不到与“%1$s”匹配的频道。</string>
+    <string name="search_related">相关搜索</string>
+    <string name="sort_random">随机</string>
+    <string name="sort_new_members">最新成员</string>
+    <string name="sort_rank">频道排名</string>
+    <string name="sort_newest">最新</string>
+    <string name="sort_popular">热门</string>
+    <string name="sort_relevance">相关性</string>
+    <string name="sort_top_rated">评分最高</string>
+    <string name="sort_trending">时下流行</string>
+    <string name="period_all">全部时间</string>
+    <string name="period_today">今天</string>
+    <string name="period_week">本周</string>
+    <string name="period_month">本月</string>
+    <string name="period_year">今年</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">异性恋</string>
+    <string name="segment_gay">男同</string>
+    <string name="segment_sapphic">女同</string>
+    <string name="segment_trans">跨性别</string>
+    <string name="segment_missing_trans_videos">网站上没有跨性别视频 · 正在显示异性恋内容</string>
+    <string name="segment_missing_trans_categories">网站上没有跨性别分类 · 正在显示异性恋内容</string>
+    <string name="segment_missing_trans_pornstars">网站上没有跨性别色情明星 · 正在显示异性恋内容</string>
+    <string name="segment_missing_trans_channels">网站上没有跨性别频道 · 正在显示异性恋内容</string>
+    <string name="segment_missing">网站的这个版块没有此页面 · 正在显示异性恋内容</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">所有人</string>
+    <string name="performers_pornstars">色情明星</string>
+    <string name="performers_amateurs">素人</string>
+    <string name="gender_any">不限性别</string>
+    <string name="gender_women">女性</string>
+    <string name="gender_men">男性</string>
+    <string name="gender_trans_women">跨性别女性</string>
+    <string name="gender_trans_men">跨性别男性</string>
+    <string name="subscriptions_users">用户</string>
+    <string name="subscriptions_pornstars">色情明星</string>
+    <string name="subscriptions_channels">频道</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_per_second">%1$s/秒</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">网站限制了请求次数。请等待一分钟后重试。</string>
+    <string name="error_session_expired">登录已过期。请重新登录。</string>
+    <string name="error_not_signed_in">请先登录。</string>
+    <string name="error_private_mode">隐私模式已开启，因此不会更改你账号中的任何内容。如需执行此操作，请将其关闭。</string>
+    <string name="error_region">在你所在的地区无法使用</string>
+    <string name="error_region_video">此视频在你所在的国家/地区无法观看</string>
+    <string name="error_region_age_check">此地区需要通过网站自己的年龄验证</string>
+    <string name="error_not_found">此页面已不存在。</string>
+    <string name="error_paid">这是付费内容，在本应用中已隐藏。</string>
+    <string name="error_site_changed">网站有变动（%1$s）。应用需要更新。</string>
+    <string name="error_not_supported">暂不支持此功能。</string>
+    <string name="error_refused">网站拒绝了此操作。</string>
+    <string name="error_http">网站返回 HTTP %1$s。</string>
+    <string name="error_network_timeout">网络错误（超时）。请下拉刷新或重试。</string>
+    <string name="error_network_offline">网络错误（无 DNS / 离线）。请下拉刷新或重试。</string>
+    <string name="error_network_refused">网络错误（无法连接）。请下拉刷新或重试。</string>
+    <string name="error_network_tls">网络错误（TLS：%1$s）。请下拉刷新或重试。</string>
+    <string name="error_network_other">网络错误（%1$s）。请下拉刷新或重试。</string>
+    <string name="error_rating">评价失败</string>
+    <string name="error_favorite">更改收藏失败</string>
+    <string name="error_watch_later_save">无法保存到“稍后观看”</string>
+    <string name="error_watch_later_remove">无法从“稍后观看”中移除</string>
+    <string name="error_like_remove">取消喜欢失败</string>
+    <string name="error_subscription">更改订阅失败</string>
+    <string name="error_no_subscribe_button">视频页面上没有订阅按钮</string>
+    <string name="error_comment">发表评论失败</string>
+    <string name="error_comment_vote">评价评论失败</string>
+    <string name="error_comment_delete">删除评论失败</string>
+    <string name="error_playlist_create">无法创建播放列表</string>
+    <string name="error_playlist_rename">重命名失败</string>
+    <string name="error_playlist_delete">删除播放列表失败</string>
+    <string name="error_playlist_remove">从播放列表中移除失败</string>
+    <string name="error_playlist_not_yours">只能编辑你自己的播放列表</string>
+    <string name="error_title_short">标题至少需要 3 个字符</string>
+    <string name="error_title_characters">标题不能包含 &lt; 或 ></string>
+    <string name="error_tags">至少需要 2 个标签，每个 3–20 个字符</string>
+    <string name="error_cannot_write">你无法给这位成员发消息。</string>
+    <string name="error_banned_words">文字中包含网站不允许的词语。</string>
+    <string name="error_bad_characters">文字中包含网站不允许的字符。</string>
+    <string name="error_text_long">文字太长。</string>
+    <string name="error_clip_exists">这一段已经有片段了：%1$s</string>
+    <string name="error_account_setting">网站没有保存此设置。</string>
+    <string name="error_message_request">网站没有接受这个答复。</string>
+    <string name="error_mute">无法切换新视频消息。</string>
+    <string name="error_not_interested">网站没有接受此操作。</string>
+    <string name="error_download_link_expired">下载链接已过期（HTTP %1$s）。请打开视频重新下载。</string>
+    <string name="error_download_no_link">没有视频流网址（签名链接可能已过期）</string>
+    <string name="error_download_resume">无法继续下载，将重新开始</string>
+    <string name="error_download_cut_off">连接提前中断</string>
+    <string name="error_download_folder">无法再访问下载文件夹</string>
+    <string name="error_download_create">无法在下载文件夹中创建文件</string>
+    <string name="error_download_write">无法写入下载文件夹</string>
+    <string name="error_backup_write">无法写入备份文件</string>
+    <string name="error_backup_read">无法读取文件</string>
+    <string name="error_backup_not_ours">这不是本应用创建的备份</string>
+    <string name="error_backup_password">此备份中账号的密码错误</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">保存到“稍后观看”</string>
+    <string name="card_watch_later_saved">已保存到“稍后观看”</string>
+    <string name="card_watch_later_remove">从“稍后观看”中移除</string>
+    <string name="card_watch_later_removed">已从“稍后观看”中移除</string>
+    <string name="card_favorites_add">添加到收藏</string>
+    <string name="card_favorites_added">已添加到收藏</string>
+    <string name="card_favorites_remove">从收藏中移除</string>
+    <string name="card_favorites_removed">已从收藏中移除</string>
+    <string name="card_liked_remove">从喜欢的视频中移除</string>
+    <string name="card_liked_removed">已从喜欢的视频中移除</string>
+    <string name="card_save_to_playlist">保存到播放列表</string>
+    <string name="card_copy_link">复制链接</string>
+    <string name="card_link_copied">已复制链接</string>
+    <string name="card_verified">认证素人</string>
+    <string name="card_professional">频道或色情明星</string>
+    <string name="card_share_stream">分享到你的个人主页</string>
+    <string name="card_share_stream_about">“%1$s”会显示在你在网站上的个人主页中，其他人可以看到。</string>
+    <string name="card_share_stream_words">你想说的话（可选）</string>
+    <string name="card_share_stream_done">已分享到你的个人主页</string>
+    <string name="card_share_video">分享视频</string>
+    <string name="card_added_in_app">已在应用中添加 · 正在同步</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">继续观看</string>
+    <string name="explore_performers">色情明星和模特</string>
+    <string name="explore_filter">按分类筛选视频</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">视频</string>
+    <string name="profile_uploads">上传</string>
+    <string name="profile_clips">片段</string>
+    <string name="profile_watched">看过</string>
+    <string name="profile_activity">动态</string>
+    <string name="profile_achievements">成就</string>
+    <string name="profile_about">简介</string>
+    <string name="profile_no_gifs">没有 GIF。</string>
+    <string name="profile_no_shorts">没有 Shorts。</string>
+    <string name="profile_no_photos">没有照片。</string>
+    <string name="profile_no_playlists">没有公开的播放列表。</string>
+    <string name="profile_no_achievements">没有成就。</string>
+
+    <!-- Search -->
+    <string name="search_hint">搜索视频</string>
+    <string name="search_filters">筛选</string>
+    <string name="search_filters_active">筛选（已启用）</string>
+    <string name="filters_count">筛选（%1$d）</string>
+    <string name="filters_reset">重置</string>
+    <string name="filters_apply">应用</string>
+    <string name="search_use">使用此搜索词</string>
+    <string name="search_recent">最近的搜索</string>
+    <string name="search_removed">已移除“%1$s”</string>
+    <string name="search_filters_title">搜索筛选</string>
+    <string name="search_sort">排序</string>
+    <string name="search_date">日期</string>
+    <string name="search_production">制作</string>
+    <string name="search_production_all">全部</string>
+    <string name="search_production_professional">专业制作</string>
+    <string name="search_production_homemade">自制</string>
+    <string name="search_production_homemade_about">不包含频道和色情明星的视频。</string>
+    <string name="search_production_homemade_verified">仅包含认证素人的视频。</string>
+    <string name="search_duration">时长（分钟）</string>
+    <string name="search_duration_any">不限</string>
+    <string name="search_quality">画质</string>
+    <string name="search_quality_hd">仅限 HD</string>
+    <string name="trending_searches">热门搜索</string>
+    <string name="trending_people">热门色情明星</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">各国家/地区的最热视频</string>
+    <string name="country_here">我所在的位置</string>
+    <string name="country_world">全球</string>
+    <string name="country_find">查找国家/地区</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">为你推荐</string>
+    <string name="recommend_personal_about">根据你账号的观看记录挑选</string>
+    <string name="recommend_general">适合所有人</string>
+    <string name="recommend_general_about">不根据你的观看内容。会更改你账号的设置</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">不感兴趣</string>
+    <string name="card_not_interested_done">不会再向你推荐此视频</string>
+    <string name="not_interested_empty">你在 ⋮ 菜单中标记为“不感兴趣”的视频会列在这里，方便你撤消。</string>
+    <string name="not_interested_about">网站不会向你推荐这些视频。</string>
+    <string name="not_interested_undo">重新显示</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">更多</string>
+    <string name="list_community_about">帖子、成员、消息和竞赛</string>
+    <string name="list_clips_about">成员从视频中剪出的短片段</string>
+    <string name="list_random">随机视频</string>
+    <string name="list_random_about">随机打开网站上的一个视频</string>
+    <string name="list_random_looking">正在寻找…</string>
+    <string name="list_women">受女性欢迎</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">虚拟现实</string>
+    <string name="list_interactive">互动</string>
+    <string name="list_described">带口述影像</string>
+    <string name="list_sfw">无裸露</string>
+    <string name="list_spoken">按对白语言</string>
+    <string name="list_spoken_in">对白语言：%1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">类型</string>
+    <string name="performer_gender">性别</string>
+    <string name="performer_period">观看最多的时段</string>
+    <string name="performer_ethnicity">族裔</string>
+    <string name="performer_hair">头发</string>
+    <string name="performer_breasts">胸部</string>
+    <string name="performer_natural">天然</string>
+    <string name="performer_fake">隆胸</string>
+    <string name="performer_cup">罩杯</string>
+    <string name="performer_tattoos">纹身</string>
+    <string name="performer_piercings">穿孔</string>
+    <string name="ethnicity_asian">亚裔</string>
+    <string name="ethnicity_black">黑人</string>
+    <string name="ethnicity_indian">印度裔</string>
+    <string name="ethnicity_latin">拉丁裔</string>
+    <string name="ethnicity_middle_eastern">中东裔</string>
+    <string name="ethnicity_white">白人</string>
+    <string name="ethnicity_mixed">混血</string>
+    <string name="hair_blonde">金发</string>
+    <string name="hair_brunette">棕发</string>
+    <string name="hair_black">黑发</string>
+    <string name="hair_red">红发</string>
+    <string name="hair_auburn">赤褐色</string>
+    <string name="hair_grey">灰发</string>
+    <string name="hair_bald">光头</string>
+    <string name="hair_various">经常变化</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">点按一次表示包含（最多 %1$d 个，必须全部符合），再点按一次表示排除（最多 10 个），第三次点按则清除。</string>
+    <string name="filter_find">查找分类</string>
+    <string name="filter_show">显示视频</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">搜索 GIF</string>
+    <string name="gifs_empty">找不到 GIF。</string>
+    <string name="gifs_from_video">来自视频</string>
+    <string name="gifs_from_video_at">来自视频的 %1$s 处</string>
+    <string name="gifs_related">相关 GIF</string>
+    <string name="gifs_favorite_added">已添加到收藏的 GIF</string>
+    <string name="gifs_favorite_removed">已从收藏的 GIF 中移除</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">搜索照片</string>
+    <string name="photos_no_albums">找不到相册。</string>
+    <string name="photos_album_empty">此相册中没有照片。</string>
+    <string name="photos_favorites_empty">还没有收藏的照片。</string>
+    <string name="photos_favorite_add">添加到收藏</string>
+    <string name="photos_favorite">已收藏</string>
+    <string name="photos_favorite_added">已添加到收藏的照片</string>
+    <string name="photos_favorite_removed">已从收藏的照片中移除</string>
+    <string name="photos_favorite_remove">从收藏中移除</string>
+    <string name="photos_previous">上一张照片</string>
+    <string name="photos_next">下一张照片</string>
+    <string name="photos_album">相册：%1$s</string>
+    <string name="photos_select_hint">长按即可选择</string>
+    <string name="photos_select_clear">取消选择</string>
+    <plurals name="photos_selected">
+        <item quantity="other">已选择 %1$d 项</item>
+    </plurals>
+    <string name="photos_selected_mark">已选择</string>
+    <string name="photos_columns_list">每行一张（列表）</string>
+    <plurals name="photos_columns">
+        <item quantity="other">每行 %1$d 张</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="other">已将 %1$d 项添加到收藏</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="other">已从收藏中移除 %1$d 项</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="other">已将 %1$d 项添加到收藏；%2$d 项失败：%3$s</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="other">已从收藏中移除 %1$d 项；%2$d 项失败：%3$s</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">这里没有 Shorts。</string>
+    <string name="shorts_empty_tag">没有带“%1$s”标签的 Shorts。</string>
+    <string name="shorts_paused">已暂停</string>
+    <string name="shorts_find_tag">按标签查找 Shorts</string>
+    <string name="shorts_search">标签或分类，例如 blonde</string>
+    <string name="shorts_search_close">关闭搜索</string>
+    <string name="shorts_all">返回所有 Shorts</string>
+    <string name="shorts_favorite">收藏</string>
+    <string name="shorts_open_video">作为视频打开</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">没有可播放的视频流</string>
+    <string name="player_offline">离线：正在显示已保存的页面</string>
+    <string name="player_error">播放错误：%1$s</string>
+    <string name="player_unplayable">此视频目前无法播放</string>
+    <string name="player_comment_posted">评论已发表</string>
+    <string name="player_reply_posted">回复已发表</string>
+    <string name="player_comment_deleted">评论已删除</string>
+    <string name="player_playlist_saved">已保存到播放列表</string>
+    <string name="player_playlist_created">已创建包含此视频的“%1$s”</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">最小化</string>
+    <string name="player_autoplay">自动播放</string>
+    <string name="player_loop_video">循环：此视频</string>
+    <string name="player_loop_playlist">循环：播放列表</string>
+    <string name="player_loop_off">循环：关闭</string>
+    <string name="player_pip">画中画</string>
+    <string name="player_previous">上一个</string>
+    <string name="player_next">下一个</string>
+    <string name="player_back">后退 %1$d 秒</string>
+    <string name="player_fullscreen">全屏</string>
+    <string name="player_fullscreen_exit">退出全屏</string>
+    <string name="player_more_videos">更多视频</string>
+    <string name="player_speed">播放速度</string>
+    <string name="player_speed_normal">正常</string>
+    <string name="player_auto">自动</string>
+    <plurals name="player_seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+    <string name="player_up_next">%1$d 秒后播放下一个</string>
+    <string name="player_play_now">立即播放</string>
+
+    <!-- Video page -->
+    <string name="video_open">打开视频</string>
+    <string name="video_more">…更多</string>
+    <string name="video_saved">已保存</string>
+    <string name="video_downloaded_copy">已下载的副本</string>
+    <string name="video_description">说明</string>
+    <string name="video_likes">喜欢</string>
+    <string name="video_views">观看次数</string>
+    <string name="video_rating">%1$d%% 的评价是喜欢</string>
+    <string name="video_tags">标签</string>
+    <string name="video_collapse">收起</string>
+    <string name="video_expand">展开</string>
+    <string name="video_queue">播放列表 · %1$d / %2$d</string>
+    <string name="video_queue_next">播放列表 · %1$d / %2$d · 下一个：%3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">热门</string>
+    <string name="comments_empty">还没有评论。</string>
+    <string name="comments_replying">回复 @%1$s</string>
+    <string name="comments_reply_hint">添加回复…</string>
+    <string name="comments_hint">添加评论…</string>
+    <string name="comments_send">发送</string>
+    <string name="comments_like">喜欢此评论</string>
+    <string name="comments_dislike">不喜欢此评论</string>
+    <string name="comments_reply">回复</string>
+    <string name="comments_delete">删除评论</string>
+    <string name="comments_you">我</string>
+    <string name="comments_now">刚刚</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">账号</string>
+    <string name="library_accounts">账号</string>
+    <string name="library_account_active">使用中</string>
+    <string name="library_switch_account">切换账号</string>
+    <string name="library_add_account">添加账号</string>
+    <plurals name="library_pending_paused">
+        <item quantity="other">同步已暂停 · 应用中保留了 %1$d 项更改</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="other">%1$d 项更改仅保留在应用中</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="other">%1$d 项更改等待同步</item>
+    </plurals>
+    <string name="library_pending_tap">点按即可查看。</string>
+    <string name="library_view_all">查看全部</string>
+    <string name="library_history_empty">这部手机上还没有观看记录。</string>
+    <string name="library_downloads_count">下载 · %1$d</string>
+    <string name="library_pending_count">待处理的更改 · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">私密</string>
+    <string name="playlist_private_playlist">私密 · 播放列表</string>
+    <string name="playlist_public_playlist">公开 · 播放列表</string>
+    <string name="playlist_view_full">查看完整播放列表</string>
+    <plurals name="playlist_count">
+        <item quantity="other">播放列表 · %1$s 个视频</item>
+    </plurals>
+    <string name="playlist_play_all">全部播放</string>
+    <string name="playlist_shuffle">随机播放</string>
+    <string name="playlist_rename">重命名</string>
+    <string name="playlist_rename_title">重命名播放列表</string>
+    <string name="playlist_renamed">播放列表已重命名</string>
+    <string name="playlist_title">标题</string>
+    <string name="playlist_delete">删除播放列表</string>
+    <string name="playlist_delete_title">要删除播放列表吗？</string>
+    <string name="playlist_delete_text">“%1$s”将从你的账号中删除。</string>
+    <string name="playlist_deleted">播放列表已删除</string>
+    <string name="playlist_remove">从播放列表中移除</string>
+    <string name="playlist_removed">已从播放列表中移除</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">这里没有播放列表。</string>
+    <string name="playlists_favorites_empty">还没有收藏的播放列表。</string>
+    <string name="playlists_favorites_none_saved">此设备上还没有保存任何收藏的播放列表。</string>
+    <string name="playlist_sent_later">已保存在这里，稍后会发送到网站（%1$s）</string>
+    <string name="playlist_like">喜欢播放列表</string>
+    <string name="playlist_dislike">不喜欢播放列表</string>
+    <string name="playlist_favorite">收藏</string>
+    <string name="playlist_favorited">已收藏</string>
+    <string name="playlist_favorite_added">已添加到收藏的播放列表</string>
+    <string name="playlist_favorite_removed">已从收藏的播放列表中移除</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">新建播放列表</string>
+    <string name="playlist_none">还没有播放列表。</string>
+    <string name="playlist_new_title">标题（至少 3 个字符）</string>
+    <string name="playlist_new_tags">标签，用逗号分隔（至少 2 个，每个 3–20 个字符）</string>
+    <string name="playlist_new_description">说明</string>
+    <string name="playlist_new_private">私密</string>
+    <string name="playlist_create">创建</string>
+    <string name="playlist_created">已创建“%1$s”</string>
+
+    <!-- History page -->
+    <string name="history_device">此设备</string>
+    <string name="history_site">网站上</string>
+    <string name="history_signed_out">登录后即可查看你在网站上看过的视频。</string>
+    <string name="history_empty">你观看的视频会显示在这里。</string>
+    <plurals name="history_count">
+        <item quantity="other">%1$d 个视频 · 保存在此设备上</item>
+    </plurals>
+    <string name="history_yesterday">昨天</string>
+    <string name="history_remove">从历史记录中移除</string>
+    <string name="history_removed">已从历史记录中移除</string>
+    <string name="history_clear_all">全部清除</string>
+    <string name="history_clear_title">要清除观看记录吗？</string>
+    <string name="history_clear_text">这会清除应用中保存的历史记录和续播位置。</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">订阅模特、色情明星或频道后，就会显示在这里。</string>
+    <string name="subscriptions_count">已订阅（%1$d）</string>
+    <string name="subscriptions_new">新视频</string>
+    <string name="subscriptions_all">全部显示</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">同步已暂停</string>
+    <string name="sync_done">全部已同步</string>
+    <string name="sync_nothing_to_send">没有需要发送的内容</string>
+    <plurals name="sync_about">
+        <item quantity="other">更改会立即在应用中生效，并在后台发送到网站。如果网站要求等待超过 %1$d 分钟，同步会暂停，直到你恢复同步。</item>
+    </plurals>
+    <string name="sync_now">立即同步</string>
+    <string name="sync_keep_all">全部留在应用中</string>
+    <string name="sync_empty">没有等待中的更改。喜欢、收藏、稍后观看以及播放列表和订阅的更改会显示在这里，直到网站收到为止。</string>
+    <string name="sync_change_local">仅保留在应用中，不发送到网站</string>
+    <string name="sync_change_failed">已失败 %1$d 次（%2$s），将重试</string>
+    <string name="sync_change_paused">等待中（同步已暂停）</string>
+    <string name="sync_change_waiting">等待同步</string>
+    <string name="sync_change_send">同步此更改</string>
+    <string name="sync_change_again">重试</string>
+    <string name="sync_change_remove">移除此更改</string>
+    <string name="sync_change_removed">更改已移除</string>
+    <string name="sync_change_refused">网站已拒绝：%1$s</string>
+    <string name="sync_remove_all">全部移除</string>
+    <string name="sync_remove_all_title">要移除所有等待中的更改吗？</string>
+    <string name="sync_remove_all_text">它们不会发送到网站，应用也会撤消它们在这部手机上所做的改动。</string>
+    <string name="sync_action_playlist_add_to">添加到“%1$s”</string>
+    <string name="sync_action_playlist_remove_from">从“%1$s”中移除</string>
+    <string name="sync_gone_playlist">“%1$s”的播放列表已不在网站上，因此等待中的更改已取消。</string>
+    <string name="sync_gone_playlist_named">播放列表“%1$s”已不在网站上，因此“%2$s”等待中的更改已取消。</string>
+    <string name="sync_gone_video">“%1$s”已不在网站上，因此等待中的更改已取消。</string>
+    <plurals name="sync_gone_several">
+        <item quantity="other">已取消 %1$d 项等待中的更改：相关播放列表或视频已不在网站上。</item>
+    </plurals>
+    <string name="sync_change_keep">仅保留在应用中</string>
+    <string name="sync_action_favorite">添加到收藏</string>
+    <string name="sync_action_unlike">取消喜欢</string>
+    <string name="sync_action_playlist">添加到播放列表</string>
+    <string name="sync_action_subscribe">订阅 %1$s</string>
+    <string name="sync_action_subscribe_channel">订阅频道</string>
+    <string name="sync_action_unsubscribe">取消订阅 %1$s</string>
+    <string name="sync_action_unsubscribe_channel">取消订阅频道</string>
+    <string name="sync_status_stay">更改会留在应用中，直到你点按“立即同步”。</string>
+    <string name="sync_status_paused">同步已暂停。更改会留在应用中，直到你点按“立即同步”。</string>
+    <string name="sync_status_paused_by_you">你已暂停同步。更改会留在应用中，直到你点按“立即同步”。</string>
+    <string name="sync_status_paused_by_site">同步已暂停：网站要求等待 %1$d 分钟。更改会留在应用中，直到你点按“立即同步”。</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="other">正在同步 %1$d 项更改…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="other">等待 %1$d 秒（网站限制），%2$d 项更改在排队</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="other">离线，%1$d 项更改在排队</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="other">%1$d 项更改将等到隐私模式关闭后再同步。</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="other">未登录，%1$d 项更改在等待</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="other">登录已过期，%1$d 项更改在等待</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">在你的文件夹中</string>
+    <string name="downloads_failed">下载失败</string>
+    <string name="downloads_failed_reason">下载失败：%1$s</string>
+    <string name="downloads_paused">已暂停</string>
+    <string name="downloads_waiting">正在等待…</string>
+    <string name="downloads_metadata">正在写入元数据…</string>
+    <string name="downloads_running">正在下载…</string>
+    <string name="downloads_running_percent">正在下载 %1$d%%</string>
+    <string name="downloads_open_with">打开方式…</string>
+    <string name="downloads_share_file">分享文件</string>
+    <string name="downloads_cancel">取消下载</string>
+    <string name="downloads_delete">从下载中删除</string>
+    <string name="downloads_delete_title">要删除下载的文件吗？</string>
+    <string name="downloads_channel_running">正在进行的下载</string>
+    <string name="downloads_channel_done">已完成的下载</string>
+    <string name="downloads_notification_video">视频</string>
+    <string name="downloads_notification_public">下载</string>
+    <string name="downloads_notification_starting">正在开始…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s / %3$s · %4$s</string>
+    <string name="downloads_notification_done">已下载 · 点按播放</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">此视频没有可下载的文件。</string>
+    <string name="download_file_name">文件名</string>
+    <string name="download_metadata_about">标题、频道、标签、色情明星、上传日期、视频的网址和 ID 会写入 MP4 文件。</string>
+    <string name="download_container">格式：MP4（网站的原始文件，直接复制，不重新编码）。</string>
+    <string name="download_save_to">保存到</string>
+    <string name="download_choose">选择…</string>
+    <string name="download_app_storage">应用存储空间</string>
+    <string name="download_folder_app">应用存储空间（随应用一起删除）</string>
+    <string name="download_folder_named">文件夹：%1$s</string>
+    <string name="download_folder_chosen">选择的文件夹</string>
+    <string name="download_started">正在下载 %1$s…</string>
+    <string name="download_started_quiet">正在下载 %1$s… 可在“下载”页面查看进度（通知已关闭）。</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">自定义颜色</string>
+    <string name="color_lightness">明度</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">使用此颜色</string>
+    <string name="color_wheel">色轮：色相和饱和度</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">账号</string>
+    <string name="settings_accounts_summary">切换、添加或退出</string>
+    <string name="settings_site_title">网站上的账号</string>
+    <string name="settings_site_summary">电子邮件、可见范围、登录设备、已屏蔽的成员</string>
+    <string name="settings_appearance_title">外观</string>
+    <string name="settings_appearance_summary">风格、主题、强调色</string>
+    <string name="settings_language_title">语言</string>
+    <string name="settings_language_summary">应用文字、网站的标题和分类</string>
+    <string name="settings_privacy_title">隐私</string>
+    <string name="settings_privacy_summary">应用锁、应用名称和图标、网站链接</string>
+    <string name="settings_hidden_title">隐藏的视频</string>
+    <string name="settings_hidden_summary">你不想看到的词语、标签和上传者</string>
+    <string name="settings_notices_title">通知</string>
+    <string name="settings_notices_summary">你订阅的内容有新视频</string>
+    <string name="settings_bar_title">底部栏</string>
+    <string name="settings_bar_summary">选择并排列最多 5 个按钮</string>
+    <string name="settings_quality_title">视频画质</string>
+    <string name="settings_quality_summary">Wi-Fi 和移动数据</string>
+    <string name="settings_playback_title">播放</string>
+    <string name="settings_playback_summary">后台播放、画中画、自动播放、速度</string>
+    <string name="settings_streaming_title">投放到设备</string>
+    <string name="settings_streaming_summary">在同一网络的电视上播放</string>
+    <string name="settings_gestures_title">手势</string>
+    <string name="settings_gestures_summary">双击、滑动、长按加速</string>
+    <string name="settings_layout_title">布局</string>
+    <string name="settings_layout_summary">评论、相关视频、拖动进度时的缩略图</string>
+    <string name="settings_previews_title">缩略图预览</string>
+    <string name="settings_previews_summary">长按预览、滚动时自动播放</string>
+    <string name="settings_ads_title">广告拦截</string>
+    <string name="settings_ads_summary">uBlock Origin 过滤列表</string>
+    <string name="settings_downloads_title">下载</string>
+    <string name="settings_downloads_summary">文件夹、文件名、元数据</string>
+    <string name="settings_history_title">历史记录和数据</string>
+    <string name="settings_history_summary">观看和搜索记录、重置</string>
+    <string name="settings_backup_title">备份和恢复</string>
+    <string name="settings_backup_summary">导出或导入设置、历史记录和账号</string>
+    <string name="settings_about_title">关于</string>
+    <string name="settings_about_summary">版本、过滤列表和许可</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">使用中</string>
+    <string name="settings_accounts_switch">点按切换</string>
+    <string name="settings_accounts_signed_out">已退出登录 — 点按登录</string>
+    <string name="settings_accounts_forget_password">清除已记住的密码</string>
+    <string name="settings_accounts_log_out">退出登录</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">风格</string>
+    <string name="settings_style_default">默认</string>
+    <string name="settings_style_material_about">Material 3：带色调的界面、带标签的底部栏，颜色跟随壁纸或强调色。</string>
+    <string name="settings_style_default_about">应用自己的外观。Material You 会切换为 Android 的 Material 3 设计。</string>
+    <string name="settings_wallpaper">使用壁纸颜色</string>
+    <string name="settings_wallpaper_about">关闭：颜色由下面的强调色生成。</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_amoled">AMOLED 黑</string>
+    <string name="settings_theme_dark">深色</string>
+    <string name="settings_theme_dark_grey">深灰</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_accent">强调色</string>
+    <string name="settings_accent_wallpaper">强调色（壁纸颜色关闭时使用）</string>
+    <string name="color_orange">橙色</string>
+    <string name="color_red">红色</string>
+    <string name="color_pink">粉色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_blue">蓝色</string>
+    <string name="color_teal">蓝绿色</string>
+    <string name="color_green">绿色</string>
+    <string name="color_yellow">黄色</string>
+    <string name="color_custom">自定义</string>
+    <string name="color_selected">%1$s（已选择）</string>
+    <string name="settings_outline">为彩色控件加上边框</string>
+    <string name="settings_outline_about">在按钮、开关和进度条滑块周围加上细边框，这样即使强调色很深（黑色、深灰）也能看清。</string>
+    <string name="settings_colors">自定义颜色</string>
+    <string name="settings_colors_number">自定义颜色 %1$d</string>
+    <string name="settings_colors_edit">编辑颜色</string>
+    <plurals name="settings_colors_about">
+        <item quantity="other">每种新颜色都会添加到其他颜色旁边；保留最近的 %1$d 种。</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">应用语言</string>
+    <string name="language_phone">与手机相同</string>
+    <string name="language_site">网站的标题和分类</string>
+    <string name="language_same">与应用相同</string>
+    <string name="language_site_other">网站没有这种语言，将显示：%1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">最多 5 个按钮，按此顺序排列。“我”会始终保留（你的账号和设置都在那里）。</string>
+    <string name="settings_bar_chosen">底部栏上的按钮</string>
+    <string name="settings_bar_add">添加</string>
+    <string name="settings_bar_move_left">将“%1$s”左移</string>
+    <string name="settings_bar_move_right">将“%1$s”右移</string>
+    <string name="settings_bar_remove">移除“%1$s”</string>
+    <string name="settings_bar_full">底部栏已满。请先移除一个按钮，再添加其他按钮。</string>
+    <string name="settings_bar_reset">恢复为首页、Shorts、探索、我</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">使用 Wi-Fi 时</string>
+    <string name="settings_quality_mobile">使用移动数据时</string>
+    <string name="settings_quality_highest">最高</string>
+    <string name="settings_quality_site">网站默认</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">后台播放</string>
+    <string name="settings_background_about">屏幕关闭或应用在后台时继续播放（可在通知中控制）。</string>
+    <string name="settings_pip">离开时进入画中画</string>
+    <string name="settings_pip_about">离开应用时，将正在播放的视频缩小为悬浮窗口。</string>
+    <string name="settings_autoplay">自动播放下一个视频</string>
+    <string name="settings_autoplay_about">一个视频结束后，播放第一个相关视频。</string>
+    <string name="settings_mute">默认静音播放视频</string>
+    <string name="settings_mute_about">每个视频开始时都是静音；点按播放器中的扬声器即可取消静音。</string>
+    <string name="settings_resume">从上次停止处继续</string>
+    <string name="settings_speed">记住播放速度</string>
+    <string name="settings_speed_about">所有视频都使用你上次选择的速度。</string>
+    <string name="settings_rotate">旋转时全屏</string>
+    <string name="settings_rotate_about">将手机横过来时，横向视频会全屏打开。</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">将进度条移到手势区域上方</string>
+    <string name="settings_raise_seek_about">适用于 Shorts 和全屏视频：如果在屏幕边缘点按没有反应，可将进度条移出手机“主屏幕”和“返回”滑动手势所在的区域。</string>
+    <string name="settings_double_tap">双击快进快退</string>
+    <string name="settings_seconds">%1$d 秒</string>
+    <string name="settings_swipe_brightness">滑动调节亮度</string>
+    <string name="settings_swipe_brightness_about">全屏时：在屏幕左侧三分之一处上下滑动。</string>
+    <string name="settings_swipe_volume">滑动调节音量</string>
+    <string name="settings_swipe_volume_about">全屏时：在屏幕右侧三分之一处上下滑动。</string>
+    <string name="settings_hold_speed">长按加速播放</string>
+    <string name="settings_hold_speed_about">按住播放器即可加速播放，松开后恢复。</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">开场动画</string>
+    <string name="settings_intro_about">应用启动时播放开场动画。点按即可跳过。</string>
+    <string name="settings_seek_thumbnails">进度条缩略图</string>
+    <string name="settings_seek_thumbnails_about">拖动进度条时显示该位置的画面。</string>
+    <string name="settings_hide_comments">隐藏评论</string>
+    <string name="settings_hide_related">隐藏相关视频</string>
+    <string name="settings_marks">上传者旁的标记</string>
+    <string name="settings_marks_about">认证素人显示徽章，频道和色情明星显示电视图标。</string>
+    <string name="settings_homemade">自制视频</string>
+    <string name="settings_homemade_about">“自制”筛选以及搜索自制视频时显示的内容。</string>
+    <string name="homemade_no_professionals">不含频道和色情明星</string>
+    <string name="homemade_verified_only">仅限认证素人</string>
+    <string name="homemade_as_listed">网站列出的所有视频</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">长按预览</string>
+    <string name="settings_previews_scroll">滚动时自动播放</string>
+    <string name="settings_previews_off">关闭</string>
+    <string name="settings_previews_wifi">仅在使用 Wi-Fi 时预览</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">应用只读取页面内容而不显示页面，因此网站的广告根本不会加载。广告位、Premium 和外部（直播、联盟推广）链接都会被去除。登录页面是唯一显示真实网站的地方，它使用 uBlock Origin 的默认过滤列表。</string>
+    <string name="settings_ads_updating">正在更新过滤列表…</string>
+    <string name="settings_ads_missing">过滤列表尚未下载</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="other">%1$s 条规则，更新于 %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="other">%2$d 个列表中有 %1$d 个无法下载</item>
+    </plurals>
+    <string name="settings_ads_update">更新过滤列表</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">下载文件夹</string>
+    <string name="settings_folder_about">选择任意文件夹（例如 Download/Pornhub），其他应用和文件管理器就能看到这些视频。应用只能访问该文件夹。</string>
+    <string name="settings_folder_choose">选择文件夹…</string>
+    <string name="settings_folder_app">使用应用存储空间</string>
+    <string name="settings_folder_find">查找文件夹中已有的视频</string>
+    <string name="settings_folder_finding">正在查找…</string>
+    <string name="settings_folder_find_about">以前下载到那里的视频（包括重新安装应用之前下载的）会重新添加到“下载”。</string>
+    <string name="settings_folder_none_found">文件夹中没有找到新视频</string>
+    <plurals name="settings_folder_found">
+        <item quantity="other">已将文件夹中的 %1$d 个视频添加到“下载”</item>
+    </plurals>
+    <string name="settings_folder_app_about">卸载应用时，应用存储空间会被清除。若要在重新安装后保留下载内容，请选择一个文件夹。</string>
+    <string name="settings_notifications">通知</string>
+    <string name="settings_notifications_on">下载进度显示在带有“暂停”和“取消”按钮的通知中。</string>
+    <string name="settings_notifications_off">通知已关闭，因此下载进度只显示在“下载”页面。</string>
+    <string name="settings_notifications_open">通知设置…</string>
+    <string name="settings_names">文件名</string>
+    <string name="settings_names_keep">保留空格</string>
+    <string name="settings_names_underscores">空格 → _</string>
+    <string name="settings_names_dashes">空格 → -</string>
+    <string name="settings_metadata">写入元数据</string>
+    <string name="settings_metadata_about">将标题、频道、标签、色情明星、上传日期、网址和视频 ID 写入 MP4（不重新编码）。</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">保留观看记录</string>
+    <string name="settings_history_clear">清除观看记录</string>
+    <string name="settings_searches_clear">清除搜索记录</string>
+    <string name="settings_reset">重置应用</string>
+    <string name="settings_reset_about">重置会移除所有账号、历史记录和设置，包括年满 18 周岁的确认。</string>
+    <string name="settings_reset_title">要重置应用吗？</string>
+    <string name="settings_reset_text">所有账号、已保存的密码、历史记录和设置都将被删除。</string>
+    <string name="settings_reset_confirm">重置</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">导出</string>
+    <string name="backup_export_about">将设置、观看和搜索记录、手机上的列表（收藏、稍后观看、喜欢）、等待同步的更改以及已保存的头像保存到你选择的文件中。</string>
+    <string name="backup_accounts">包含账号</string>
+    <string name="backup_accounts_about">登录状态（以及记住的密码），用下面的密码加密。任何同时拥有文件和密码的人都可以使用这些账号。</string>
+    <string name="backup_password_new">备份密码（至少 8 个字符）</string>
+    <string name="backup_export_button">导出…</string>
+    <string name="backup_saved">备份已保存</string>
+    <string name="backup_failed">备份失败：%1$s</string>
+    <string name="backup_import">导入</string>
+    <string name="backup_import_about">将备份合并到本应用：设置会被替换，历史记录和账号会合并。</string>
+    <string name="backup_import_button">导入…</string>
+    <string name="backup_unreadable">无法读取该文件：%1$s</string>
+    <string name="backup_restore_title">要恢复账号吗？</string>
+    <string name="backup_restore_text">此备份包含账号。输入备份密码即可一并恢复，也可以跳过。</string>
+    <string name="backup_password">备份密码</string>
+    <string name="backup_restore_all">全部恢复</string>
+    <string name="backup_restore_skip">跳过账号</string>
+    <string name="backup_restored">备份已恢复</string>
+    <string name="backup_restore_failed">恢复失败：%1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">供个人使用的非官方客户端。与该网站无关联，也未获其认可。</string>
+    <string name="about_filters">广告拦截过滤列表（使用时下载，不随应用提供）</string>
+    <string name="about_filters_easylist">EasyList 和 EasyPrivacy — GPL-3.0 或 CC BY-SA 3.0（easylist.to）</string>
+    <string name="about_filters_lowe">Peter Lowe 的广告服务器列表 — 条款见 pgl.yoyo.org</string>
+    <string name="about_diagnostics">诊断</string>
+    <string name="about_log_about">应用会保留一份小型日志（不含令牌、Cookie、密码或电子邮件地址），用于查找卡顿和错误。</string>
+    <string name="about_log_view">查看日志</string>
+    <string name="about_log_share">分享日志</string>
+    <string name="about_log_title">应用日志</string>
+    <string name="about_log_empty">空。</string>
+    <string name="about_libraries">程序库</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">隐私模式</string>
+    <string name="private_on">隐私模式已开启</string>
+    <string name="private_about">应用访问网站时不使用你的账号，因此网站无法记录你观看或搜索的内容。应用也不保留历史记录、播放位置或搜索。喜欢、收藏、播放列表、订阅、评论和消息在你关闭此模式之前保持不变。你仍处于登录状态，可以继续打开自己的列表。</string>
+    <string name="private_short_on">不记录任何内容，账号也不会有任何变化</string>
+    <string name="private_short_off">观看不留痕迹</string>
+    <string name="private_stay">保持开启</string>
+    <string name="private_turn_off">关闭</string>
+    <string name="privacy_lock">应用锁</string>
+    <string name="privacy_lock_off">已关闭。可用 PIN 码或密码锁定应用，还可以加上指纹或人脸解锁。</string>
+    <string name="privacy_lock_on_pin">已开启（PIN 码）。</string>
+    <string name="privacy_lock_on_password">已开启（密码）。</string>
+    <string name="privacy_set_pin">设置 PIN 码</string>
+    <string name="privacy_set_password">设置密码</string>
+    <string name="privacy_change">更改</string>
+    <string name="privacy_turn_off">关闭</string>
+    <string name="privacy_biometrics">指纹或人脸解锁</string>
+    <string name="privacy_biometrics_pin">首先使用此方式；点按“使用 PIN 码”可返回输入 PIN 码。</string>
+    <string name="privacy_biometrics_password">首先使用此方式；点按“使用密码”可返回输入密码。</string>
+    <string name="privacy_biometrics_missing">这部手机尚未设置（请在手机设置中添加指纹或人脸）。</string>
+    <string name="privacy_lock_again">重新锁定</string>
+    <string name="privacy_lock_leaving">离开应用时</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="other">%1$d 分钟后</item>
+    </plurals>
+    <string name="privacy_lock_start">仅在应用启动时</string>
+    <string name="privacy_lock_about">锁定时，视频会暂停，“最近用过的应用”中的应用卡片会显示为空白。设置应用锁后，下载通知不会显示标题或缩略图。</string>
+    <string name="privacy_screenshots">禁止截屏</string>
+    <string name="privacy_screenshots_about">禁止对应用截屏或录屏，并在“最近用过的应用”中显示空白卡片。</string>
+    <string name="privacy_links">网站链接</string>
+    <string name="privacy_links_about">其他应用中指向该网站的链接可以在这里打开。Android 会询问使用哪个应用；也可以永久开启：默认打开 → 添加链接 → 选择该网站的地址。</string>
+    <string name="privacy_links_open">默认打开…</string>
+    <string name="privacy_set_pin_title">设置 PIN 码</string>
+    <string name="privacy_set_password_title">设置密码</string>
+    <string name="privacy_pin_label">PIN 码（4–12 位数字）</string>
+    <string name="privacy_password_label">密码（至少 6 个字符）</string>
+    <string name="privacy_type_again">再次输入</string>
+    <string name="privacy_forget_warning">如果忘记，只能清除应用数据才能重新进入（手机设置 → 应用 → 本应用 → 存储空间）。这会移除账号、历史记录、设置和下载列表。如果想保留，请先导出备份。</string>
+    <string name="privacy_lock_on">应用锁已开启</string>
+    <string name="privacy_current_pin">当前 PIN 码</string>
+    <string name="privacy_current_password">当前密码</string>
+    <string name="privacy_wait">错误次数过多。请稍等片刻。</string>
+    <string name="privacy_continue">继续</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">解锁 %1$s</string>
+    <string name="lock_use_pin">使用 PIN 码</string>
+    <string name="lock_use_password">使用密码</string>
+    <string name="lock_enter_pin">输入 PIN 码</string>
+    <string name="lock_enter_password">输入密码</string>
+    <string name="lock_wrong_pin">PIN 码错误</string>
+    <string name="lock_wrong_password">密码错误</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="other">PIN 码错误 · 再错 %1$d 次后需要等待</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="other">密码错误 · 再错 %1$d 次后需要等待</item>
+    </plurals>
+    <string name="lock_blocked">错误次数过多</string>
+    <string name="lock_wait_seconds">请在 %1$d 秒后重试</string>
+    <string name="lock_wait_minutes">请在 %1$d 分 %2$d 秒后重试</string>
+    <string name="lock_checking">正在检查…</string>
+    <string name="lock_unlock">解锁</string>
+    <string name="lock_use_biometrics">使用指纹或人脸</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">应用名称和图标</string>
+    <string name="disguise_about">以其他名称和图标显示应用。点按一个内置图标，或使用图标包中的图标或你自己的图片，然后输入任意名称。</string>
+    <string name="disguise_name">应用名称</string>
+    <string name="disguise_icon">图标</string>
+    <string name="disguise_icon_pack">图标包</string>
+    <string name="disguise_icon_packs">图标包</string>
+    <string name="disguise_icon_packs_none">未安装图标包。</string>
+    <string name="disguise_icon_pack_empty">此图标包没有列出其图标。</string>
+    <string name="disguise_icon_search">搜索图标</string>
+    <string name="disguise_image">图片</string>
+    <string name="disguise_image_unreadable">无法打开该图片。</string>
+    <string name="disguise_helper_about">Android 无法重命名已安装的应用。因此，你的名称和图标会放在一个用来打开本应用的小型辅助应用上，而本应用自己的入口会从应用列表中消失。Android 会请你允许安装。</string>
+    <string name="disguise_name_missing">请先输入名称。</string>
+    <string name="disguise_apply">应用</string>
+    <string name="disguise_done">完成。有些桌面需要稍等片刻才会更新。主屏幕上的应用图标可能会消失；请从应用列表中重新添加。</string>
+    <string name="disguise_done_confirm">完成。请确认移除旧入口。</string>
+    <string name="disguise_done_helper">完成。“%1$s”已在应用列表中，点按即可打开本应用；本应用自己的入口已消失。如需撤消，请选择内置图标并保留其原有名称，或卸载“%1$s”。</string>
+    <string name="disguise_done_removed">完成。旧入口已移除。</string>
+    <string name="disguise_working">正在创建应用入口…</string>
+    <string name="disguise_confirm">请在 Android 的对话框中确认。如果 Android 询问，请允许本应用安装应用，然后返回。</string>
+    <string name="disguise_failed">无法创建应用入口（%1$s）。</string>
+    <string name="disguise_not_installed">未安装，因此没有任何变化。</string>
+    <string name="disguise_kept">旧入口已保留。</string>
+    <string name="disguise_refused">Android 已拒绝。</string>
+    <string name="disguise_refused_reason">Android 已拒绝：%1$s</string>
+    <string name="disguise_refused_question">Android 已拒绝：无法显示其询问窗口</string>
+    <string name="disguise_shortcut_removed">已移除。请从主屏幕移除此快捷方式。</string>
+    <string name="disguise_calculator">计算器</string>
+    <string name="disguise_camera">相机</string>
+    <string name="disguise_gallery">图库</string>
+    <string name="disguise_notes">笔记</string>
+</resources>

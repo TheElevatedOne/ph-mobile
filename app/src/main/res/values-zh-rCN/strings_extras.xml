@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">睡眠定时器</string>
+    <string name="sleep_off">关闭</string>
+    <plurals name="sleep_minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <string name="sleep_end">此视频结束时</string>
+    <string name="sleep_left">剩余 %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="other">增加 %1$d 分钟</item>
+    </plurals>
+    <string name="sleep_stopped">睡眠定时器已暂停视频。</string>
+
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="other">网站拒绝了 %1$d 项更改</item>
+    </plurals>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">符合条件的视频会从所有列表中去除。这只保存在你的手机上，网站不会知道。</string>
+    <string name="hide_switch">隐藏符合条件的视频</string>
+    <string name="hide_kind_word">词语</string>
+    <string name="hide_kind_tag">标签</string>
+    <string name="hide_kind_uploader">上传者</string>
+    <string name="hide_words">标题中的词语</string>
+    <string name="hide_tags">标签</string>
+    <string name="hide_uploaders">上传者</string>
+    <string name="hide_field_word">标题中的一个或多个词语</string>
+    <string name="hide_field_tag">标签</string>
+    <string name="hide_field_uploader">频道、模特或用户的名称</string>
+    <string name="hide_hint_word">只匹配完整的单词。末尾加上 * 后，更长的单词也算：snow* 也会隐藏“snowman”。</string>
+    <string name="hide_hint_tag">列表不会说明视频有哪些标签。从现在起，应用会记住你打开过的视频的标签。对于其他视频，则在标题中查找该标签。</string>
+    <string name="hide_hint_uploader">完整名称，与视频下方显示的一致。</string>
+    <string name="hide_add">隐藏</string>
+    <string name="hide_empty">尚未隐藏任何内容。</string>
+    <string name="hide_menu_uploader">隐藏 %1$s 的视频</string>
+    <string name="hide_remove">重新显示“%1$s”</string>
+    <string name="hide_added">已隐藏：%1$s</string>
+    <string name="hide_removed">不再隐藏：%1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">新视频</string>
+    <string name="new_videos_switch">有新视频时通知我</string>
+    <string name="new_videos_switch_hint">你订阅的频道或模特发布新视频时发送通知。手机联网时，应用每隔几小时查询一次网站。</string>
+    <string name="new_videos_names">显示名称</string>
+    <string name="new_videos_names_hint">关闭：通知只显示数量。</string>
+    <string name="new_videos_names_locked">开启应用锁后，通知永远不会显示名称。</string>
+    <string name="new_videos_every">频率</string>
+    <plurals name="new_videos_hours">
+        <item quantity="other">每 %1$d 小时</item>
+    </plurals>
+    <string name="new_videos_off">此应用的通知已关闭。</string>
+    <string name="new_videos_settings">通知设置</string>
+    <string name="new_videos_channel">新视频</string>
+    <plurals name="new_videos_count">
+        <item quantity="other">%1$d 个新视频</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="other">%1$d 个或更多新视频</item>
+    </plurals>
+    <string name="new_videos_from">来自 %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="other">来自 %1$s 和另外 %2$d 位</item>
+    </plurals>
+</resources>

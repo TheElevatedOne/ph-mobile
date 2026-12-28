@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">关注</string>
+    <string name="community_everyone">所有人</string>
+    <string name="community_members">成员</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">消息</string>
+    <plurals name="community_messages_unread">
+        <item quantity="other">消息，%1$s 条未读</item>
+    </plurals>
+    <string name="community_notifications">通知</string>
+    <string name="community_contests">竞赛</string>
+    <string name="community_write">写帖子</string>
+    <string name="community_no_undo">此操作无法撤消。</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">全部动态</string>
+    <string name="feed_videos">视频</string>
+    <string name="feed_people_videos">模特和色情明星的视频</string>
+    <string name="feed_channel_videos">频道的视频</string>
+    <string name="feed_photos">照片</string>
+    <string name="feed_playlists">播放列表</string>
+    <string name="feed_posts">帖子</string>
+    <string name="feed_comments">评论</string>
+    <string name="feed_favorites">收藏</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">这里还没有内容。你订阅的人和频道在网站上的动态会显示在这里。</string>
+    <string name="feed_everyone_empty">没有符合这些筛选条件的内容。</string>
+    <string name="feed_member_empty">这里没有内容。该成员可能将其设为私密。</string>
+    <string name="feed_all_hidden">这里的内容都已被你隐藏。</string>
+    <string name="feed_load_more">加载更多</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">筛选</string>
+    <string name="community_filters_count">筛选（%1$s）</string>
+    <string name="community_filters_reset">重置</string>
+    <string name="community_filters_show">显示结果</string>
+    <string name="community_filters_order">排序</string>
+    <string name="community_filters_order_top">热门</string>
+    <string name="community_filters_content">内容</string>
+    <string name="community_filters_content_all">全部</string>
+    <string name="community_filters_members">发布者</string>
+    <string name="community_filters_members_verified">认证成员</string>
+    <string name="community_filters_members_partners">合作伙伴</string>
+    <string name="community_filters_members_models">认证模特</string>
+    <string name="community_filters_section">网站版块</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="other">还有 %1$s 条类似内容</item>
+    </plurals>
+    <string name="feed_only_one">只显示一条</string>
+    <string name="feed_show_more">展开</string>
+    <string name="feed_show_less">收起</string>
+    <plurals name="feed_comment_count">
+        <item quantity="other">%1$s 条评论</item>
+    </plurals>
+    <string name="feed_comment">评论</string>
+    <plurals name="feed_all_photos">
+        <item quantity="other">查看全部 %1$s 张照片</item>
+    </plurals>
+    <string name="feed_photo">第 %1$s 张照片，共 %2$s 张</string>
+    <string name="feed_open_site">在网站上打开</string>
+    <string name="feed_copy_text">复制文字</string>
+    <string name="feed_copied">已复制</string>
+    <string name="feed_delete_title">要删除这条内容吗？</string>
+    <string name="feed_delete_text">它会从你的个人主页上消失，任何人都看不到。此操作无法撤消。</string>
+    <string name="feed_deleted">内容已删除</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">要打开此链接吗？</string>
+    <string name="community_link_text">它不指向该网站。请谨慎对待陌生人发来的链接。</string>
+    <string name="community_link_open">在浏览器中打开</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">标题</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">你想说什么？</string>
+    <string name="post_public">所有人都可以在 %1$s 的个人主页上看到。</string>
+    <string name="post_send">发布</string>
+    <string name="post_sent">你的帖子已发布</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">联系人</string>
+    <string name="messages_notices">新视频</string>
+    <string name="messages_chip_count">%1$s（%2$s）</string>
+    <string name="messages_requests">消息请求</string>
+    <plurals name="messages_request_count">
+        <item quantity="other">有 %1$s 人想给你发消息</item>
+    </plurals>
+    <string name="messages_empty">没有消息。</string>
+    <string name="messages_notices_empty">没有关于新视频的消息。</string>
+    <string name="messages_requests_empty">没有消息请求。</string>
+    <plurals name="messages_unread">
+        <item quantity="other">%1$s 条未读</item>
+    </plurals>
+    <string name="messages_muted">已静音</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">消息</string>
+    <string name="chat_empty">还没有消息。</string>
+    <string name="chat_profile">打开个人主页</string>
+    <string name="chat_delete">删除对话</string>
+    <string name="chat_delete_title">要删除此对话吗？</string>
+    <string name="chat_delete_text">你与 %1$s 的所有消息都会从你的账号中移除。此操作无法撤消。</string>
+    <string name="chat_deleted">对话已删除</string>
+    <string name="chat_mute">关闭新视频消息</string>
+    <string name="chat_unmute">开启新视频消息</string>
+    <string name="chat_mute_done">不会再收到关于 %1$s 新视频的消息</string>
+    <string name="chat_unmute_done">你会重新收到关于 %1$s 新视频的消息</string>
+    <string name="chat_block">屏蔽</string>
+    <string name="chat_block_title">要屏蔽 %1$s 吗？</string>
+    <string name="chat_block_text">%1$s 将无法再给你发消息，也不会得知此事。你可以在账号设置中撤消。</string>
+    <string name="chat_block_done">已屏蔽 %1$s</string>
+    <string name="chat_private">隐私模式已开启：你可以阅读，但不能发送。</string>
+    <string name="chat_read_only">你不能在这里发送消息。</string>
+    <string name="chat_request">%1$s 想给你发消息。</string>
+    <string name="chat_request_accept">接受</string>
+    <string name="chat_request_accepted">你和 %1$s 现在可以互相发消息了</string>
+    <string name="chat_request_delete_title">要删除此请求吗？</string>
+    <string name="chat_request_deleted">请求已删除</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">没有通知。</string>
+    <string name="notes_new">新</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">正在进行</string>
+    <string name="contest_earlier">往期竞赛</string>
+    <string name="contest_empty">没有竞赛。</string>
+    <string name="contest_no_entries">还没有参赛作品。</string>
+    <string name="contest_vote">在网站上投票</string>
+    <string name="contest_fame">名人堂</string>
+    <string name="contest_fame_about">所有获胜者及其获胜视频</string>
+    <string name="contest_fame_empty">还没有人获胜。</string>
+    <string name="contest_winners">获胜者</string>
+    <string name="contest_winning_videos">获胜视频</string>
+    <string name="contest_views">观看次数</string>
+    <string name="contest_videos">视频</string>
+    <string name="contest_subscribers">订阅者</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">成员名称</string>
+    <string name="members_all">所有成员</string>
+    <string name="members_popular_verified">热门认证成员</string>
+    <string name="members_most_viewed">观看次数最多的成员</string>
+    <string name="members_most_subscribed_models">订阅者最多的模特</string>
+    <string name="members_most_subscribed">订阅者最多的成员</string>
+    <string name="members_best_videos">视频评分最高的成员</string>
+    <string name="members_best_albums">相册最佳的成员</string>
+    <string name="members_top_commenters">热门评论者</string>
+    <string name="members_active_posters">发帖最多的成员</string>
+    <string name="members_empty">没有符合条件的成员。</string>
+    <string name="members_gender">性别</string>
+    <string name="members_orientation">性取向</string>
+    <string name="members_relationship">感情状况</string>
+    <string name="members_age">年龄</string>
+    <string name="members_any">不限</string>
+    <string name="members_man">男</string>
+    <string name="members_woman">女</string>
+    <string name="members_couple">情侣</string>
+    <string name="members_trans_woman">跨性别女性</string>
+    <string name="members_trans_man">跨性别男性</string>
+    <string name="members_couple_women">情侣（两位女性）</string>
+    <string name="members_couple_men">情侣（两位男性）</string>
+    <string name="members_non_binary">非二元性别</string>
+    <string name="members_group">多人</string>
+    <string name="members_other">其他</string>
+    <string name="members_straight">异性恋</string>
+    <string name="members_gay">男同</string>
+    <string name="members_bisexual">双性恋</string>
+    <string name="members_lesbian">女同</string>
+    <string name="members_transgender">跨性别</string>
+    <string name="members_single">单身</string>
+    <string name="members_taken">恋爱中</string>
+    <string name="members_open">开放式关系</string>
+    <string name="members_ages">%1$s 至 %2$s 岁</string>
+    <string name="members_ages_open">%1$s 岁及以上</string>
+    <string name="members_more">更多</string>
+    <string name="members_online">当前在线</string>
+    <string name="members_verified">已认证</string>
+    <string name="members_picture">有头像</string>
+    <string name="members_videos">有视频</string>
+    <string name="members_photos">有照片</string>
+    <string name="members_playlists">有播放列表</string>
+</resources>
