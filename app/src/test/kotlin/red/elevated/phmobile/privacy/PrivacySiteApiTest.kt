@@ -64,7 +64,7 @@ class PrivacySiteApiTest {
         val account = setOf("currentUser", "subscriptionFeed", "recommended", "likedVideos", "watchLaterVideos", "myClips", "personalizedRecommendations",
             "notInterestedVideos", "accountSettings", "feed", "inbox", "messageRequests", "chat", "olderMessages", "notifications", "login", "logout")
         val signedOut = setOf("home", "publicPlaylists", "channels", "browse", "filterCategories", "categoryVideos", "search", "suggestions", "categories", "performers",
-            "performerVideos", "performer", "channel", "video", "progressiveStreams", "comments", "shortComments", "favorites", "favouritePlaylists", "favouritePhotos",
+            "performerVideos", "performer", "channel", "video", "progressiveStreams", "comments", "shortComments", "favorites", "favouritePlaylists", "favouritePhotos", "favouriteGifs",
             "recentlyWatched", "userPlaylists", "userSubscriptions", "playlists", "playlistVideos", "playlistQueue", "profileGifs", "profileUploads", "profileStream",
             "profileAchievements", "profileClips", "profileAlbums", "uploaderShorts", "gifs", "searchGifs", "gif", "albums", "albumTags", "album", "photo", "shorts",
             "shortsByTag", "short", "clips", "community", "memberFeed", "searchMembers", "memberList", "contests", "contestEntries", "hallOfFame", "hottest", "trending", "randomVideo",
@@ -80,6 +80,8 @@ class PrivacySiteApiTest {
         fun who(block: suspend () -> Unit) = runCatching { runBlocking { block() } }.exceptionOrNull()?.let { generateSequence(it) { e -> e.cause }.last().message }
         assertEquals("account", who { api.favorites("ME", 1) })
         assertEquals("signed out", who { api.favorites("somebody", 1) })
+        assertEquals("account", who { api.favouriteGifs("me") })
+        assertEquals("signed out", who { api.favouriteGifs("somebody") })
         assertEquals("account", who { api.playlists("me") })
         assertEquals("account", who { api.userSubscriptions("/users/me", red.elevated.phmobile.extractor.model.SubscriptionKind.entries.first()) })
         // Not one of the account's playlists, as far as known: opened without it.

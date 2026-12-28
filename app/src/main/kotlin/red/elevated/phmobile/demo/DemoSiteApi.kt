@@ -78,7 +78,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         page, if (page < 3) page + 1 else null,
     )
     override suspend fun browse(filters: BrowseFilters, page: Int) =
-        slow().let { page(3 + filters.sort.ordinal + filters.include.sumOf { it.id } * 7 + filters.exclude.size * 13, page) }
+        slow().let { page(3 + filters.sort.ordinal + (if (filters.sort.supportsPeriod) filters.period.ordinal * 5 else 0) + filters.include.sumOf { it.id } * 7 + filters.exclude.size * 13, page) }
     override suspend fun filterCategories() = listOf("Category A", "Category B", "Category C", "Category D", "Category E", "Category F", "Category G", "Category H", "Category I", "Category J")
         .mapIndexed { i, n -> red.elevated.phmobile.extractor.model.FilterCategory(i, "category-${'a' + i}", n) }
     override suspend fun categoryVideos(categoryPath: String, page: Int) = page(categoryPath.length, page)
@@ -221,10 +221,11 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     private fun gifItem(n: Int) = red.elevated.phmobile.extractor.model.GifSummary(
         5000L + n, "${words[n % words.size]} loop #${n + 1}", thumb(n), "asset:///demo.mp4", null,
     )
-    override suspend fun gifs(sort: red.elevated.phmobile.extractor.model.GifSort, page: Int) =
-        Page((0 until 24).map { gifItem((page - 1) * 24 + it + sort.ordinal * 5) }, page, if (page < 3) page + 1 else null).also { delay(300) }
-    override suspend fun searchGifs(query: String, page: Int) =
-        Page((0 until 12).map { gifItem(it + query.length) }, page, null).also { delay(300) }
+    override suspend fun gifs(sort: red.elevated.phmobile.extractor.model.GifSort, page: Int, period: red.elevated.phmobile.extractor.model.Period) =
+        Page((0 until 24).map { gifItem((page - 1) * 24 + it + sort.ordinal * 5 + if (sort.supportsPeriod) period.ordinal * 3 else 0) }, page, if (page < 3) page + 1 else null).also { delay(300) }
+    override suspend fun searchGifs(query: String, page: Int, sort: red.elevated.phmobile.extractor.model.GifSearchSort, period: red.elevated.phmobile.extractor.model.Period) =
+        Page((0 until 12).map { gifItem(it + query.length + sort.ordinal * 5 + if (sort.supportsPeriod) period.ordinal * 3 else 0) }, page, null).also { delay(300) }
+    override suspend fun favouriteGifs(username: String, page: Int) = Page((0 until 7).map { gifItem(it * 3) }, 1, null)
     override suspend fun gif(id: Long): red.elevated.phmobile.extractor.model.GifDetail {
         delay(300)
         val n = (id - 5000).toInt().coerceAtLeast(0)
@@ -240,9 +241,9 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         RateResult((gif.likes ?: 0) + if (like) 1 else 0, (gif.dislikes ?: 0) + if (like) 0 else 1, "Success!")
     override suspend fun setGifFavourite(gif: red.elevated.phmobile.extractor.model.GifDetail, favourite: Boolean) = favourite
 
-    override suspend fun albums(query: String?, sort: red.elevated.phmobile.extractor.model.AlbumSort, page: Int, segments: Set<red.elevated.phmobile.extractor.model.PhotoSegment>) = Page(
+    override suspend fun albums(query: String?, sort: red.elevated.phmobile.extractor.model.AlbumSort, page: Int, segments: Set<red.elevated.phmobile.extractor.model.PhotoSegment>, verified: Boolean) = Page(
         (0 until 18).map { i ->
-            val n = (page - 1) * 18 + i + sort.ordinal * 3 + (query?.length ?: 0) + segments.sumOf { it.ordinal }
+            val n = (page - 1) * 18 + i + sort.ordinal * 3 + (query?.length ?: 0) + segments.sumOf { it.ordinal } + if (verified) 11 else 0
             red.elevated.phmobile.extractor.model.AlbumSummary(7000L + n, "${words[n % words.size]} album", thumb(n), 3 + n % 20, 80 + n % 20)
         }, page, if (page < 3) page + 1 else null,
     ).also { delay(300) }

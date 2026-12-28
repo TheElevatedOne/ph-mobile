@@ -215,6 +215,7 @@ private fun pageTitle(route: String?, arguments: Bundle?): Int? = when (route) {
     "album" -> R.string.title_album
     "photo" -> R.string.title_photo
     "favphotos" -> R.string.title_favorite_photos
+    "favgifs" -> R.string.title_favorite_gifs
     "filtered" -> R.string.title_filter_videos
     "settings" -> SettingsPage.of(arguments?.getString("cat"))?.title ?: R.string.nav_settings
     "playlist" -> R.string.title_playlist
@@ -557,6 +558,9 @@ private fun MainNavContent(settings: Settings) {
                 ) { e -> red.elevated.phmobile.ui.screens.PhotoScreen(e.arguments!!.getLong("id"), onAlbum = { id, t -> openAlbum(id, t) }, onUploader = openUploader) }
                 composable("favphotos") {
                     red.elevated.phmobile.ui.screens.FavouritePhotosScreen(c.accounts.active.collectAsState().value.orEmpty(), onPhoto = { openPhoto(it.id) })
+                }
+                composable("favgifs") {
+                    red.elevated.phmobile.ui.screens.FavouriteGifsScreen(c.accounts.active.collectAsState().value.orEmpty(), onGif = { openGif(it.id, it.title) })
                 }
                 composable(
                     "filtered?inc={inc}",

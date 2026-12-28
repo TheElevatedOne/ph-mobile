@@ -75,6 +75,11 @@ class PornhubApiTest {
         api.search("anal squirt", SearchFilters(sort = SearchSort.MOST_RECENT, period = Period.WEEK, maxDuration = 20))
         // period only applies to mv/tr
         assertEquals("/video/search?search=anal+squirt&o=mr&max_duration=20", server.takeRequest().target)
+        // A search without `t` is about all time, unlike the lists.
+        html("mobile_search.html"); api.search("x", SearchFilters(sort = SearchSort.MOST_VIEWED))
+        assertEquals("/video/search?search=x&o=mv", server.takeRequest().target)
+        html("mobile_search.html"); api.search("x", SearchFilters(sort = SearchSort.TOP_RATED, period = Period.YEAR))
+        assertEquals("/video/search?search=x&o=tr&t=y", server.takeRequest().target)
     }
 
     @Test
@@ -113,6 +118,11 @@ class PornhubApiTest {
         val req = server.takeRequest()
         assertEquals("/playlists?o=mv&t=w", req.target)
         assertTrue(req.headers["Cookie"]!!.contains("platform=mobile"))
+        // Without a period the site shows this month's most viewed.
+        html("playlists_directory.html"); api.publicPlaylists(red.elevated.phmobile.extractor.model.PlaylistSort.DEFAULT, red.elevated.phmobile.extractor.model.PlaylistPeriod.ALL)
+        assertEquals("/playlists?o=mv&t=a", server.takeRequest().target)
+        html("playlists_directory.html"); api.publicPlaylists(red.elevated.phmobile.extractor.model.PlaylistSort.MOST_RECENT, red.elevated.phmobile.extractor.model.PlaylistPeriod.WEEK)
+        assertEquals("/playlists?o=mr", server.takeRequest().target)
         html("playlists_favorites.html")
         assertEquals(1, api.favouritePlaylists("testuser").items.size)
         assertTrue(server.takeRequest().headers["Cookie"]!!.contains("platform=mobile"))
@@ -356,7 +366,7 @@ class PornhubApiTest {
         val p = api.gifs(red.elevated.phmobile.extractor.model.GifSort.TOP_RATED, 2)
         assertEquals(33, p.items.size)
         val req = server.takeRequest()
-        assertEquals("/gifs?o=tr&page=2", req.target)
+        assertEquals("/gifs?o=tr&t=a&page=2", req.target)
         assertTrue(req.headers["Cookie"]!!.contains("platform=mobile"))
         assertEquals(null, req.headers[red.elevated.phmobile.extractor.http.RequestOverrides.PLATFORM])
         // The site's platform cookie must not leak into the jar (it would switch every page to mobile).

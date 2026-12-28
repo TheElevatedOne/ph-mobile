@@ -281,7 +281,7 @@ private fun PerformerFilterSheet(start: PerformerFilters, onDismiss: () -> Unit,
             Text(stringResource(R.string.search_filters), style = MaterialTheme.typography.titleLarge)
             Choices(R.string.performer_type, PerformerType.entries, f.type, { it.labelRes }) { f = f.copy(type = it ?: PerformerType.ALL) }
             Choices(R.string.performer_gender, PerformerGender.entries, f.gender, { it.labelRes }) { f = f.copy(gender = it ?: PerformerGender.ANY) }
-            if (f.sort == PerformerSort.MOST_VIEWED) Choices(R.string.performer_period, PerformerPeriod.entries, f.period, { it.label }) { f = f.copy(period = it ?: PerformerPeriod.MONTH) }
+            if (f.sort.periods.isNotEmpty()) Choices(R.string.performer_period, f.sort.periods, f.shownPeriod, { it.label }) { f = f.copy(period = it ?: PerformerPeriod.MONTH) }
             Choices(R.string.performer_ethnicity, PerformerEthnicity.entries, f.ethnicity, { it.label }) { f = f.copy(ethnicity = it) }
             Choices(R.string.performer_hair, PerformerHair.entries, f.hair, { it.label }) { f = f.copy(hair = it) }
             Choices(R.string.performer_breasts, PerformerBreasts.entries, f.breasts, { if (it == PerformerBreasts.NATURAL) R.string.performer_natural else R.string.performer_fake }) { f = f.copy(breasts = it) }
@@ -320,7 +320,13 @@ private fun YesNo(@StringRes title: Int, value: Boolean?, onPick: (Boolean?) -> 
 
 @get:StringRes
 private val PerformerPeriod.label: Int
-    get() = when (this) { PerformerPeriod.WEEK -> R.string.period_week; PerformerPeriod.MONTH -> R.string.period_month; PerformerPeriod.ALL_TIME -> R.string.period_all }
+    get() = when (this) {
+        PerformerPeriod.DAY -> R.string.period_today
+        PerformerPeriod.WEEK -> R.string.period_week
+        PerformerPeriod.MONTH -> R.string.period_month
+        PerformerPeriod.YEAR -> R.string.period_year
+        PerformerPeriod.ALL_TIME -> R.string.period_all
+    }
 
 @get:StringRes
 private val PerformerEthnicity.label: Int

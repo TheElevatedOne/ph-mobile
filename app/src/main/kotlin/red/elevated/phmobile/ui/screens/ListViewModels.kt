@@ -18,6 +18,7 @@ import red.elevated.phmobile.extractor.model.Category
 import red.elevated.phmobile.extractor.model.Channel
 import red.elevated.phmobile.extractor.model.PerformerFilters
 import red.elevated.phmobile.extractor.model.PerformerSort
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.ChannelSummary
 import red.elevated.phmobile.extractor.model.ChannelListSort
 import red.elevated.phmobile.extractor.model.ChannelSearchSort
@@ -85,9 +86,13 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
 
 class HomeViewModel(app: Application) : SiteViewModel(app) {
     private val feeds = HashMap<Any?, Flow<PagingData<VideoSummary>>>()
-    fun feed(sort: BrowseSort): Flow<PagingData<VideoSummary>> = feeds.getOrPut(sort) {
-        if (sort == BrowseSort.FEATURED) savedVideos("home") { c.api.home(it) }
-        else savedVideos("browse_$sort") { c.api.browse(BrowseFilters(sort = sort), it) }
+    /** [period] counts for the orders that have one. */
+    fun feed(sort: BrowseSort, period: Period): Flow<PagingData<VideoSummary>> {
+        val filters = BrowseFilters(sort = sort, period = if (sort.supportsPeriod) period else Period.ALL)
+        return feeds.getOrPut(filters) {
+            if (sort == BrowseSort.FEATURED) savedVideos("home") { c.api.home(it) }
+            else savedVideos(if (sort.supportsPeriod) "browse_${sort}_$period" else "browse_$sort") { c.api.browse(filters, it) }
+        }
     }
 
     private val _personal = MutableStateFlow<Boolean?>(null)
@@ -194,7 +199,8 @@ class BrowseViewModel(app: Application) : SiteViewModel(app) {
     @OptIn(ExperimentalCoroutinesApi::class)
     val performers: Flow<PagingData<Performer>> = performerFilters.flatMapLatest { f ->
         // Kept for a day: the whole list in one of its orders. Filtered ones and "random" are asked for every time.
-        val key = "performers_${f.type}_${f.gender}_${f.sort}".lowercase().takeIf { f == PerformerFilters(type = f.type, sort = f.sort, gender = f.gender) && f.sort != PerformerSort.RANDOM }
+        val key = "performers_${f.type}_${f.gender}_${f.sort}_${f.shownPeriod}".lowercase()
+            .takeIf { f == PerformerFilters(type = f.type, sort = f.sort, gender = f.gender, period = f.period) && f.sort != PerformerSort.RANDOM }
         sitePager(c::report) { p ->
             val load = suspend { c.api.performers(p, f) }
             (if (key == null) load() else c.directory.get(if (f == PerformerFilters()) "performers_$p" else "${key}_$p", red.elevated.phmobile.extractor.model.Page.serializer(Performer.serializer())) { load() })

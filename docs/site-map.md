@@ -252,7 +252,27 @@ From the site's `filters_core.js` (`_appendLegacyCategories`, `_appendExcluded`,
 * Two included categories → `/video/incategories/<slug>/<slug>` (captured: `/video/incategories/anal/18-25?p=homemade&max_duration=20`;
   the captured order is the order picked, not sorted). One → `/video?c=<id>`.
 * Excluded → `exclude_category=<id>-<id>-…` (up to 10). The script does not add it to text searches.
-* Then `p`, `o`, `t`, `min_duration`, `max_duration` as usual.
+* Then `p`, `o`, `t`, `min_duration`, `max_duration` as usual. `/video`, one category and several take all of them; `t`
+  only counts with `o=mv` and `o=tr` (tried in the phone layout, signed out, 2026-12-28).
+
+### Periods (`t`)
+
+`t` today, `w` this week, `m` this month, `y` this year, `a` all time. A list without `t` has a period of its own, which the
+heading of the page names (compared signed out, 2026-12-28):
+
+| List | Without `t` | Takes |
+|---|---|---|
+| `/video`, a category, several: `o=mv` | this week | `t w m y a` |
+| the same with `o=tr` | this month | `t w m y a` |
+| `/video/search?o=mv\|tr` | all time | `t w m y a` |
+| `/gifs`, `/gifs/search`: `o=mv` | this week | `t w m a`; `y` shows today's |
+| the same with `o=tr` | this month | `t w m a` |
+| `/playlists` (the most viewed) | this month | `t w m a`, with `o=mv` |
+| `/playlists?o=tr` | all time | `t w m a` |
+| `/pornstars` (the most popular) | this month | `w m a`; `a` is this **year** here |
+| `/pornstars?o=mv` | all time | `t w m a` |
+
+The site offers it for no other order.
 
 ## 6. Images and preview clips
 
@@ -312,7 +332,7 @@ window, for `/sso/…` and that company's pages. The WebView sends the phone's o
   since the page was opened), `/user/stream_*` (forms for a post with a video, album, playlist or GIF),
   `/user/choose_video` (the GIF maker's own list of videos), `/comment/users_lookup` (names for `@` in a comment),
   uploads, model sign-up, Premium purchase.
-* Lists the app doesn't show: `/users/<name>/subscribers`, `/users/<name>/gifs/favorites`, `/gay/clips`, `/awards`, the
+* Lists the app doesn't show: `/users/<name>/subscribers`, `/awards`, the
   RSS feeds `/feed/<slug>`; the site's blogs `/insights` and `/sex`. A search for playlists (`/playlists/search`) and a
   member's channels (`/users/<name>/channels`) don't exist: 404.
 * Counts that add nothing: `/getvideocountresultfilters` (a bare number, 20000 in every capture),
@@ -393,7 +413,8 @@ GIFs, photos and playlists have comments too: `what=gif`, `photo` or `playlist` 
 * A profile links exactly the pages it has, so the app's tabs follow those links (`Channel.sections`): `/videos`,
   `/videos/upload`, `/clips`, `/playlists`, `/gifs`, `/photos`, `/stream`, `/achievements`, users also `/videos/recent`.
 * Clips `/clips`: `li.profileBoxClip` / `.verticalVideoBox` → `/view_clip.php?viewkey=p<hex>` (length in `.time` or
-  `var.duration`). The clip page is a video page with its own `flashvars_` (HLS only; an earlier `flashvars_` script holds
+  `var.duration`). `/clips` has only its portrait clips in such boxes (about 10 of 60 on a page); the others are a plain `li`
+  in a second `ul.clipsListing`, with `.clipperInfo` and an HLS preview. The clip page is a video page with its own `flashvars_` (HLS only; an earlier `flashvars_` script holds
   just `nextVideo`), `link_url` + `video_title` = the full video. Its actions belong to another controller (§8).
 * Photos `/photos/public` (the plain `/photos` page mixes public, private and favourite albums): album cards as in §12;
   a pornstar without albums answers 404. `/users/<name>/videos/recent[?page=N]` = watch history, also of other users.
@@ -433,12 +454,13 @@ header `X-Phm-Platform`, rewritten in the Cookie header and never sent; `X-Phm-C
 
 | What | Request | Parsed from |
 |---|---|---|
-| GIF list | `GET /gifs[?o=mv\|tr][&page=N]` | `ul.gifs > li#gif<id> > a[href=/gif/<id>]`, clip URLs on `[data-mp4][data-webm][data-jpg]`; pages are `li.page_number` links (no `page_next`) |
-| GIF search | `GET /gifs/search?search=<q>` | same list (`#gifsSearchResults`) |
+| GIF list | `GET /gifs[?o=mv\|tr][&t=…][&page=N]` (periods: §5) | `ul.gifs > li#gif<id> > a[href=/gif/<id>]`, clip URLs on `[data-mp4][data-webm][data-jpg]`; pages are `li.page_number` links (no `page_next`) |
+| GIF search | `GET /gifs/search?search=<q>[&o=mr\|mv\|tr][&t=…]` | same list (`#gifsSearchResults`); under `/transgender` it finds the same GIFs as `/gifs/search` |
+| Favourite GIFs of a member | `GET /users/<name>/gifs/favorites[?page=N]` | `ul#moreData.gifs`, desktop layout. Profiles have about 50 GIFs a page and `button#moreDataBtn` for more, on every page; after the last one there is no list (signed out, 2026-12-28) |
 | GIF page | `GET /gif/<id>` | `.js-mainGif[data-mp4]`, `section.userContentInfo` (views, `#js-votePercent`, `.fromVideo` source link + `.tstamp`, `a.tagItem`, `.tagDetails` creator), `#relatedBlock a.gifItem` (empty on current pages: `#thumbSliderWrapper a.gifItem` has the related ones), `var GIF_VIEW = {favUrl, isFav, …}` |
 | GIF rate | `POST <data-vote-url>` form `value=1\|0&current=<that button's data-current>` | `{"success":1,"value":"<vote>\|<likes>\|<dislikes>"}` |
 | GIF favourite | `POST GIF_VIEW.favUrl` form `toggle=1\|0` (captured 2026-12-16, §11) | answer's `toggle` = new state |
-| Album directory | `GET /albums`, sorts `/albums/female-straight?o=mr\|mv\|tr` | `li#albumphoto<id>` (mobile: `img`, `a.albumInfoTitle`, `.photos`, `.rating`; desktop: `[data-bkg]`, `.title-album`, …) |
+| Album directory | `GET /albums`, sorts `/albums/female-straight?o=mr\|mv\|tr`; `verified=1`: only by verified members, also in a search | `li#albumphoto<id>` (mobile: `img`, `a.albumInfoTitle`, `.photos`, `.rating`; desktop: `[data-bkg]`, `.title-album`, …) |
 | Photo search | `GET /albums/female-straight-uncategorized?search=<q>[&o=…]` (autocomplete-search.js) | same |
 | Album | `GET /album/<id>` | `#albumWrapper`: `#pageTitle`, `a.usernameLink`, `.tagsContent .tags a`; photos `ul.albumList a.albumPictures[href=/photo/<id>][data-bkg]` |
 | Photo | `GET /photo/<id>` | `.centerImage img[data-image]`, `.navArrow.arrowLeft/.arrowRight`, `#pageTitle a[href=/album/…]`, `var ALBUM_SHOW_IMAGE = {photoId, isFavorite, favoriteUrl, favoriteUrlRemove, rateUp, rateDown, currentUp, currentDown}` |
@@ -536,10 +558,10 @@ again, – only against captured answers, or never sent.
 | own playlists: create, edit, add, remove one, the watched ones or all, delete | `playlists`, `createPlaylist`, `editPlaylist`, `addToPlaylist`, `removeFromPlaylist`, `emptyPlaylist`, `deletePlaylist` (`renamePlaylist`: only in tests) | Playlists, Playlist | W |
 | `/playlist/<id>`, `viewChunked`, `/api/v2/playlist/<id>/videos` | `playlistDetail`, `playlistVideos`, `playlistQueue` | Playlist, play queue | R |
 | `/playlists`, favourite, rate, favourites | `publicPlaylists`, `setPlaylistFavourite`, `favouritePlaylists`, `ratePlaylist` | Explore, Playlist | W (rating –) |
-| `/gifs`, `/gifs/search`, `/gif/<id>`, rate, favourite | `gifs`, `searchGifs`, `gif`, `rateGif`, `setGifFavourite` | GIFs | W (rating –) |
+| `/gifs`, `/gifs/search`, `/gif/<id>`, rate, favourite, favourites | `gifs`, `searchGifs`, `gif`, `rateGif`, `setGifFavourite`, `favouriteGifs` | GIFs | W (rating –, favourites –) |
 | `/albums/…`, `/album/<id>`, `/photo/<id>`, rate, favourite, favourites | `albums`, `albumTags`, `album`, `photo`, `ratePhoto`, `setPhotoFavourite`, `favouritePhotos` | Photos | W (rating –) |
 | `/shorties`, `/shorties/get`, `/shorties/tag/…`, rate, favourite | `shorts`, `shortsByTag`, `rateShort`, `setShortFavourite` | Shorts | W |
-| `/clips`, `/myclips` | `clips`, `myClips` | Clips | R |
+| `/clips`, `/gay/clips`, `/lesbian/clips`, `/myclips` | `clips`, `myClips` | Clips | R |
 | `/clips/timeline`, `/clips/create`, `/compilations/…` | `clipFrames`, `cutClip`, `setClipCover`, `publishClip`, `deleteClip` | Clip maker, My clips | – |
 | `/gifgenerator`, its `uploadUrl` and `deleteLink` | `gifSource`, `makeGif`, `deleteGif` | Clip maker → GIF | – |
 | `/feeds`, `/community`, `/users/<name>/stream` | `feed`, `community`, `memberFeed`, `profileStream` | Community, Activity of a profile | R |
@@ -590,7 +612,7 @@ Pages of the site shown as they are (§7), without a parser. Live checks went as
 | Random video | `GET /video/random` redirects to a video ✔ |
 | Lists of their own | `/popularwithwomen`, `/hd`, `/vr`, `/interactive`, `/described-video`, `/language/<slug>` ✔ |
 | HD only | `hd=1` on `/video/search` ✔ |
-| Pornstars | `/pornstars?performerType=&gender=&ethnicity=&hair=&breasttype=&cup=&tattoos=yes\|no&piercings=yes\|no&o=&t=`; `age=` is offered and changes nothing ✔ |
+| Pornstars | `/pornstars?performerType=&gender=&ethnicity=&hair=&breasttype=&cup=&tattoos=yes\|no&piercings=yes\|no&o=&t=` (periods: §5); `age=` is offered and changes nothing ✔ |
 | Look up a pornstar | `/pornstars/search?search=&o=mp\|mv\|nv&page=`; plain `li` with `a.title`, rank 0 = none ✔ |
 | Look up a channel | `/channels/search?channelSearch=&o=rk\|sub\|mv\|nv\|tr\|mru\|mrj&page=`; `#searchChannelsSection` ✔ |
 | Who made videos together | `/pornstar/<slug>/costars?page=`, 34 a page ✔ |
@@ -604,7 +626,7 @@ Pages of the site shown as they are (§7), without a parser. Live checks went as
 
 ### Clips
 
-* `GET /clips?p=&o=&page=`, own ones `GET /myclips` ✔. A clip has a view key and a page like a video.
+* `GET /clips?p=&o=&page=`, also `/gay/clips` and `/lesbian/clips` (`/transgender/clips`: 404), own ones `GET /myclips` ✔. A clip has a view key and a page like a video.
 * The editor on a video page (all with the header `X-Token` of that page) ◐: pictures
   `GET /clips/timeline?video_id=&start_time=&num_thumbs=`; cut `POST /clips/create`
   `{video_id, coordinate_x, coordinate_y, width, height, start_time, end_time}` → `clip_id`;

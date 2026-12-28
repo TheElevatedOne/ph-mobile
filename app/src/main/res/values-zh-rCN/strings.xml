@@ -31,6 +31,7 @@
     <!-- Titles of other pages -->
     <string name="title_album">相册</string>
     <string name="title_favorite_photos">收藏的照片</string>
+    <string name="title_favorite_gifs">收藏的 GIF</string>
     <string name="title_favorite_playlists">收藏的播放列表</string>
     <string name="title_favorites">收藏</string>
     <string name="title_filter_videos">筛选视频</string>
@@ -366,6 +367,7 @@
     <string name="gifs_related">相关 GIF</string>
     <string name="gifs_favorite_added">已添加到收藏的 GIF</string>
     <string name="gifs_favorite_removed">已从收藏的 GIF 中移除</string>
+    <string name="gifs_favorites_empty">还没有收藏的 GIF。</string>
 
     <!-- Photos and albums -->
     <string name="photos_search">搜索照片</string>

@@ -37,6 +37,7 @@
     <!-- Titles of other pages -->
     <string name="title_album">Album</string>
     <string name="title_favorite_photos">Favorite photos</string>
+    <string name="title_favorite_gifs">Favorite GIFs</string>
     <string name="title_favorite_playlists">Favorite playlists</string>
     <string name="title_favorites">Favorites</string>
     <string name="title_filter_videos">Filter videos</string>
@@ -402,6 +403,7 @@
     <string name="gifs_related">Related GIFs</string>
     <string name="gifs_favorite_added">Added to favorite GIFs</string>
     <string name="gifs_favorite_removed">Removed from favorite GIFs</string>
+    <string name="gifs_favorites_empty">No favorite GIFs yet.</string>
 
     <!-- Photos and albums -->
     <string name="photos_search">Search photos</string>

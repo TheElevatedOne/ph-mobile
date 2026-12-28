@@ -314,10 +314,11 @@ enum class FavouritePlaylistSort(val param: String?) { NEWEST(null), TOP_RATED("
 @Serializable
 enum class PerformerType(val label: String, val param: String?) { ALL("All", null), PORNSTARS("Pornstars", "pornstar"), AMATEURS("Amateurs", "amateur") }
 
-/** `/pornstars?o=`. */
+/** `/pornstars?o=`. [periods]: what the order can be narrowed to; the others take no `t`. */
 @Serializable
-enum class PerformerSort(val label: String, val param: String?) {
-    POPULAR("Most popular", null), TRENDING("Trending", "t"), MOST_VIEWED("Most viewed", "mv"),
+enum class PerformerSort(val label: String, val param: String?, val periods: List<PerformerPeriod> = emptyList()) {
+    POPULAR("Most popular", null, listOf(PerformerPeriod.WEEK, PerformerPeriod.MONTH, PerformerPeriod.YEAR)), TRENDING("Trending", "t"),
+    MOST_VIEWED("Most viewed", "mv", listOf(PerformerPeriod.DAY, PerformerPeriod.WEEK, PerformerPeriod.MONTH, PerformerPeriod.ALL_TIME)),
     MOST_SUBSCRIBED("Most subscribed", "ms"), MOST_VIDEOS("Most videos", "nv"), NAME("A–Z", "a"), RANDOM("Random", "r"),
 }
 
@@ -332,7 +333,7 @@ data class PerformerFilters(
     val type: PerformerType = PerformerType.ALL,
     val sort: PerformerSort = PerformerSort.POPULAR,
     val gender: PerformerGender = PerformerGender.ANY,
-    /** Only for [PerformerSort.MOST_VIEWED]. */
+    /** Only for the orders with [PerformerSort.periods]; see [shownPeriod]. */
     val period: PerformerPeriod = PerformerPeriod.MONTH,
     val ethnicity: PerformerEthnicity? = null,
     val hair: PerformerHair? = null,
@@ -345,11 +346,17 @@ data class PerformerFilters(
     /** How many filters narrow the list (the order doesn't). */
     val active: Int get() = listOf(ethnicity, hair, breasts, cup, tattoos, piercings).count { it != null } +
         (if (gender != PerformerGender.ANY) 1 else 0) + (if (type != PerformerType.ALL) 1 else 0)
+
+    /** The period of the list: [period], or this month where the order has no such period. Null: it has none at all. */
+    val shownPeriod: PerformerPeriod? get() = if (sort.periods.isEmpty()) null else period.takeIf { it in sort.periods } ?: PerformerPeriod.MONTH
 }
 
-/** `/pornstars?o=mv&t=`. (The site's menu also links `age=`, which changes nothing: tried 2026-12-27.) */
+/**
+ * `/pornstars?t=`. Without it the most popular are this month's and the most viewed those of all time. `t=a` is this year for the
+ * former and all time for the latter. (The site's menu also links `age=`, which changes nothing: tried 2026-12-27.)
+ */
 @Serializable
-enum class PerformerPeriod(val param: String?) { WEEK("w"), MONTH(null), ALL_TIME("a") }
+enum class PerformerPeriod(val param: String) { DAY("t"), WEEK("w"), MONTH("m"), YEAR("a"), ALL_TIME("a") }
 
 /** `/pornstars?ethnicity=`. */
 @Serializable
@@ -382,8 +389,9 @@ enum class SearchSort(val param: String?, val supportsPeriod: Boolean = false) {
     RELEVANCE(null), MOST_RECENT("mr"), MOST_VIEWED("mv", true), TOP_RATED("tr", true), LONGEST("lg")
 }
 
+/** `t=`. Lists without it show this week (most viewed) or this month (top rated); only the video search shows all time then. */
 @Serializable
-enum class Period(val param: String?) { ALL(null), DAY("t"), WEEK("w"), MONTH("m"), YEAR("y") }
+enum class Period(val param: String) { ALL("a"), DAY("t"), WEEK("w"), MONTH("m"), YEAR("y") }
 
 /** Homemade: the app also leaves out what channels and pornstars uploaded, which the site lists there too. */
 @Serializable
@@ -506,8 +514,8 @@ enum class PlaylistSort(val label: String, val param: String?) { DEFAULT("Most v
     constructor(label: String) : this(label, null)
 }
 
-/** `/playlists?o=mv|tr&t=` (captured 2026-12-16: t, w, m, a on every segment's most-viewed and on top rated). */
-enum class PlaylistPeriod(val label: String, val param: String?) { ALL("All time", null), DAY("Today", "t"), WEEK("This week", "w"), MONTH("This month", "m") }
+/** `/playlists?o=mv|tr&t=` (captured 2026-12-16: t, w, m, a on every segment's most-viewed and on top rated). Without `t` the most viewed are this month's. */
+enum class PlaylistPeriod(val label: String, val param: String) { ALL("All time", "a"), DAY("Today", "t"), WEEK("This week", "w"), MONTH("This month", "m") }
 
 /** Someone in a profile's subscription lists (users, pornstars or channels). */
 @Serializable

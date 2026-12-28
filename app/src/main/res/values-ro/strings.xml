@@ -24,6 +24,7 @@
     <string name="nav_you">Tu</string>
     <string name="title_album">Album</string>
     <string name="title_favorite_photos">Fotografii favorite</string>
+    <string name="title_favorite_gifs">GIF-uri favorite</string>
     <string name="title_favorite_playlists">Playlisturi favorite</string>
     <string name="title_favorites">Favorite</string>
     <string name="title_filter_videos">Filtrează videoclipuri</string>
@@ -331,6 +332,7 @@
     <string name="gifs_related">GIF-uri similare</string>
     <string name="gifs_favorite_added">Adăugat la GIF-urile favorite</string>
     <string name="gifs_favorite_removed">Eliminat din GIF-urile favorite</string>
+    <string name="gifs_favorites_empty">Niciun GIF favorit încă.</string>
     <string name="photos_search">Caută fotografii</string>
     <string name="photos_no_albums">Nu s-au găsit albume.</string>
     <string name="photos_album_empty">Acest album nu are fotografii.</string>

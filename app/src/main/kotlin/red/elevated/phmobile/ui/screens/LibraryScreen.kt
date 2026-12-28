@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.GifBox
 import androidx.compose.material.icons.filled.ThumbDownOffAlt
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.ThumbUp
@@ -233,6 +234,7 @@ fun LibraryScreen(
         item { Box(Modifier.padding(top = 12.dp)) }
         item { LibraryRow(Icons.Default.Subscriptions, stringResource(R.string.title_subscriptions), onSubscriptions) }
         item { LibraryRow(Icons.Default.PhotoLibrary, stringResource(R.string.title_favorite_photos), onFavouritePhotos) }
+        if (active != null) item { LibraryRow(Icons.Default.GifBox, stringResource(R.string.title_favorite_gifs)) { nav.page("favgifs") } }
         item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, stringResource(R.string.title_favorite_playlists), onFavouritePlaylists) }
         item { LibraryRow(Icons.Default.Forum, stringResource(R.string.nav_community)) { nav.page("community") } }
         item { LibraryRow(Icons.Default.ContentCut, stringResource(R.string.nav_clips)) { nav.page("clips") } }

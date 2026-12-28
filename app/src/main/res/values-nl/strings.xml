@@ -31,6 +31,7 @@
     <!-- Titles of other pages -->
     <string name="title_album">Album</string>
     <string name="title_favorite_photos">Favoriete foto\'s</string>
+    <string name="title_favorite_gifs">Favoriete GIF\'s</string>
     <string name="title_favorite_playlists">Favoriete afspeellijsten</string>
     <string name="title_favorites">Favorieten</string>
     <string name="title_filter_videos">Video\'s filteren</string>
@@ -370,6 +371,7 @@
     <string name="gifs_related">Vergelijkbare GIF\'s</string>
     <string name="gifs_favorite_added">Toegevoegd aan favoriete GIF\'s</string>
     <string name="gifs_favorite_removed">Verwijderd uit favoriete GIF\'s</string>
+    <string name="gifs_favorites_empty">Nog geen favoriete GIF\'s.</string>
 
     <!-- Photos and albums -->
     <string name="photos_search">Foto\'s zoeken</string>

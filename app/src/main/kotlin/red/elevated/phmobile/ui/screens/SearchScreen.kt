@@ -65,6 +65,7 @@ import red.elevated.phmobile.extractor.model.SearchFilters
 import red.elevated.phmobile.extractor.model.SearchSort
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.mirroredInRtl
+import red.elevated.phmobile.ui.labelRes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -241,33 +242,49 @@ private fun FiltersSheet(f: SearchFilters, rule: HomemadeRule, onChange: (Search
                 FilterChip(selected = f.sort == s, onClick = { onChange(f.copy(sort = s)) }, label = { Text(stringResource(l)) })
             }
         }
-        if (f.sort.supportsPeriod) {
-            Text(stringResource(R.string.search_date), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(Period.ALL to R.string.period_all, Period.DAY to R.string.period_today, Period.WEEK to R.string.period_week,
-                    Period.MONTH to R.string.period_month, Period.YEAR to R.string.period_year).forEach { (p, l) ->
-                    FilterChip(selected = f.period == p, onClick = { onChange(f.copy(period = p)) }, label = { Text(stringResource(l)) })
-                }
-            }
-        }
-        Text(stringResource(R.string.search_production), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Production.ALL to R.string.search_production_all, Production.PROFESSIONAL to R.string.search_production_professional,
-                Production.HOMEMADE to R.string.search_production_homemade).forEach { (p, l) ->
-                FilterChip(selected = f.production == p, onClick = { onChange(f.copy(production = p)) }, label = { Text(stringResource(l)) })
-            }
-        }
-        if (f.production == Production.HOMEMADE && rule != HomemadeRule.AS_LISTED) {
-            Text(stringResource(if (rule == HomemadeRule.VERIFIED_ONLY) R.string.search_production_homemade_verified else R.string.search_production_homemade_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Text(stringResource(R.string.search_duration), style = MaterialTheme.typography.titleSmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(Triple(null, null, stringResource(R.string.search_duration_any)), Triple(null, 10, "< 10"), Triple(10, 20, "10–20"), Triple(20, 30, "20–30"), Triple(30, null, "30+")).forEach { (min, max, l) ->
-                FilterChip(selected = f.minDuration == min && f.maxDuration == max,
-                    onClick = { onChange(f.copy(minDuration = min, maxDuration = max)) }, label = { Text(l) })
-            }
-        }
+        if (f.sort.supportsPeriod) PeriodChoice(f.period) { onChange(f.copy(period = it)) }
+        ProductionChoice(f.production, rule) { onChange(f.copy(production = it)) }
+        DurationChoice(f.minDuration, f.maxDuration) { min, max -> onChange(f.copy(minDuration = min, maxDuration = max)) }
         Text(stringResource(R.string.search_quality), style = MaterialTheme.typography.titleSmall)
         FilterChip(selected = f.hd, onClick = { onChange(f.copy(hd = !f.hd)) }, label = { Text(stringResource(R.string.search_quality_hd)) })
+    }
+}
+
+// ---- Choices the lists of FilteredVideosScreen have as well ----
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun PeriodChoice(period: Period, onPick: (Period) -> Unit) {
+    Text(stringResource(R.string.search_date), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Period.entries.forEach { p -> FilterChip(selected = period == p, onClick = { onPick(p) }, label = { Text(stringResource(p.labelRes)) }) }
+    }
+}
+
+/** [rule]: what the app itself leaves out of "Homemade", said below the chips. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun ProductionChoice(production: Production, rule: HomemadeRule, onPick: (Production) -> Unit) {
+    Text(stringResource(R.string.search_production), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(Production.ALL to R.string.search_production_all, Production.PROFESSIONAL to R.string.search_production_professional,
+            Production.HOMEMADE to R.string.search_production_homemade).forEach { (p, l) ->
+            FilterChip(selected = production == p, onClick = { onPick(p) }, label = { Text(stringResource(l)) })
+        }
+    }
+    if (production == Production.HOMEMADE && rule != HomemadeRule.AS_LISTED) {
+        Text(stringResource(if (rule == HomemadeRule.VERIFIED_ONLY) R.string.search_production_homemade_verified else R.string.search_production_homemade_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** From [min] to [max] minutes; null: no limit. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun DurationChoice(min: Int?, max: Int?, onPick: (min: Int?, max: Int?) -> Unit) {
+    Text(stringResource(R.string.search_duration), style = MaterialTheme.typography.titleSmall)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(Triple(null, null, stringResource(R.string.search_duration_any)), Triple(null, 10, "< 10"), Triple(10, 20, "10–20"), Triple(20, 30, "20–30"), Triple(30, null, "30+")).forEach { (from, to, l) ->
+            FilterChip(selected = min == from && max == to, onClick = { onPick(from, to) }, label = { Text(l) })
+        }
     }
 }

@@ -24,6 +24,7 @@
     <string name="nav_you">Tú</string>
     <string name="title_album">Álbum</string>
     <string name="title_favorite_photos">Fotos favoritas</string>
+    <string name="title_favorite_gifs">GIFs favoritos</string>
     <string name="title_favorite_playlists">Listas favoritas</string>
     <string name="title_favorites">Favoritos</string>
     <string name="title_filter_videos">Filtrar videos</string>
@@ -331,6 +332,7 @@
     <string name="gifs_related">GIFs relacionados</string>
     <string name="gifs_favorite_added">Añadido a tus GIFs favoritos</string>
     <string name="gifs_favorite_removed">Quitado de tus GIFs favoritos</string>
+    <string name="gifs_favorites_empty">Todavía no tienes GIFs favoritos.</string>
     <string name="photos_search">Buscar fotos</string>
     <string name="photos_no_albums">No se encontraron álbumes.</string>
     <string name="photos_album_empty">Este álbum no tiene fotos.</string>

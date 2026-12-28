@@ -129,15 +129,20 @@ import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.formatCount
+import red.elevated.phmobile.ui.labelRes
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.ui.theme.accentOutline
 import red.elevated.phmobile.ui.theme.ThumbShape
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
+import red.elevated.phmobile.extractor.model.GIF_PERIODS
+import red.elevated.phmobile.extractor.model.GifSearchSort
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
+import red.elevated.phmobile.extractor.model.Period
 import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
+import red.elevated.phmobile.extractor.model.Segment
 import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.UploaderRef
@@ -191,6 +196,7 @@ private fun SearchAndSort(
     suggestions: List<String> = emptyList(),
     onOpen: () -> Unit = {},
     filters: (@Composable () -> Unit)? = null,
+    belowSorts: (@Composable () -> Unit)? = null,
 ) {
     var text by rememberSaveable(query) { mutableStateOf(query) }
     var typing by remember { mutableStateOf(false) }
@@ -223,6 +229,7 @@ private fun SearchAndSort(
                 )
             }
         }
+        belowSorts?.invoke()
     }
 }
 
@@ -305,26 +312,63 @@ private fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
 // ---------------------------------------------------------------- GIFs
 
 private val GIF_SORTS = listOf(GifSort.NEWEST to R.string.sort_newest, GifSort.MOST_VIEWED to R.string.sort_most_viewed, GifSort.TOP_RATED to R.string.sort_top_rated)
+private val GIF_SEARCH_SORTS = listOf(GifSearchSort.RELEVANCE to R.string.sort_relevance, GifSearchSort.NEWEST to R.string.sort_newest,
+    GifSearchSort.MOST_VIEWED to R.string.sort_most_viewed, GifSearchSort.TOP_RATED to R.string.sort_top_rated)
 
-/** Explore → GIFs: search box, sort chips, grid. With [initialQuery] it is a search result page (tags). */
+/** Explore → GIFs: search box, sort and period chips, grid. With [initialQuery] it is a search result page (tags). */
 @Composable
 fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "gifs:${initialQuery.orEmpty()}")
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
+    val searching = query.isNotBlank()
     var sort by rememberSaveable { mutableIntStateOf(0) }
-    val items = vm.gifs(GIF_SORTS[sort].first, query.ifBlank { null }).collectAsLazyPagingItems()
+    var searchSort by rememberSaveable { mutableIntStateOf(0) }
+    var period by rememberSaveable { mutableStateOf(Period.ALL) }
+    // The trans GIFs have no orders of their own; searched there, they have them.
+    val sorts = when {
+        searching -> GIF_SEARCH_SORTS.map { it.second }
+        LocalContext.current.container.api.segment == Segment.TRANS -> emptyList()
+        else -> GIF_SORTS.map { it.second }
+    }
+    val timed = sorts.isNotEmpty() && if (searching) GIF_SEARCH_SORTS[searchSort].first.supportsPeriod else GIF_SORTS[sort].first.supportsPeriod
+    val items = (if (searching) vm.searchGifs(query, GIF_SEARCH_SORTS[searchSort].first, period) else vm.gifs(GIF_SORTS[sort].first, period)).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            // The site's GIF search has no sort, and neither have the trans GIFs; the chips apply to the other directories.
-            val sorted = query.isBlank() && LocalContext.current.container.api.segment != red.elevated.phmobile.extractor.model.Segment.TRANS
-            SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, if (sorted) GIF_SORTS.map { it.second } else emptyList(), sort, { sort = it })
+            SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, sorts, if (searching) searchSort else sort,
+                { if (searching) searchSort = it else sort = it }, belowSorts = if (timed) ({ PeriodChips(GIF_PERIODS, period) { period = it } }) else null)
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
             GifTile(g) { onGif(g) }
         }
         pagingStates(items, R.string.gifs_empty)
+    }
+}
+
+/** The GIFs the account keeps on the site. */
+@Composable
+fun FavouriteGifsScreen(username: String, onGif: (GifSummary) -> Unit) {
+    val vm: MediaListViewModel = viewModel(key = "favgifs:$username")
+    val items = vm.favouriteGifs(username).collectAsLazyPagingItems()
+    LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
+            val g = items[i] ?: return@items
+            GifTile(g) { onGif(g) }
+        }
+        pagingStates(items, R.string.gifs_favorites_empty)
+    }
+}
+
+/** Below the orders that are about a period. */
+@Composable
+private fun PeriodChips(periods: List<Period>, period: Period, onPick: (Period) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        periods.forEach { p ->
+            FilterChip(selected = p == period, onClick = { onPick(p) }, label = { Text(stringResource(p.labelRes)) }, border = null,
+                colors = red.elevated.phmobile.ui.theme.tabChipColors())
+        }
     }
 }
 
@@ -420,16 +464,17 @@ fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
     var sort by rememberSaveable { mutableIntStateOf(0) }
     // Empty until something is chosen here: until then a search looks through more kinds than the list shows.
     var chosen by rememberSaveable { mutableStateOf(emptySet<PhotoSegment>()) }
+    var verified by rememberSaveable { mutableStateOf(false) }
     val part = c.api.segment
     val kinds = chosen.ifEmpty { PhotoKinds.shown(part, searching = query.isNotBlank()) }
     val tags by vm.albumTags.collectAsState()
-    val items = vm.albums(ALBUM_SORTS[sort].first, query.ifBlank { null }, kinds).collectAsLazyPagingItems()
+    val items = vm.albums(ALBUM_SORTS[sort].first, query.ifBlank { null }, kinds, verified).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             val lastOne = stringResource(R.string.photo_kinds_one)
             SearchAndSort(stringResource(R.string.photos_search), query, { query = it }, ALBUM_SORTS.map { it.second }, sort, { sort = it }, tags, vm::loadAlbumTags) {
-                PhotoKindChips(kinds) { kind ->
+                PhotoKindChips(kinds, verified, { verified = !verified }) { kind ->
                     val now = PhotoKinds.toggle(kinds, kind)
                     if (now == null) c.playback.message(lastOne) else { chosen = now; PhotoKinds.choose(part, now) }
                 }
@@ -443,18 +488,18 @@ fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
     }
 }
 
-/** The kinds of albums, several at a time; the check mark tells them from the sort chips below, of which one is on. */
+/** Albums by verified members only, and the kinds of albums, several at a time; the check mark tells them from the sort chips below, of which one is on. */
 @Composable
-private fun PhotoKindChips(shown: Set<PhotoSegment>, onToggle: (PhotoSegment) -> Unit) {
+private fun PhotoKindChips(shown: Set<PhotoSegment>, verified: Boolean, onVerified: () -> Unit, onToggle: (PhotoSegment) -> Unit) {
     // The colour of the label: a chip's own icon colour does not go with the light chips of the app's own look.
     val mark = if (red.elevated.phmobile.ui.theme.LocalMaterialStyle.current) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.surface
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PhotoSegment.entries.forEach { kind ->
-            val on = kind in shown
-            FilterChip(selected = on, onClick = { onToggle(kind) }, label = { Text(stringResource(PhotoKinds.label(kind))) }, border = null,
-                leadingIcon = if (on) ({ Icon(Icons.Default.Check, null, Modifier.size(FilterChipDefaults.IconSize), tint = mark) }) else null,
-                colors = red.elevated.phmobile.ui.theme.tabChipColors())
-        }
+        @Composable
+        fun Toggle(on: Boolean, @StringRes label: Int, onClick: () -> Unit) = FilterChip(selected = on, onClick = onClick, label = { Text(stringResource(label)) }, border = null,
+            leadingIcon = if (on) ({ Icon(Icons.Default.Check, null, Modifier.size(FilterChipDefaults.IconSize), tint = mark) }) else null,
+            colors = red.elevated.phmobile.ui.theme.tabChipColors())
+        Toggle(verified, R.string.community_filters_members_verified, onVerified)
+        PhotoSegment.entries.forEach { kind -> Toggle(kind in shown, PhotoKinds.label(kind)) { onToggle(kind) } }
     }
 }
 
