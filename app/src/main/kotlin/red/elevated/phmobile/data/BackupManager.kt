@@ -31,6 +31,9 @@ import javax.crypto.spec.SecretKeySpec
  *   "history": "<LocalLibrary JSON>",                    // watch history + resume positions
  *   "local": { "<file>": "<SyncQueue JSON>" },           // per-account local favourites/Watch later/likes + queued changes
  *   "avatars": "<AvatarCache JSON>",
+ *   "pictures": "<AccountPictures JSON>",                 // looks of the accounts, by a hash of the name (since 2.0.0)
+ *   "hidden": "<HideRules JSON>",                         // what is hidden from lists (since 2.0.0)
+ *   "newVideos": "<NewVideos JSON>",                      // the notification about new videos (since 2.0.0)
  *   "accounts": { "kdf": "PBKDF2WithHmacSHA256", "iter": n, "salt": b64, "iv": b64, "data": b64 }   // optional
  * }
  * ```
@@ -53,6 +56,11 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
                     .forEach { put(it.name, it.readText()) }
             })
             File(context.filesDir, "avatars.json").takeIf { it.exists() }?.let { put("avatars", it.readText()) }
+            // Extras: one that can't be read is left out, the rest is still worth a file.
+            fun extra(name: String, text: () -> String) { runCatching(text).onSuccess { put(name, it) }.onFailure { AppLog.w("backup", "$name left out", it) } }
+            extra("pictures") { context.accountPictures.exportJson() }
+            extra("hidden") { context.hideRules.exportJson() }
+            extra("newVideos") { NewVideos.exportJson(context) }
             if (accountsPassword != null && accountsPassword.isNotEmpty()) {
                 put("accounts", encrypt(c.accounts.exportJson().toByteArray(), accountsPassword))
             }
@@ -80,6 +88,12 @@ class BackupManager(private val context: Context, private val c: AppContainer) {
             if (name.matches(Regex("local_[0-9]+\\.json"))) File(context.filesDir, name).writeText(v.jsonPrimitive.content)
         }
         root["avatars"]?.jsonPrimitive?.content?.let { File(context.filesDir, "avatars.json").writeText(it) }
+        fun extra(name: String, restore: (String) -> Unit) {
+            runCatching { root[name]?.jsonPrimitive?.content?.let(restore) }.onFailure { AppLog.w("backup", "$name not restored", it) }
+        }
+        extra("pictures") { context.accountPictures.importJson(it) }
+        extra("hidden") { context.hideRules.importJson(it) }
+        extra("newVideos") { NewVideos.importJson(context, it) }
         accounts?.let { c.accounts.importJson(String(it)) }
         c.sync.load()
         // Last, because it makes the activity start again.

@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
@@ -23,11 +25,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Comment
 import androidx.compose.material.icons.filled.Subscriptions
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.ThumbDownOffAlt
 import androidx.compose.material.icons.filled.Favorite
@@ -55,6 +59,7 @@ import androidx.compose.material.icons.filled.SwitchAccount
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -70,6 +75,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.Settings
+import red.elevated.phmobile.ui.components.AccountPicture
+import red.elevated.phmobile.ui.components.AccountPictureSheet
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.InitialAvatar
@@ -106,15 +113,26 @@ fun LibraryScreen(
     LaunchedEffect(Unit) { c.downloads.refresh() }
     val local by c.sync.state.collectAsState()
     var switcher by remember { mutableStateOf(false) }
-    if (switcher) AccountSwitcher(active) { switcher = false }
+    /** The account whose picture is being changed. */
+    var picture by rememberSaveable { mutableStateOf<String?>(null) }
+    if (switcher) AccountSwitcher(active, onPicture = { switcher = false; picture = it }) { switcher = false }
+    picture?.let { AccountPictureSheet(it, onDismiss = { picture = null }) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                InitialAvatar(active ?: stringResource(R.string.nav_you), 72.dp)
-                Column(Modifier.padding(start = 16.dp)) {
+                active?.let { name ->
+                    Box(Modifier.clip(CircleShape).clickable { picture = name }) {
+                        AccountPicture(name, 72.dp)
+                        Icon(Icons.Default.Edit, stringResource(R.string.account_picture_change), tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.align(Alignment.BottomEnd).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest).padding(5.dp).size(14.dp))
+                    }
+                } ?: InitialAvatar(stringResource(R.string.nav_you), 72.dp)
+                val profile = active?.let { name -> Modifier.clickable { nav.profile("/users/${Uri.encode(name)}", name) } } ?: Modifier
+                Column(Modifier.padding(start = 8.dp).clip(RoundedCornerShape(12.dp)).then(profile).padding(8.dp)) {
                     Text(active ?: stringResource(R.string.nav_you), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     Text("@${active ?: stringResource(R.string.library_account)}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (active != null) Text(stringResource(R.string.account_profile) + "  ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
                 }
             }
         }
@@ -143,11 +161,14 @@ fun LibraryScreen(
             ) {
                 Icon(Icons.Default.Sync, null, tint = MaterialTheme.colorScheme.primary)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    val queued = local.pending.count { !it.localOnly }
+                    val queued = local.pending.count { it.waits }
+                    // These wait for the user: to try again, or to remove them.
+                    val refused = local.pending.count { it.failed && !it.localOnly }
                     Text(when {
                         local.paused && queued > 0 -> pluralStringResource(R.plurals.library_pending_paused, queued, queued)
-                        queued == 0 -> pluralStringResource(R.plurals.library_pending_local, local.pending.size, local.pending.size)
-                        else -> pluralStringResource(R.plurals.library_pending_waiting, queued, queued)
+                        queued > 0 -> pluralStringResource(R.plurals.library_pending_waiting, queued, queued)
+                        refused > 0 -> pluralStringResource(R.plurals.library_pending_refused, refused, refused)
+                        else -> pluralStringResource(R.plurals.library_pending_local, local.pending.size, local.pending.size)
                     }, style = MaterialTheme.typography.titleSmall)
                     Text(status?.text() ?: stringResource(R.string.library_pending_tap), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -213,6 +234,11 @@ fun LibraryScreen(
         item { LibraryRow(Icons.AutoMirrored.Filled.PlaylistPlay, stringResource(R.string.title_favorite_playlists), onFavouritePlaylists) }
         item { LibraryRow(Icons.Default.Forum, stringResource(R.string.nav_community)) { nav.page("community") } }
         item { LibraryRow(Icons.Default.ContentCut, stringResource(R.string.nav_clips)) { nav.page("clips") } }
+        if (active != null) item {
+            // Every comment one has written, with the site's own buttons to delete them.
+            val title = stringResource(R.string.account_comments)
+            LibraryRow(Icons.AutoMirrored.Filled.Comment, title) { if (c.mayChange()) nav.page("sitepage?url=${Uri.encode("/user/comments?order=mr&type=all")}&title=${Uri.encode(title)}") }
+        }
         item { LibraryRow(Icons.Default.ThumbDownOffAlt, stringResource(R.string.card_not_interested)) { nav.page("notinterested") } }
 
         item {
@@ -264,10 +290,10 @@ private fun LibraryRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
-/** Bottom sheet listing the saved accounts (48dp rows) plus "Add account". */
+/** Bottom sheet listing the saved accounts (48dp rows) plus "Add account"; the pencil changes an account's picture. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
+private fun AccountSwitcher(active: String?, onPicture: (String) -> Unit, onDismiss: () -> Unit) {
     val c = LocalContext.current.container
     val accounts by c.accounts.accounts.collectAsState()
     androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
@@ -279,9 +305,10 @@ private fun AccountSwitcher(active: String?, onDismiss: () -> Unit) {
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                InitialAvatar(acc.username, 36.dp)
-                Text(acc.username, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
+                AccountPicture(acc.username, 36.dp)
+                Text(acc.username, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 16.dp))
                 if (acc.username == active) Icon(Icons.Default.Check, stringResource(R.string.library_account_active), tint = Accent)
+                IconButton(onClick = { onPicture(acc.username) }) { Icon(Icons.Default.Edit, stringResource(R.string.account_picture_change), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
         }
         Row(

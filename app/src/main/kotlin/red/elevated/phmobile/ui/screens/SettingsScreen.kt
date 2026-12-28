@@ -1,5 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.extractor.model.HomemadeRule
+import red.elevated.phmobile.ui.labelRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -266,6 +268,10 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
             Toggle(stringResource(R.string.settings_seek_thumbnails), stringResource(R.string.settings_seek_thumbnails_about), settings.seekThumbnails) { set { s.setSeekThumbnails(it) } }
             Toggle(stringResource(R.string.settings_hide_comments), null, settings.hideComments) { set { s.setHideComments(it) } }
             Toggle(stringResource(R.string.settings_hide_related), null, settings.hideRelated) { set { s.setHideRelated(it) } }
+            Toggle(stringResource(R.string.settings_marks), stringResource(R.string.settings_marks_about), settings.uploaderMarks) { set { s.setUploaderMarks(it) } }
+            Label(stringResource(R.string.settings_homemade))
+            Chips(HomemadeRule.entries.map { it to stringResource(it.labelRes) }, settings.homemade) { set { s.setHomemade(it) } }
+            Text(stringResource(R.string.settings_homemade_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (page == SettingsPage.PREVIEWS) {
             Chips(listOf(PreviewMode.HOLD to stringResource(R.string.settings_previews_hold), PreviewMode.AUTOPLAY_ON_SCROLL to stringResource(R.string.settings_previews_scroll), PreviewMode.OFF to stringResource(R.string.settings_previews_off)), settings.previewMode) { set { s.setPreviewMode(it) } }

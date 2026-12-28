@@ -108,7 +108,16 @@ data class AgeRange(val from: Int, val to: Int)
 
 /** Lists of members the site keeps (`/user/discover/…`). */
 @Serializable
-enum class MemberList(val path: String) { POPULAR_VERIFIED("/user/discover/popular_verified_members"), MOST_VIEWED("/user/discover/most_viewed_users") }
+enum class MemberList(val path: String) {
+    POPULAR_VERIFIED("/user/discover/popular_verified_members"),
+    MOST_VIEWED("/user/discover/most_viewed_users"),
+    MOST_SUBSCRIBED_MODELS("/user/discover/most_subscribed_models"),
+    MOST_SUBSCRIBED_USERS("/user/discover/most_subscribed_users"),
+    HIGHEST_RATED_VIDEOS("/user/discover/highest_rated_videos"),
+    BEST_ALBUMS("/user/discover/best_photo_albums"),
+    TOP_COMMENTERS("/user/discover/top_commenters"),
+    ACTIVE_POSTERS("/user/discover/active_posters"),
+}
 
 /** One conversation of the inbox, or the row of "uploaded a new video" notices from one person ([isVideoNotice]). */
 @Serializable

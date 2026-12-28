@@ -75,8 +75,11 @@ object GifListParser {
 object ClipListParser {
     private const val ITEM = "li.verticalVideoBox, li.profileBoxClip, li.myCompilationsBoxClip"
 
-    fun parse(doc: Document, page: Int): Page<VideoSummary> =
-        Page(doc.select(ITEM).mapNotNull(::item).distinctBy { it.viewKey }, page, NumberedPagination.nextPage(doc, page))
+    fun parse(doc: Document, page: Int): Page<VideoSummary> {
+        // A pornstar's page has a second section with a few clips by other members, and a link to all of them.
+        val others = doc.select(".videoSection:has(a[href$=/clips/by-community])").flatMapTo(HashSet()) { it.select(ITEM) }
+        return Page(doc.select(ITEM).filterNot { it in others }.mapNotNull(::item).distinctBy { it.viewKey }, page, NumberedPagination.nextPage(doc, page))
+    }
 
     /** The own clips: each has a `<v-clip-action-menu id token>` for deleting it. */
     fun mine(doc: Document, page: Int): Page<MyClip> {
@@ -138,7 +141,7 @@ object GifPageParser {
             ratingPercent = percent(info?.selectFirst("#js-votePercent")?.text()),
             likes = up?.attr("data-current")?.toIntOrNull(),
             dislikes = down?.attr("data-current")?.toIntOrNull(),
-            addedText = Text.clean(info?.selectFirst(".added")?.text()),
+            addedText = Text.clean(info?.selectFirst(".added")?.text())?.takeUnless(Text::isBogusAge),
             sourceVideo = from?.let { a -> LinkRef(Text.clean(a.text()) ?: "", a.attr("href")) },
             sourceTimestamp = Text.clean(info?.selectFirst(".fromVideo .tstamp")?.text()),
             tags = tags,
@@ -240,7 +243,7 @@ object PhotoPageParser {
             nextId = idFrom(doc.selectFirst(".navArrow.arrowRight")?.attr("href")),
             views = Text.parseCount(details?.selectFirst(".views span")?.text()),
             ratingPercent = percent(details?.selectFirst(".rating")?.text()),
-            addedText = Text.clean(details?.selectFirst(".date")?.text()),
+            addedText = Text.clean(details?.selectFirst(".date")?.text())?.takeUnless(Text::isBogusAge),
             owner = doc.selectFirst(".fromDetails a.usernameLink")?.let { VideoItemParser.parseUploader(it) },
             likes = cfg["currentUp"].int(),
             dislikes = cfg["currentDown"].int(),
@@ -321,6 +324,7 @@ object ShortsParser {
             uploaderId = o["entityId"].str()?.toLongOrNull() ?: o["entityId"].int()?.toLong(),
             isSubscribed = o["isSubscribed"].bool() ?: false,
             uploaderType = o["entityType"].str(),
+            uploaderVerified = o["badges"].obj()?.get("verified").bool() == true,
             tags = (o["pillsData"] as? JsonArray).orEmpty().mapNotNull { p ->
                 val po = p.obj() ?: return@mapNotNull null
                 ShortTag(po["name"].str() ?: return@mapNotNull null, po["slug"].str() ?: return@mapNotNull null, po["type"].str() ?: "tag")

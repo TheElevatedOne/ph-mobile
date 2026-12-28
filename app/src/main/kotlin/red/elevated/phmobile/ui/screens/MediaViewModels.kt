@@ -15,6 +15,7 @@ import red.elevated.phmobile.extractor.model.GifDetail
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
 import red.elevated.phmobile.extractor.model.PhotoDetail
+import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.ShortTag
@@ -27,7 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** GIF and album grids: one cached pager per (sort, query). */
+/** GIF and album grids: one cached pager per (sort, query, kinds of albums). */
 class MediaListViewModel(app: Application) : SiteViewModel(app) {
     private val gifFlows = HashMap<String, Flow<PagingData<GifSummary>>>()
     private val albumFlows = HashMap<String, Flow<PagingData<AlbumSummary>>>()
@@ -37,8 +38,19 @@ class MediaListViewModel(app: Application) : SiteViewModel(app) {
         sitePager(c::report) { page -> if (query.isNullOrBlank()) c.api.gifs(sort, page) else c.api.searchGifs(query, page) }.cachedIn(viewModelScope)
     }
 
-    fun albums(sort: AlbumSort, query: String?): Flow<PagingData<AlbumSummary>> = albumFlows.getOrPut("$sort|${query.orEmpty()}") {
-        sitePager(c::report) { page -> c.api.albums(query, sort, page) }.cachedIn(viewModelScope)
+    fun albums(sort: AlbumSort, query: String?, kinds: Set<PhotoSegment>): Flow<PagingData<AlbumSummary>> = albumFlows.getOrPut("$sort|${kinds.sorted()}|${query.orEmpty()}") {
+        sitePager(c::report) { page -> c.api.albums(query, sort, page, kinds) }.cachedIn(viewModelScope)
+    }
+
+    private val _albumTags = MutableStateFlow(emptyList<String>())
+    /** The site's own tags for albums, suggested in the search field. */
+    val albumTags: StateFlow<List<String>> = _albumTags.asStateFlow()
+    private var tagsJob: Job? = null
+
+    /** Called when the search field is opened: by then a list has brought the tags along, so the site is hardly ever asked for them. */
+    fun loadAlbumTags() {
+        if (_albumTags.value.isNotEmpty() || tagsJob?.isActive == true) return
+        tagsJob = viewModelScope.launch { _albumTags.value = runCatching { withContext(Dispatchers.IO) { c.api.albumTags() } }.getOrDefault(emptyList()) }
     }
 
     fun favouritePhotos(username: String): Flow<PagingData<PhotoSummary>> = favPhotos
@@ -73,6 +85,7 @@ abstract class MediaDetailViewModel<T>(app: Application) : SiteViewModel(app) {
 
     protected fun act(@StringRes okMessage: Int?, block: suspend (T) -> T?) {
         val current = _state.value.data ?: return
+        if (!c.mayChange()) return
         c.userAction {
             runCatching { withContext(Dispatchers.IO) { block(current) } }
                 .onSuccess { updated ->
@@ -277,6 +290,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
 
     fun postComment(text: String, replyTo: red.elevated.phmobile.extractor.model.Comment?, done: () -> Unit) {
         val short = _comments.value?.short ?: return
+        if (!c.mayChange()) return
         write(short, done) { s ->
             val video = commentVideo ?: c.api.video(short.viewKey).also { commentVideo = it }
             val posted = c.api.postComment(video, text.trim(), replyTo)
@@ -290,6 +304,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
 
     fun rateComment(comment: red.elevated.phmobile.extractor.model.Comment, like: Boolean) {
         val s = _comments.value ?: return
+        if (!c.mayChange()) return
         val vote = if (like) 1 else 0
         val undo = comment.myVote == vote
         val delta = (if (comment.myVote == 1) -1 else 0) + (if (!undo && like) 1 else 0)
@@ -300,6 +315,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
 
     fun deleteComment(comment: red.elevated.phmobile.extractor.model.Comment) {
         val s = _comments.value ?: return
+        if (!c.mayChange()) return
         write(s.short) { now ->
             c.api.deleteComment(comment)
             update(s.short.viewKey) { it.copy(commentCount = (it.commentCount ?: 1) - 1) }
@@ -317,6 +333,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
 
     /** Like / dislike; tapping the active one again sends the same value, which the site treats as undo. */
     fun rate(short: Short, like: Boolean) {
+        if (!c.mayChange()) return
         val value = if (like) 1 else 0
         val undo = short.userVote == value
         update(short.viewKey) {
@@ -339,6 +356,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
     }
 
     fun toggleSubscribe(short: Short) {
+        if (!c.mayChange()) return
         val now = !short.isSubscribed
         // Every Short by the same uploader shows the new state.
         updateAll({ it.uploaderId == short.uploaderId }) { it.copy(isSubscribed = now) }
@@ -350,6 +368,7 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
     }
 
     fun toggleFavourite(short: Short) {
+        if (!c.mayChange()) return
         val now = !short.isFavourite
         update(short.viewKey) { it.copy(isFavourite = now) }
         c.userAction {
@@ -389,7 +408,7 @@ class PhotoBulkViewModel(app: Application) : SiteViewModel(app) {
     fun setColumns(n: Int) { viewModelScope.launch { c.settings.setPhotoColumns(n) } }
 
     fun apply(action: PhotoBulk, ids: List<Long>) {
-        if (_busy.value || ids.isEmpty()) return
+        if (_busy.value || ids.isEmpty() || !c.mayChange()) return
         _busy.value = true
         c.appScope.launch(Dispatchers.IO) {
             var done = 0

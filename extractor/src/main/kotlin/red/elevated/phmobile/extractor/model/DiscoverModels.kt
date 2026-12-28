@@ -25,7 +25,7 @@ enum class SpokenLanguage(val slug: String, /** ISO 639 code, for its name. */ v
 
 /** Other lists of the site that are neither a category nor a search. */
 enum class SpecialList(val path: String) {
-    POPULAR_WITH_WOMEN("/popularwithwomen"), HD("/hd"), VR("/vr"), INTERACTIVE("/interactive"), DESCRIBED("/described-video"),
+    POPULAR_WITH_WOMEN("/popularwithwomen"), HD("/hd"), VR("/vr"), INTERACTIVE("/interactive"), DESCRIBED("/described-video"), SFW("/sfw"),
 }
 
 /** What people search for right now. */

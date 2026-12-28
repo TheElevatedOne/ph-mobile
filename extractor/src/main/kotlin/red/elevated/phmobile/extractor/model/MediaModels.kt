@@ -157,6 +157,7 @@ data class Short(
     val isSubscribed: Boolean = false,
     /** `entityType`: "Mpp" (model or pornstar), "Cpp" (channel) or "User". */
     val uploaderType: String? = null,
+    val uploaderVerified: Boolean = false,
 )
 
 /** One batch of the Shorts feed. Pass [offset] and [seed] back to get the next batch. */

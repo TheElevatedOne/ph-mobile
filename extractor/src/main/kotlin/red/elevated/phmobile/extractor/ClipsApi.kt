@@ -11,6 +11,8 @@ import red.elevated.phmobile.extractor.model.ClipDraft
 import red.elevated.phmobile.extractor.model.ClipShape
 import red.elevated.phmobile.extractor.model.ClipSort
 import red.elevated.phmobile.extractor.model.ClipSource
+import red.elevated.phmobile.extractor.model.GifSource
+import red.elevated.phmobile.extractor.model.MadeGif
 import red.elevated.phmobile.extractor.model.MyClip
 import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.extractor.model.Production
@@ -19,6 +21,7 @@ import red.elevated.phmobile.extractor.parser.ClipListParser
 import red.elevated.phmobile.extractor.parser.InlineJson
 import red.elevated.phmobile.extractor.parser.bool
 import red.elevated.phmobile.extractor.parser.int
+import red.elevated.phmobile.extractor.parser.long
 import red.elevated.phmobile.extractor.parser.obj
 import red.elevated.phmobile.extractor.parser.str
 import java.util.Locale
@@ -48,6 +51,13 @@ interface ClipsApi {
     suspend fun setClipCover(source: ClipSource, draft: ClipDraft, seconds: Double): String? = unsupported("Clips")
 
     suspend fun publishClip(source: ClipSource, draft: ClipDraft, title: String): Unit = unsupported("Clips")
+
+    /** The site's GIF maker, opened for a video. */
+    suspend fun gifSource(viewKey: String): GifSource = unsupported("GIF maker")
+
+    /** Has the site make a GIF; it is public at once. [seconds], [title] and [tags] as [GifSource] allows. Takes up to a minute. */
+    suspend fun makeGif(source: GifSource, startSeconds: Int, seconds: Int, title: String, tags: List<String>): MadeGif = unsupported("GIF maker")
+    suspend fun deleteGif(gif: MadeGif): Unit = unsupported("GIF maker")
 }
 
 internal class SiteClips(private val core: SiteCore) : ClipsApi {
@@ -110,6 +120,32 @@ internal class SiteClips(private val core: SiteCore) : ClipsApi {
         }
     }
 
+    override suspend fun gifSource(viewKey: String): GifSource {
+        val (_, html) = core.fetchDoc("/gifgenerator" + Query().add("viewkey", viewKey), "GIF maker")
+        val o = InlineJson.extract(html, GIF_CONFIG).obj() ?: throw ExtractorException.ParseFailure("GIF maker", "GIF_GENERATE")
+        return GifSource(viewKey, o["videoDuration"].int() ?: 0, o["uploadUrl"].str() ?: throw ExtractorException.ParseFailure("GIF maker", "uploadUrl"))
+    }
+
+    override suspend fun makeGif(source: GifSource, startSeconds: Int, seconds: Int, title: String, tags: List<String>): MadeGif {
+        require(seconds in GifSource.SECONDS && tags.size >= GifSource.MIN_TAGS) { "bad GIF" }
+        val form = mapOf(
+            "id" to source.viewKey, "duration" to "$seconds", "start" to "$startSeconds",
+            // The page takes a leading # off the title and joins tags with |, the words of one tag with +.
+            "title" to title.trim().trimStart('#').trim(), "tags" to tags.joinToString("|") { it.trim().replace(Regex("[\\s-]+"), "+") },
+        )
+        val r = core.checked(core.http.postForm(core.absolute(source.uploadUrl), form, "${core.base}/gifgenerator" + Query().add("viewkey", source.viewKey)))
+        val o = runCatching { InlineJson.json.parseToJsonElement(r.body) }.getOrNull().obj() ?: throw ExtractorException.ParseFailure("GIF maker", "JSON")
+        if (o["status"].str() != "PASS") {
+            val why = o["message"].str() ?: throw ExtractorException.ParseFailure("GIF maker", "status")
+            throw ExtractorException.ActionFailed(why)
+        }
+        return MadeGif(o["id"].long() ?: throw ExtractorException.ParseFailure("GIF maker", "id"), o["gif"].str() ?: o["gifMax"].str(), o["jpgMax"].str(), o["deleteLink"].str())
+    }
+
+    override suspend fun deleteGif(gif: MadeGif) {
+        core.checked(core.http.get(core.absolute(gif.deleteUrl ?: throw ExtractorException.ParseFailure("GIF maker", "deleteLink")), "${core.base}/gifgenerator"))
+    }
+
     private suspend fun call(source: ClipSource, method: String, path: String, body: JsonObject?): JsonObject {
         val token = mapOf("X-Token" to source.token)
         val url = core.base + path
@@ -137,6 +173,7 @@ internal class SiteClips(private val core: SiteCore) : ClipsApi {
     private fun seconds(s: Double) = String.format(Locale.ROOT, "%.1f", s)
 
     private companion object {
+        val GIF_CONFIG = Regex("""var\s+GIF_GENERATE\s*=""")
         const val EDITOR_WIDTH = 1137
         const val STRIP_WIDTH = 354
         const val PORTRAIT_HEIGHT = 711

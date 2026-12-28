@@ -380,7 +380,9 @@ private fun MainNavContent(settings: Settings) {
     LaunchedEffect(route) { topScroll.state.heightOffset = 0f }
     // Tapping the avatar or name under any video card opens the uploader (minimizing the video page first).
     val cardUploader: (red.elevated.phmobile.extractor.model.UploaderRef) -> Unit = remember(nav) { { u -> pb.minimize(); openUploader(u) } }
-    androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader, LocalAppNav provides appNav) {
+    androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader, LocalAppNav provides appNav,
+        red.elevated.phmobile.ui.components.LocalUploaderMarks provides settings.uploaderMarks) {
+        red.elevated.phmobile.ui.screens.GoneChanges()
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
             modifier = if (isTop) Modifier.nestedScroll(topScroll.nestedScrollConnection) else Modifier,

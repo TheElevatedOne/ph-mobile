@@ -1,5 +1,10 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.extractor.model.PerformerSearchSort
+import red.elevated.phmobile.extractor.model.ChannelSearchSort
+import red.elevated.phmobile.extractor.model.FavouriteSort
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -298,22 +303,35 @@ fun CategoriesPane(onCategory: (path: String, title: String) -> Unit, onFilter: 
 @Composable
 fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
     val vm: BrowseViewModel = viewModel()
-    val items = vm.performers.collectAsLazyPagingItems()
     val filters by vm.performerFilters.collectAsState()
-    LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val search by vm.performerSearch.collectAsState()
+    val (query, order) = search
+    val items = (if (query.isBlank()) vm.performers else vm.foundPerformers).collectAsLazyPagingItems()
+    PerformerGrid(items, onPerformer, none = if (query.isBlank()) null else stringResource(R.string.search_directory_none, query)) {
+        DirectorySearch(query, R.string.search_pornstars) { vm.performerSearch.value = it to order }
+        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (query.isBlank()) {
                 ChoiceChip(PerformerSort.entries, filters.sort, PerformerSort.POPULAR, { stringResource(it.labelRes) }) { vm.performerFilters.value = filters.copy(sort = it) }
                 PerformerFilterChip(filters) { vm.performerFilters.value = it }
-            }
+            } else ChoiceChip(PerformerSearchSort.entries, order, PerformerSearchSort.RELEVANCE, { stringResource(it.labelRes) }) { vm.performerSearch.value = query to it }
         }
+    }
+}
+
+/** Pornstars and models with round pictures and centred names. [none]: what to say when there are none. */
+@Composable
+fun PerformerGrid(items: androidx.paging.compose.LazyPagingItems<red.elevated.phmobile.extractor.model.Performer>, onPerformer: (path: String, title: String) -> Unit, none: String? = null, header: @Composable () -> Unit = {}) {
+    LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(span = { GridItemSpan(maxLineSpan) }) { Column { header() } }
         (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
             item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
         }
+        if (none != null && items.itemCount == 0 && items.loadState.refresh is PagingLoadState.NotLoading) {
+            item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(none) }
+        }
         items(items.itemCount, key = { i -> "${items.peek(i)?.path}#$i" }) { i ->
             val p = items[i] ?: return@items
-            // Round avatars with centred names, like YouTube's channel lists.
             Column(Modifier.clickable { onPerformer(p.path, p.name) }.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 AsyncImage(p.imageUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).background(Color.Black))
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
@@ -328,6 +346,20 @@ fun PerformersPane(onPerformer: (path: String, title: String) -> Unit) {
             item(span = { GridItemSpan(maxLineSpan) }) { LoadingBox() }
         }
     }
+}
+
+/** Looks a name up in a directory. [query] is what is shown now; clearing the field brings the whole directory back. */
+@Composable
+private fun DirectorySearch(query: String, @StringRes hint: Int, onSearch: (String) -> Unit) {
+    var text by androidx.compose.runtime.saveable.rememberSaveable(query) { mutableStateOf(query) }
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    androidx.compose.material3.OutlinedTextField(
+        text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 8.dp), singleLine = true, shape = CircleShape,
+        placeholder = { Text(stringResource(hint)) }, leadingIcon = { Icon(androidx.compose.material.icons.Icons.Default.Search, null) },
+        trailingIcon = if (text.isEmpty()) null else { { androidx.compose.material3.IconButton(onClick = { text = ""; onSearch("") }) { Icon(androidx.compose.material.icons.Icons.Default.Close, stringResource(R.string.common_clear)) } } },
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSearch = { keyboard?.hide(); onSearch(text.trim()) }),
+    )
 }
 
 /** A chip that opens a menu to pick one of [options]; it looks selected when the choice isn't the [default] one. */
@@ -347,20 +379,25 @@ private fun <T> ChoiceChip(options: List<T>, value: T, default: T?, label: @Comp
 @Composable
 fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
     val vm: BrowseViewModel = viewModel()
-    val items = vm.channels.collectAsLazyPagingItems()
     val order by vm.channelSort.collectAsState()
+    val search by vm.channelSearch.collectAsState()
+    val (query, found) = search
+    val items = (if (query.isBlank()) vm.channels else vm.foundChannels).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(120.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             Column {
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DirectorySearch(query, R.string.search_channels) { vm.channelSearch.value = it to found }
+                if (query.isNotBlank()) {
+                    ChoiceChip(ChannelSearchSort.entries, found, ChannelSearchSort.RELEVANCE, { stringResource(it.labelRes) }) { vm.channelSearch.value = query to it }
+                } else Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChannelListSort.entries.forEach { s ->
                         FilterChip(selected = order.first == s, onClick = { vm.channelSort.value = s to 'a' }, label = { Text(stringResource(s.labelRes)) }, shape = CircleShape,
                             colors = red.elevated.phmobile.ui.theme.tabChipColors(), border = null)
                     }
                 }
                 // The site lists A–Z one letter at a time.
-                if (order.first == ChannelListSort.NAME) {
+                if (query.isBlank() && order.first == ChannelListSort.NAME) {
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         (('a'..'z') + '#').forEach { l ->
                             FilterChip(selected = order.second == l, onClick = { vm.channelSort.value = ChannelListSort.NAME to l }, label = { Text(l.uppercase()) }, shape = CircleShape,
@@ -372,6 +409,9 @@ fun ChannelsPane(onChannel: (path: String, title: String) -> Unit) {
         }
         (items.loadState.refresh as? PagingLoadState.Error)?.let { err ->
             item(span = { GridItemSpan(maxLineSpan) }) { ErrorBox(err.error) { items.retry() } }
+        }
+        if (query.isNotBlank() && items.itemCount == 0 && items.loadState.refresh is PagingLoadState.NotLoading) {
+            item(span = { GridItemSpan(maxLineSpan) }) { EmptyBox(stringResource(R.string.search_channels_none, query)) }
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.path}#$i" }) { i ->
             val ch = items[i] ?: return@items
@@ -438,13 +478,18 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
         }
     }
 
+    val order by vm.favouriteSort.collectAsState()
+    val sortable = kind == ListKind.FAVORITES
     VideoGrid(
         items, settings, onOpen, compact = compact,
         hidden = hidden + pendingRemoved,
-        header = if (pendingAdded.isEmpty()) null else {
+        header = if (pendingAdded.isEmpty() && !sortable) null else {
             {
                 androidx.compose.foundation.layout.Column {
-                    Text(stringResource(R.string.card_added_in_app), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (sortable) Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        ChoiceChip(FavouriteSort.entries, order, FavouriteSort.NEWEST, { stringResource(it.labelRes) }) { vm.favouriteSort.value = it }
+                    }
+                    if (pendingAdded.isNotEmpty()) Text(stringResource(R.string.card_added_in_app), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
                     pendingAdded.forEach { v -> red.elevated.phmobile.ui.components.VideoRow(v, onOpen) }
                 }
@@ -499,6 +544,9 @@ fun ChannelScreen(
     var tab by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(ProfileTab.VIDEOS) }
     val tabs = profileTabs(path, header.data)
     val current = if (tab in tabs) tab else ProfileTab.VIDEOS
+    val account by androidx.compose.ui.platform.LocalContext.current.container.accounts.active.collectAsState()
+    /** The page of the account in use, which can't subscribe to itself. */
+    val own = path.startsWith("/users/") && path.trimEnd('/').substringAfterLast('/').equals(account, ignoreCase = true)
     val headerContent: @Composable () -> Unit = {
         // Current YouTube channel layout: rounded banner, big avatar + name + stats, full-width
         // Subscribe pill, tabs, then sort chips.
@@ -510,7 +558,7 @@ fun ChannelScreen(
                 }
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     red.elevated.phmobile.ui.components.InitialAvatar(ch.name, 72.dp, ch.avatarUrl)
-                    Column(Modifier.padding(start = 16.dp)) {
+                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
                         Text(ch.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         val stats = listOfNotNull(
                             ch.subscriberCount?.let { pluralStringResource(R.plurals.common_subscribers, countForPlural(it), formatCount(it)) },
@@ -518,8 +566,9 @@ fun ChannelScreen(
                         ).joinToString(" · ")
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    red.elevated.phmobile.ui.LinksButton(ch.links)
                 }
-                Text(
+                if (!own) Text(
                     stringResource(if (ch.subscribed) R.string.common_subscribed else R.string.common_subscribe),
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -553,7 +602,7 @@ fun ChannelScreen(
     when (current) {
         ProfileTab.VIDEOS -> VideoGrid(items, settings, onOpen, header = headerContent)
         ProfileTab.UPLOADS -> VideoGrid(vm.uploads.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
-        ProfileTab.CLIPS -> VideoGrid(vm.clips.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
+        ProfileTab.CO_STARS -> CoStarsTab(path, headerContent, nav)
         ProfileTab.WATCHED -> VideoGrid(vm.watched.collectAsLazyPagingItems(), settings, onOpen, header = headerContent)
         ProfileTab.ABOUT -> if (ch != null) ProfileAbout(ch, headerContent)
         else -> ProfileExtraTab(path, ch, current, headerContent, onOpen, nav)
@@ -563,7 +612,7 @@ fun ChannelScreen(
 /** The tabs a profile page can have. */
 enum class ProfileTab(@StringRes val label: Int) {
     VIDEOS(R.string.profile_videos), UPLOADS(R.string.profile_uploads), SHORTS(R.string.nav_shorts), CLIPS(R.string.profile_clips),
-    WATCHED(R.string.profile_watched), PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
+    CO_STARS(R.string.profile_co_stars), WATCHED(R.string.profile_watched), PLAYLISTS(R.string.nav_playlists), GIFS(R.string.nav_gifs), PHOTOS(R.string.nav_photos),
     SUBSCRIPTIONS(R.string.title_subscriptions), ACTIVITY(R.string.profile_activity), ACHIEVEMENTS(R.string.profile_achievements), ABOUT(R.string.profile_about),
 }
 
@@ -577,13 +626,15 @@ private fun profileTabs(path: String, ch: red.elevated.phmobile.extractor.model.
     // Not a page of its own on the site: the Shorts player lists them for every uploader.
     if (!user && (ch.userId ?: ch.id) != null) add(ProfileTab.SHORTS)
     if (has("/clips")) add(ProfileTab.CLIPS)
+    if (path.startsWith("/pornstar/")) add(ProfileTab.CO_STARS)
     if (user && has("/videos/recent")) add(ProfileTab.WATCHED)
     if (has("/playlists")) add(ProfileTab.PLAYLISTS)
     if (has("/gifs")) add(ProfileTab.GIFS)
     if (has("/photos")) add(ProfileTab.PHOTOS)
     if (user && has("/subscriptions", "/pornstar_subscriptions", "/channel_subscriptions")) add(ProfileTab.SUBSCRIPTIONS)
     if (has("/stream")) add(ProfileTab.ACTIVITY)
-    if (has("/achievements")) add(ProfileTab.ACHIEVEMENTS)
+    // The account's own page has them at another address.
+    if (has("/achievements", "/myachievements")) add(ProfileTab.ACHIEVEMENTS)
     if (ch.about != null || ch.facts.isNotEmpty()) add(ProfileTab.ABOUT)
 }
 

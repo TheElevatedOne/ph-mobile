@@ -125,6 +125,9 @@ object NewVideos {
         NotificationManagerCompat.from(context).cancel(ID)
     }
 
+    /** What [account] has seen, for an account that gets another name. */
+    internal fun seenFile(context: Context, account: String): File = file(context, account)
+
     /** With an account that is removed from the app. */
     fun forget(context: Context, account: String) { file(context, account).delete() }
 

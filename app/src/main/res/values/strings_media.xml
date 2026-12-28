@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos and GIFs, and their downloads. -->
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Female</string>
+    <string name="photo_kind_straight">Straight</string>
+    <string name="photo_kind_lesbian">Lesbian</string>
+    <string name="photo_kind_male">Male</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgender</string>
+    <!-- Short for miscellaneous: albums that fit none of the other kinds. -->
+    <string name="photo_kind_misc">Misc</string>
+    <!-- Albums nobody has sorted into a kind. -->
+    <string name="photo_kind_uncategorized">Uncategorized</string>
+    <string name="photo_kinds_one">At least one kind stays on.</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <!-- The people somebody has made videos with. -->
+    <string name="profile_co_stars">Co-stars</string>
+    <string name="profile_no_co_stars">No co-stars are known.</string>
+    <!-- Two lists of clips: those a pornstar has uploaded (%1$s is the name), and those others cut out of the videos. -->
+    <string name="profile_clips_by">By %1$s</string>
+    <string name="profile_clips_others">By other members</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <!-- How far the download of an album is: %1$d photos of %2$d are there. The form follows %2$d. -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d of %2$d photo</item>
+        <item quantity="other">%1$d of %2$d photos</item>
+    </plurals>
+    <!-- Notification of a finished photo, GIF or album. -->
+    <string name="media_notification_done">Downloaded · tap to open</string>
+    <!-- Menu of the Download button of a photo. -->
+    <string name="media_download_photo">This photo</string>
+    <string name="media_download_album">The whole album</string>
+    <!-- Menu of the Download button of a GIF: two kinds of files. -->
+    <string name="media_download_gif">GIF (large)</string>
+    <string name="media_download_clip">%1$s (smaller)</string>
+    <!-- Button above the photos of an album. -->
+    <string name="media_download_album_button">Download album</string>
+    <string name="media_download_there">This album is in Downloads already.</string>
+
+    <!-- Downloads page -->
+    <!-- %1$d downloads of any kind; %2$s is a size, %3$s the folder new ones go to. -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d download · %2$s in app storage · new downloads go to: %3$s</item>
+        <item quantity="other">%1$d downloads · %2$s in app storage · new downloads go to: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Use “Download” on a video, a photo, an album or a GIF to keep it offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <!-- Below a downloaded album: photos that could not be downloaded because they were deleted there. -->
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d is no longer on the site</item>
+        <item quantity="other">%1$d are no longer on the site</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <!-- Which photo of an album is shown, such as 3 of 40. -->
+    <string name="media_position">%1$d of %2$d</string>
+    <!-- Read aloud for a photo in an album. -->
+    <string name="media_photo_number">Photo %1$d of %2$d</string>
+    <string name="media_files_gone">The files are no longer there.</string>
+    <string name="media_cannot_show">This file can\'t be shown.</string>
+    <string name="media_share_album">Share photos</string>
+    <string name="media_hand_over_failed">The phone could not pass this on to another app.</string>
+</resources>

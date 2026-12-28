@@ -59,8 +59,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.input.pointer.pointerInput
@@ -287,6 +287,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
             }
             Box {
                 var saving by remember { mutableStateOf(false) }
+                var sharing by remember { mutableStateOf(false) }
                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.common_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                     video.id?.let { id ->
@@ -313,6 +314,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         })
                     }
                     DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
+                    if (video.id != null && !video.isClip) DropdownMenuItem(text = { Text(stringResource(R.string.card_share_stream)) }, onClick = { menu = false; if (c.mayChange()) sharing = true })
                     DropdownMenuItem(text = { Text(stringResource(R.string.card_copy_link)) }, onClick = {
                         menu = false
                         val cm = context.getSystemService(android.content.ClipboardManager::class.java)
@@ -321,12 +323,42 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                     })
                 }
                 if (saving) red.elevated.phmobile.video.SaveToPlaylistFlow(video) { saving = false }
+                if (sharing) ShareToStreamDialog(video) { sharing = false }
             }
         }
     }
 }
 
-/** Library/channel-list row: rounded 16:9 thumbnail on the left, title and meta on the right. */
+/** Puts a video on the account's own stream, where others see it, with a few words if one wants. */
+@Composable
+fun ShareToStreamDialog(video: VideoSummary, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val c = context.container
+    var text by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.card_share_stream)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.card_share_stream_about, video.title))
+                androidx.compose.material3.OutlinedTextField(text, { text = it.take(300) }, label = { Text(stringResource(R.string.card_share_stream_words)) }, maxLines = 4)
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                onClose()
+                val id = video.id ?: return@TextButton
+                c.userAction {
+                    runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.shareToStream(c.accounts.active.value ?: c.api.currentUser().username, id, text.trim()) } }
+                        .onSuccess { c.playback.message(context.getString(R.string.card_share_stream_done)) }
+                        .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
+                }
+            }) { Text(stringResource(R.string.common_share)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(stringResource(R.string.common_cancel)) } },
+    )
+}
+
 /** Takes the video out of every list at once and tells the site not to recommend it; Undo takes both back. */
 private fun notInterested(c: red.elevated.phmobile.AppContainer, context: android.content.Context, id: Long, viewKey: String) {
     if (!c.mayChange()) return
@@ -339,6 +371,7 @@ private fun notInterested(c: red.elevated.phmobile.AppContainer, context: androi
     }
 }
 
+/** Library/channel-list row: rounded 16:9 thumbnail on the left, title and meta on the right. */
 @Composable
 fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modifier = Modifier, trailing: (@Composable () -> Unit)? = null) {
     Row(modifier.fillMaxWidth().clickable { onOpen(video) }.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
@@ -365,13 +398,19 @@ fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modi
     }
 }
 
-/** Blue check for verified uploaders; a small camera for professional ones (channels and pornstars, not amateur models). */
+/** Whether the marks of [UploaderBadges] are wanted (Settings). */
+val LocalUploaderMarks = androidx.compose.runtime.compositionLocalOf { true }
+
+/** Who made a video: a badge for amateurs the site has verified, a TV for channels and pornstars, nothing for everybody else. */
 @Composable
 fun UploaderBadges(u: red.elevated.phmobile.extractor.model.UploaderRef, size: androidx.compose.ui.unit.Dp = 14.dp) {
-    if (u.verified) Icon(Icons.Default.Verified, stringResource(R.string.card_verified), Modifier.padding(start = 3.dp).size(size), tint = Color(0xFF3EA6FF))
-    if (u.type == red.elevated.phmobile.extractor.model.UploaderType.CHANNEL || u.type == red.elevated.phmobile.extractor.model.UploaderType.PORNSTAR) {
-        Icon(Icons.Default.Videocam, stringResource(R.string.card_professional), Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (!LocalUploaderMarks.current) return
+    val (icon, about) = when {
+        u.type.isProfessional -> Icons.Default.LiveTv to R.string.card_professional
+        u.isVerifiedAmateur -> Icons.Default.Verified to R.string.card_verified
+        else -> return
     }
+    Icon(icon, stringResource(about), Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.primary)
 }
 
 /** Round avatar with the first letter, for list items (the site gives no avatar there). */

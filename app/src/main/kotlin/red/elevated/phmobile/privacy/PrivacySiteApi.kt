@@ -18,6 +18,9 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override var language: SiteLanguage
         get() = own.language
         set(v) { own.language = v; out.language = v }
+    override var homemade: HomemadeRule
+        get() = own.homemade
+        set(v) { own.homemade = v; out.homemade = v }
     override var segment: Segment
         get() = own.segment
         set(v) { own.segment = v; out.segment = v }
@@ -51,9 +54,9 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     /** These exist for every member; only the account's own need the login. */
     private fun of(username: String) = if (username.equals(account(), ignoreCase = true)) own else out
 
-    override suspend fun favorites(username: String, page: Int) = of(username).favorites(username, page)
+    override suspend fun favorites(username: String, page: Int, sort: FavouriteSort) = of(username).favorites(username, page, sort)
     override suspend fun recentlyWatched(username: String, page: Int) = of(username).recentlyWatched(username, page)
-    override suspend fun favouritePlaylists(username: String, page: Int) = of(username).favouritePlaylists(username, page)
+    override suspend fun favouritePlaylists(username: String, page: Int, sort: FavouritePlaylistSort) = of(username).favouritePlaylists(username, page, sort)
     override suspend fun favouritePhotos(username: String, page: Int) = of(username).favouritePhotos(username, page)
     override suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind) = of(profilePath.substringAfterLast('/')).userSubscriptions(profilePath, kind)
 
@@ -106,6 +109,9 @@ class PrivacySiteApi(private val out: SiteApi, private val own: SiteApi, private
     override suspend fun cutClip(source: ClipSource, shape: ClipShape, left: Float, startSeconds: Double, endSeconds: Double, draft: ClipDraft?): ClipDraft = blocked()
     override suspend fun setClipCover(source: ClipSource, draft: ClipDraft, seconds: Double): String? = blocked()
     override suspend fun publishClip(source: ClipSource, draft: ClipDraft, title: String): Unit = blocked()
+    override suspend fun gifSource(viewKey: String): GifSource = blocked()
+    override suspend fun makeGif(source: GifSource, startSeconds: Int, seconds: Int, title: String, tags: List<String>): MadeGif = blocked()
+    override suspend fun deleteGif(gif: MadeGif): Unit = blocked()
 
     override suspend fun rateFeedItem(item: FeedItem, up: Boolean): Unit = blocked()
     override suspend fun commentOnFeedItem(item: FeedItem, text: String): Comment = blocked()

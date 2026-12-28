@@ -243,7 +243,12 @@ class December2026Test {
         assertEquals(48, api.shorts().offset)
         server.takeRequest()
         assertEquals("/shorties/tag/Transgender?orientation=straight&offset=0&type=category&token=ST", server.takeRequest().target)
-        assertFalse(Segment.SAPPHIC.supports(SiteSection.SHORTS))
+        // Another part of the site asks for its token again.
+        api.segment = Segment.SAPPHIC
+        reply(page("""<div id="shorties" data-token="ST"></div>""")); reply("""{"seed":7,"offset":48,"shortiesWatchPageData":[]}""", type = "application/json")
+        api.shorts()
+        server.takeRequest()
+        assertEquals("/shorties/tag/Lesbian?orientation=straight&offset=0&type=category&token=ST", server.takeRequest().target)
         assertFalse(Segment.TRANS.supports(SiteSection.VIDEOS))
     }
 

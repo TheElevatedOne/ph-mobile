@@ -49,12 +49,13 @@ object CategoriesParser {
     }
 }
 
-/** `GET /pornstars?page=N` (models and pornstars). */
+/** `GET /pornstars?page=N` (models and pornstars), `/pornstars/search`, `/pornstar/<slug>/costars`. */
 object PerformersParser {
     fun parse(doc: Document, page: Int): Page<Performer> {
-        val list = doc.selectFirst("#popularPornstars, ul.popular-pornstar, #pornstarsSearchResult")
+        val list = doc.selectFirst("#popularPornstars, ul.popular-pornstar, #pornstarsSearchResult, #costarsSection")
             ?: throw ExtractorException.ParseFailure("pornstars", "#popularPornstars")
-        val items = list.select("li.performerCard, li.modelLi").mapNotNull { li ->
+        // The search results are plain `li` with `a.title`, between them an advertisement.
+        val items = list.select("li.performerCard, li.modelLi, li:has(> .wrap a.title)").mapNotNull { li ->
             val a = li.selectFirst("a[href]") ?: return@mapNotNull null
             val path = a.attr("href").takeUnless { ContentFilter.isExternalUrl(it) } ?: return@mapNotNull null
             val img = li.selectFirst("img")
@@ -62,17 +63,23 @@ object PerformersParser {
                 name = Text.clean(li.selectFirst(".performerCardName, .modelName")?.ownText()?.let { first ->
                     val last = li.selectFirst(".lastName")?.ownText().orEmpty()
                     "$first $last"
-                }) ?: Text.clean(img?.attr("alt")) ?: return@mapNotNull null,
+                }) ?: Text.clean(li.selectFirst("a.title")?.text()) ?: Text.clean(img?.attr("alt")) ?: return@mapNotNull null,
                 path = path,
                 imageUrl = img?.attr("src")?.takeIf { it.startsWith("http") } ?: img?.attr("data-thumb_url"),
-                rank = li.selectFirst(".rank_number")?.text()?.trim()?.toIntOrNull(),
+                rank = li.selectFirst(".rank_number")?.text()?.trim()?.toIntOrNull()?.takeIf { it > 0 },
                 videoCountText = Text.clean(li.selectFirst(".videosNumber")?.text()),
-                viewsText = Text.clean(li.selectFirst(".viewsNumber")?.text()),
+                viewsText = Text.clean(li.selectFirst(".viewsNumber, .pstarViews")?.text()),
                 verified = li.selectFirst(".verified-icon") != null,
             )
         }
         return Page(items, page, VideoListParser.nextPage(doc, page))
     }
+}
+
+/** What the site suggests beside a search: the pills over the results, in both layouts. */
+object RelatedSearches {
+    fun parse(doc: Document): List<String> = doc.select("a.gtm-event-related-searches[href*=search=]")
+        .mapNotNull { a -> Text.clean(a.ownText().ifBlank { a.text() }) }.distinctBy { it.lowercase() }
 }
 
 /** `GET /channels/<slug>` and `/channels/<slug>/videos`. */

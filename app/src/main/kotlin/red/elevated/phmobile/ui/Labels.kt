@@ -3,7 +3,12 @@ package red.elevated.phmobile.ui
 import androidx.annotation.StringRes
 import red.elevated.phmobile.R
 import red.elevated.phmobile.extractor.model.ChannelListSort
+import red.elevated.phmobile.extractor.model.ChannelSearchSort
+import red.elevated.phmobile.extractor.model.FavouritePlaylistSort
+import red.elevated.phmobile.extractor.model.FavouriteSort
+import red.elevated.phmobile.extractor.model.HomemadeRule
 import red.elevated.phmobile.extractor.model.PerformerGender
+import red.elevated.phmobile.extractor.model.PerformerSearchSort
 import red.elevated.phmobile.extractor.model.PerformerSort
 import red.elevated.phmobile.extractor.model.PerformerType
 import red.elevated.phmobile.extractor.model.PlaylistPeriod
@@ -26,7 +31,6 @@ val Segment.labelRes: Int
 /** Says that this part of the site has no [section] and the straight one is shown. */
 @StringRes
 fun Segment.missingRes(section: SiteSection): Int = when (this to section) {
-    Segment.SAPPHIC to SiteSection.SHORTS -> R.string.segment_missing_sapphic_shorts
     Segment.TRANS to SiteSection.VIDEOS -> R.string.segment_missing_trans_videos
     Segment.TRANS to SiteSection.CATEGORIES -> R.string.segment_missing_trans_categories
     Segment.TRANS to SiteSection.PORNSTARS -> R.string.segment_missing_trans_pornstars
@@ -96,4 +100,53 @@ val SubscriptionKind.labelRes: Int
         SubscriptionKind.USERS -> R.string.subscriptions_users
         SubscriptionKind.PORNSTARS -> R.string.subscriptions_pornstars
         SubscriptionKind.CHANNELS -> R.string.subscriptions_channels
+    }
+
+@get:StringRes
+val HomemadeRule.labelRes: Int
+    get() = when (this) {
+        HomemadeRule.NO_PROFESSIONALS -> R.string.homemade_no_professionals
+        HomemadeRule.VERIFIED_ONLY -> R.string.homemade_verified_only
+        HomemadeRule.AS_LISTED -> R.string.homemade_as_listed
+    }
+
+@get:StringRes
+val PerformerSearchSort.labelRes: Int
+    get() = when (this) {
+        PerformerSearchSort.RELEVANCE -> R.string.sort_relevance
+        PerformerSearchSort.POPULAR -> R.string.sort_most_popular
+        PerformerSearchSort.MOST_VIEWED -> R.string.sort_most_viewed
+        PerformerSearchSort.MOST_VIDEOS -> R.string.sort_most_videos
+    }
+
+@get:StringRes
+val ChannelSearchSort.labelRes: Int
+    get() = when (this) {
+        ChannelSearchSort.RELEVANCE -> R.string.sort_relevance
+        ChannelSearchSort.POPULAR -> R.string.sort_most_popular
+        ChannelSearchSort.SUBSCRIBERS -> R.string.sort_most_subscribed
+        ChannelSearchSort.MOST_VIEWED -> R.string.sort_most_viewed
+        ChannelSearchSort.MOST_VIDEOS -> R.string.sort_most_videos
+        ChannelSearchSort.TRENDING -> R.string.sort_trending
+        ChannelSearchSort.UPDATED -> R.string.sort_recently_updated
+        ChannelSearchSort.NEWEST -> R.string.sort_newest
+    }
+
+@get:StringRes
+val FavouriteSort.labelRes: Int
+    get() = when (this) {
+        FavouriteSort.NEWEST -> R.string.sort_newest
+        FavouriteSort.OLDEST -> R.string.sort_oldest
+        FavouriteSort.MOST_VIEWED -> R.string.sort_most_viewed
+        FavouriteSort.TOP_RATED -> R.string.sort_top_rated
+        FavouriteSort.LONGEST -> R.string.sort_longest
+    }
+
+@get:StringRes
+val FavouritePlaylistSort.labelRes: Int
+    get() = when (this) {
+        FavouritePlaylistSort.NEWEST -> R.string.sort_newest
+        FavouritePlaylistSort.TOP_RATED -> R.string.sort_top_rated
+        FavouritePlaylistSort.NAME -> R.string.sort_name
+        FavouritePlaylistSort.NAME_DOWN -> R.string.sort_name_down
     }

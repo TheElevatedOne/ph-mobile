@@ -60,6 +60,16 @@ class AccountPictures(filesDir: File) {
     /** Back to the first colour. Also for an account that is removed from the app. */
     fun remove(username: String) = synchronized(lock) { change(AccountKey.of(username), null, null) }
 
+    /** The account has another name now. It keeps its look, also the colour it had without choosing one. */
+    fun rename(from: String, to: String) = synchronized(lock) {
+        val (old, new) = AccountKey.of(from) to AccountKey.of(to)
+        if (old == new) return@synchronized
+        val look = look(from)
+        val picture = look.picture?.let { runCatching { it.readBytes() }.getOrNull() }
+        change(new, look.color ?: defaultColor(from).takeIf { picture == null }, picture)
+        change(old, null, null)
+    }
+
     fun wipe() = synchronized(lock) {
         dir.deleteRecursively()
         _looks.value = emptyMap()

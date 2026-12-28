@@ -59,10 +59,10 @@ class RecordingsTest {
                     missing("uploader" to v.uploader, "likes" to v.likes, "views" to v.views, "date" to v.uploadDate, "duration" to v.durationSeconds)
             }
             Regex("/(gay/|lesbian/)?categories").matches(p) -> report(r, "categories") { "${CategoriesParser.parse(r.doc).size}" }
-            Regex("/(gay/)?pornstars").matches(p) -> report(r, "performers") {
+            Regex("/(gay/)?pornstars(/search)?|/pornstar/[^/]+/costars").matches(p) -> report(r, "performers") {
                 val l = PerformersParser.parse(r.doc, page(r)); "${l.items.size} next ${l.nextPage} " + rates(l.items, "image" to { it.imageUrl }, "videos" to { it.videoCountText }, "views" to { it.viewsText }, "rank" to { it.rank })
             }
-            p == "/channels" -> report(r, "channels") { val l = ChannelsDirectoryParser.parse(r.doc, page(r)); "${l.items.size} next ${l.nextPage} " + rates(l.items, "image" to { it.imageUrl }) }
+            p == "/channels" || p == "/channels/search" -> report(r, "channels") { val l = ChannelsDirectoryParser.parse(r.doc, page(r)); "${l.items.size} next ${l.nextPage} " + rates(l.items, "image" to { it.imageUrl }) }
             Regex("/channels/[^/]+(/videos)?|/(model|pornstar)/[^/]+(/videos)?").matches(p) -> report(r, "channel") {
                 val c = ChannelParser.parse(r.doc, p, page(r))
                 "videos ${c.videos?.items?.size} next ${c.videos?.nextPage} facts ${c.facts.size} " +
@@ -96,12 +96,14 @@ class RecordingsTest {
             p == "/view_clip.php" -> report(r, "clip") { val v = VideoPageParser.parse(r.doc, r.body); "streams ${v.streams.size} " + missing("full" to v.fullVideo, "uploader" to v.uploader) }
             p.endsWith("/achievements") -> report(r, "achievements") { "${ProfileParsers.achievements(r.doc).size}" }
             p.endsWith("subscriptions") && p.startsWith("/users/") -> report(r, "subscriptions") { "${ProfileParsers.subscriptions(r.doc).size}" }
-            p.endsWith("/clips") && p != "/myclips" -> report(r, "clips") { val l = ClipListParser.parse(r.doc, page(r)); "${l.items.size} next ${l.nextPage} ${videos(l)}" }
+            (p.endsWith("/clips") || p.endsWith("/by-community")) && p != "/myclips" -> report(r, "clips") { val l = ClipListParser.parse(r.doc, page(r)); "${l.items.size} next ${l.nextPage} ${videos(l)}" }
             Regex("/playlist/\\d+").matches(p) -> report(r, "playlist") { "token ${PlaylistDirectoryParser.token(r.doc, r.body) != null} " + videos(VideoListParser.parse(r.doc, "playlist", 1)) }
             Regex("/(gay/)?shorties(/.*)?").matches(p) -> report(r, "shorts") { "embedded ${ShortsParser.embedded(r.body).size} seed ${ShortsParser.seed(r.body) != null} token ${ShortsParser.token(r.body) != null}" }
             VIDEO_LIST.matches(p) -> report(r, "videos") {
-                videos(if (r.mobile) MobileVideoListParser.parse(r.doc, "list", page(r)) else VideoListParser.parse(r.doc, "list", page(r)))
+                videos(if (r.mobile) MobileVideoListParser.parse(r.doc, "list", page(r)) else VideoListParser.parse(r.doc, "list", page(r))) +
+                    if (p.endsWith("/search")) " related ${RelatedSearches.parse(r.doc).size}" else ""
             }
+            p == "/gifgenerator" && "viewkey" in r.url -> report(r, "GIF maker") { val o = InlineJson.extract(r.body, Regex("""var\s+GIF_GENERATE\s*=""")).obj(); missing("config" to o, "upload" to o?.get("uploadUrl"), "length" to o?.get("videoDuration")) }
             else -> println("   -  ${short(r)}")
         }
     }
@@ -124,7 +126,7 @@ class RecordingsTest {
 
     private companion object {
         val VIDEO_LIST = Regex(
-            "/|/(gayporn|lesbian|transgender|recommended|hd|vr|interactive|popularwithwomen|subscriptions|likedvideos|described-video)" +
+            "/|/(gayporn|lesbian|transgender|recommended|hd|vr|interactive|popularwithwomen|subscriptions|likedvideos|described-video|sfw)" +
                 "|/(gay|lesbian)/(video|recommended).*|/video(/search|/incategories/.*)?|/categories/.+|/language/.+" +
                 "|/users/[^/]+/videos/(favorites|recent|public)|.*/videos/upload",
         )

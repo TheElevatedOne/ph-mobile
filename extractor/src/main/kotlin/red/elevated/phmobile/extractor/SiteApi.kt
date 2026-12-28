@@ -1,6 +1,7 @@
 package red.elevated.phmobile.extractor
 
 import red.elevated.phmobile.extractor.http.HttpEngine
+import red.elevated.phmobile.extractor.model.Achievement
 import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
@@ -57,7 +58,10 @@ import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.extractor.model.pagePath
 import red.elevated.phmobile.extractor.parser.ActionResponseParser
 import red.elevated.phmobile.extractor.parser.FilterCategoriesParser
+import red.elevated.phmobile.extractor.model.FavouritePlaylistSort
+import red.elevated.phmobile.extractor.model.FavouriteSort
 import red.elevated.phmobile.extractor.model.FilterCategory
+import red.elevated.phmobile.extractor.model.HomemadeRule
 import red.elevated.phmobile.extractor.parser.LoginFormParser
 import red.elevated.phmobile.extractor.parser.LoginResponseParser
 import red.elevated.phmobile.extractor.parser.LoginResult
@@ -76,6 +80,8 @@ import red.elevated.phmobile.extractor.parser.PerformersParser
 import red.elevated.phmobile.extractor.parser.VideoListParser
 import red.elevated.phmobile.extractor.parser.MobileVideoListParser
 import red.elevated.phmobile.extractor.parser.PlaylistDirectoryParser
+import red.elevated.phmobile.extractor.parser.ProfileParsers
+import red.elevated.phmobile.extractor.parser.RelatedSearches
 import red.elevated.phmobile.extractor.parser.VideoPageParser
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -83,13 +89,18 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 
 /** Everything the app can ask the site for. One implementation per site layout. */
-interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi {
+interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, DirectoryApi {
     /** The signed-in account changed: forget everything tied to the old session (page tokens). */
     fun resetSession() {}
 
     /** The language titles, categories and dates come in. */
     var language: SiteLanguage
         get() = SiteLanguage.ENGLISH
+        set(_) {}
+
+    /** Whose videos the homemade lists and searches show. */
+    var homemade: HomemadeRule
+        get() = HomemadeRule.NO_PROFESSIONALS
         set(_) {}
 
     /** Which part of the site lists come from (Straight / Gay / Sapphic / Trans). */
@@ -105,7 +116,7 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi {
     // ---- Public playlists (`/playlists`, see PlaylistDirectoryParser) ----
     suspend fun publicPlaylists(sort: red.elevated.phmobile.extractor.model.PlaylistSort, period: red.elevated.phmobile.extractor.model.PlaylistPeriod, page: Int = 1): Page<red.elevated.phmobile.extractor.model.PlaylistCard> = throw unsupported("playlists")
     /** Playlists the user marked as favourite (`/users/<u>/playlists/favorites`). */
-    suspend fun favouritePlaylists(username: String, page: Int = 1): Page<red.elevated.phmobile.extractor.model.PlaylistCard> = throw unsupported("favourite playlists")
+    suspend fun favouritePlaylists(username: String, page: Int = 1, sort: FavouritePlaylistSort = FavouritePlaylistSort.NEWEST): Page<red.elevated.phmobile.extractor.model.PlaylistCard> = throw unsupported("favourite playlists")
     /** `POST /api/v1/playlist/favourite_add {pid, token}` / `DELETE /api/v1/playlist/<id>/favourite_remove?token {pid, token}`. */
     suspend fun setPlaylistFavourite(playlistId: Long, favourite: Boolean): Boolean = throw unsupported("playlist favourite")
     /** `POST /api/v1/playlist/rate {pid, token, value}`: value true = like, false = dislike. */
@@ -143,7 +154,7 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi {
     /** `value` 1 = like, 0 = dislike. */
     suspend fun rate(video: VideoDetail, like: Boolean): RateResult
     suspend fun currentUser(): CurrentUser
-    suspend fun favorites(username: String, page: Int = 1): Page<VideoSummary>
+    suspend fun favorites(username: String, page: Int = 1, sort: FavouriteSort = FavouriteSort.NEWEST): Page<VideoSummary>
     suspend fun likedVideos(page: Int = 1): Page<VideoSummary>
     // ---- Profile tabs (captured 2026-12-16) ----
     /** A model's or pornstar's GIFs: `<root>/gifs` (pornstars: `<root>/gifs/video`, the full list). */
@@ -250,16 +261,19 @@ class PornhubApi private constructor(
     private val http: HttpEngine,
     private val config: SiteConfig,
     private val core: SiteCore,
-) : SiteApi, ClipsApi by SiteClips(core), CommunityApi by SiteCommunity(core), AccountSettingsApi by SiteAccountSettings(core), DiscoverApi by SiteDiscover(core) {
+) : SiteApi, ClipsApi by SiteClips(core), CommunityApi by SiteCommunity(core), AccountSettingsApi by SiteAccountSettings(core), DiscoverApi by SiteDiscover(core),
+    DirectoryApi by SiteDirectory(core) {
     constructor(http: HttpEngine, config: SiteConfig = SiteConfig()) : this(http, config, SiteCore(http, config))
 
     private val base get() = core.base
     private var lastToken by core::lastToken
     override var language by core::language
+    @Volatile override var homemade = HomemadeRule.NO_PROFESSIONALS
 
     private companion object {
         /** `var … lazyloadUrl = "/playlist/viewChunked?id=…&token=…"` on a playlist page. */
-        val TRANS_SHORTS = ShortTag("Transgender", "Transgender", "category")
+        /** Shorts of the parts without a feed of their own are categories (`/shorties/incategories/<slug>`). */
+        val SHORTS_CATEGORIES = mapOf(Segment.TRANS to ShortTag("Transgender", "Transgender", "category"), Segment.SAPPHIC to ShortTag("Lesbian", "Lesbian", "category"))
         /** A search for "homemade" in words. */
         val HOMEMADE = Regex("""\bhome[ -]?made\b""", RegexOption.IGNORE_CASE)
         val LAZY_URL = Regex("""lazyloadUrl["']?\s*[:=]\s*["']([^"']+)""")
@@ -284,8 +298,8 @@ class PornhubApi private constructor(
         return PlaylistDirectoryParser.parse(fetchDoc(segment.effective(SiteSection.PLAYLISTS).playlistsPath + q, "playlists", mobile = true).first, page)
     }
 
-    override suspend fun favouritePlaylists(username: String, page: Int): Page<red.elevated.phmobile.extractor.model.PlaylistCard> = ownList(page) {
-        PlaylistDirectoryParser.parse(fetchDoc("/users/${enc(username)}/playlists/favorites" + Query().page(page), "favourite playlists", mobile = true).first, page, "favourite playlists")
+    override suspend fun favouritePlaylists(username: String, page: Int, sort: FavouritePlaylistSort): Page<red.elevated.phmobile.extractor.model.PlaylistCard> = ownList(page) {
+        PlaylistDirectoryParser.parse(fetchDoc("/users/${enc(username)}/playlists/favorites" + Query().add("o", sort.param).page(page), "favourite playlists", mobile = true).first, page, "favourite playlists")
     }
 
     private suspend fun playlistToken(playlistId: Long): String {
@@ -380,14 +394,14 @@ class PornhubApi private constructor(
             .add("max_duration", filters.maxDuration?.toString())
             .add("hd", "1".takeIf { filters.hd })
             .page(page)
-        return mobileList(seg(SiteSection.VIDEOS, "/video/search") + q, "search", page).homemadeIf(
+        return mobileList(seg(SiteSection.VIDEOS, "/video/search") + q, "search", page) { doc, found -> found.copy(related = RelatedSearches.parse(doc)) }.homemadeIf(
             filters.production == Production.HOMEMADE || filters.production == Production.ALL && HOMEMADE.containsMatchIn(query))
     }
 
-    /** The site's "homemade" also lists videos made by studios and pornstars. Here it means neither of the two. */
+    /** The site's "homemade" also lists videos made by studios and pornstars: [homemade] says who stays. */
     private fun Page<VideoSummary>.homemadeIf(wanted: Boolean): Page<VideoSummary> {
         if (!wanted) return this
-        val kept = items.filterNot { it.uploader?.type == UploaderType.CHANNEL || it.uploader?.type == UploaderType.PORNSTAR }
+        val kept = items.filter { homemade.allows(it.uploader) }
         return copy(items = kept, filtered = filtered + items.size - kept.size)
     }
 
@@ -444,8 +458,8 @@ class PornhubApi private constructor(
         return CurrentUserParser.parse(doc) ?: throw ExtractorException.ParseFailure("header", "#profileMenuDropdownScroll a.username")
     }
 
-    override suspend fun favorites(username: String, page: Int) =
-        ownList(page) { list("/users/${enc(username)}/videos/favorites" + Query().page(page), "favorites", page) }
+    override suspend fun favorites(username: String, page: Int, sort: FavouriteSort) =
+        ownList(page) { list("/users/${enc(username)}/videos/favorites" + Query().add("o", sort.param).page(page), "favorites", page) }
 
     override suspend fun likedVideos(page: Int) = ownList(page) { list("/likedvideos" + Query().page(page), "liked videos", page) }
 
@@ -553,8 +567,12 @@ class PornhubApi private constructor(
     override suspend fun profileStream(profilePath: String) =
         red.elevated.phmobile.extractor.parser.ProfileParsers.stream(fetchDoc(profileRoot(profilePath) + "/stream", "stream").first)
 
-    override suspend fun profileAchievements(profilePath: String) =
-        red.elevated.phmobile.extractor.parser.ProfileParsers.achievements(fetchDoc(profileRoot(profilePath) + "/achievements", "achievements").first)
+    override suspend fun profileAchievements(profilePath: String): List<Achievement> {
+        val page = fetchDoc(profileRoot(profilePath) + "/achievements", "achievements").first
+        // On the own profile this is a list of everything there is to achieve; what one has is on a page of its own.
+        val own = page.selectFirst(".achieveNavi a[href$=/myachievements]") != null
+        return ProfileParsers.achievements(if (own) fetchDoc(profileRoot(profilePath) + "/myachievements", "achievements").first else page)
+    }
 
     override suspend fun profileClips(profilePath: String, page: Int): Page<VideoSummary> =
         ClipListParser.parse(fetchDoc(profileRoot(profilePath) + "/clips" + Query().page(page), "clips").first, page)
@@ -918,8 +936,7 @@ class PornhubApi private constructor(
     }
 
     override suspend fun shorts(offset: Int?, seed: Long?): ShortsPage {
-        // The Shorts of the trans home page are a category (/shorties/incategories/Transgender).
-        if (segment == Segment.TRANS) return shortsByTag(TRANS_SHORTS, offset ?: 0, seed)
+        SHORTS_CATEGORIES[segment]?.let { return shortsByTag(it, offset ?: 0, seed) }
         var o = offset
         var s = seed
         if (o == null) {
@@ -1005,11 +1022,11 @@ class PornhubApi private constructor(
      * Public video lists from the mobile layout, whose thumbnails are 480×270 (desktop: 320×180). If the mobile page
      * can't be read (a layout the parser doesn't know), the desktop page is used instead.
      */
-    private suspend fun mobileList(pathAndQuery: String, pageName: String, page: Int): Page<VideoSummary> =
+    private suspend fun mobileList(pathAndQuery: String, pageName: String, page: Int, more: (Document, Page<VideoSummary>) -> Page<VideoSummary> = { _, found -> found }): Page<VideoSummary> =
         try {
-            MobileVideoListParser.parse(fetchDoc(pathAndQuery, pageName, mobile = true).first, pageName, page)
+            fetchDoc(pathAndQuery, pageName, mobile = true).first.let { more(it, MobileVideoListParser.parse(it, pageName, page)) }
         } catch (e: ExtractorException.ParseFailure) {
-            list(pathAndQuery, pageName, page)
+            fetchDoc(pathAndQuery, pageName).first.let { more(it, VideoListParser.parse(it, pageName, page)) }
         }
 
     /** [mobile]: fetch the site's mobile markup (GIF / photo / Shorts pages, see PlatformOverrideInterceptor). */
