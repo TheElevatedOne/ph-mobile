@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +58,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     var detail by remember { mutableStateOf<VideoDetail?>(null) }
     var streams by remember { mutableStateOf<List<StreamVariant>?>(null) }
@@ -75,7 +77,7 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
         }.onSuccess { (d, s) ->
             detail = d; streams = s
             chosen = s.firstOrNull { it.height == 720 } ?: s.firstOrNull { it.height < 1080 } ?: s.firstOrNull()
-            if (s.isEmpty()) error = context.getString(R.string.download_no_file)
+            if (s.isEmpty()) error = resources.getString(R.string.download_no_file)
         }.onFailure { c.report(it); error = context.errorText(it) }
     }
 
@@ -94,7 +96,7 @@ fun DownloadSheet(video: VideoSummary, settings: Settings, onDismiss: () -> Unit
             // Remember the choices as the new defaults.
             c.settings.setDownloadNameStyle(style); c.settings.setDownloadMetadata(metadata); c.settings.setDownloadDir(tree)
         }
-        c.playback.message(context.getString(
+        c.playback.message(resources.getString(
             if (red.elevated.phmobile.data.DownloadNotifications.allowed(context)) R.string.download_started else R.string.download_started_quiet, "${s.height}p"))
         onDismiss()
     }

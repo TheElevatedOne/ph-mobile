@@ -6,7 +6,6 @@ import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.CancellationSignal
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +50,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.ui.theme.onAccent
@@ -105,6 +106,7 @@ fun showBiometricPrompt(activity: Activity, fallback: String, onSuccess: () -> U
 @Composable
 fun LockScreen() {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val activity = context as? Activity
     val lock = context.container.lock
     val config by lock.config.collectAsState()
@@ -119,7 +121,7 @@ fun LockScreen() {
     val fallback = stringResource(if (isPin) R.string.lock_use_pin else R.string.lock_use_password)
     val bio = cfg.biometrics && biometricsAvailable(context)
 
-    BackHandler { activity?.moveTaskToBack(true) }
+    BackFirst { activity?.moveTaskToBack(true) }
     LaunchedEffect(Unit) { if (bio && activity != null) showBiometricPrompt(activity, fallback) { lock.unlockWithBiometrics() } }
     LaunchedEffect(blockedUntil) {
         while (blockedUntil > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(500) }
@@ -137,9 +139,9 @@ fun LockScreen() {
             checking = false
             message = when (r) {
                 AppLock.Result.Ok -> null
-                is AppLock.Result.Wrong -> if (r.attemptsBeforeWait > 2) context.getString(if (isPin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
-                    else context.resources.getQuantityString(if (isPin) R.plurals.lock_wrong_pin_tries else R.plurals.lock_wrong_password_tries, r.attemptsBeforeWait, r.attemptsBeforeWait)
-                is AppLock.Result.Blocked -> { blockedUntil = r.untilMs; context.getString(R.string.lock_blocked) }
+                is AppLock.Result.Wrong -> if (r.attemptsBeforeWait > 2) resources.getString(if (isPin) R.string.lock_wrong_pin else R.string.lock_wrong_password)
+                    else resources.getQuantityString(if (isPin) R.plurals.lock_wrong_pin_tries else R.plurals.lock_wrong_password_tries, r.attemptsBeforeWait, r.attemptsBeforeWait)
+                is AppLock.Result.Blocked -> { blockedUntil = r.untilMs; resources.getString(R.string.lock_blocked) }
             }
         }
     }

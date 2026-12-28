@@ -268,7 +268,7 @@
     <string name="search_quality_hd">HD seulement</string>
     <string name="trending_searches">Recherches tendance</string>
     <string name="trending_people">Pornstars tendance</string>
-    <string name="country_title">Vidéos les plus hot</string>
+    <string name="country_title">Vidéos les plus hot par pays</string>
     <string name="country_here">Là où je suis</string>
     <string name="country_world">Monde entier</string>
     <string name="country_find">Trouver un pays</string>
@@ -478,10 +478,6 @@
     </plurals>
     <string name="playlist_play_all">Tout lire</string>
     <string name="playlist_shuffle">Aléatoire</string>
-    <string name="playlist_rename">Renommer</string>
-    <string name="playlist_rename_title">Renommer la playlist</string>
-    <string name="playlist_renamed">Playlist renommée</string>
-    <string name="playlist_title">Titre</string>
     <string name="playlist_delete">Supprimer la playlist</string>
     <string name="playlist_delete_title">Supprimer la playlist ?</string>
     <string name="playlist_delete_text">« %1$s » sera supprimée de votre compte.</string>
@@ -678,7 +674,7 @@
     <string name="settings_accounts_active">Actif</string>
     <string name="settings_accounts_switch">Touchez pour changer</string>
     <string name="settings_accounts_signed_out">Déconnecté : touchez pour vous connecter</string>
-    <string name="settings_accounts_forget_password">Oublier le mot de passe</string>
+    <string name="settings_accounts_forget_password">Effacer le mot de passe</string>
     <string name="settings_accounts_log_out">Se déconnecter</string>
     <string name="settings_style">Style</string>
     <string name="settings_style_default">Par défaut</string>
@@ -771,7 +767,7 @@
     <string name="settings_previews_scroll">Au défilement</string>
     <string name="settings_previews_off">Non</string>
     <string name="settings_previews_wifi">Aperçus en Wi-Fi uniquement</string>
-    <string name="settings_ads_about">L\'appli lit les pages sans les afficher : les publicités du site ne se chargent donc jamais. Les emplacements publicitaires, Premium et les liens externes (cams, affiliés) sont écartés. La page de connexion, le seul endroit où le vrai site s\'affiche, utilise les listes de filtres par défaut d\'uBlock Origin.</string>
+    <string name="settings_ads_about">L\'appli lit les pages du site sans les afficher : leurs publicités ne se chargent donc jamais. Les emplacements publicitaires, Premium et les liens qui mènent ailleurs (cams, affiliés) sont écartés. Quelques pages sont celles du site, comme la connexion, les formulaires de votre compte, les concours et l\'aide. Là, les listes de filtres par défaut d\'uBlock Origin bloquent les publicités.</string>
     <string name="settings_ads_updating">Mise à jour des listes de filtres…</string>
     <string name="settings_ads_missing">Listes de filtres pas encore téléchargées</string>
     <plurals name="settings_ads_rules">
@@ -813,12 +809,12 @@
     <string name="settings_history_clear">Effacer l\'historique des vidéos</string>
     <string name="settings_searches_clear">Effacer l\'historique des recherches</string>
     <string name="settings_reset">Réinitialiser l\'appli</string>
-    <string name="settings_reset_about">La réinitialisation supprime tous les comptes, l\'historique et les paramètres, y compris la confirmation des 18 ans.</string>
+    <string name="settings_reset_about">La réinitialisation supprime tous les comptes et leurs images, les mots de passe enregistrés, l\'historique, les listes, les modifications à synchroniser et tous les paramètres, y compris ce que vous avez masqué, le verrouillage de l\'appli et la confirmation des 18 ans. Les fichiers téléchargés restent.</string>
     <string name="settings_reset_title">Réinitialiser l\'appli ?</string>
-    <string name="settings_reset_text">Tous les comptes, les mots de passe enregistrés, l\'historique et les paramètres seront supprimés.</string>
+    <string name="settings_reset_text">Tous les comptes, les mots de passe enregistrés, l\'historique, les listes et les paramètres de l\'appli seront supprimés. Les modifications encore à synchroniser seront perdues.</string>
     <string name="settings_reset_confirm">Réinitialiser</string>
     <string name="backup_export">Exporter</string>
-    <string name="backup_export_about">Enregistre dans un fichier de votre choix les paramètres, l\'historique des vidéos et des recherches, les favoris, À regarder plus tard et J\'aime locaux, les modifications à synchroniser et les photos de profil mémorisées.</string>
+    <string name="backup_export_about">Enregistre dans un fichier de votre choix : les paramètres, l\'historique des vidéos et des recherches, les favoris, À regarder plus tard et J\'aime gardés dans l\'appli, les modifications à synchroniser, les images de vos comptes, ce que vous avez masqué et les photos de profil mémorisées.</string>
     <string name="backup_accounts">Inclure les comptes</string>
     <string name="backup_accounts_about">Sessions ouvertes (et mots de passe mémorisés), chiffrées avec le mot de passe ci-dessous. Toute personne qui a le fichier et le mot de passe peut utiliser les comptes.</string>
     <string name="backup_password_new">Mot de passe de la sauvegarde (8 caractères minimum)</string>
@@ -837,6 +833,10 @@
     <string name="backup_restored">Sauvegarde restaurée</string>
     <string name="backup_restore_failed">Échec de la restauration : %1$s</string>
     <string name="about_unofficial">Client non officiel pour un usage personnel. Ni lié au site, ni approuvé par lui.</string>
+    <string name="about_site">Le site</string>
+    <string name="about_site_support">Contacter l\'assistance</string>
+    <string name="about_site_report">Signaler un contenu</string>
+    <string name="about_site_terms">Conditions et confidentialité</string>
     <string name="about_filters">Listes de filtres pour bloquer les publicités (téléchargées à l\'utilisation, non incluses)</string>
     <string name="about_filters_easylist">EasyList et EasyPrivacy — GPL-3.0 ou CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Liste de serveurs publicitaires de Peter Lowe — conditions sur pgl.yoyo.org</string>
@@ -874,7 +874,7 @@
         <item quantity="other">Après %1$d minutes</item>
     </plurals>
     <string name="privacy_lock_start">Seulement au démarrage de l\'appli</string>
-    <string name="privacy_lock_about">Quand l\'appli est verrouillée, la vidéo se met en pause et la carte de l\'appli dans les applis récentes est vide. Tant qu\'un verrouillage est défini, les notifications de téléchargement ne montrent ni titres ni miniatures.</string>
+    <string name="privacy_lock_about">Quand l\'appli est verrouillée, la vidéo sur le téléphone se met en pause et la carte de l\'appli dans les applis récentes est vide. Une TV sur laquelle vous diffusez continue la lecture. Tant qu\'un verrouillage est défini, les notifications de téléchargement ne montrent ni titres ni miniatures.</string>
     <string name="privacy_screenshots">Bloquer les captures d\'écran</string>
     <string name="privacy_screenshots_about">Ni captures ni enregistrements d\'écran de l\'appli, et une carte vide dans les applis récentes.</string>
     <string name="privacy_links">Liens du site</string>

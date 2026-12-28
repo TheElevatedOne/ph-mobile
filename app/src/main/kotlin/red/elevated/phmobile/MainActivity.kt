@@ -3,6 +3,7 @@ package red.elevated.phmobile
 import android.app.PictureInPictureParams
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.Rational
@@ -38,6 +39,7 @@ class PipController(private val activity: ComponentActivity) {
     private var enabled = false
     private var autoEnter = false
     private var ratio = Rational(16, 9)
+    private var frame: Rect? = null
 
     fun update(hasVideo: Boolean, playing: Boolean, auto: Boolean, width: Int?, height: Int?) {
         enabled = hasVideo
@@ -54,6 +56,23 @@ class PipController(private val activity: ComponentActivity) {
         runCatching { activity.setPictureInPictureParams(params()) }
     }
 
+    /** Where the player is in the window: the small window grows out of it instead of appearing somewhere. */
+    fun place(player: Rect) {
+        if (player == frame) return
+        frame = player
+        runCatching { activity.setPictureInPictureParams(params()) }
+    }
+
+    /** The picture in the middle of the player, without the black beside it. */
+    private fun picture(): Rect? {
+        val f = frame?.takeUnless { it.isEmpty } ?: return null
+        val r = ratio.toFloat()
+        val w = minOf(f.width().toFloat(), f.height() * r)
+        val left = f.exactCenterX() - w / 2
+        val top = f.exactCenterY() - w / r / 2
+        return Rect(left.toInt(), top.toInt(), (left + w).toInt(), (top + w / r).toInt())
+    }
+
     fun enter() {
         if (enabled) runCatching { activity.enterPictureInPictureMode(params()) }
     }
@@ -66,6 +85,7 @@ class PipController(private val activity: ComponentActivity) {
     fun onModeChanged(inPip: Boolean) { _inPip.value = inPip }
 
     private fun params(): PictureInPictureParams = PictureInPictureParams.Builder().setAspectRatio(ratio).apply {
+        picture()?.let(::setSourceRectHint)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             setAutoEnterEnabled(autoEnter)
             setSeamlessResizeEnabled(true)

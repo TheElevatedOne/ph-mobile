@@ -16,6 +16,8 @@ import red.elevated.phmobile.extractor.http.HttpConfig
 import red.elevated.phmobile.extractor.http.HttpEngine
 import red.elevated.phmobile.extractor.http.InMemoryCookieJar
 import red.elevated.phmobile.extractor.parser.PlaylistDirectoryParser
+import red.elevated.phmobile.extractor.model.PlaylistDetail
+import red.elevated.phmobile.extractor.model.CommentOn
 import red.elevated.phmobile.extractor.model.PlaylistCard
 import red.elevated.phmobile.extractor.model.SubscriptionSort
 import red.elevated.phmobile.extractor.model.SubscriptionKind
@@ -45,6 +47,9 @@ class DirectoryTest {
 
     private fun page(body: String, next: Boolean = false) = server.enqueue(MockResponse.Builder().addHeader("Content-Type", "text/html")
         .body("<html><body class=\"logged-in\">$body${if (next) "<div class=\"pagination3\"><li class=\"page_next\"><a href=\"?page=2\">2</a></li></div>" else ""}</body></html>").build())
+
+    private fun json(body: String) = server.enqueue(MockResponse.Builder().addHeader("Content-Type", "application/json").body(body).build())
+    private fun sent() = server.takeRequest()
 
     private fun found(slug: String, name: String, rank: Int) = """<li><div class="wrap"><a href="/pornstar/$slug"><span class="rank_number"> $rank </span>
         <img src="https://img.example/$slug.jpg" alt="$name"></a><div><a href="/pornstar/$slug" class="title">$name</a>
@@ -101,6 +106,43 @@ class DirectoryTest {
         page("""<div class="videoSection"><ul>${clip("c1")}${clip("c2")}</ul></div>""")
         assertEquals(listOf("c1", "c2"), api.communityClips("/pornstar/ada-test", 2).items.map { it.viewKey })
         assertEquals("/pornstar/ada-test/clips/by-community?page=2", server.takeRequest().target)
+    }
+
+    @Test fun commentsUnderAGif() = runTest {
+        val block = """<div id="cmtContent"><div class="commentBlock"><div class="topCommentBlock"><div class="usernameWrap"><a class="usernameLink" href="/users/ada">ada</a></div>
+            <div class="date">2 years ago</div></div><div class="commentMessage"><span>Nice one</span><button class="thumbsUp" data-ratingurl="/api/v1/comment/c-1/rate?token=T0KEN" data-id="c-1"
+            data-type="Gif" data-itemid="55"></button><span class="voteTotal">2</span></div>
+            <button class="reply" onclick="reply('/api/v1/comment/add?id=55&amp;type=Gif&amp;parent=c-1&amp;token=T0KEN', '.Reply', '')"></button></div></div>"""
+        page(block)
+        val c = api.commentsOn(CommentOn.GIF, 55, popular = true).single()
+        assertEquals("/comment/show?id=55&popular=1&what=gif", sent().target)
+        assertEquals(listOf("ada", "Nice one", "2", "Gif", "55"), listOf(c.author, c.message, c.votes.toString(), c.type, c.itemId))
+        json("""{"success":true}""")
+        api.rateComment(c, true)
+        sent().let { r -> assertEquals("/api/v1/comment/c-1/rate?token=T0KEN", r.target); assertEquals("""{"type":"Gif","value":1,"itemId":"55","token":"T0KEN"}""", r.body?.utf8()) }
+        json("""{"status":"PASS","id":"c-2","comment":"Thanks"}""")
+        assertEquals("Gif", api.postCommentOn(CommentOn.GIF, 55, "Thanks", c).type)
+        sent().let { r -> assertEquals("/api/v1/comment/add?id=55&type=Gif&parent=c-1&token=T0KEN", r.target); assertEquals("""{"comment":"Thanks"}""", r.body?.utf8()) }
+        page("""<div data-token="T0KEN"></div>"""); json("""{"status":"PASS","id":"c-3","deleteLink":"/api/v1/comment/c-3/delete?token=T0KEN"}""")
+        val mine = api.postCommentOn(CommentOn.PHOTO, 8, "Hello")
+        assertEquals("/categories", sent().target)
+        assertEquals("/api/v1/comment/add?id=8&type=AlbumPhoto&token=T0KEN", sent().target)
+        json("""{"success":true}""")
+        api.deleteComment(mine)
+        assertEquals("""{"type":"AlbumPhoto"}""", sent().body?.utf8())
+    }
+
+    @Test fun whatAPlaylistsPageSaysAboutIt() {
+        val html = """<div id="playlistTopHeader"><span><h1 id="watchPlaylist" class="playlistTitle">Ink</h1><span class="rating up">77%</span></span></div>
+            <div id="js-aboutPlaylistTabView"><span>From: </span><div class="usernameWrap"><a href="/users/ada" title="ada">ada</a> - 8 videos</div><div id="tagSection"><div class="js-tagsWrap">
+            <span>Tags: </span><a href="/video/search?search=tats"><span>tats</span></a>, <a href="/video/search?search=ink"><span>ink</span></a></div>
+            <p class="js-playlistDescription"><span>Description: </span>Only the best</p></div></div><div id="viewsRatings"><span class="count">1.2K</span> views</div>"""
+        val d = PlaylistDirectoryParser.detail(org.jsoup.Jsoup.parse(html), html, 9)
+        assertEquals(PlaylistDetail(9, "Ink", UploaderRef("ada", "/users/ada", UploaderType.USER), 1200, 77, listOf("tats", "ink"), "Only the best", isOwn = false, isPrivate = false), d)
+        val mine = html.replace("Ink</h1>", "Watch Playlist</h1>") + """<button id="js-editPlaylistTrigger"></button><input id="js-editPlaylistTitle" value="My ink"><input id="js-editPlaylistId" value="9">
+            <input id="js-status" value="private_albums"><textarea id="js-editPlaylistDescription">Mine</textarea><script>playlistUpdateUrl = "/api/v2/playlist/9/update?token=T";</script>"""
+        val own = PlaylistDirectoryParser.detail(org.jsoup.Jsoup.parse(mine), mine, 9)
+        assertEquals(listOf("My ink", "Mine", true, true), listOf(own.title, own.description, own.isOwn, own.isPrivate))
     }
 
     @Test fun playlistsUnderAVideo() {

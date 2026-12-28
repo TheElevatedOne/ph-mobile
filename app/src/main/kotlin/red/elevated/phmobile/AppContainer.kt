@@ -4,9 +4,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import android.content.Context
 import android.webkit.CookieManager
-import androidx.media3.database.StandaloneDatabaseProvider
-import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
-import androidx.media3.datasource.cache.SimpleCache
 import coil3.ImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
@@ -20,6 +17,7 @@ import red.elevated.phmobile.data.LocalLibrary
 import red.elevated.phmobile.data.SettingsRepository
 import red.elevated.phmobile.data.siteLanguage
 import red.elevated.phmobile.data.siteSegment
+import red.elevated.phmobile.preview.PreviewCache
 import red.elevated.phmobile.preview.PreviewPlayerManager
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.PornhubApi
@@ -65,6 +63,7 @@ class AppContainer(private val context: Context) {
     /** Watch history / Continue watching, kept separately for each account. */
     val library = LocalLibrary(context.filesDir, appScope, accounts.active.value).also { lib ->
         appScope.launch { accounts.active.collect { lib.onAccount(it) } }
+        context.hideRules.seen = lib::isWatched
     }
     val avatars = red.elevated.phmobile.data.AvatarCache(context.filesDir, appScope)
     /** Export / import of settings, history, local state and (password-encrypted) accounts. */
@@ -221,12 +220,7 @@ class AppContainer(private val context: Context) {
         }.onFailure { red.elevated.phmobile.data.AppLog.w("directory", "warm-up", it) }
     }
 
-    private var previewCacheCreated = false
-    val previewCache: SimpleCache by lazy {
-        previewCacheCreated = true
-        SimpleCache(File(context.cacheDir, "previews"), LeastRecentlyUsedCacheEvictor(256L * 1024 * 1024), StandaloneDatabaseProvider(context))
-    }
-
+    val previewCache = PreviewCache(context)
     val previews by lazy { PreviewPlayerManager(context, this) }
 
     /** The single app-wide video player (mini player, PiP, background playback). */
@@ -342,9 +336,8 @@ class AppContainer(private val context: Context) {
         red.elevated.phmobile.privacy.HelperApp.remove(context)
         clearWebViewCookies()
         cipher.deleteKey()
-        // The preview cache is open while the app runs: empty it through its API, delete everything else.
-        if (previewCacheCreated) previewCache.keys.toList().forEach { previewCache.removeResource(it) }
-        context.cacheDir.listFiles()?.filter { it.name != "previews" }?.forEach { it.deleteRecursively() }
+        previewCache.clear()
+        context.cacheDir.listFiles()?.filter { it.name != PreviewCache.FOLDER }?.forEach { it.deleteRecursively() }
         imageLoader.diskCache?.clear()
         imageLoader.memoryCache?.clear()
         frames.clear()

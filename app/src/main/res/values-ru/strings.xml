@@ -552,10 +552,6 @@
     </plurals>
     <string name="playlist_play_all">Воспроизвести все</string>
     <string name="playlist_shuffle">В случайном порядке</string>
-    <string name="playlist_rename">Переименовать</string>
-    <string name="playlist_rename_title">Переименовать плейлист</string>
-    <string name="playlist_renamed">Плейлист переименован</string>
-    <string name="playlist_title">Название</string>
     <string name="playlist_delete">Удалить плейлист</string>
     <string name="playlist_delete_title">Удалить плейлист?</string>
     <string name="playlist_delete_text">«%1$s» будет удалён из вашего аккаунта.</string>

@@ -21,6 +21,17 @@ class HideRulesTest {
     private fun video(title: String, key: String = "k$title", name: String = "Fox", path: String? = "/model/fox") =
         VideoSummary(null, key, title, null, null, 60, 1, UploaderRef(name, path, UploaderType.MODEL))
 
+    private val hiker = VideoSummary(1, "k1", "A walk", null, null, 60, 5, null)
+
+    @Test fun watchedVideosAreLeftOutWhenAskedFor() {
+        val off = HideMatcher(HideState(), seen = { true })
+        assertTrue(off.isEmpty)
+        val on = HideMatcher(HideState(on = false, watched = true), seen = { it == "k2" })
+        assertFalse(on.hides(hiker))
+        assertTrue(on.hides(hiker.copy(watched = true))) // the site's mark
+        assertTrue(on.hides(hiker.copy(viewKey = "k2"))) // the phone's own history
+    }
+
     private fun hides(rule: String, title: String, kind: Kind = Kind.WORD) = HideMatcher(HideState(rules = listOf(HideRule(kind, rule)))).hides(video(title))
 
     @Test fun wholeWordsOnly() {

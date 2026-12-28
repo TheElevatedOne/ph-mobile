@@ -1,6 +1,5 @@
 package red.elevated.phmobile.login
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,6 +75,7 @@ import red.elevated.phmobile.container
 import red.elevated.phmobile.ui.Links
 import red.elevated.phmobile.ui.PendingOpen
 import red.elevated.phmobile.ui.components.AccountPicture
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.theme.accentBorder
 import red.elevated.phmobile.ui.theme.accentButtonColors
 import red.elevated.phmobile.ui.web.WebGuard
@@ -97,7 +97,7 @@ fun LoginScreen(reason: LoginReason) {
     val browser by login.browser.collectAsState()
     val page = status as? LoginStatus.InBrowser
     val busy = status is LoginStatus.Working
-    BackHandler(enabled = page != null || busy) { if (page != null) login.back() else login.cancel() }
+    BackFirst(enabled = page != null || busy) { if (page != null) login.back() else login.cancel() }
     // The keyboard of the form would cover the page.
     val focus = LocalFocusManager.current
     LaunchedEffect(page != null) { if (page != null) focus.clearFocus() }

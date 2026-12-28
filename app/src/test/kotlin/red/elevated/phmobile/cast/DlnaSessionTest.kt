@@ -5,7 +5,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -19,7 +21,7 @@ import kotlin.math.abs
 class DlnaSessionTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val log = java.util.concurrent.CopyOnWriteArrayList<String>()
-    private val times = DlnaSession.Times(poll = 60, permission = 10_000, asking = 400, start = 5_000, refusal = 800, settle = 1_500, again = 100, giveUp = 4_000)
+    private val times = DlnaSession.Times(poll = 60, hurry = 20, permission = 10_000, asking = 400, start = 5_000, refusal = 800, settle = 1_500, again = 100, giveUp = 4_000)
     private var tv = FakeTv()
     private val media = RemoteMedia("http://127.0.0.1:1/ab/video.mp4", "video/mp4", "Video", durationMs = 600_000, sizeBytes = 1000)
 
@@ -83,6 +85,43 @@ class DlnaSessionTest {
         val before = now()
         s.play()
         assertTrue("${tv.position()}", tv.position() in 89.0..91.0 + (now() - before) / 1000.0)
+    }
+
+    /** Paused at 0:04 on the phone, then "Play" on a TV that takes a while to load. */
+    @Test fun aPausedVideoGoesOnWhereItStood() = test {
+        tv.loadsMs = Long.MAX_VALUE / 1_000_000 // until this test has seen the circle
+        tv.lag = 2
+        val s = session().apply { open() }
+        s.load(media, 4_000, play = false, speed = 1f, muted = false)
+        val seen = java.util.concurrent.CopyOnWriteArrayList<DeviceState>()
+        val watch = launch(Dispatchers.Default) { s.device.collect { seen += it } }
+        eventually { seen.lastOrNull()?.phase == Phase.PAUSED }
+        val playing = async(Dispatchers.Default) { s.play() }
+        eventually { seen.last().phase == Phase.BUFFERING }
+        tv.loadsMs = 1
+        playing.await()
+        eventually { seen.last().phase == Phase.PLAYING }
+        eventually("the clocks here and there differ") { abs(tv.position() - s.device.value.positionAt(now()) / 1000.0) < 0.7 }
+        watch.cancel()
+        assertEquals(listOf("SetAVTransportURI", "Play", "Seek 00:00:04"), tv.commands)
+        assertTrue("never shows the beginning: ${seen.map { it.positionMs }}", seen.all { it.positionMs >= 4_000 })
+        val phases = seen.map { it.phase }
+        assertEquals("a circle, then the video", listOf(Phase.PAUSED, Phase.BUFFERING, Phase.PLAYING), phases.filterIndexed { i, p -> i == 0 || p != phases[i - 1] })
+    }
+
+    @Test fun aShortJumpDoesNotFlicker() = test {
+        val s = session().apply { open() }
+        s.load(media, 100_000, play = true, speed = 1f, muted = false)
+        s.device.first { it.phase == Phase.PLAYING }
+        tv.positionLag = 4
+        for (to in listOf(104_000L, 101_000L)) {
+            s.seek(to)
+            repeat(12) {
+                val shown = s.device.value.positionAt(now())
+                assertTrue("$shown after a jump to $to", shown in to - 500..to + 2_500)
+                delay(40)
+            }
+        }
     }
 
     @Test fun oldReportsDoNotFlicker() = test {

@@ -50,6 +50,7 @@ import red.elevated.phmobile.extractor.model.CommunityMembers
 import red.elevated.phmobile.extractor.model.CommunitySection
 import red.elevated.phmobile.extractor.model.FeedSection
 import red.elevated.phmobile.ui.LocalAppNav
+import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.formatCount
 
 internal enum class CommunityPart(@StringRes val label: Int) {
@@ -99,7 +100,7 @@ private fun CommunityBar() {
             val n = messages.unread
             BadgedBox(badge = { if (n > 0) Badge(Modifier.clearAndSetSemantics { }) { Text(formatCount(n.toLong())) } }) {
                 Icon(Icons.AutoMirrored.Outlined.Chat,
-                    if (n > 0) pluralStringResource(R.plurals.community_messages_unread, n, formatCount(n.toLong())) else stringResource(R.string.community_messages))
+                    if (n > 0) pluralStringResource(R.plurals.community_messages_unread, countForPlural(n.toLong()), formatCount(n.toLong())) else stringResource(R.string.community_messages))
             }
         }
         IconButton(onClick = { nav.page("community_notifications") }) { Icon(Icons.Outlined.Notifications, stringResource(R.string.community_notifications)) }

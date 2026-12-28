@@ -67,6 +67,10 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
     @Volatile var refusesAddress = false
     /** It keeps reporting the old state for so many questions after a command. */
     @Volatile var lag = 0
+    /** The same for the place after a jump. */
+    @Volatile var positionLag = 0
+    /** So long after "Play" it says that it loads. */
+    @Volatile var loadsMs = 0L
     @Volatile var isOffline = false
 
     private var state = "NO_MEDIA_PRESENT"
@@ -74,6 +78,8 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
     private var behind = 0
     private var position = 0.0
     private var since = 0L
+    private var oldPlace = 0.0
+    private var oldPlaces = 0
     private var volume = 12
     private var muted = false
     val duration = 600
@@ -117,10 +123,11 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
             "GetProtocolInfo" -> return 0 to mapOf("Source" to "", "Sink" to types)
             "GetTransportInfo" -> {
                 if (time >= duration && state == "PLAYING") change("STOPPED", 0.0)
+                if (state == "TRANSITIONING" && System.nanoTime() - since > loadsMs * 1_000_000) change("PLAYING", 0.0)
                 if (behind > 0) behind-- else shown = state
                 return 0 to mapOf("CurrentTransportState" to shown, "CurrentTransportStatus" to "OK", "CurrentSpeed" to "1")
             }
-            "GetPositionInfo" -> { questions.incrementAndGet(); return 0 to mapOf("Track" to "1", "TrackDuration" to "0:10:00", "TrackURI" to address.orEmpty(), "RelTime" to Upnp.time((time * 1000).toLong()), "AbsTime" to "NOT_IMPLEMENTED") }
+            "GetPositionInfo" -> { questions.incrementAndGet(); return 0 to mapOf("Track" to "1", "TrackDuration" to "0:10:00", "TrackURI" to address.orEmpty(), "RelTime" to Upnp.time(((if (oldPlaces-- > 0) oldPlace else time) * 1000).toLong()), "AbsTime" to "NOT_IMPLEMENTED") }
             "GetVolume" -> return 0 to mapOf("CurrentVolume" to volume.toString())
             "GetMute" -> return 0 to mapOf("CurrentMute" to if (muted) "1" else "0")
         }
@@ -132,10 +139,12 @@ internal class FakeTv(private val types: String = "http-get:*:video/mp4:*,http-g
                 note = args["CurrentURIMetaData"]
                 change("STOPPED", 0.0)
             }
-            "Play" -> { if (address == null) return 701 to ok; if (plays) change("PLAYING") }
+            "Play" -> { if (address == null) return 701 to ok; if (plays) change(if (loadsMs > 0 && state == "STOPPED") "TRANSITIONING" else "PLAYING") }
             "Pause" -> { if (state != "PLAYING") return 701 to ok; change("PAUSED_PLAYBACK") }
             "Seek" -> {
                 if (refusedSeeks > 0) { refusedSeeks--; return 701 to ok }
+                oldPlace = time
+                oldPlaces = positionLag
                 change(state, (Upnp.millis(args["Target"]) ?: return 711 to ok) / 1000.0)
             }
             "Stop" -> change("STOPPED", 0.0)

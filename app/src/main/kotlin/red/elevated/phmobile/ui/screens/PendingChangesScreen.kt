@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,7 @@ import red.elevated.phmobile.extractor.model.VideoSummary
 @Composable
 fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val sync = context.container.sync
     val state by sync.state.collectAsState()
     val status by sync.status.collectAsState()
@@ -124,7 +126,7 @@ fun PendingChangesScreen(onOpen: (VideoSummary) -> Unit) {
                     }
                     IconButton(onClick = {
                         sync.remove(listOf(a))
-                        context.container.playback.undoable(context.getString(R.string.sync_change_removed)) { sync.putBack(a) }
+                        context.container.playback.undoable(resources.getString(R.string.sync_change_removed)) { sync.putBack(a) }
                     }) { Icon(Icons.Default.Delete, stringResource(R.string.sync_change_remove)) }
                 }
                 VideoRow(a.video, onOpen)

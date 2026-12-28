@@ -5,6 +5,7 @@ import red.elevated.phmobile.extractor.filter.ContentFilter
 import red.elevated.phmobile.extractor.model.ClipSource
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.LinkRef
+import red.elevated.phmobile.extractor.model.SpokenLanguage
 import red.elevated.phmobile.extractor.model.SeekThumbnails
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.StreamVariant
@@ -90,6 +91,9 @@ object VideoPageParser {
             related = doc.selectFirst("#relatedVideosListing")?.let { VideoListParser.parseItems(it).first }.orEmpty(),
             recommended = doc.selectFirst("#recommendedVideosListing")?.let { VideoListParser.parseItems(it).first }.orEmpty(),
             inPlaylists = PlaylistDirectoryParser.underVideo(doc),
+            languages = doc.select(".langSpokenWrapper a[href*=/language/]").mapNotNull { a ->
+                a.attr("href").substringAfter("/language/").substringBefore('?').let { slug -> SpokenLanguage.entries.firstOrNull { it.slug == slug } }
+            },
             // A clip's page carries a token too, but for the site's clip calls, not the video ones.
             actionToken = if (clipKey != null) null else ratings?.get("token").str(),
             uploaderAvatar = doc.selectFirst(".video-detailed-info .userAvatar img")?.attr("src")?.takeIf { it.startsWith("http") },
@@ -189,6 +193,7 @@ object VideoPageParser {
                 replyUrl = block.selectFirst(".replyBlock button.reply[onclick], button.reply[onclick]")?.attr("onclick")
                     ?.let { Regex("""reply\('([^']+/comment/add[^']*)'""").find(it)?.groupValues?.get(1) },
                 itemId = up?.attr("data-itemId")?.ifEmpty { null },
+                type = up?.attr("data-type")?.takeUnless { it.isEmpty() || it == "Video" },
             )
         }
 }

@@ -1,6 +1,5 @@
 package red.elevated.phmobile.ui.screens.community
 
-import android.content.Context
 import android.os.SystemClock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,7 +55,7 @@ internal fun mergeInbox(old: List<Conversation>, page: List<Conversation>, first
  * The inbox of one account as far as it is loaded, the same for every page that shows something of it: the number on the
  * community page, the lists and the conversations. Changes go on when their page is left. Main thread only.
  */
-internal class InboxStore(private val c: AppContainer, private val context: Context) {
+internal class InboxStore(private val c: AppContainer, private val context: PhApp) {
     private val _state = MutableStateFlow(InboxState())
     val state: StateFlow<InboxState> = _state.asStateFlow()
     private var loadedAt: Long? = null

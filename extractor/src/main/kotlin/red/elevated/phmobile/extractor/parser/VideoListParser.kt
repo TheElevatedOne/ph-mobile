@@ -33,6 +33,8 @@ object VideoItemParser {
             durationSeconds = Text.parseDuration(li.selectFirst("var.duration")?.text()),
             views = Text.parseCount(li.selectFirst("span.views var, .views var")?.text()),
             uploader = parseUploader(li.selectFirst(".videoUploaderBlock .usernameWrap a, .usernameWrap a")),
+            // On the desktop pages the mark is always there, hidden until the video was opened.
+            watched = li.selectFirst(".watchedVideoText:not(.hidden), .watchedVideo") != null,
         )
     }
 

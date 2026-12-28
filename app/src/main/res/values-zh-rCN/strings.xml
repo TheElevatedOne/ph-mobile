@@ -507,10 +507,6 @@
     </plurals>
     <string name="playlist_play_all">全部播放</string>
     <string name="playlist_shuffle">随机播放</string>
-    <string name="playlist_rename">重命名</string>
-    <string name="playlist_rename_title">重命名播放列表</string>
-    <string name="playlist_renamed">播放列表已重命名</string>
-    <string name="playlist_title">标题</string>
     <string name="playlist_delete">删除播放列表</string>
     <string name="playlist_delete_title">要删除播放列表吗？</string>
     <string name="playlist_delete_text">“%1$s”将从你的账号中删除。</string>

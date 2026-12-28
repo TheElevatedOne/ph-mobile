@@ -14,6 +14,14 @@ class VideoPageParserTest {
     private fun parse(name: String) = Fixtures.text(name).let { VideoPageParser.parse(Jsoup.parse(it, "https://www.pornhub.com/"), it) }
 
     @Test
+    fun theSpokenLanguage() {
+        val html = Fixtures.text("video_channel.html")
+        assertTrue(parse("video_channel.html").languages.isEmpty())
+        val with = html.replaceFirst("""<div class="tagsWrapper">""", """<div class="langSpokenWrapper"><p>Language Spoken</p><a class="item" href="https://www.pornhub.com/language/spanish">spanish</a></div><div class="tagsWrapper">""")
+        assertEquals(listOf("spanish"), VideoPageParser.parse(Jsoup.parse(with, "https://www.pornhub.com/"), with).languages.map { it.slug })
+    }
+
+    @Test
     fun channelVideo() {
         val v = parse("video_channel.html")
         assertEquals(492730915L, v.id)

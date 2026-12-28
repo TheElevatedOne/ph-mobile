@@ -12,6 +12,7 @@ import red.elevated.phmobile.extractor.model.GifDetail
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
 import red.elevated.phmobile.extractor.model.PhotoDetail
+import red.elevated.phmobile.extractor.model.PlaylistDetail
 import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.Short
@@ -30,6 +31,7 @@ import red.elevated.phmobile.extractor.model.Category
 import red.elevated.phmobile.extractor.model.ChannelListSort
 import red.elevated.phmobile.extractor.model.ChannelSummary
 import red.elevated.phmobile.extractor.model.Comment
+import red.elevated.phmobile.extractor.model.CommentOn
 import red.elevated.phmobile.extractor.model.RateResult
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.parser.ChannelsDirectoryParser
@@ -150,6 +152,9 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     suspend fun shortComments(short: Short, popular: Boolean): List<Comment> = unsupported("Shorts")
     /** Posts a comment, or a reply when [replyTo] is given (its Reply link). Returns the new comment as the site echoes it. */
     suspend fun postComment(video: VideoDetail, text: String, replyTo: Comment? = null): Comment
+    /** The comments under a GIF, a photo or a playlist. */
+    suspend fun commentsOn(on: CommentOn, id: Long, popular: Boolean): List<Comment> = unsupported("Comments")
+    suspend fun postCommentOn(on: CommentOn, id: Long, text: String, replyTo: Comment? = null): Comment = unsupported("Comments")
     /** Up (true) or down vote; the same vote again takes it back (captured 2026-12-16). */
     suspend fun rateComment(comment: Comment, like: Boolean)
     /** Deletes one of the user's own comments (only those posted in this session carry a delete link). */
@@ -202,7 +207,13 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     suspend fun createPlaylist(title: String, tags: List<String>, description: String, isPrivate: Boolean, firstVideo: VideoDetail): Playlist
     suspend fun addToPlaylist(playlistId: Long, video: VideoDetail): Int
     /** Title ≥ 3 chars, no `<>`. Tags, description and privacy are kept as they are. */
+    /** Known at once when the playlist's first page was loaded before. */
+    suspend fun playlistDetail(playlistId: Long): PlaylistDetail = unsupported("Playlists")
     suspend fun renamePlaylist(playlistId: Long, title: String)
+    suspend fun editPlaylist(playlistId: Long, title: String, tags: List<String>, description: String, isPrivate: Boolean): Unit = unsupported("Playlists")
+    /** Takes all videos out of one of the own playlists, or only the watched ones. */
+    suspend fun emptyPlaylist(playlistId: Long, watchedOnly: Boolean): Unit = unsupported("Playlists")
+    suspend fun removeWatchedFromWatchLater(): Unit = unsupported("Watch later")
     suspend fun deletePlaylist(playlistId: Long)
     suspend fun removeFromPlaylist(playlistId: Long, videoId: Long)
 
@@ -529,14 +540,14 @@ class PornhubApi private constructor(
         return GetMediaParser.parse(r.body)
     }
 
-    override suspend fun comments(video: VideoDetail, popular: Boolean) = comments(video.id, video.viewKey, popular)
+    override suspend fun comments(video: VideoDetail, popular: Boolean) = comments(video.id, "video", videoUrl(video.viewKey), popular)
 
-    override suspend fun shortComments(short: Short, popular: Boolean) = comments(short.videoId, short.viewKey, popular)
+    override suspend fun shortComments(short: Short, popular: Boolean) = comments(short.videoId, "video", videoUrl(short.viewKey), popular)
 
     /** All comments in one answer; the video page itself only carries the first dozen. */
-    private suspend fun comments(videoId: Long, viewKey: String, popular: Boolean): List<Comment> {
-        val q = Query().add("id", videoId.toString()).add("popular", if (popular) "1" else "0").add("what", "video")
-        val r = http.postForm("$base/comment/show$q", mapOf("isSortCommentsAjax" to "1"), referer = videoUrl(viewKey))
+    private suspend fun comments(id: Long, what: String, page: String, popular: Boolean): List<Comment> {
+        val q = Query().add("id", id.toString()).add("popular", if (popular) "1" else "0").add("what", what)
+        val r = http.postForm("$base/comment/show$q", mapOf("isSortCommentsAjax" to "1"), referer = page)
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         return VideoPageParser.parseComments(Jsoup.parse(r.body, base))
     }
@@ -614,12 +625,22 @@ class PornhubApi private constructor(
         return CommentResponseParser.parse(r.body, text, video.id.toString())
     }
 
+    override suspend fun commentsOn(on: CommentOn, id: Long, popular: Boolean) = comments(id, on.what, "$base/${on.what}/$id", popular)
+
+    override suspend fun postCommentOn(on: CommentOn, id: Long, text: String, replyTo: Comment?): Comment {
+        val url = if (replyTo == null) "/api/v1/comment/add" + Query().add("id", id.toString()).add("type", on.type).add("token", core.token())
+        else replyTo.replyUrl ?: throw ExtractorException.ParseFailure(on.what, "reply link")
+        val r = http.postJson(absolute(url), buildJsonObject { put("comment", text) }.toString(), referer = "$base/${on.what}/$id")
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        return CommentResponseParser.parse(r.body, text, id.toString()).copy(type = on.type)
+    }
+
     override suspend fun rateComment(comment: Comment, like: Boolean) {
         val url = comment.rateUrl ?: throw ExtractorException.ParseFailure("comment", "data-ratingurl")
         val token = Text.queryParam(url, "token") ?: throw ExtractorException.ParseFailure("comment", "token")
-        if (comment.type != null) return rateFeedComment(url.substringBefore('?'), comment.type, like, token)
+        if (comment.type != null && comment.inFeed) return rateFeedComment(url.substringBefore('?'), comment.type, like, token)
         val body = buildJsonObject {
-            put("type", "Video"); put("value", if (like) 1 else 0)
+            put("type", comment.type ?: "Video"); put("value", if (like) 1 else 0)
             comment.itemId?.let { put("itemId", it) }
             put("token", token)
         }.toString()
@@ -637,7 +658,7 @@ class PornhubApi private constructor(
 
     override suspend fun deleteComment(comment: Comment) {
         val url = comment.deleteUrl ?: throw ExtractorException.ParseFailure("comment", "deleteLink")
-        val r = http.send("DELETE", absolute(url), """{"type":"Video"}""", referer = "$base/")
+        val r = http.send("DELETE", absolute(url), buildJsonObject { put("type", comment.type ?: "Video") }.toString(), referer = "$base/")
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         PlaylistEditResponseParser.check(r.body, "Delete comment")
     }
@@ -673,6 +694,8 @@ class PornhubApi private constructor(
         val fresh: Boolean get() = System.currentTimeMillis() - at < 30 * 60_000
     }
     private val playlistChunks = java.util.concurrent.ConcurrentHashMap<Long, Chunks>()
+    /** What the page of each playlist opened so far said about it; loading the page again renews it. */
+    private val playlistDetails = java.util.concurrent.ConcurrentHashMap<Long, PlaylistDetail>()
 
     private fun rememberChunks(playlistId: Long, html: String): Chunks? {
         val url = LAZY_URL.find(html)?.groupValues?.get(1)?.replace("\\/", "/")?.replace("&amp;", "&")?.takeIf { it.startsWith("/playlist/") }
@@ -687,6 +710,8 @@ class PornhubApi private constructor(
         if (page <= 1) {
             val (doc, html) = fetchDoc("/playlist/$playlistId", "playlist")
             val first = VideoListParser.parse(doc, "playlist", 1)
+            // Only an extra here: the list counts, whatever the rest of the page looks like.
+            runCatching { PlaylistDirectoryParser.detail(doc, html, playlistId) }.onSuccess { playlistDetails[playlistId] = it }
             val total = Regex(""""video_count"\s*:\s*(\d+)""").find(html)?.groupValues?.get(1)?.toIntOrNull()
             val more = rememberChunks(playlistId, html) != null && total != null && total > first.items.size + first.filtered
             first.copy(nextPage = if (more) 2 else null)
@@ -748,11 +773,26 @@ class PornhubApi private constructor(
         return info to tokenFrom(doc)
     }
 
-    override suspend fun renamePlaylist(playlistId: Long, title: String) {
+    override suspend fun playlistDetail(playlistId: Long): PlaylistDetail = playlistDetails[playlistId]
+        ?: fetchDoc("/playlist/$playlistId", "playlist").let { (doc, html) -> PlaylistDirectoryParser.detail(doc, html, playlistId) }.also { playlistDetails[playlistId] = it }
+
+    override suspend fun renamePlaylist(playlistId: Long, title: String) = updatePlaylist(playlistId, title) { it }
+
+    override suspend fun editPlaylist(playlistId: Long, title: String, tags: List<String>, description: String, isPrivate: Boolean) {
+        val names = tags.map { it.trim() }
+        require(names.size >= 2 && names.all { it.length in 3..20 }) { "At least 2 tags of 3–20 characters" }
+        updatePlaylist(playlistId, title) {
+            // "unlisted" stays as it is unless the playlist becomes public.
+            it.copy(tags = names.joinToString("|"), description = description.trim(), status = if (!isPrivate) "public" else if (it.status == "public") "private" else it.status)
+        }
+    }
+
+    private suspend fun updatePlaylist(playlistId: Long, title: String, change: (PlaylistEditInfo) -> PlaylistEditInfo) {
         val t = title.trim()
         require(t.length >= 3) { "Title must be at least 3 characters" }
         require(!t.contains('<') && !t.contains('>')) { "Title must not contain < or >" }
-        val (info, token) = editInfo(playlistId)
+        val (now, token) = editInfo(playlistId)
+        val info = change(now)
         val body = buildJsonObject {
             put("id", info.id.toString())
             put("token", token)
@@ -764,6 +804,26 @@ class PornhubApi private constructor(
         val r = http.send("PUT", absolute(info.updateUrl), body, referer = "$base/playlist/$playlistId")
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         PlaylistEditResponseParser.check(r.body, "Rename")
+        playlistDetails.remove(playlistId)
+    }
+
+    override suspend fun emptyPlaylist(playlistId: Long, watchedOnly: Boolean) {
+        val (doc, html) = fetchDoc("/playlist/$playlistId", "playlist")
+        PlaylistEditParser.parse(doc, html) ?: throw ExtractorException.ActionFailed("Only your own playlists can be edited")
+        clearList("/playlist/$playlistId", html, tokenFrom(doc), playlistId, watchedOnly)
+    }
+
+    override suspend fun removeWatchedFromWatchLater() {
+        val (doc, html) = fetchDoc("/playlist/watchlater", "watch later")
+        clearList("/playlist/watchlater", html, tokenFrom(doc), null, watchedOnly = true)
+    }
+
+    private suspend fun clearList(page: String, html: String, token: String, playlistId: Long?, watchedOnly: Boolean) {
+        val url = PlaylistEditParser.emptyUrl(html, watchedOnly) ?: throw ExtractorException.ParseFailure("playlist", if (watchedOnly) "ajaxRemoveWatched" else "removeAllVideosFromPlaylist")
+        val body = buildJsonObject { playlistId?.let { put("pid", it.toString()) }; put("token", token) }.toString()
+        val r = http.send("DELETE", absolute(url), body, referer = "$base$page")
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        PlaylistEditResponseParser.check(r.body, "Remove from playlist")
     }
 
     override suspend fun deletePlaylist(playlistId: Long) {

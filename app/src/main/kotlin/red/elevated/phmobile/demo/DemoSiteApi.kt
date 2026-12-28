@@ -135,8 +135,8 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
             streamsExpireAt = null, isVertical = vertical, width = if (vertical) 720 else 1280, height = if (vertical) 1280 else 720,
             seekThumbnails = null, isFavourite = n % 4 == 0, commentCount = 4,
             comments = listOf(
-                Comment("viewer_one", null, "2 days ago", "Great colours in this one.", 12, id = "c0", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
-                Comment("someone", null, "5 days ago", "The pacing is perfect.", 4, id = "c1", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
+                Comment("viewer_one", "/users/viewer_one", "2 days ago", "Great colours in this one.", 12, id = "c0", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
+                Comment("someone", null, "5 days ago", "The pacing is perfect. Another good one: https://www.pornhub.com/view_video.php?viewkey=demo7", 4, id = "c1", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
                 Comment("demo_user", null, "1 week ago", "Saved to my playlist.", 1, id = "c2", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
                 Comment("tester", null, "2 weeks ago", "Works fine in the mini player too.", 0, id = "c3", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
             ),
@@ -144,6 +144,8 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
             inPlaylists = (1L..4L).map { p -> red.elevated.phmobile.extractor.model.PlaylistCard(p, "Sample playlist #$p", thumb((n + p).toInt()), 10 + p.toInt(), 100_000 / p, 50 + p, owner = "Member $p") },
             actionToken = "demo", uploaderAvatar = thumb(n + 7), subscription = Subscription(1, n % 2 == 0, "/x", "/y"),
             fullVideo = if (clip) LinkRef(s.title, "/view_video.php?viewkey=demo$n") else null,
+            hotspots = if (clip) emptyList() else List(60) { (4_000 + 2_000 * kotlin.math.sin(it / 6.0 + n) + 1_500 * kotlin.math.sin(it / 2.3)).toInt() },
+            clipSource = if (clip) null else red.elevated.phmobile.extractor.model.ClipSource(s.id ?: 0, s.title, if (vertical) 12 else 20, vertical, 0.0, "demo"),
         )
     }
 
@@ -195,6 +197,15 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun createPlaylist(title: String, tags: List<String>, description: String, isPrivate: Boolean, firstVideo: VideoDetail) = Playlist(9, title, 1, firstVideo.thumbnailUrl, isPrivate)
     override suspend fun addToPlaylist(playlistId: Long, video: VideoDetail) = 2
     override suspend fun renamePlaylist(playlistId: Long, title: String) = Unit
+    override suspend fun playlistDetail(playlistId: Long) = red.elevated.phmobile.extractor.model.PlaylistDetail(playlistId, null,
+        red.elevated.phmobile.extractor.model.UploaderRef("Member $playlistId", "/users/member$playlistId", red.elevated.phmobile.extractor.model.UploaderType.USER), 12_400, 94,
+        listOf("nature", "timelapse", "calm"), "Everything I like to watch in the evening, mostly slow landscapes with quiet sound.", isOwn = playlistId < 1000, isPrivate = playlistId == 1L)
+    override suspend fun editPlaylist(playlistId: Long, title: String, tags: List<String>, description: String, isPrivate: Boolean) = Unit
+    override suspend fun emptyPlaylist(playlistId: Long, watchedOnly: Boolean) = Unit
+    override suspend fun removeWatchedFromWatchLater() = Unit
+    override suspend fun commentsOn(on: red.elevated.phmobile.extractor.model.CommentOn, id: Long, popular: Boolean) = comments(video("demo1"), popular)
+    override suspend fun postCommentOn(on: red.elevated.phmobile.extractor.model.CommentOn, id: Long, text: String, replyTo: red.elevated.phmobile.extractor.model.Comment?) =
+        postComment(video("demo1"), text, replyTo)
     override suspend fun deletePlaylist(playlistId: Long) = Unit
     override suspend fun removeFromWatchLater(videoId: Long) = Unit
     override suspend fun removeFromPlaylist(playlistId: Long, videoId: Long) = Unit

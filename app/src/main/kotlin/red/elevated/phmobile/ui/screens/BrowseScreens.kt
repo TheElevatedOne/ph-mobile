@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import androidx.compose.material.icons.filled.Share
 import red.elevated.phmobile.extractor.model.PerformerSearchSort
 import red.elevated.phmobile.extractor.model.ChannelSearchSort
 import red.elevated.phmobile.extractor.model.FavouriteSort
@@ -42,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +58,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.shape.CircleShape
@@ -138,7 +141,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
         // "Continue watching": partly watched videos from local history, only on the default tab.
         val history by c.library.history.collectAsState()
         // A video leaves the row 24 hours after it was last opened; it stays in the watch history.
-        var now by remember { mutableStateOf(System.currentTimeMillis()) }
+        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
         LaunchedEffect(Unit) {
             while (true) {
                 now = System.currentTimeMillis()
@@ -449,6 +452,7 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
     val compact = kind in setOf(ListKind.FAVORITES, ListKind.LIKED, ListKind.WATCH_LATER, ListKind.PLAYLIST)
     val items = flow.collectAsLazyPagingItems()
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     // Local-first (SyncQueue): rows disappear at once, the change is queued for the site, Undo puts it back.
@@ -479,15 +483,44 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
     }
 
     val order by vm.favouriteSort.collectAsState()
-    val sortable = kind == ListKind.FAVORITES
+    // The own lists can be played like a playlist: from the first video, or mixed.
+    val name = kind.title?.let { stringResource(it) }
+    val playable = name != null && pendingAdded.size + items.itemCount > 0
+    fun play(shuffle: Boolean) {
+        val all = (pendingAdded + items.itemSnapshotList.items).filter { it.viewKey !in hidden + pendingRemoved }
+        c.playback.playQueue(if (shuffle) all.shuffled() else all, null, name.orEmpty())
+    }
+    var clearing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (clearing) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { clearing = false },
+        title = { Text(stringResource(R.string.playlist_remove_watched_title)) },
+        text = { Text(stringResource(R.string.playlist_remove_watched_text, name.orEmpty())) },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                clearing = false
+                if (c.mayChange()) c.userAction {
+                    runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.removeWatchedFromWatchLater() } }
+                        .onSuccess { c.playback.message(resources.getString(R.string.playlist_emptied)); items.refresh() }
+                        .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
+                }
+            }) { Text(stringResource(R.string.common_remove)) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { clearing = false }) { Text(stringResource(R.string.common_cancel)) } },
+    )
     VideoGrid(
         items, settings, onOpen, compact = compact,
         hidden = hidden + pendingRemoved,
-        header = if (pendingAdded.isEmpty() && !sortable) null else {
+        header = if (!playable && kind != ListKind.FAVORITES) null else {
             {
                 androidx.compose.foundation.layout.Column {
-                    if (sortable) Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                        ChoiceChip(FavouriteSort.entries, order, FavouriteSort.NEWEST, { stringResource(it.labelRes) }) { vm.favouriteSort.value = it }
+                    androidx.compose.foundation.layout.FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                        if (playable) {
+                            androidx.compose.material3.FilledTonalButton(onClick = { play(shuffle = false) }) { Text(stringResource(R.string.playlist_play_all)) }
+                            androidx.compose.material3.FilledTonalButton(onClick = { play(shuffle = true) }) { Text(stringResource(R.string.playlist_shuffle)) }
+                        }
+                        if (kind == ListKind.FAVORITES) ChoiceChip(FavouriteSort.entries, order, FavouriteSort.NEWEST, { stringResource(it.labelRes) }) { vm.favouriteSort.value = it }
+                        if (kind == ListKind.WATCH_LATER) androidx.compose.material3.TextButton(onClick = { clearing = true }) { Text(stringResource(R.string.playlist_remove_watched)) }
                     }
                     if (pendingAdded.isNotEmpty()) Text(stringResource(R.string.card_added_in_app), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
@@ -498,14 +531,14 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
         rowTrailing = { v ->
             when (kind) {
                 ListKind.WATCH_LATER -> RowMenu(v, stringResource(R.string.card_watch_later_remove)) {
-                    removeLocally(v, context.getString(R.string.card_watch_later_removed), { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
+                    removeLocally(v, resources.getString(R.string.card_watch_later_removed), { c.sync.setWatchLater(v, false) }, { c.sync.setWatchLater(v, true) })
                 }
                 ListKind.FAVORITES -> RowMenu(v, stringResource(R.string.card_favorites_remove)) {
-                    removeLocally(v, context.getString(R.string.card_favorites_removed), { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
+                    removeLocally(v, resources.getString(R.string.card_favorites_removed), { c.sync.setFavourite(v, false) }, { c.sync.setFavourite(v, true) })
                 }
                 // widgets-rating-like-fav.js: liking an already-liked video again is the site's "unlike".
                 ListKind.LIKED -> RowMenu(v, stringResource(R.string.card_liked_remove)) {
-                    removeLocally(v, context.getString(R.string.card_liked_removed), { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
+                    removeLocally(v, resources.getString(R.string.card_liked_removed), { c.sync.setVote(v, null) }, { c.sync.setVote(v, true) })
                 }
                 else -> RowMenu(v, null, null)
             }
@@ -515,7 +548,7 @@ fun VideoListScreen(kind: ListKind, arg: String, settings: Settings, onOpen: (Vi
 
 /** ⋮ menu for library rows: remove (where the list supports it), save to playlist, share. */
 @Composable
-private fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit)?) {
+internal fun RowMenu(v: VideoSummary, removeLabel: String?, onRemove: (() -> Unit)?) {
     var menu by remember { androidx.compose.runtime.mutableStateOf(false) }
     var saving by remember { androidx.compose.runtime.mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -567,6 +600,10 @@ fun ChannelScreen(
                         if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     red.elevated.phmobile.ui.LinksButton(ch.links)
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    androidx.compose.material3.IconButton(onClick = { red.elevated.phmobile.ui.components.sharePage(context, ch.path, ch.name) }) {
+                        Icon(androidx.compose.material.icons.Icons.Default.Share, stringResource(R.string.common_share))
+                    }
                 }
                 if (!own) Text(
                     stringResource(if (ch.subscribed) R.string.common_subscribed else R.string.common_subscribe),

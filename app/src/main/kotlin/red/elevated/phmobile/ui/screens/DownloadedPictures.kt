@@ -8,7 +8,6 @@ import android.graphics.drawable.AnimatedImageDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.widget.ImageView
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -85,6 +84,7 @@ import red.elevated.phmobile.data.AppLog
 import red.elevated.phmobile.data.DownloadMeta
 import red.elevated.phmobile.data.DownloadNames
 import red.elevated.phmobile.data.DownloadedVideo
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.theme.ThumbShape
@@ -110,7 +110,7 @@ internal fun DownloadedPictures(d: DownloadedVideo, onClose: () -> Unit) {
         // Back to where the last picture is, not where the first one was tapped.
         if (grid.layoutInfo.visibleItemsInfo.none { it.index == seen + 1 }) scope.launch { grid.scrollToItem(seen + 1) }
     }
-    BackHandler { back() }
+    BackFirst { back() }
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             // Not an arrow: the one in the bar above leads out of Downloads.

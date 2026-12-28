@@ -2,6 +2,7 @@ package red.elevated.phmobile.video
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
@@ -39,15 +41,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.extractor.model.Comment
+import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.formatCount
+import red.elevated.phmobile.ui.screens.community.LinkedText
 
 /** YouTube-style comments panel, for videos and Shorts: title + count, close, divider, Top / Newest chips, composer, list. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -128,12 +133,15 @@ private fun authorName(c: Comment): String = if (justPosted(c)) stringResource(R
 @Composable
 private fun CommentRow(c: Comment, onVote: (Boolean) -> Unit = {}, onReply: () -> Unit = {}, onDelete: () -> Unit = {}) {
     var expanded by remember { mutableStateOf(false) }
+    val nav = LocalAppNav.current
+    // The author's page, when the site links it.
+    val author = c.authorPath?.let { path -> Modifier.clickable(role = Role.Button) { nav.profile(path, c.author) } } ?: Modifier
     Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-        InitialAvatar(c.author, 32.dp)
+        Box(Modifier.clip(CircleShape).then(author)) { InitialAvatar(c.author, 32.dp) }
         Column(Modifier.padding(start = 12.dp)) {
-            Text(listOfNotNull("@" + authorName(c), if (justPosted(c)) stringResource(R.string.comments_now) else c.dateText).joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(c.message, style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 4, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 2.dp))
+            Text(listOfNotNull("@" + authorName(c), if (justPosted(c)) stringResource(R.string.comments_now) else c.dateText).joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = author)
+            LinkedText(c.message, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 4)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                 val dim = MaterialTheme.colorScheme.onSurfaceVariant
                 val canVote = c.rateUrl != null

@@ -222,7 +222,8 @@ class ChromecastSessionTest {
         val port = device.port
         device.close()
         val other = newSession(port)
-        assertEquals(CastProblem.UNREACHABLE, (runCatching { other.open() }.exceptionOrNull() as? CastException)?.problem)
+        val e = runCatching { other.open() }.exceptionOrNull()
+        assertEquals("$e", CastProblem.UNREACHABLE, (e as? CastException)?.problem)
         // Something else listens there, and it speaks no TLS.
         TinyServer { _, _, out -> out.reply("200 OK", ByteArray(0)) }.use { web ->
             val wrong = newSession(web.port, times(connect = 1_000))

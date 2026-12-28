@@ -28,14 +28,18 @@ import red.elevated.phmobile.cast.CastManager
 import red.elevated.phmobile.cast.CastProblem
 import red.elevated.phmobile.cast.CastVideo
 import red.elevated.phmobile.cast.PhoneVideo
+import red.elevated.phmobile.data.HideMatcher
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.Playlist
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.video.ClipMaker
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -129,6 +133,9 @@ class PlaybackController(private val context: Context, private val c: AppContain
     /** What plays the video: the phone, or the TV it is streamed to. The same object in both cases. */
     val player: Player = cast.attach(phone, ::castVideo)
 
+    /** What the notification, the lock screen and headsets see and control. */
+    internal val publicPlayer = PublicPlayer(player, { context.getString(R.string.cast_neutral_title) }, ::playNext, ::playPrevious)
+
     private val isPlaying = MutableStateFlow(false)
     /** The video runs on the phone's own screen, not on a TV: what picture-in-picture is for. */
     val playingHere: StateFlow<Boolean> = combine(isPlaying, cast.connection) { playing, _ -> playing && !cast.isStreaming }
@@ -139,6 +146,27 @@ class PlaybackController(private val context: Context, private val c: AppContain
     val castSheet: StateFlow<Boolean> = _castSheet.asStateFlow()
     fun showCastSheet(on: Boolean) { _castSheet.value = on }
 
+    /** Pauses the video after a while or at its end, on the phone or the TV. It lasts longer than a video or its page. */
+    val sleep: SleepTimer = SleepTimer(
+        CoroutineScope(scope.coroutineContext + Dispatchers.Main),
+        object : SleepTarget {
+            // Only the phone gets quieter towards the end: a TV's volume is not the app's to change.
+            override var volume: Float
+                get() = phone.volume
+                set(value) { if (!cast.isStreaming) phone.volume = value }
+            override val playing: Boolean get() = player.playWhenReady && when (player.playbackState) {
+                Player.STATE_IDLE -> _now.value.loading
+                // Something would have gone on by itself.
+                Player.STATE_ENDED -> _upNext.value != null || sleep.state.value.setting == SleepSetting.EndOfVideo
+                else -> true
+            }
+            override val untilEndMs: Long? get() = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
+                ?.let { ((it - player.currentPosition) / player.playbackParameters.speed).toLong().coerceAtLeast(0) }
+            override fun pause() { cancelUpNext(); player.pause() }
+        },
+        onSlept = { message(context.getString(R.string.sleep_stopped)) },
+    )
+
     private var loadJob: Job? = null
     private var triedMp4 = false
 
@@ -147,17 +175,20 @@ class PlaybackController(private val context: Context, private val c: AppContain
             c.settings.settings.collect { s ->
                 val first = settings == Settings()
                 settings = s
-                withContext(Dispatchers.Main) {
-                    player.repeatMode = if (s.loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
-                    if (first && s.rememberSpeed) player.setPlaybackSpeed(s.speed)
-                }
+                if (first && s.rememberSpeed) withContext(Dispatchers.Main) { player.setPlaybackSpeed(s.speed) }
             }
+        }
+        scope.launch(Dispatchers.Main) {
+            // A video that is repeated has no end, but the sleep timer may wait for it.
+            combine(c.settings.settings, sleep.state) { s, timer -> s.loop && timer.setting != SleepSetting.EndOfVideo }.distinctUntilChanged()
+                .collect { player.repeatMode = if (it) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF }
         }
         scope.launch(Dispatchers.Main) {
             c.settings.settings.map { it.streaming }.distinctUntilChanged().collect { on ->
                 if (!on) { showCastSheet(false); cast.disconnect(); cast.memory.forget() }
             }
         }
+        scope.launch(Dispatchers.Main) { combine(c.lock.config, c.privateMode.on) { lock, private -> lock != null || private }.collect { publicPlayer.secret = it } }
         // Why streaming failed or ended. While the list of devices is open it says so itself.
         scope.launch(Dispatchers.Main) { cast.notice.collect { n -> if (n != null && !castSheet.value) message(n.text(context)) } }
         player.addListener(object : Player.Listener {
@@ -167,8 +198,9 @@ class PlaybackController(private val context: Context, private val c: AppContain
                 if (!isPlaying) savePosition()
             }
             override fun onPlaybackStateChanged(state: Int) {
+                if (state != Player.STATE_ENDED || sleep.videoEnded()) return
                 // Playlist loop keeps going through the queue even with autoplay off.
-                if (state == Player.STATE_ENDED && !settings.loop && (settings.autoplayNext || loopMode.value == LoopMode.PLAYLIST)) startUpNext()
+                if (!settings.loop && (settings.autoplayNext || loopMode.value == LoopMode.PLAYLIST)) startUpNext()
             }
         })
         // "Background playback" off: pause when the whole app goes to the background (PiP keeps the app started).
@@ -195,11 +227,39 @@ class PlaybackController(private val context: Context, private val c: AppContain
         Util.handlePlayButtonAction(player)
     }
 
+    // ---- making a clip ----
+
+    private val _clip = MutableStateFlow<ClipMaker?>(null)
+    /** The clip that is being made of the open video. Its editor covers the player page. */
+    val clip: StateFlow<ClipMaker?> = _clip.asStateFlow()
+    private val _clipsPublished = MutableStateFlow(0)
+    /** Goes up with every clip published here, so that the list of one's own clips is loaded again. */
+    val clipsPublished: StateFlow<Int> = _clipsPublished.asStateFlow()
+
+    /** Opens the clip maker, with the last half minute as the part to begin with. Only where the site allows clips. */
+    fun startClip() {
+        val source = _now.value.detail?.clipSource ?: return
+        if (_clip.value != null || !c.mayChange()) return
+        cancelUpNext()
+        player.pause()
+        _clip.value = ClipMaker(
+            { c.api }, source, player.currentPosition / 1000.0, CoroutineScope(scope.coroutineContext + Dispatchers.Main),
+            onError = { e, unseen -> c.report(e); if (unseen) message(context.errorText(e)) },
+            onPublished = { unseen -> _clipsPublished.value++; if (unseen) message(context.getString(R.string.clip_published)) },
+        )
+    }
+
+    fun closeClip() {
+        _clip.value?.leave()
+        _clip.value = null
+    }
+
     // ---- sheet ----
 
     fun expand() { if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.EXPANDED }
     fun minimize() {
         showCastSheet(false)
+        closeClip()
         if (_sheet.value != SheetState.HIDDEN) _sheet.value = SheetState.MINIMIZED
     }
 
@@ -207,6 +267,8 @@ class PlaybackController(private val context: Context, private val c: AppContain
     fun close() {
         savePosition()
         cancelUpNext()
+        if (sleep.state.value.setting == SleepSetting.EndOfVideo) sleep.set(SleepSetting.Off)
+        closeClip()
         loadJob?.cancel()
         showCastSheet(false)
         cast.disconnect()
@@ -226,13 +288,15 @@ class PlaybackController(private val context: Context, private val c: AppContain
         if (_queue.value?.videos?.none { it.viewKey == viewKey } == true) clearQueue()
         _sheet.value = SheetState.EXPANDED
         if (_now.value.viewKey == viewKey && _now.value.error == null && !_now.value.isLocal) return
+        closeClip()
         savePosition()
         triedMp4 = false
         player.stop()
         // "Mute videos by default": every newly opened video starts muted.
         player.volume = if (settings.muteByDefault) 0f else 1f
         _now.value = NowPlaying(summary = summary, loading = true, popularComments = true)
-        fetch(viewKey, resumePosition(viewKey), autoplay = true)
+        player.play() // as soon as there is something to play, unless it is paused until then
+        fetch(viewKey, resumePosition(viewKey))
     }
 
     private fun resumePosition(viewKey: String): Long = if (settings.resumePlayback) c.library.resumePosition(viewKey) else 0
@@ -252,6 +316,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         clearQueue()
         _sheet.value = SheetState.EXPANDED
         val detail = d.meta.detail
+        if (detail != null && !c.privateMode.on.value) learnTags(detail)
         _now.value = NowPlaying(
             localFile = d.file, localUri = uri.toString(), detail = detail,
             summary = detail?.toSummary() ?: VideoSummary(null, d.meta.viewKey, d.meta.title, d.meta.thumbnailUrl, null, d.meta.durationSeconds, null, null),
@@ -288,11 +353,15 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     fun retry() {
         val key = _now.value.viewKey ?: return
-        fetch(key, if (holds(key)) null else resumePosition(key), autoplay = true)
+        player.play()
+        fetch(key, if (holds(key)) null else resumePosition(key))
     }
 
-    /** Loads the page and plays its video. Null for [startPosition] or [autoplay]: where the player is by then, and if it plays. */
-    private fun fetch(viewKey: String, startPosition: Long?, autoplay: Boolean?) {
+    /**
+     * Loads the page and gives its video to the player, at [startPosition] or where the player is by then (null). It plays if
+     * the player is to play by then: a pause while the page loads, by the user, the app lock or the sleep timer, counts.
+     */
+    private fun fetch(viewKey: String, startPosition: Long?) {
         loadJob?.cancel()
         _now.value = _now.value.copy(loading = true, error = null)
         loadJob = scope.launch {
@@ -302,6 +371,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                     c.avatars.put(d.uploader?.path, d.uploaderAvatar)
                     // A page loaded without the account can't change anything on it.
                     if (!private) c.sync.remember(d)
+                    if (!private) learnTags(d)
                     // Local state wins over the page: changes may still be queued for the site.
                     val local = d.copy(isFavourite = c.sync.isFavourite(d.viewKey, d.isFavourite))
                     withContext(Dispatchers.Main) {
@@ -312,7 +382,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                             subscribed = c.sync.subscribed(d.uploader?.path) ?: d.subscription?.subscribed,
                             voted = c.sync.vote(d.viewKey), inWatchLater = c.sync.inWatchLater(d.viewKey),
                         )
-                        if (q != null) prepare(q, startPosition ?: player.currentPosition, autoplay ?: player.playWhenReady) else _messages.tryEmit(context.getString(R.string.player_no_stream))
+                        if (q != null) prepare(q, startPosition ?: player.currentPosition) else _messages.tryEmit(context.getString(R.string.player_no_stream))
                     }
                     if (settings.saveHistory && !private) {
                         c.library.recordWatch(d.toSummary())
@@ -345,7 +415,10 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     private fun preferredQuality(): Int = if (isUnmetered()) settings.qualityWifi else settings.qualityMobile
 
-    private fun prepare(v: StreamVariant, position: Long, autoplay: Boolean) {
+    /** The site's lists don't say what a video is tagged with, so the rules for hiding videos learn it here. */
+    private fun learnTags(d: VideoDetail) = context.hideRules.learnTags(d.viewKey, (d.tags + d.categories).map { it.name })
+
+    private fun prepare(v: StreamVariant, position: Long) {
         val n = _now.value
         val meta = MediaMetadata.Builder()
             .setTitle(n.title)
@@ -358,21 +431,20 @@ class PlaybackController(private val context: Context, private val c: AppContain
             .build()
         player.setMediaItem(item, position.coerceAtLeast(0))
         player.prepare()
-        player.playWhenReady = autoplay
     }
 
     fun selectQuality(v: StreamVariant) {
         if (v == _now.value.quality) return
         val pos = player.currentPosition
         _now.value = _now.value.copy(quality = v)
-        prepare(v, pos, player.playWhenReady)
+        prepare(v, pos)
     }
 
     /** Called before resuming: the signed stream URLs expire 1 h after the page was loaded. */
     fun ensureFreshStreams() {
         val n = _now.value
         val key = n.viewKey ?: return
-        if (!n.isLocal && !n.loading && n.isExpired) fetch(key, null, null)
+        if (!n.isLocal && !n.loading && n.isExpired) fetch(key, null)
     }
 
     private fun handleError(error: PlaybackException) {
@@ -381,7 +453,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         val there = cast.problem(error)
         when {
             // Not again and again, in case the site's new address does not work either.
-            (there == CastProblem.EXPIRED || there == null && n.isExpired) && now() - reloadedAt > RELOAD_PAUSE_MS -> n.viewKey?.let { reloadedAt = now(); fetch(it, null, null) }
+            (there == CastProblem.EXPIRED || there == null && n.isExpired) && now() - reloadedAt > RELOAD_PAUSE_MS -> n.viewKey?.let { reloadedAt = now(); fetch(it, null) }
             there != null -> refusedThere(error, there)
             n.quality?.format == StreamFormat.HLS && !triedMp4 -> fallbackToMp4()
             else -> _messages.tryEmit(context.getString(R.string.player_error, error.errorCodeName))
@@ -434,7 +506,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                         val q = pickQuality(mp4, _now.value.quality?.height ?: preferredQuality())
                         if (q == null) { _messages.tryEmit(context.getString(R.string.player_unplayable)); return@withContext }
                         _now.value = _now.value.copy(streams = mp4, quality = q)
-                        prepare(q, pos, true)
+                        prepare(q, pos)
                     }
                 }
                 .onFailure { c.report(it); _messages.tryEmit(context.errorText(it)) }
@@ -496,14 +568,16 @@ class PlaybackController(private val context: Context, private val c: AppContain
         if (i > 0 && player.currentPosition < 3000) open(q[i - 1]) else player.seekTo(0)
     }
 
-    private fun nextCandidate(): VideoSummary? {
-        val current = _now.value.viewKey
-        val q = _queue.value?.videos.orEmpty()
-        val i = q.indexOfFirst { it.viewKey == current }
-        if (i >= 0) return q.getOrNull(i + 1) ?: q.firstOrNull()?.takeIf { _loopPlaylist.value }
-        val d = _now.value.detail ?: return null
-        return (d.related + d.recommended).firstOrNull { it.viewKey != d.viewKey }
-    }
+    /** The videos under the open one, without those the user doesn't want to see. */
+    val suggestions: StateFlow<List<VideoSummary>> = combine(_now, context.hideRules.matcher, c.notInterested) { n, rules, not -> suggestions(n.detail, rules, not) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** What plays after the open video; null when there is nothing. */
+    val next: StateFlow<VideoSummary?> = combine(_now, _queue, _loopPlaylist, suggestions) { n, q, loop, s -> nextVideo(n.viewKey, q?.videos.orEmpty(), loop, s) }
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    private fun nextCandidate(): VideoSummary? =
+        nextVideo(_now.value.viewKey, _queue.value?.videos.orEmpty(), _loopPlaylist.value, suggestions(_now.value.detail, context.hideRules.matcher.value, c.notInterested.value))
 
     /** YouTube-style "Up next" card shown when a video ends with autoplay on; counts down, then plays. */
     data class UpNext(val video: VideoSummary, val secondsLeft: Int)
@@ -637,17 +711,21 @@ class PlaybackController(private val context: Context, private val c: AppContain
         _now.value = n.copy(detail = d.copy(comments = list))
     }
 
-    fun postComment(text: String, replyTo: Comment?, done: () -> Unit) = act { d ->
-        val posted = c.api.postComment(d, text.trim(), replyTo)
-        val cur = _now.value.detail ?: return@act
-        // New comments go on top; a reply goes right under the comment it answers.
-        // (Comments without an id must not all match each other, and a reply whose parent is gone still shows.)
-        fun isParent(it: Comment) = replyTo != null && (it === replyTo || (replyTo.id != null && it.id == replyTo.id))
-        val list = if (replyTo == null || cur.comments.none(::isParent)) listOf(posted) + cur.comments
-        else cur.comments.flatMap { if (isParent(it)) listOf(it, posted) else listOf(it) }
-        _now.value = _now.value.copy(detail = cur.copy(comments = list, commentCount = (cur.commentCount ?: cur.comments.size) + 1))
-        _messages.tryEmit(context.getString(if (replyTo == null) R.string.player_comment_posted else R.string.player_reply_posted))
-        done()
+    fun postComment(text: String, replyTo: Comment?, done: () -> Unit) {
+        if (!c.mayChange()) return
+        act { d ->
+            val posted = c.api.postComment(d, text.trim(), replyTo)
+            _messages.tryEmit(context.getString(if (replyTo == null) R.string.player_comment_posted else R.string.player_reply_posted))
+            done()
+            // Another video may have been opened meanwhile.
+            val cur = _now.value.detail?.takeIf { it.viewKey == d.viewKey } ?: return@act
+            // New comments go on top; a reply goes right under the comment it answers.
+            // (Comments without an id must not all match each other, and a reply whose parent is gone still shows.)
+            fun isParent(it: Comment) = replyTo != null && (it === replyTo || (replyTo.id != null && it.id == replyTo.id))
+            val list = if (replyTo == null || cur.comments.none(::isParent)) listOf(posted) + cur.comments
+            else cur.comments.flatMap { if (isParent(it)) listOf(it, posted) else listOf(it) }
+            _now.value = _now.value.copy(detail = cur.copy(comments = list, commentCount = (cur.commentCount ?: cur.comments.size) + 1))
+        }
     }
 
     /** Up/down vote; the same vote again takes it back. Updated on screen right away. */
@@ -661,28 +739,38 @@ class PlaybackController(private val context: Context, private val c: AppContain
         act { c.api.rateComment(comment, like) }
     }
 
-    fun deleteComment(comment: Comment) = act {
-        c.api.deleteComment(comment)
-        updateComment(comment, null)
-        _messages.tryEmit(context.getString(R.string.player_comment_deleted))
+    fun deleteComment(comment: Comment) {
+        if (!c.mayChange()) return
+        act {
+            c.api.deleteComment(comment)
+            updateComment(comment, null)
+            _messages.tryEmit(context.getString(R.string.player_comment_deleted))
+        }
     }
 
     fun loadPlaylists() = act {
-        val user = c.accounts.active.value ?: c.api.currentUser().username
-        _now.value = _now.value.copy(playlists = c.api.playlists(user))
+        var lists = _now.value.playlists.orEmpty() // after an error the dialog must not look as if it still loads
+        try {
+            lists = c.api.playlists(c.user ?: c.api.currentUser().username)
+        } finally {
+            _now.value = _now.value.copy(playlists = lists)
+        }
     }
 
-    fun addToPlaylist(id: Long) {
+    fun addToPlaylist(playlist: Playlist) {
         if (!c.mayChange()) return
         val d = _now.value.detail ?: return
-        c.sync.addToPlaylist(d.toSummary(), id)
+        c.sync.addToPlaylist(d.toSummary(), playlist.id, playlist.title)
         _messages.tryEmit(context.getString(R.string.player_playlist_saved))
     }
 
-    fun createPlaylist(title: String, tags: List<String>, description: String, private: Boolean) = act { d ->
-        val p = c.api.createPlaylist(title, tags, description, private, d)
-        _now.value = _now.value.copy(playlists = _now.value.playlists.orEmpty() + p)
-        _messages.tryEmit(context.getString(R.string.player_playlist_created, p.title))
+    fun createPlaylist(title: String, tags: List<String>, description: String, private: Boolean) {
+        if (!c.mayChange()) return
+        act { d ->
+            val p = c.api.createPlaylist(title, tags, description, private, d)
+            _now.value = _now.value.copy(playlists = _now.value.playlists.orEmpty() + p)
+            _messages.tryEmit(context.getString(R.string.player_playlist_created, p.title))
+        }
     }
 
     /** Asks the UI to show the download dialog for [video] (it loads the qualities and options). */
@@ -742,3 +830,13 @@ internal fun VideoDetail.withoutSecrets() = copy(
 )
 
 enum class LoopMode { OFF, PLAYLIST, VIDEO }
+
+/** The site's related and recommended videos of a page, each once, without hidden ones. */
+internal fun suggestions(d: VideoDetail?, rules: HideMatcher, notInterested: Set<String>): List<VideoSummary> =
+    if (d == null) emptyList() else (d.related + d.recommended).distinctBy { it.viewKey }.filter { it.viewKey != d.viewKey && it.viewKey !in notInterested && !rules.hides(it) }
+
+/** In a playlist the next one there, or with [loop] the first one after the last; otherwise the first suggestion. */
+internal fun nextVideo(viewKey: String?, queue: List<VideoSummary>, loop: Boolean, suggestions: List<VideoSummary>): VideoSummary? {
+    val i = queue.indexOfFirst { it.viewKey == viewKey }
+    return if (i >= 0) queue.getOrNull(i + 1) ?: queue.first().takeIf { loop } else suggestions.firstOrNull { it.viewKey != viewKey }
+}

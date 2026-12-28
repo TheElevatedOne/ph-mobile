@@ -522,10 +522,6 @@
     </plurals>
     <string name="playlist_play_all">I-play lahat</string>
     <string name="playlist_shuffle">I-shuffle</string>
-    <string name="playlist_rename">Palitan ang pangalan</string>
-    <string name="playlist_rename_title">Palitan ang pangalan ng playlist</string>
-    <string name="playlist_renamed">Napalitan ang pangalan ng playlist</string>
-    <string name="playlist_title">Pamagat</string>
     <string name="playlist_delete">I-delete ang playlist</string>
     <string name="playlist_delete_title">I-delete ang playlist?</string>
     <string name="playlist_delete_text">Made-delete ang “%1$s” sa account mo.</string>
