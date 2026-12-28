@@ -212,10 +212,10 @@
     <string name="error_clip_exists">Von dieser Stelle gibt es schon einen Clip: %1$s</string>
     <string name="error_account_setting">Die Website hat diese Einstellung nicht gespeichert.</string>
     <string name="error_message_request">Die Website hat diese Antwort nicht angenommen.</string>
-    <string name="error_mute">Die Nachrichten über neue Videos konnten nicht umgeschaltet werden.</string>
+    <string name="error_mute">Die Einstellung für Nachrichten über neue Videos konnte nicht geändert werden.</string>
     <string name="error_not_interested">Die Website hat das nicht angenommen.</string>
     <string name="error_download_link_expired">Der Download-Link ist abgelaufen (HTTP %1$s). Öffne das Video und lade es erneut herunter.</string>
-    <string name="error_download_no_link">Keine Stream-Adresse (der signierte Link ist vielleicht abgelaufen)</string>
+    <string name="error_download_no_link">Keine Adresse für dieses Video (der signierte Link ist vielleicht abgelaufen)</string>
     <string name="error_download_resume">Fortsetzen nicht möglich, der Download beginnt neu</string>
     <string name="error_download_cut_off">Verbindung zu früh beendet</string>
     <string name="error_download_folder">Auf den Download-Ordner kann nicht mehr zugegriffen werden</string>
@@ -295,7 +295,7 @@
     <string name="trending_people">Pornostars im Trend</string>
 
     <!-- Hottest videos of a country -->
-    <string name="country_title">Heißeste Videos in</string>
+    <string name="country_title">Heißeste Videos nach Land</string>
     <string name="country_here">Wo ich bin</string>
     <string name="country_world">Weltweit</string>
     <string name="country_find">Land suchen</string>
@@ -332,7 +332,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Art</string>
     <string name="performer_gender">Geschlecht</string>
-    <string name="performer_period">Meistgesehen im Zeitraum</string>
+    <string name="performer_period">Zeitraum</string>
     <string name="performer_ethnicity">Ethnie</string>
     <string name="performer_hair">Haare</string>
     <string name="performer_breasts">Brüste</string>
@@ -355,7 +355,7 @@
     <string name="hair_auburn">Kastanienbraun</string>
     <string name="hair_grey">Grau</string>
     <string name="hair_bald">Ohne Haare</string>
-    <string name="hair_various">Wechselnd</string>
+    <string name="hair_various">Verschieden</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">Einmal tippen schließt eine Kategorie ein (bis zu %1$d, alle müssen zutreffen), noch einmal schließt sie aus (bis zu 10), ein drittes Mal hebt die Auswahl auf.</string>
@@ -425,7 +425,7 @@
     <string name="shorts_open_video">Als Video öffnen</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">Kein abspielbarer Stream</string>
+    <string name="player_no_stream">Kein abspielbares Video</string>
     <string name="player_offline">Offline: Du siehst die gespeicherte Seite</string>
     <string name="player_error">Wiedergabefehler: %1$s</string>
     <string name="player_unplayable">Dieses Video kann gerade nicht abgespielt werden</string>
@@ -682,7 +682,7 @@
     <string name="download_started">%1$s wird heruntergeladen…</string>
     <string name="download_started_quiet">%1$s wird heruntergeladen… Den Fortschritt siehst du auf der Seite „Downloads“ (Benachrichtigungen sind aus).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">Eigene Farbe</string>
     <string name="color_lightness">Helligkeit</string>
     <string name="color_hex">Hex</string>
@@ -843,7 +843,7 @@
     <string name="settings_previews_wifi">Vorschau nur im WLAN</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Die Seiten werden ausgelesen, nicht angezeigt, deshalb lädt die Werbung der Website nie. Werbeplätze, Premium und Links nach außen (Cams, Partner) fallen weg. Die Anmeldeseite, die einzige Stelle, an der die echte Website zu sehen ist, nutzt die Standard-Filterlisten von uBlock Origin.</string>
+    <string name="settings_ads_about">Die App liest die Seiten der Website, ohne sie anzuzeigen, deshalb lädt deren Werbung nie. Werbeplätze, Premium und Links nach außen (Cams, Partner) fallen weg. Einige Seiten stammen direkt von der Website, zum Beispiel die Anmeldung, die Formulare für dein Konto, Wettbewerbe und die Hilfe. Dort blockieren die Standard-Filterlisten von uBlock Origin die Werbung.</string>
     <string name="settings_ads_updating">Filterlisten werden aktualisiert…</string>
     <string name="settings_ads_missing">Filterlisten noch nicht heruntergeladen</string>
     <plurals name="settings_ads_rules">
@@ -886,14 +886,14 @@
     <string name="settings_history_clear">Wiedergabeverlauf löschen</string>
     <string name="settings_searches_clear">Suchverlauf löschen</string>
     <string name="settings_reset">App zurücksetzen</string>
-    <string name="settings_reset_about">Entfernt alle Konten, den Verlauf und die Einstellungen, auch die Bestätigung „18+“.</string>
+    <string name="settings_reset_about">Entfernt alle Konten und ihre Bilder, gespeicherte Passwörter, Verlauf, Listen, noch nicht synchronisierte Änderungen und alle Einstellungen, auch die ausgeblendeten Videos, die App-Sperre und die Bestätigung „18+“. Heruntergeladene Dateien bleiben.</string>
     <string name="settings_reset_title">App zurücksetzen?</string>
-    <string name="settings_reset_text">Alle Konten, gespeicherten Passwörter, der Verlauf und die Einstellungen werden gelöscht.</string>
+    <string name="settings_reset_text">Alle Konten, gespeicherten Passwörter, der Verlauf, die Listen und die Einstellungen in der App werden gelöscht. Noch nicht synchronisierte Änderungen gehen verloren.</string>
     <string name="settings_reset_confirm">Zurücksetzen</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">Export</string>
-    <string name="backup_export_about">Speichert Einstellungen, Wiedergabe- und Suchverlauf, die Listen auf dem Handy (Favoriten, Später ansehen, Mag ich), noch nicht synchronisierte Änderungen und gemerkte Profilbilder in einer Datei deiner Wahl.</string>
+    <string name="backup_export_about">Speichert in einer Datei deiner Wahl: Einstellungen, Wiedergabe- und Suchverlauf, die Listen in der App (Favoriten, Später ansehen, Mag ich), noch nicht synchronisierte Änderungen, die Bilder deiner Konten, was du ausgeblendet hast, und gemerkte Profilbilder.</string>
     <string name="backup_accounts">Konten einschließen</string>
     <string name="backup_accounts_about">Anmeldungen (und gemerkte Passwörter), verschlüsselt mit dem Passwort unten. Wer die Datei und das Passwort hat, kann die Konten benutzen.</string>
     <string name="backup_password_new">Passwort der Sicherung (mindestens 8 Zeichen)</string>
@@ -914,6 +914,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Inoffizieller Client für den privaten Gebrauch. Steht in keiner Verbindung zur Website und wird nicht von ihr unterstützt.</string>
+    <string name="about_site">Website</string>
+    <string name="about_site_support">Support kontaktieren</string>
+    <string name="about_site_report">Inhalte melden</string>
+    <string name="about_site_terms">Bedingungen und Datenschutz</string>
     <string name="about_filters">Filterlisten für den Werbeblocker (werden beim Benutzen geladen, sind nicht Teil der App)</string>
     <string name="about_filters_easylist">EasyList und EasyPrivacy – GPL-3.0 oder CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Peter Lowes Liste von Werbeservern – Bedingungen auf pgl.yoyo.org</string>
@@ -952,7 +956,7 @@
         <item quantity="other">Nach %1$d Minuten</item>
     </plurals>
     <string name="privacy_lock_start">Nur beim Start der App</string>
-    <string name="privacy_lock_about">Solange die App gesperrt ist, pausiert das Video, und ihre Karte bei den zuletzt aktiven Apps ist leer. Mit einer Sperre zeigen Download-Benachrichtigungen keine Titel und Vorschaubilder.</string>
+    <string name="privacy_lock_about">Solange die App gesperrt ist, pausiert ein Video auf dem Handy, und ihre Karte bei den zuletzt aktiven Apps ist leer. Ein Fernseher, auf den du streamst, spielt weiter. Mit einer Sperre zeigen Download-Benachrichtigungen keine Titel und Vorschaubilder.</string>
     <string name="privacy_screenshots">Screenshots blockieren</string>
     <string name="privacy_screenshots_about">Keine Screenshots oder Bildschirmaufnahmen der App und eine leere Karte bei den zuletzt aktiven Apps.</string>
     <string name="privacy_links">Links zur Website</string>

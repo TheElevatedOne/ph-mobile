@@ -220,10 +220,10 @@
     <string name="error_clip_exists">Клип из этого фрагмента уже есть: %1$s</string>
     <string name="error_account_setting">Сайт не сохранил эту настройку.</string>
     <string name="error_message_request">Сайт не принял этот ответ.</string>
-    <string name="error_mute">Не удалось переключить сообщения о новых видео.</string>
+    <string name="error_mute">Не удалось изменить настройку сообщений о новых видео.</string>
     <string name="error_not_interested">Сайт это не принял.</string>
     <string name="error_download_link_expired">Срок действия ссылки на скачивание истёк (HTTP %1$s). Откройте видео и скачайте его снова.</string>
-    <string name="error_download_no_link">Нет адреса потока (возможно, срок действия подписанной ссылки истёк)</string>
+    <string name="error_download_no_link">Нет адреса этого видео (возможно, срок действия подписанной ссылки истёк)</string>
     <string name="error_download_resume">Не удалось продолжить, скачивание начнётся заново</string>
     <string name="error_download_cut_off">Соединение закрылось раньше времени</string>
     <string name="error_download_folder">Папка для скачивания больше недоступна</string>
@@ -303,7 +303,7 @@
     <string name="trending_people">Порнозвёзды в тренде</string>
 
     <!-- Hottest videos of a country -->
-    <string name="country_title">Самые горячие видео в стране</string>
+    <string name="country_title">Самые горячие видео по странам</string>
     <string name="country_here">Где я сейчас</string>
     <string name="country_world">Весь мир</string>
     <string name="country_find">Найти страну</string>
@@ -340,7 +340,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Тип</string>
     <string name="performer_gender">Пол</string>
-    <string name="performer_period">Самые просматриваемые за период</string>
+    <string name="performer_period">Период</string>
     <string name="performer_ethnicity">Этническая группа</string>
     <string name="performer_hair">Волосы</string>
     <string name="performer_breasts">Грудь</string>
@@ -445,7 +445,7 @@
     <string name="shorts_open_video">Открыть как видео</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">Нет потока, который можно воспроизвести</string>
+    <string name="player_no_stream">Нет видео, которое можно воспроизвести</string>
     <string name="player_offline">Нет сети: показана сохранённая страница</string>
     <string name="player_error">Ошибка воспроизведения: %1$s</string>
     <string name="player_unplayable">Сейчас это видео нельзя воспроизвести</string>
@@ -730,7 +730,7 @@
     <string name="download_started">Скачивается %1$s…</string>
     <string name="download_started_quiet">Скачивается %1$s… Ход виден на странице «Скачанное» (уведомления выключены).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">Свой цвет</string>
     <string name="color_lightness">Светлота</string>
     <string name="color_hex">Hex</string>
@@ -893,7 +893,7 @@
     <string name="settings_previews_wifi">Предпросмотр только по Wi-Fi</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Страницы только читаются, а не показываются, поэтому реклама сайта вообще не загружается. Рекламные места, Premium и ссылки на другие сайты (веб-камеры, партнёры) убираются. Страница входа, единственное место, где виден настоящий сайт, использует стандартные списки фильтров uBlock Origin.</string>
+    <string name="settings_ads_about">Приложение только читает страницы сайта и не показывает их, поэтому их реклама вообще не загружается. Рекламные места, Premium и ссылки на другие сайты (веб-камеры, партнёры) убираются. Несколько страниц показываются прямо с сайта, например вход, формы для аккаунта, конкурсы и помощь. Там рекламу блокируют стандартные списки фильтров uBlock Origin.</string>
     <string name="settings_ads_updating">Списки фильтров обновляются…</string>
     <string name="settings_ads_missing">Списки фильтров ещё не скачаны</string>
     <plurals name="settings_ads_rules">
@@ -942,14 +942,14 @@
     <string name="settings_history_clear">Очистить историю просмотра</string>
     <string name="settings_searches_clear">Очистить историю поиска</string>
     <string name="settings_reset">Сбросить приложение</string>
-    <string name="settings_reset_about">Удаляет все аккаунты, историю и настройки, включая подтверждение 18+.</string>
+    <string name="settings_reset_about">Удаляет все аккаунты и их изображения, сохранённые пароли, историю, списки, изменения, которые ждут синхронизации, и все настройки, включая скрытые видео, блокировку приложения и подтверждение 18+. Скачанные файлы остаются.</string>
     <string name="settings_reset_title">Сбросить приложение?</string>
-    <string name="settings_reset_text">Все аккаунты, сохранённые пароли, история и настройки будут удалены.</string>
+    <string name="settings_reset_text">Все аккаунты, сохранённые пароли, история, списки и настройки в приложении будут удалены. Изменения, которые ещё ждут синхронизации, пропадут.</string>
     <string name="settings_reset_confirm">Сбросить</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">Экспорт</string>
-    <string name="backup_export_about">Сохраняет в выбранный файл настройки, историю просмотра и поиска, списки на телефоне (избранное, «Смотреть позже», «Нравится»), изменения, которые ждут синхронизации, и запомненные аватары.</string>
+    <string name="backup_export_about">Сохраняет в выбранный файл настройки, историю просмотра и поиска, списки в приложении (избранное, «Смотреть позже», «Нравится»), изменения, которые ждут синхронизации, изображения ваших аккаунтов, всё, что вы скрыли, и запомненные аватары.</string>
     <string name="backup_accounts">Включить аккаунты</string>
     <string name="backup_accounts_about">Входы (и запомненные пароли), зашифрованные паролем ниже. Аккаунтами сможет пользоваться любой, у кого есть и файл, и пароль.</string>
     <string name="backup_password_new">Пароль копии (от 8 символов)</string>
@@ -970,6 +970,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Неофициальный клиент для личного использования. Не связан с сайтом и не одобрен им.</string>
+    <string name="about_site">Сайт</string>
+    <string name="about_site_support">Связаться с поддержкой</string>
+    <string name="about_site_report">Пожаловаться на контент</string>
+    <string name="about_site_terms">Условия и конфиденциальность</string>
     <string name="about_filters">Списки фильтров для блокировки рекламы (скачиваются во время работы, не входят в приложение)</string>
     <string name="about_filters_easylist">EasyList и EasyPrivacy — GPL-3.0 или CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Список рекламных серверов Питера Лоу — условия на pgl.yoyo.org</string>
@@ -1010,7 +1014,7 @@
         <item quantity="other">Через %1$d минуты</item>
     </plurals>
     <string name="privacy_lock_start">Только при запуске приложения</string>
-    <string name="privacy_lock_about">Когда приложение заблокировано, видео ставится на паузу, а его карточка среди недавних приложений пустая. Пока блокировка задана, уведомления о скачивании не показывают названия и миниатюры.</string>
+    <string name="privacy_lock_about">Когда приложение заблокировано, видео на телефоне ставится на паузу, а карточка приложения среди недавних пустая. Телевизор, на который идёт трансляция, продолжает играть. Пока блокировка задана, уведомления о скачивании не показывают названия и миниатюры.</string>
     <string name="privacy_screenshots">Запретить скриншоты</string>
     <string name="privacy_screenshots_about">Никаких скриншотов и записи экрана приложения, пустая карточка среди недавних приложений.</string>
     <string name="privacy_links">Ссылки на сайт</string>

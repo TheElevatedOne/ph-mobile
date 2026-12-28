@@ -231,7 +231,7 @@
     <string name="error_mute">تعذّر تغيير إعداد رسائل الفيديوهات الجديدة.</string>
     <string name="error_not_interested">لم يقبل الموقع ذلك.</string>
     <string name="error_download_link_expired">انتهت صلاحية رابط التنزيل (HTTP %1$s). افتح الفيديو ونزّله مرة أخرى.</string>
-    <string name="error_download_no_link">لا يوجد عنوان URL للبثّ (ربما انتهت صلاحية الرابط الموقَّع)</string>
+    <string name="error_download_no_link">لا يوجد عنوان URL لهذا الفيديو (ربما انتهت صلاحية الرابط الموقَّع)</string>
     <string name="error_download_resume">تعذّر الاستئناف، سيبدأ التنزيل من جديد</string>
     <string name="error_download_cut_off">انقطع الاتصال مبكرًا</string>
     <string name="error_download_folder">لم يعد الوصول إلى مجلد التنزيل ممكنًا</string>
@@ -348,7 +348,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">النوع</string>
     <string name="performer_gender">الجنس</string>
-    <string name="performer_period">الأكثر مشاهدة خلال</string>
+    <string name="performer_period">الفترة</string>
     <string name="performer_ethnicity">الأصل العرقي</string>
     <string name="performer_hair">الشعر</string>
     <string name="performer_breasts">الصدر</string>
@@ -371,7 +371,7 @@
     <string name="hair_auburn">كستنائي محمرّ</string>
     <string name="hair_grey">رمادي</string>
     <string name="hair_bald">أصلع</string>
-    <string name="hair_various">متغيّر</string>
+    <string name="hair_various">متنوّع</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">انقر مرة للتضمين (%1$d كحدّ أقصى، ويجب أن تنطبق كلها)، ومرة ثانية للاستبعاد (10 كحدّ أقصى)، ومرة ثالثة للإلغاء.</string>
@@ -465,7 +465,7 @@
     <string name="shorts_open_video">فتح كفيديو</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">لا يوجد بثّ قابل للتشغيل</string>
+    <string name="player_no_stream">لا يوجد فيديو قابل للتشغيل</string>
     <string name="player_offline">بلا إنترنت: تُعرض الصفحة المحفوظة</string>
     <string name="player_error">خطأ في التشغيل: %1$s</string>
     <string name="player_unplayable">لا يمكن تشغيل هذا الفيديو الآن</string>
@@ -778,7 +778,7 @@
     <string name="download_started">جارٍ تنزيل %1$s…</string>
     <string name="download_started_quiet">جارٍ تنزيل %1$s… يظهر التقدّم في صفحة «التنزيلات» (الإشعارات متوقّفة).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">لون مخصّص</string>
     <string name="color_lightness">الإضاءة</string>
     <string name="color_hex">Hex</string>
@@ -943,7 +943,7 @@
     <string name="settings_previews_wifi">المعاينات عبر Wi-Fi فقط</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">تُقرأ الصفحات ولا تُعرض، لذا لا تُحمَّل إعلانات الموقع أبدًا. وتُحذف أماكن الإعلانات وPremium والروابط الخارجية (الكاميرات والشركاء). صفحة تسجيل الدخول، وهي المكان الوحيد الذي يظهر فيه الموقع الحقيقي، تستخدم قوائم الفلاتر التلقائية من uBlock Origin.</string>
+    <string name="settings_ads_about">يقرأ التطبيق صفحات الموقع بدون عرضها، لذا لا تُحمَّل إعلاناتها أبدًا. وتُستبعد أماكن الإعلانات وPremium والروابط التي تؤدي إلى مواقع أخرى (الكاميرات والشركاء). تأتي بضع صفحات من الموقع نفسه، مثل تسجيل الدخول ونماذج حسابك والمسابقات والمساعدة. وهناك تحظر قوائم الفلاتر الافتراضية من uBlock Origin الإعلانات.</string>
     <string name="settings_ads_updating">جارٍ تحديث قوائم الفلاتر…</string>
     <string name="settings_ads_missing">لم يتم تنزيل قوائم الفلاتر بعد</string>
     <plurals name="settings_ads_rules">
@@ -998,14 +998,14 @@
     <string name="settings_history_clear">محو سجلّ المشاهدة</string>
     <string name="settings_searches_clear">محو سجلّ البحث</string>
     <string name="settings_reset">إعادة ضبط التطبيق</string>
-    <string name="settings_reset_about">تزيل إعادة الضبط كل الحسابات والسجلّ والإعدادات، بما في ذلك تأكيد بلوغ 18 عامًا.</string>
+    <string name="settings_reset_about">تزيل إعادة الضبط كل الحسابات وصورها وكلمات المرور المحفوظة والسجلّ والقوائم والتغييرات التي تنتظر المزامنة وكل الإعدادات، بما في ذلك ما أخفيته وقفل التطبيق وتأكيد بلوغ 18 عامًا. وتبقى الملفات المنزَّلة.</string>
     <string name="settings_reset_title">هل تريد إعادة ضبط التطبيق؟</string>
-    <string name="settings_reset_text">سيتم حذف كل الحسابات وكلمات المرور المحفوظة والسجلّ والإعدادات.</string>
+    <string name="settings_reset_text">سيتم حذف كل الحسابات وكلمات المرور المحفوظة والسجلّ والقوائم والإعدادات في التطبيق. وستُفقد التغييرات التي ما زالت تنتظر المزامنة.</string>
     <string name="settings_reset_confirm">إعادة الضبط</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">تصدير</string>
-    <string name="backup_export_about">يحفظ في ملف تختاره: الإعدادات، وسجلّ المشاهدة والبحث، والقوائم على الهاتف (المفضّلة و«المشاهدة لاحقًا» والإعجابات)، والتغييرات التي تنتظر المزامنة، وصور الملفات الشخصية المحفوظة.</string>
+    <string name="backup_export_about">يحفظ في ملف تختاره: الإعدادات، وسجلّ المشاهدة والبحث، والقوائم في التطبيق (المفضّلة و«المشاهدة لاحقًا» والإعجابات)، والتغييرات التي تنتظر المزامنة، وصور حساباتك، وما أخفيته، وصور الملفات الشخصية المحفوظة.</string>
     <string name="backup_accounts">تضمين الحسابات</string>
     <string name="backup_accounts_about">جلسات تسجيل الدخول (وكلمات المرور المحفوظة)، مشفّرة بكلمة المرور أدناه. يمكن لأي شخص لديه الملف وكلمة المرور استخدام الحسابات.</string>
     <string name="backup_password_new">كلمة مرور النسخة الاحتياطية (8 أحرف على الأقل)</string>
@@ -1026,6 +1026,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">تطبيق غير رسمي للاستخدام الشخصي. لا يرتبط بالموقع ولا يحظى بموافقته.</string>
+    <string name="about_site">الموقع</string>
+    <string name="about_site_support">التواصل مع الدعم</string>
+    <string name="about_site_report">الإبلاغ عن محتوى</string>
+    <string name="about_site_terms">الشروط والخصوصية</string>
     <string name="about_filters">قوائم فلاتر حظر الإعلانات (تُنزَّل أثناء الاستخدام، وليست مضمَّنة في التطبيق)</string>
     <string name="about_filters_easylist">EasyList وEasyPrivacy – GPL-3.0 أو CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">قائمة خوادم الإعلانات من Peter Lowe – الشروط على pgl.yoyo.org</string>
@@ -1068,7 +1072,7 @@
         <item quantity="other">بعد %1$d دقيقة</item>
     </plurals>
     <string name="privacy_lock_start">عند بدء التطبيق فقط</string>
-    <string name="privacy_lock_about">أثناء القفل، يتوقّف الفيديو مؤقتًا وتكون بطاقة التطبيق في التطبيقات المستخدَمة مؤخرًا فارغة. ولا تعرض إشعارات التنزيل العناوين أو الصور المصغّرة ما دام القفل مضبوطًا.</string>
+    <string name="privacy_lock_about">أثناء القفل، يتوقّف الفيديو على الهاتف مؤقتًا وتكون بطاقة التطبيق في التطبيقات المستخدَمة مؤخرًا فارغة. ويواصل التلفزيون الذي تبثّ إليه التشغيل. ولا تعرض إشعارات التنزيل العناوين أو الصور المصغّرة ما دام القفل مضبوطًا.</string>
     <string name="privacy_screenshots">حظر لقطات الشاشة</string>
     <string name="privacy_screenshots_about">لا لقطات شاشة ولا تسجيل لشاشة التطبيق، وبطاقة فارغة في التطبيقات المستخدَمة مؤخرًا.</string>
     <string name="privacy_links">روابط الموقع</string>

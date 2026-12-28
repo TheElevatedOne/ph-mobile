@@ -208,10 +208,10 @@
     <string name="error_clip_exists">この部分のクリップはすでにあります: %1$s</string>
     <string name="error_account_setting">サイトがこの設定を保存しませんでした。</string>
     <string name="error_message_request">サイトがこの返答を受け付けませんでした。</string>
-    <string name="error_mute">新着動画のお知らせを切り替えられませんでした。</string>
+    <string name="error_mute">新着動画のお知らせの設定を変更できませんでした。</string>
     <string name="error_not_interested">サイトがこれを受け付けませんでした。</string>
     <string name="error_download_link_expired">ダウンロードリンクの有効期限が切れました（HTTP %1$s）。動画を開いて、もう一度ダウンロードしてください。</string>
-    <string name="error_download_no_link">ストリームの URL がありません（署名付きリンクの期限が切れた可能性があります）</string>
+    <string name="error_download_no_link">この動画のアドレスがありません（署名付きリンクの期限が切れた可能性があります）</string>
     <string name="error_download_resume">再開できないため、最初からやり直します</string>
     <string name="error_download_cut_off">接続が途中で切れました</string>
     <string name="error_download_folder">ダウンロードフォルダにアクセスできなくなりました</string>
@@ -328,7 +328,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">種類</string>
     <string name="performer_gender">性別</string>
-    <string name="performer_period">視聴回数の集計期間</string>
+    <string name="performer_period">期間</string>
     <string name="performer_ethnicity">人種・民族</string>
     <string name="performer_hair">髪</string>
     <string name="performer_breasts">胸</string>
@@ -351,7 +351,7 @@
     <string name="hair_auburn">赤褐色</string>
     <string name="hair_grey">グレー</string>
     <string name="hair_bald">スキンヘッド</string>
-    <string name="hair_various">変化あり</string>
+    <string name="hair_various">いろいろ</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">1 回タップすると含める（最大 %1$d 件、すべてに一致）、もう 1 回で除外（最大 10 件）、3 回目で解除されます。</string>
@@ -415,7 +415,7 @@
     <string name="shorts_open_video">動画として開く</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">再生できるストリームがありません</string>
+    <string name="player_no_stream">再生できる動画がありません</string>
     <string name="player_offline">オフライン: 保存済みのページを表示しています</string>
     <string name="player_error">再生エラー: %1$s</string>
     <string name="player_unplayable">この動画は現在再生できません</string>
@@ -658,7 +658,7 @@
     <string name="download_started">%1$s をダウンロードしています…</string>
     <string name="download_started_quiet">%1$s をダウンロードしています… 進行状況は「ダウンロード」ページで確認できます（通知はオフです）。</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">カスタムカラー</string>
     <string name="color_lightness">明度</string>
     <string name="color_hex">Hex</string>
@@ -818,7 +818,7 @@
     <string name="settings_previews_wifi">Wi-Fi 接続時のみプレビュー</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">ページは表示せずに内容だけを読み取るため、サイトの広告は一切読み込まれません。広告枠、Premium、外部リンク（ライブカム、アフィリエイト）は取り除かれます。実際のサイトが表示される唯一の場所であるログインページでは、uBlock Origin の標準フィルタリストを使います。</string>
+    <string name="settings_ads_about">アプリはサイトのページを表示せずに内容だけを読み取るため、ページの広告は一切読み込まれません。広告枠、Premium、外部へのリンク（ライブカム、アフィリエイト）は取り除かれます。ログイン、アカウントのフォーム、コンテスト、ヘルプなど、一部のページはサイトのものをそのまま表示します。そこでは uBlock Origin の標準フィルタリストが広告をブロックします。</string>
     <string name="settings_ads_updating">フィルタリストを更新しています…</string>
     <string name="settings_ads_missing">フィルタリストはまだダウンロードされていません</string>
     <plurals name="settings_ads_rules">
@@ -858,14 +858,14 @@
     <string name="settings_history_clear">視聴履歴を消去</string>
     <string name="settings_searches_clear">検索履歴を消去</string>
     <string name="settings_reset">アプリをリセット</string>
-    <string name="settings_reset_about">すべてのアカウント、履歴、設定を削除します（18 歳以上の確認も含みます）。</string>
+    <string name="settings_reset_about">すべてのアカウントとその画像、保存したパスワード、履歴、リスト、同期待ちの変更、すべての設定を削除します（非表示にしたもの、アプリロック、18 歳以上の確認も含みます）。ダウンロードしたファイルは残ります。</string>
     <string name="settings_reset_title">アプリをリセットしますか？</string>
-    <string name="settings_reset_text">すべてのアカウント、保存したパスワード、履歴、設定が削除されます。</string>
+    <string name="settings_reset_text">アプリ内のすべてのアカウント、保存したパスワード、履歴、リスト、設定が削除されます。まだ同期されていない変更は失われます。</string>
     <string name="settings_reset_confirm">リセット</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">エクスポート</string>
-    <string name="backup_export_about">設定、視聴履歴と検索履歴、スマートフォン内のリスト（お気に入り、「後で見る」、高評価）、同期待ちの変更、保存済みのプロフィール画像を、選んだファイルに保存します。</string>
+    <string name="backup_export_about">設定、視聴履歴と検索履歴、アプリ内のリスト（お気に入り、「後で見る」、高評価）、同期待ちの変更、アカウントの画像、非表示にしたもの、保存済みのプロフィール画像を、選んだファイルに保存します。</string>
     <string name="backup_accounts">アカウントを含める</string>
     <string name="backup_accounts_about">ログイン状態（と記憶したパスワード）を、下のパスワードで暗号化して含めます。ファイルとパスワードの両方を持つ人は、誰でもアカウントを使えます。</string>
     <string name="backup_password_new">バックアップのパスワード（8 文字以上）</string>
@@ -886,6 +886,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">個人利用のための非公式クライアントです。サイトとは提携しておらず、サイトの承認も受けていません。</string>
+    <string name="about_site">サイト</string>
+    <string name="about_site_support">サポートに問い合わせる</string>
+    <string name="about_site_report">コンテンツを報告</string>
+    <string name="about_site_terms">利用規約とプライバシー</string>
     <string name="about_filters">広告ブロック用のフィルタリスト（使用中にダウンロードされ、アプリには含まれません）</string>
     <string name="about_filters_easylist">EasyList と EasyPrivacy: GPL-3.0 または CC BY-SA 3.0（easylist.to）</string>
     <string name="about_filters_lowe">Peter Lowe の広告サーバーリスト: 利用条件は pgl.yoyo.org を参照</string>
@@ -923,7 +927,7 @@
         <item quantity="other">%1$d 分後</item>
     </plurals>
     <string name="privacy_lock_start">アプリの起動時のみ</string>
-    <string name="privacy_lock_about">ロック中は動画が一時停止し、最近使ったアプリのカードには何も表示されません。ロックを設定している間は、ダウンロードの通知にタイトルやサムネイルが表示されません。</string>
+    <string name="privacy_lock_about">ロック中はスマートフォンの動画が一時停止し、最近使ったアプリのカードには何も表示されません。キャスト先のテレビでは再生が続きます。ロックを設定している間は、ダウンロードの通知にタイトルやサムネイルが表示されません。</string>
     <string name="privacy_screenshots">スクリーンショットをブロック</string>
     <string name="privacy_screenshots_about">アプリのスクリーンショットや画面録画ができなくなり、最近使ったアプリのカードには何も表示されません。</string>
     <string name="privacy_links">サイトへのリンク</string>

@@ -212,10 +212,10 @@
     <string name="error_clip_exists">Er is al een clip van dit stuk: %1$s</string>
     <string name="error_account_setting">De site heeft deze instelling niet opgeslagen.</string>
     <string name="error_message_request">De site heeft dit antwoord niet aangenomen.</string>
-    <string name="error_mute">De berichten over nieuwe video\'s konden niet worden aan- of uitgezet.</string>
+    <string name="error_mute">De instelling voor berichten over nieuwe video\'s kon niet worden gewijzigd.</string>
     <string name="error_not_interested">De site heeft dit niet aangenomen.</string>
     <string name="error_download_link_expired">De downloadlink is verlopen (HTTP %1$s). Open de video en download die opnieuw.</string>
-    <string name="error_download_no_link">Geen stream-URL (de ondertekende link is misschien verlopen)</string>
+    <string name="error_download_no_link">Geen adres voor deze video (de ondertekende link is misschien verlopen)</string>
     <string name="error_download_resume">Hervatten mislukt; de download begint opnieuw</string>
     <string name="error_download_cut_off">Verbinding te vroeg verbroken</string>
     <string name="error_download_folder">De downloadmap is niet meer toegankelijk</string>
@@ -332,7 +332,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Type</string>
     <string name="performer_gender">Geslacht</string>
-    <string name="performer_period">Meest bekeken, periode</string>
+    <string name="performer_period">Periode</string>
     <string name="performer_ethnicity">Etniciteit</string>
     <string name="performer_hair">Haar</string>
     <string name="performer_breasts">Borsten</string>
@@ -355,7 +355,7 @@
     <string name="hair_auburn">Roodbruin</string>
     <string name="hair_grey">Grijs</string>
     <string name="hair_bald">Kaal</string>
-    <string name="hair_various">Wisselend</string>
+    <string name="hair_various">Verschillend</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">Tik één keer om op te nemen (maximaal %1$d, alle moeten kloppen), nog eens om uit te sluiten (maximaal 10) en een derde keer om te wissen.</string>
@@ -425,7 +425,7 @@
     <string name="shorts_open_video">Openen als video</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">Geen stream die kan worden afgespeeld</string>
+    <string name="player_no_stream">Geen video die kan worden afgespeeld</string>
     <string name="player_offline">Offline: de opgeslagen pagina wordt getoond</string>
     <string name="player_error">Afspeelfout: %1$s</string>
     <string name="player_unplayable">Deze video kan nu niet worden afgespeeld</string>
@@ -682,7 +682,7 @@
     <string name="download_started">%1$s wordt gedownload…</string>
     <string name="download_started_quiet">%1$s wordt gedownload… De voortgang staat op de pagina Downloads (meldingen staan uit).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">Eigen kleur</string>
     <string name="color_lightness">Lichtheid</string>
     <string name="color_hex">Hex</string>
@@ -843,7 +843,7 @@
     <string name="settings_previews_wifi">Voorbeelden alleen via wifi</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Pagina\'s worden uitgelezen, niet weergegeven, dus de advertenties van de site worden nooit geladen. Advertentieplekken, Premium en links naar andere sites (webcams, partners) vallen weg. De inlogpagina, de enige plek waar je de echte site ziet, gebruikt de standaardfilterlijsten van uBlock Origin.</string>
+    <string name="settings_ads_about">De app leest de pagina\'s van de site zonder ze te tonen, dus hun advertenties worden nooit geladen. Advertentieplekken, Premium en links naar andere sites (webcams, partners) vallen weg. Een paar pagina\'s komen van de site zelf, zoals het inloggen, de formulieren voor je account, wedstrijden en hulp. Daar blokkeren de standaardfilterlijsten van uBlock Origin de advertenties.</string>
     <string name="settings_ads_updating">Filterlijsten worden bijgewerkt…</string>
     <string name="settings_ads_missing">Filterlijsten nog niet gedownload</string>
     <plurals name="settings_ads_rules">
@@ -886,14 +886,14 @@
     <string name="settings_history_clear">Kijkgeschiedenis wissen</string>
     <string name="settings_searches_clear">Zoekgeschiedenis wissen</string>
     <string name="settings_reset">App resetten</string>
-    <string name="settings_reset_about">Verwijdert alle accounts, geschiedenis en instellingen, ook de bevestiging van 18+.</string>
+    <string name="settings_reset_about">Verwijdert alle accounts en hun afbeeldingen, opgeslagen wachtwoorden, geschiedenis, lijsten, wijzigingen die nog op synchronisatie wachten en alle instellingen, ook wat je hebt verborgen, de appvergrendeling en de bevestiging van 18+. Gedownloade bestanden blijven staan.</string>
     <string name="settings_reset_title">App resetten?</string>
-    <string name="settings_reset_text">Alle accounts, opgeslagen wachtwoorden, geschiedenis en instellingen worden verwijderd.</string>
+    <string name="settings_reset_text">Alle accounts, opgeslagen wachtwoorden, geschiedenis, lijsten en instellingen in de app worden verwijderd. Wijzigingen die nog op synchronisatie wachten, gaan verloren.</string>
     <string name="settings_reset_confirm">Resetten</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">Exporteren</string>
-    <string name="backup_export_about">Slaat instellingen, kijk- en zoekgeschiedenis, lijsten op de telefoon (favorieten, Later bekijken, likes), wijzigingen die nog op synchronisatie wachten en onthouden profielfoto\'s op in een bestand dat je kiest.</string>
+    <string name="backup_export_about">Slaat op in een bestand dat je kiest: instellingen, kijk- en zoekgeschiedenis, de lijsten in de app (favorieten, Later bekijken, likes), wijzigingen die nog op synchronisatie wachten, de afbeeldingen van je accounts, wat je hebt verborgen en onthouden profielfoto\'s.</string>
     <string name="backup_accounts">Accounts meenemen</string>
     <string name="backup_accounts_about">Aanmeldingen (en onthouden wachtwoorden), versleuteld met het wachtwoord hieronder. Iedereen met het bestand en het wachtwoord kan de accounts gebruiken.</string>
     <string name="backup_password_new">Wachtwoord voor de back-up (minstens 8 tekens)</string>
@@ -914,6 +914,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Onofficiële app voor persoonlijk gebruik. Niet verbonden met of goedgekeurd door de site.</string>
+    <string name="about_site">De site</string>
+    <string name="about_site_support">Contact met support</string>
+    <string name="about_site_report">Content melden</string>
+    <string name="about_site_terms">Voorwaarden en privacy</string>
     <string name="about_filters">Filterlijsten tegen advertenties (worden tijdens het gebruik gedownload, niet meegeleverd)</string>
     <string name="about_filters_easylist">EasyList en EasyPrivacy – GPL-3.0 of CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Lijst met advertentieservers van Peter Lowe – zie pgl.yoyo.org voor de voorwaarden</string>
@@ -952,7 +956,7 @@
         <item quantity="other">Na %1$d minuten</item>
     </plurals>
     <string name="privacy_lock_start">Alleen als de app start</string>
-    <string name="privacy_lock_about">Als de app vergrendelt, pauzeert de video en is de kaart van de app bij recente apps leeg. Zolang er een vergrendeling is ingesteld, tonen downloadmeldingen geen titels of miniaturen.</string>
+    <string name="privacy_lock_about">Als de app vergrendelt, pauzeert een video op de telefoon en is de kaart van de app bij recente apps leeg. Een tv waarnaar je streamt, speelt gewoon door. Zolang er een vergrendeling is ingesteld, tonen downloadmeldingen geen titels of miniaturen.</string>
     <string name="privacy_screenshots">Screenshots blokkeren</string>
     <string name="privacy_screenshots_about">Geen screenshots of schermopnamen van de app, en een lege kaart bij recente apps.</string>
     <string name="privacy_links">Links naar de site</string>

@@ -220,10 +220,10 @@
     <string name="error_clip_exists">Klip z tejto časti už existuje: %1$s</string>
     <string name="error_account_setting">Web toto nastavenie neuložil.</string>
     <string name="error_message_request">Web túto odpoveď neprijal.</string>
-    <string name="error_mute">Správy o nových videách sa nepodarilo prepnúť.</string>
+    <string name="error_mute">Nastavenie správ o nových videách sa nepodarilo zmeniť.</string>
     <string name="error_not_interested">Web to neprijal.</string>
     <string name="error_download_link_expired">Platnosť odkazu na stiahnutie vypršala (HTTP %1$s). Otvor video a stiahni ho znova.</string>
-    <string name="error_download_no_link">Chýba adresa streamu (platnosť podpísaného odkazu možno vypršala)</string>
+    <string name="error_download_no_link">Chýba adresa tohto videa (platnosť podpísaného odkazu možno vypršala)</string>
     <string name="error_download_resume">Nedalo sa pokračovať, začína sa odznova</string>
     <string name="error_download_cut_off">Spojenie sa predčasne ukončilo</string>
     <string name="error_download_folder">Priečinok na sťahovanie už nie je dostupný</string>
@@ -303,7 +303,7 @@
     <string name="trending_people">Populárne pornohviezdy</string>
 
     <!-- Hottest videos of a country -->
-    <string name="country_title">Najhorúcejšie videá v krajine</string>
+    <string name="country_title">Najhorúcejšie videá podľa krajiny</string>
     <string name="country_here">Kde práve som</string>
     <string name="country_world">Celý svet</string>
     <string name="country_find">Nájsť krajinu</string>
@@ -340,7 +340,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Typ</string>
     <string name="performer_gender">Pohlavie</string>
-    <string name="performer_period">Najpozeranejšie za obdobie</string>
+    <string name="performer_period">Obdobie</string>
     <string name="performer_ethnicity">Etnicita</string>
     <string name="performer_hair">Vlasy</string>
     <string name="performer_breasts">Prsia</string>
@@ -445,7 +445,7 @@
     <string name="shorts_open_video">Otvoriť ako video</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">Video nemá stream, ktorý by sa dal prehrať</string>
+    <string name="player_no_stream">Nenašlo sa video, ktoré by sa dalo prehrať</string>
     <string name="player_offline">Offline: zobrazuje sa uložená stránka</string>
     <string name="player_error">Chyba prehrávania: %1$s</string>
     <string name="player_unplayable">Toto video sa teraz nedá prehrať</string>
@@ -730,7 +730,7 @@
     <string name="download_started">Sťahuje sa %1$s…</string>
     <string name="download_started_quiet">Sťahuje sa %1$s… Priebeh nájdeš na stránke Stiahnuté (upozornenia sú vypnuté).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">Vlastná farba</string>
     <string name="color_lightness">Svetlosť</string>
     <string name="color_hex">Hex</string>
@@ -893,7 +893,7 @@
     <string name="settings_previews_wifi">Ukážky len cez Wi-Fi</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Stránky sa iba čítajú, nezobrazujú sa, takže reklamy z webu sa vôbec nenačítajú. Reklamné miesta, Premium a odkazy na cudzie weby (kamery, partneri) sa vynechávajú. Prihlasovacia stránka, jediné miesto, kde sa zobrazuje skutočný web, používa predvolené zoznamy filtrov uBlock Origin.</string>
+    <string name="settings_ads_about">Aplikácia stránky webu iba číta a nezobrazuje ich, takže sa ich reklamy vôbec nenačítajú. Reklamné miesta, Premium a odkazy na cudzie weby (kamery, partneri) sa vynechávajú. Niekoľko stránok je priamo z webu, napríklad prihlásenie, formuláre k účtu, súťaže a pomoc. Tam reklamy blokujú predvolené zoznamy filtrov uBlock Origin.</string>
     <string name="settings_ads_updating">Aktualizujú sa zoznamy filtrov…</string>
     <string name="settings_ads_missing">Zoznamy filtrov ešte nie sú stiahnuté</string>
     <plurals name="settings_ads_rules">
@@ -942,14 +942,14 @@
     <string name="settings_history_clear">Vymazať históriu pozerania</string>
     <string name="settings_searches_clear">Vymazať históriu hľadania</string>
     <string name="settings_reset">Resetovať aplikáciu</string>
-    <string name="settings_reset_about">Odstráni všetky účty, históriu a nastavenia vrátane potvrdenia veku 18+.</string>
+    <string name="settings_reset_about">Odstráni všetky účty a ich obrázky, uložené heslá, históriu, zoznamy, zmeny čakajúce na synchronizáciu a všetky nastavenia vrátane skrytých videí, zámky aplikácie a potvrdenia veku 18+. Stiahnuté súbory zostanú.</string>
     <string name="settings_reset_title">Resetovať aplikáciu?</string>
-    <string name="settings_reset_text">Vymažú sa všetky účty, uložené heslá, história a nastavenia.</string>
+    <string name="settings_reset_text">Vymažú sa všetky účty, uložené heslá, história, zoznamy a nastavenia v aplikácii. Zmeny, ktoré ešte čakajú na synchronizáciu, sa stratia.</string>
     <string name="settings_reset_confirm">Resetovať</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">Export</string>
-    <string name="backup_export_about">Do súboru, ktorý vyberieš, uloží nastavenia, históriu pozerania a hľadania, zoznamy v telefóne (obľúbené, Pozrieť neskôr, Páči sa mi to), zmeny čakajúce na synchronizáciu a zapamätané profilové obrázky.</string>
+    <string name="backup_export_about">Do súboru, ktorý vyberieš, uloží nastavenia, históriu pozerania a hľadania, zoznamy v aplikácii (obľúbené, Pozrieť neskôr, Páči sa mi to), zmeny čakajúce na synchronizáciu, obrázky tvojich účtov, to, čo máš skryté, a zapamätané profilové obrázky.</string>
     <string name="backup_accounts">Zahrnúť účty</string>
     <string name="backup_accounts_about">Prihlásenia (a zapamätané heslá) zašifrované heslom nižšie. Kto má súbor aj heslo, môže tieto účty používať.</string>
     <string name="backup_password_new">Heslo k zálohe (aspoň 8 znakov)</string>
@@ -970,6 +970,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Neoficiálny klient na osobné použitie. S webom nie je nijako spojený ani ním nie je schválený.</string>
+    <string name="about_site">Web</string>
+    <string name="about_site_support">Kontaktovať podporu</string>
+    <string name="about_site_report">Nahlásiť obsah</string>
+    <string name="about_site_terms">Podmienky a ochrana súkromia</string>
     <string name="about_filters">Zoznamy filtrov na blokovanie reklám (sťahujú sa za behu, nie sú súčasťou aplikácie)</string>
     <string name="about_filters_easylist">EasyList a EasyPrivacy – GPL-3.0 alebo CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Zoznam reklamných serverov od Petra Lowea – podmienky nájdeš na pgl.yoyo.org</string>
@@ -1010,7 +1014,7 @@
         <item quantity="other">Po %1$d minútach</item>
     </plurals>
     <string name="privacy_lock_start">Len pri spustení aplikácie</string>
-    <string name="privacy_lock_about">Po zamknutí sa video pozastaví a karta aplikácie medzi nedávnymi aplikáciami je prázdna. Kým je zámka nastavená, upozornenia o sťahovaní nezobrazujú názvy ani miniatúry.</string>
+    <string name="privacy_lock_about">Po zamknutí sa video v telefóne pozastaví a karta aplikácie medzi nedávnymi aplikáciami je prázdna. Televízor, na ktorý streamuješ, hrá ďalej. Kým je zámka nastavená, upozornenia o sťahovaní nezobrazujú názvy ani miniatúry.</string>
     <string name="privacy_screenshots">Blokovať snímky obrazovky</string>
     <string name="privacy_screenshots_about">Aplikácia sa nedá zachytiť na snímke ani nahrávke obrazovky a jej karta medzi nedávnymi aplikáciami je prázdna.</string>
     <string name="privacy_links">Odkazy na web</string>

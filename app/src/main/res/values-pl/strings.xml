@@ -220,10 +220,10 @@
     <string name="error_clip_exists">Klip z tego fragmentu już istnieje: %1$s</string>
     <string name="error_account_setting">Serwis nie zapisał tego ustawienia.</string>
     <string name="error_message_request">Serwis nie przyjął tej odpowiedzi.</string>
-    <string name="error_mute">Nie udało się przełączyć wiadomości o nowych filmach.</string>
+    <string name="error_mute">Nie udało się zmienić ustawienia wiadomości o nowych filmach.</string>
     <string name="error_not_interested">Serwis tego nie przyjął.</string>
     <string name="error_download_link_expired">Link do pobrania wygasł (HTTP %1$s). Otwórz film i pobierz go ponownie.</string>
-    <string name="error_download_no_link">Brak adresu strumienia (podpisany link mógł wygasnąć)</string>
+    <string name="error_download_no_link">Brak adresu tego filmu (podpisany link mógł wygasnąć)</string>
     <string name="error_download_resume">Nie udało się wznowić, pobieranie zaczyna się od nowa</string>
     <string name="error_download_cut_off">Połączenie zakończyło się za wcześnie</string>
     <string name="error_download_folder">Folder pobierania nie jest już dostępny</string>
@@ -303,7 +303,7 @@
     <string name="trending_people">Gwiazdy porno na czasie</string>
 
     <!-- Hottest videos of a country -->
-    <string name="country_title">Najgorętsze filmy w kraju</string>
+    <string name="country_title">Najgorętsze filmy według kraju</string>
     <string name="country_here">Tam, gdzie jestem</string>
     <string name="country_world">Cały świat</string>
     <string name="country_find">Znajdź kraj</string>
@@ -340,7 +340,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Rodzaj</string>
     <string name="performer_gender">Płeć</string>
-    <string name="performer_period">Najczęściej oglądane w okresie</string>
+    <string name="performer_period">Okres</string>
     <string name="performer_ethnicity">Etniczność</string>
     <string name="performer_hair">Włosy</string>
     <string name="performer_breasts">Piersi</string>
@@ -445,7 +445,7 @@
     <string name="shorts_open_video">Otwórz jako film</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">Brak strumienia, który da się odtworzyć</string>
+    <string name="player_no_stream">Brak filmu, który da się odtworzyć</string>
     <string name="player_offline">Offline: widzisz zapisaną stronę</string>
     <string name="player_error">Błąd odtwarzania: %1$s</string>
     <string name="player_unplayable">Nie można teraz odtworzyć tego filmu</string>
@@ -730,7 +730,7 @@
     <string name="download_started">Pobieranie %1$s…</string>
     <string name="download_started_quiet">Pobieranie %1$s… Postęp znajdziesz na stronie Pobrane (powiadomienia są wyłączone).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">Własny kolor</string>
     <string name="color_lightness">Jasność</string>
     <string name="color_hex">Hex</string>
@@ -893,7 +893,7 @@
     <string name="settings_previews_wifi">Podgląd tylko przez Wi-Fi</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Strony są tylko odczytywane, a nie wyświetlane, więc reklamy serwisu w ogóle się nie ładują. Miejsca na reklamy, Premium i linki do obcych stron (kamerki, partnerzy) są pomijane. Strona logowania, jedyne miejsce, w którym widać prawdziwy serwis, używa domyślnych list filtrów uBlock Origin.</string>
+    <string name="settings_ads_about">Aplikacja tylko odczytuje strony serwisu i ich nie wyświetla, więc ich reklamy w ogóle się nie ładują. Miejsca na reklamy, Premium i linki do obcych stron (kamerki, partnerzy) są pomijane. Kilka stron pochodzi wprost z serwisu, na przykład logowanie, formularze konta, konkursy i pomoc. Tam reklamy blokują domyślne listy filtrów uBlock Origin.</string>
     <string name="settings_ads_updating">Aktualizowanie list filtrów…</string>
     <string name="settings_ads_missing">Listy filtrów nie są jeszcze pobrane</string>
     <plurals name="settings_ads_rules">
@@ -942,14 +942,14 @@
     <string name="settings_history_clear">Wyczyść historię oglądania</string>
     <string name="settings_searches_clear">Wyczyść historię wyszukiwania</string>
     <string name="settings_reset">Zresetuj aplikację</string>
-    <string name="settings_reset_about">Usuwa wszystkie konta, historię i ustawienia, także potwierdzenie wieku 18+.</string>
+    <string name="settings_reset_about">Usuwa wszystkie konta i ich zdjęcia, zapisane hasła, historię, listy, zmiany czekające na synchronizację i wszystkie ustawienia, także ukryte filmy, blokadę aplikacji i potwierdzenie wieku 18+. Pobrane pliki zostają.</string>
     <string name="settings_reset_title">Zresetować aplikację?</string>
-    <string name="settings_reset_text">Znikną wszystkie konta, zapisane hasła, historia i ustawienia.</string>
+    <string name="settings_reset_text">Znikną wszystkie konta, zapisane hasła, historia, listy i ustawienia w aplikacji. Zmiany, które jeszcze czekają na synchronizację, przepadną.</string>
     <string name="settings_reset_confirm">Resetuj</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">Eksport</string>
-    <string name="backup_export_about">Zapisuje w wybranym pliku ustawienia, historię oglądania i wyszukiwania, listy z telefonu (ulubione, Do obejrzenia, Podoba mi się), zmiany czekające na synchronizację i zapamiętane zdjęcia profilowe.</string>
+    <string name="backup_export_about">Zapisuje w wybranym pliku ustawienia, historię oglądania i wyszukiwania, listy z aplikacji (ulubione, Do obejrzenia, Podoba mi się), zmiany czekające na synchronizację, zdjęcia twoich kont, to, co masz ukryte, i zapamiętane zdjęcia profilowe.</string>
     <string name="backup_accounts">Dołącz konta</string>
     <string name="backup_accounts_about">Sesje logowania (i zapamiętane hasła) zaszyfrowane poniższym hasłem. Kto ma plik i hasło, może używać tych kont.</string>
     <string name="backup_password_new">Hasło do kopii (co najmniej 8 znaków)</string>
@@ -970,6 +970,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Nieoficjalny klient do użytku osobistego. Nie jest powiązany z serwisem ani przez niego zatwierdzony.</string>
+    <string name="about_site">Serwis</string>
+    <string name="about_site_support">Kontakt z pomocą</string>
+    <string name="about_site_report">Zgłoś treść</string>
+    <string name="about_site_terms">Regulamin i prywatność</string>
     <string name="about_filters">Listy filtrów do blokowania reklam (pobierane podczas działania, nie są częścią aplikacji)</string>
     <string name="about_filters_easylist">EasyList i EasyPrivacy – GPL-3.0 lub CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Lista serwerów reklamowych Petera Lowe’a – warunki znajdziesz na pgl.yoyo.org</string>
@@ -1010,7 +1014,7 @@
         <item quantity="other">Po %1$d minuty</item>
     </plurals>
     <string name="privacy_lock_start">Tylko przy uruchomieniu aplikacji</string>
-    <string name="privacy_lock_about">Po zablokowaniu film się wstrzymuje, a karta aplikacji wśród ostatnio używanych jest pusta. Gdy blokada jest ustawiona, powiadomienia o pobieraniu nie pokazują tytułów ani miniatur.</string>
+    <string name="privacy_lock_about">Po zablokowaniu film na telefonie się wstrzymuje, a karta aplikacji wśród ostatnio używanych jest pusta. Telewizor, na który przesyłasz film, gra dalej. Gdy blokada jest ustawiona, powiadomienia o pobieraniu nie pokazują tytułów ani miniatur.</string>
     <string name="privacy_screenshots">Blokuj zrzuty ekranu</string>
     <string name="privacy_screenshots_about">Brak zrzutów i nagrywania ekranu aplikacji oraz pusta karta wśród ostatnio używanych aplikacji.</string>
     <string name="privacy_links">Linki do serwisu</string>

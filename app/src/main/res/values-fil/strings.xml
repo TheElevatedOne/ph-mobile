@@ -212,10 +212,10 @@
     <string name="error_clip_exists">May clip na ng bahaging ito: %1$s</string>
     <string name="error_account_setting">Hindi na-save ng site ang setting na ito.</string>
     <string name="error_message_request">Hindi tinanggap ng site ang sagot na ito.</string>
-    <string name="error_mute">Hindi nabago ang mga mensahe tungkol sa mga bagong video.</string>
+    <string name="error_mute">Hindi nabago ang setting para sa mga mensahe tungkol sa mga bagong video.</string>
     <string name="error_not_interested">Hindi ito tinanggap ng site.</string>
     <string name="error_download_link_expired">Nag-expire na ang link sa pag-download (HTTP %1$s). Buksan ang video at i-download ito ulit.</string>
-    <string name="error_download_no_link">Walang URL ng stream (baka nag-expire na ang signed na link)</string>
+    <string name="error_download_no_link">Walang address para sa video na ito (baka nag-expire na ang signed na link)</string>
     <string name="error_download_resume">Hindi naituloy; magsisimula ulit</string>
     <string name="error_download_cut_off">Maagang naputol ang koneksyon</string>
     <string name="error_download_folder">Hindi na maa-access ang folder ng mga download</string>
@@ -295,7 +295,7 @@
     <string name="trending_people">Mga trending na pornstar</string>
 
     <!-- Hottest videos of a country -->
-    <string name="country_title">Mga pinakamainit na video sa bansa</string>
+    <string name="country_title">Mga pinakamainit na video ayon sa bansa</string>
     <string name="country_here">Kung nasaan ako</string>
     <string name="country_world">Buong mundo</string>
     <string name="country_find">Maghanap ng bansa</string>
@@ -332,7 +332,7 @@
     <!-- Pornstar filters -->
     <string name="performer_type">Uri</string>
     <string name="performer_gender">Kasarian</string>
-    <string name="performer_period">Pinakamaraming view, panahon</string>
+    <string name="performer_period">Panahon</string>
     <string name="performer_ethnicity">Etnisidad</string>
     <string name="performer_hair">Buhok</string>
     <string name="performer_breasts">Dibdib</string>
@@ -355,7 +355,7 @@
     <string name="hair_auburn">Auburn</string>
     <string name="hair_grey">Gray</string>
     <string name="hair_bald">Kalbo</string>
-    <string name="hair_various">Pabago-bago</string>
+    <string name="hair_various">Iba-iba</string>
 
     <!-- Filter videos by category -->
     <string name="filter_about">Mag-tap nang isang beses para isama (hanggang %1$d, dapat tugma ang lahat), isa pa para huwag isama (hanggang 10), at pangatlo para i-clear.</string>
@@ -425,7 +425,7 @@
     <string name="shorts_open_video">Buksan bilang video</string>
 
     <!-- Messages of the player and after actions on a video's page -->
-    <string name="player_no_stream">Walang stream na puwedeng i-play</string>
+    <string name="player_no_stream">Walang video na puwedeng i-play</string>
     <string name="player_offline">Offline: ipinapakita ang na-save na page</string>
     <string name="player_error">Error sa pag-play: %1$s</string>
     <string name="player_unplayable">Hindi ma-play ang video na ito ngayon</string>
@@ -682,7 +682,7 @@
     <string name="download_started">Dina-download ang %1$s…</string>
     <string name="download_started_quiet">Dina-download ang %1$s… Nasa page na Mga Download ang progreso (naka-off ang mga notification).</string>
 
-    <!-- Colour editor (Settings, Appearance) -->
+    <!-- Color editor (Settings, Appearance) -->
     <string name="color_editor">Custom na kulay</string>
     <string name="color_lightness">Liwanag</string>
     <string name="color_hex">Hex</string>
@@ -843,7 +843,7 @@
     <string name="settings_previews_wifi">Mga preview sa Wi-Fi lang</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">Binabasa lang ang mga page at hindi ipinapakita, kaya hindi kailanman nagla-load ang mga ad ng site. Inaalis ang mga puwesto ng ad, Premium at mga link sa ibang site (cam, affiliate). Ang page sa pag-sign in, ang tanging lugar kung saan ipinapakita ang tunay na site, ay gumagamit ng mga default na listahan ng filter ng uBlock Origin.</string>
+    <string name="settings_ads_about">Binabasa ng app ang mga page ng site nang hindi ipinapakita ang mga ito, kaya hindi kailanman nagla-load ang mga ad doon. Inaalis ang mga puwesto ng ad, Premium at mga link papunta sa ibang site (cam, affiliate). May ilang page na galing mismo sa site, gaya ng pag-sign in, mga form para sa account mo, mga paligsahan at tulong. Doon, ang mga default na listahan ng filter ng uBlock Origin ang nagba-block ng mga ad.</string>
     <string name="settings_ads_updating">Ina-update ang mga listahan ng filter…</string>
     <string name="settings_ads_missing">Hindi pa na-download ang mga listahan ng filter</string>
     <plurals name="settings_ads_rules">
@@ -886,14 +886,14 @@
     <string name="settings_history_clear">I-clear ang history ng panonood</string>
     <string name="settings_searches_clear">I-clear ang history ng paghahanap</string>
     <string name="settings_reset">I-reset ang app</string>
-    <string name="settings_reset_about">Aalisin ng pag-reset ang lahat ng account, history at setting, pati ang kumpirmasyong 18+.</string>
+    <string name="settings_reset_about">Aalisin ng pag-reset ang lahat ng account at ang mga larawan nito, mga naka-save na password, history, mga listahan, mga pagbabagong naghihintay ma-sync at lahat ng setting, pati ang mga itinago mo, ang lock ng app at ang kumpirmasyong 18+. Mananatili ang mga na-download na file.</string>
     <string name="settings_reset_title">I-reset ang app?</string>
-    <string name="settings_reset_text">Made-delete ang lahat ng account, naka-save na password, history at setting.</string>
+    <string name="settings_reset_text">Made-delete ang lahat ng account, naka-save na password, history, listahan at setting sa app. Mawawala ang mga pagbabagong naghihintay pang ma-sync.</string>
     <string name="settings_reset_confirm">I-reset</string>
 
     <!-- Settings: Backup & restore -->
     <string name="backup_export">I-export</string>
-    <string name="backup_export_about">Sine-save sa file na pipiliin mo ang mga setting, history ng panonood at paghahanap, mga listahan sa telepono (mga paborito, Panoorin mamaya, mga like), mga pagbabagong naghihintay pang ma-sync at mga natandaang larawan sa profile.</string>
+    <string name="backup_export_about">Sine-save sa file na pipiliin mo ang mga setting, history ng panonood at paghahanap, mga listahan sa app (mga paborito, Panoorin mamaya, mga like), mga pagbabagong naghihintay pang ma-sync, mga larawan ng mga account mo, mga itinago mo at mga natandaang larawan sa profile.</string>
     <string name="backup_accounts">Isama ang mga account</string>
     <string name="backup_accounts_about">Mga pag-sign in (at mga natandaang password), naka-encrypt gamit ang password sa ibaba. Magagamit ang mga account ng sinumang may file at password.</string>
     <string name="backup_password_new">Password ng backup (8 character o higit pa)</string>
@@ -914,6 +914,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Hindi opisyal na client para sa personal na paggamit. Hindi ito konektado sa site o ineendorso nito.</string>
+    <string name="about_site">Ang site</string>
+    <string name="about_site_support">Makipag-ugnayan sa support</string>
+    <string name="about_site_report">Mag-report ng content</string>
+    <string name="about_site_terms">Mga tuntunin at privacy</string>
     <string name="about_filters">Mga listahan ng filter para sa pag-block ng ad (dina-download habang ginagamit, hindi kasama sa app)</string>
     <string name="about_filters_easylist">EasyList at EasyPrivacy — GPL-3.0 o CC BY-SA 3.0 (easylist.to)</string>
     <string name="about_filters_lowe">Listahan ng mga ad server ni Peter Lowe — tingnan ang pgl.yoyo.org para sa mga tuntunin nito</string>
@@ -952,7 +956,7 @@
         <item quantity="other">Pagkatapos ng %1$d na minuto</item>
     </plurals>
     <string name="privacy_lock_start">Kapag nagsimula lang ang app</string>
-    <string name="privacy_lock_about">Habang naka-lock, naka-pause ang video at blangko ang card ng app sa mga kamakailang app. Hindi ipinapakita ng mga notification sa pag-download ang mga pamagat o thumbnail hangga\'t may nakatakdang lock.</string>
+    <string name="privacy_lock_about">Habang naka-lock, naka-pause ang video sa telepono at blangko ang card ng app sa mga kamakailang app. Patuloy na magpe-play ang TV kung saan ka nag-i-stream. Hindi ipinapakita ng mga notification sa pag-download ang mga pamagat o thumbnail hangga\'t may nakatakdang lock.</string>
     <string name="privacy_screenshots">I-block ang mga screenshot</string>
     <string name="privacy_screenshots_about">Walang screenshot o pag-record ng screen ng app, at blangkong card sa mga kamakailang app.</string>
     <string name="privacy_links">Mga link sa site</string>
