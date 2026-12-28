@@ -45,7 +45,9 @@ data class GifDetail(
     val related: List<GifSummary>,
     /** The real `.gif` file; much larger than [mp4Url]. */
     val gifUrl: String? = null,
-)
+) {
+    val sourceSeconds: Int? get() = red.elevated.phmobile.extractor.parser.Text.parseDuration(sourceTimestamp)
+}
 
 // ---- Photos (`/albums`, `/album/<id>`, `/photo/<id>`) ----
 

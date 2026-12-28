@@ -5,7 +5,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 /** What a link to the site points at, as far as the app can show it. */
 sealed interface SiteLink {
     /** A video, or a clip cut from one (`/view_clip.php`, see `isClipKey`). */
-    data class Video(val viewKey: String) : SiteLink
+    data class Video(val viewKey: String, /** Where to begin, `&t=` as the site's own "Start at" writes it. */ val startSeconds: Int? = null) : SiteLink
     data class Short(val viewKey: String) : SiteLink
     data class Gif(val id: Long) : SiteLink
     data class Album(val id: Long) : SiteLink
@@ -43,8 +43,8 @@ object SiteLinks {
         fun id() = second?.toLongOrNull()?.takeIf { it > 0 }
         fun query() = u.queryParameter("search")?.trim()?.takeIf { it.isNotEmpty() }
         return when (first) {
-            "view_video.php", "view_clip.php" -> u.queryParameter("viewkey")?.takeIf { KEY.matches(it) }?.let(SiteLink::Video)
-            "embed" -> second?.takeIf { KEY.matches(it) }?.let(SiteLink::Video)
+            "view_video.php", "view_clip.php" -> u.queryParameter("viewkey")?.takeIf { KEY.matches(it) }?.let { SiteLink.Video(it, u.queryParameter("t")?.toIntOrNull()?.takeIf { t -> t > 0 }) }
+            "embed" -> second?.takeIf { KEY.matches(it) }?.let { SiteLink.Video(it) }
             "shorties" -> second?.takeIf { KEY.matches(it) && it != "tag" }?.let(SiteLink::Short)
             "gif" -> id()?.let(SiteLink::Gif)
             "album" -> id()?.let(SiteLink::Album)

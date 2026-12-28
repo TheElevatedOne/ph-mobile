@@ -459,8 +459,9 @@ fun InitialAvatar(name: String, size: androidx.compose.ui.unit.Dp, imageUrl: Str
 
 fun videoUrl(viewKey: String) = "https://www.pornhub.com" + red.elevated.phmobile.extractor.model.pagePath(viewKey)
 
-fun shareVideo(context: Context, viewKey: String, title: String) =
-    sharePage(context, red.elevated.phmobile.extractor.model.pagePath(viewKey), title, R.string.card_share_video)
+/** [atSeconds]: the link begins there, on the site too. */
+fun shareVideo(context: Context, viewKey: String, title: String, atSeconds: Long? = null) =
+    sharePage(context, red.elevated.phmobile.extractor.model.pagePath(viewKey) + atSeconds?.let { "&t=$it" }.orEmpty(), title, R.string.card_share_video)
 
 /** Hands the link to a page of the site to another app. [path]: from the site's root, "/gif/123". */
 fun sharePage(context: Context, path: String, title: String, @StringRes chooser: Int = R.string.common_share) {

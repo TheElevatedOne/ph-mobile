@@ -297,7 +297,8 @@ private fun MainNavContent(settings: Settings) {
     val route = entry?.destination?.route?.substringBefore('?')
     val segment = settings.siteSegment
     val tabs = bottomTabs(settings.bottomTabs, segment)
-    val isTop = NAV_DESTS.any { it.route == route }
+    // Clips and Community are opened from Explore too: a page with its title and a way back, unless the bottom bar has them.
+    val isTop = NAV_DESTS.any { it.route == route } && (tabs.any { it.route == route } || (route != "clips" && route != "community"))
     val title = entry?.arguments?.getString("title")?.ifBlank { null } ?: pageTitle(route, entry?.arguments)?.let { stringResource(it) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -354,6 +355,9 @@ private fun MainNavContent(settings: Settings) {
         c.pendingOpen.collect { p ->
             p ?: return@collect
             c.pendingOpen.value = null
+            // An open video covers every page; only another video takes its place.
+            val page = p !is PendingOpen.Unsupported && (p as? PendingOpen.Link)?.link !is SiteLink.Video
+            if (page && pb.sheet.value == red.elevated.phmobile.playback.SheetState.EXPANDED) pb.minimize()
             when (p) {
                 is PendingOpen.Downloads -> {
                     nav.navigate("downloads") { launchSingleTop = true }
@@ -366,7 +370,7 @@ private fun MainNavContent(settings: Settings) {
                     if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) Links.browser(context, p.url)
                 }
                 is PendingOpen.Link -> when (val l = p.link) {
-                    is SiteLink.Video -> openVideoKey(l.viewKey, "")
+                    is SiteLink.Video -> pb.open(l.viewKey, VideoSummary(null, l.viewKey, "", null, null, null, null, null), l.startSeconds)
                     is SiteLink.Short -> openShorts(listOf(l.viewKey), true)
                     is SiteLink.Gif -> openGif(l.id, "")
                     is SiteLink.Album -> openAlbum(l.id, "")
@@ -532,7 +536,7 @@ private fun MainNavContent(settings: Settings) {
                     arguments = listOf(navArgument("id") { type = NavType.LongType }, navArgument("title") { type = NavType.StringType; defaultValue = "" }),
                 ) { e ->
                     red.elevated.phmobile.ui.screens.GifScreen(e.arguments!!.getLong("id"), onGif = { openGif(it.id, it.title) },
-                        onSearch = { q -> nav.navigate("gifs?q=${enc(q)}&title=${enc(q)}") }, onVideo = openVideoKey, onUploader = openUploader)
+                        onSearch = { q -> nav.navigate("gifs?q=${enc(q)}&title=${enc(q)}") }, onUploader = openUploader)
                 }
                 composable(
                     "albums?q={q}&title={title}",

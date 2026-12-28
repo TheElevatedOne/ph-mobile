@@ -83,12 +83,12 @@ class WebRulesTest {
         val now = 1_000_000_000_000L
         fun known(name: String, value: String, days: Int) = Cookie.Builder().name(name).value(value).domain("pornhub.com").path("/").expiresAt(now + days * 86_400_000L).secure().httpOnly().build()
         val jar = InMemoryCookieJar { now }
-        jar.replaceAll(listOf(known("il", "old", 90), known("bs", "same", 10), known("gone", "x", 10)))
-        val changes = CookieText.changes(before = mapOf("il" to "old", "bs" to "same", "gone" to "x"), after = mapOf("il" to "new", "bs" to "same", "fresh" to "1"))
-        assertEquals(CookieChanges(mapOf("il" to "new", "fresh" to "1"), setOf("gone")), changes)
+        jar.replaceAll(listOf(known("il", "old", 90), known("bs", "same", 10), known("cleared", "x", 10)))
+        val changes = CookieText.changes(before = mapOf("il" to "old", "bs" to "same", "cleared" to "x"), after = mapOf("il" to "new", "bs" to "same", "fresh" to "1"))
+        assertEquals("what the page cleared away is no change", CookieChanges(mapOf("il" to "new", "fresh" to "1"), emptySet()), changes)
         jar.saveFromResponse(WebCookies.storeUrl, CookieText.forStore(changes, jar.all(), now))
         val after = jar.all().associateBy { it.name }
-        assertEquals(setOf("il", "bs", "fresh"), after.keys)
+        assertEquals(setOf("il", "bs", "cleared", "fresh"), after.keys)
         assertEquals("new", after.getValue("il").value)
         assertEquals("the lifetime stays", now + 90 * 86_400_000L, after.getValue("il").expiresAt)
         assertTrue(after.getValue("il").httpOnly)
@@ -102,5 +102,20 @@ class WebRulesTest {
         jar.replaceAll(listOf(CookieText.cookie("il", "1", now)))
         jar.saveFromResponse(WebCookies.storeUrl, CookieText.forStore(CookieText.changes(mapOf("il" to "1"), emptyMap()), jar.all(), now))
         assertFalse(jar.hasLoginCookie())
+    }
+
+    @Test
+    fun onePageAtATimeHasTheCookies() {
+        val turns = Turns()
+        val told = mutableListOf<String>()
+        assertFalse("nobody has begun", turns.end(0))
+        val first = turns.next { told += "first" }
+        // The next page opens while the first one still slides out of sight.
+        val second = turns.next { told += "second" }
+        assertEquals(listOf("first"), told)
+        assertFalse("the second one keeps its cookies", turns.end(first))
+        assertTrue(turns.end(second))
+        turns.next {}
+        assertEquals("whoever has ended is not told", listOf("first"), told)
     }
 }

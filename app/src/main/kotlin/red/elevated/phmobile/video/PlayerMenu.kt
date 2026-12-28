@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.ViewInAr
@@ -50,6 +51,7 @@ import red.elevated.phmobile.playback.NowPlaying
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.theme.Accent
 import java.text.NumberFormat
+import red.elevated.phmobile.ui.components.shareVideo
 
 private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 3f)
 
@@ -64,7 +66,8 @@ enum class PlayerMenuPage(@StringRes val title: Int) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerMenu(now: NowPlaying, page: PlayerMenuPage, look: VrLook?, onPage: (PlayerMenuPage) -> Unit, onClose: () -> Unit) {
-    val pb = LocalContext.current.container.playback
+    val context = LocalContext.current
+    val pb = context.container.playback
     val marks = now.detail?.marks.orEmpty()
     // The next video may have started meanwhile, one without marks.
     @Suppress("NAME_SHADOWING") val page = if (page == PlayerMenuPage.MARKS && marks.isEmpty()) PlayerMenuPage.MAIN else page
@@ -93,6 +96,10 @@ fun PlayerMenu(now: NowPlaying, page: PlayerMenuPage, look: VrLook?, onPage: (Pl
                     }
                     Item(Icons.Default.Bedtime, stringResource(PlayerMenuPage.SLEEP.title), sleep.words()) { onPage(PlayerMenuPage.SLEEP) }
                     if (marks.isNotEmpty()) Item(Icons.AutoMirrored.Default.FormatListBulleted, stringResource(PlayerMenuPage.MARKS.title), "") { onPage(PlayerMenuPage.MARKS) }
+                    now.viewKey?.takeIf { !now.isLocal }?.let { key ->
+                        val at = remember(key) { pb.player.currentPosition / 1000 }
+                        if (at > 0) Item(Icons.Default.Share, stringResource(R.string.player_share_at, formatDuration(at))) { onClose(); shareVideo(context, key, now.title, at) }
+                    }
                     if (look != null && !pb.vr.broken && !pb.cast.isStreaming) {
                         Toggle(Icons.Default.ViewInAr, stringResource(R.string.player_vr), stringResource(R.string.player_vr_about), pb.vr.on) { pb.vr.on = it }
                         if (pb.vr.on) {

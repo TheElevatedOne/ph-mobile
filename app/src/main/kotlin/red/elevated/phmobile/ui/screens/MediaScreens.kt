@@ -345,9 +345,9 @@ fun GifScreen(
     id: Long,
     onGif: (GifSummary) -> Unit,
     onSearch: (String) -> Unit,
-    onVideo: (viewKey: String, title: String) -> Unit,
     onUploader: (UploaderRef) -> Unit,
 ) {
+    val playback = LocalContext.current.container.playback
     val vm: GifViewModel = viewModel(key = "gif:$id")
     LaunchedEffect(id) { vm.load(id) }
     val state by vm.state.collectAsState()
@@ -383,7 +383,7 @@ fun GifScreen(
                     g.sourceVideo?.let { src ->
                         val vkey = red.elevated.phmobile.extractor.parser.viewKeyOf(src.path)
                         Row(
-                            Modifier.fillMaxWidth().clickable(enabled = vkey != null) { vkey?.let { onVideo(it, src.name) } }.padding(horizontal = 16.dp, vertical = 6.dp),
+                            Modifier.fillMaxWidth().clickable(enabled = vkey != null) { vkey?.let { playback.open(it, red.elevated.phmobile.extractor.model.VideoSummary(null, it, src.name, null, null, null, null, null), g.sourceSeconds) } }.padding(horizontal = 16.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(Icons.Default.SmartDisplay, null, tint = Accent)
