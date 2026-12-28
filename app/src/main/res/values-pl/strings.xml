@@ -192,6 +192,7 @@
     <string name="error_refused">Serwis odrzucił tę czynność.</string>
     <string name="error_http">Serwis odpowiedział HTTP %1$s.</string>
     <string name="error_network_timeout">Błąd sieci (przekroczono czas). Przeciągnij w dół lub spróbuj ponownie.</string>
+    <string name="error_vpn_down">VPN nie jest połączony, więc nic się nie wczytuje. Zobacz Ustawienia → VPN.</string>
     <string name="error_network_offline">Błąd sieci (brak DNS / offline). Przeciągnij w dół lub spróbuj ponownie.</string>
     <string name="error_network_refused">Błąd sieci (nie udało się połączyć). Przeciągnij w dół lub spróbuj ponownie.</string>
     <string name="error_network_tls">Błąd sieci (TLS: %1$s). Przeciągnij w dół lub spróbuj ponownie.</string>

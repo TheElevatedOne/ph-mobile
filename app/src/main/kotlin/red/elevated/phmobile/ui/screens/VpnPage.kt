@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -48,13 +49,16 @@ import red.elevated.phmobile.vpn.VpnFileProblem
 import red.elevated.phmobile.vpn.VpnProblem
 import red.elevated.phmobile.vpn.VpnState
 import java.io.IOException
+import java.util.Locale
 
 @StringRes
 private fun text(problem: VpnProblem): Int = when (problem) {
     VpnProblem.NOT_ALLOWED -> R.string.vpn_not_allowed
     VpnProblem.NO_ANSWER -> R.string.vpn_no_answer
     VpnProblem.ENDED -> R.string.vpn_ended
-    VpnProblem.NO_FILE -> R.string.vpn_servers_text
+    VpnProblem.TOR_NO_ANSWER -> R.string.vpn_tor_no_answer
+    VpnProblem.COUNTRY_CHECK -> R.string.vpn_country_check
+    VpnProblem.COUNTRY_FORBIDDEN -> R.string.vpn_country_forbidden
 }
 
 @StringRes
@@ -64,7 +68,7 @@ private fun text(problem: VpnFileProblem): Int = when (problem) {
     VpnFileProblem.NOT_EVERYTHING -> R.string.vpn_file_not_everything
 }
 
-/** Settings → VPN: import a WireGuard file, choose one, switch it on. */
+/** Settings → VPN: switch it on, and choose between Tor and the user's own WireGuard files. */
 @Composable
 internal fun VpnPage() {
     val context = LocalContext.current
@@ -77,12 +81,15 @@ internal fun VpnPage() {
 
     val question = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { if (it.resultCode == Activity.RESULT_OK) vpn.turnOn() }
     fun connect() { vpn.question()?.let(question::launch) ?: vpn.turnOn() }
+    /** After another way was chosen while it is on: Android may have to ask first. */
+    fun askAgain() { if (vpn.wanted.value) vpn.question()?.let(question::launch) }
 
     var fileProblem by rememberSaveable { mutableStateOf<Int?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) scope.launch {
             fileProblem = try {
                 vpn.add(uri)
+                askAgain()
                 null
             } catch (e: VpnFileException) {
                 text(e.problem)
@@ -94,41 +101,42 @@ internal fun VpnPage() {
         }
     }
 
-    SwitchRow(stringResource(R.string.vpn_use), stringResource(R.string.vpn_use_text), wanted, enabled = wanted || used != null) { on -> if (on) connect() else vpn.turnOff() }
+    SwitchRow(stringResource(R.string.vpn_use), stringResource(R.string.vpn_use_text), wanted) { on -> if (on) connect() else vpn.turnOff() }
     when (val now = state) {
         VpnState.Off -> Unit
-        VpnState.Connecting -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        is VpnState.Connecting -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            Text(stringResource(R.string.vpn_connecting))
+            Text(now.percent?.let { stringResource(R.string.vpn_connecting_percent, it) } ?: stringResource(R.string.vpn_connecting))
         }
         is VpnState.On -> Column {
-            Text(stringResource(R.string.vpn_connected, used?.name.orEmpty()), color = MaterialTheme.colorScheme.primary)
+            Text(if (used == null) stringResource(R.string.vpn_connected_tor) else stringResource(R.string.vpn_connected, used.name), color = MaterialTheme.colorScheme.primary)
             var traffic by remember { mutableStateOf<Pair<Long, Long>?>(null) }
             LaunchedEffect(now) { while (true) { traffic = vpn.traffic(); delay(2_000) } }
             traffic?.let { (received, sent) ->
                 Small(stringResource(R.string.vpn_traffic, Formatter.formatShortFileSize(context, received), Formatter.formatShortFileSize(context, sent)))
             }
+            if (used == null) {
+                var taken by remember { mutableStateOf(false) }
+                LaunchedEffect(taken) { if (taken) { delay(10_000); taken = false } } // Tor takes no other before
+                Small(stringResource(R.string.vpn_new_route_text))
+                TextButton(onClick = { taken = true; vpn.newRoute() }, enabled = !taken) { Text(stringResource(R.string.vpn_new_route)) }
+            }
         }
         is VpnState.Failed -> Column {
-            Text(stringResource(text(now.problem)), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = ::connect) { Text(stringResource(R.string.vpn_retry)) }
+            val country = now.country?.let { Locale("", it).getDisplayCountry(LocalConfiguration.current.locales[0]) }
+            Text(if (country == null) stringResource(text(now.problem)) else stringResource(text(now.problem), country), color = MaterialTheme.colorScheme.error)
+            if (country == null) TextButton(onClick = ::connect) { Text(stringResource(R.string.vpn_retry)) }
+            else TextButton(onClick = vpn::useAnyway) { Text(stringResource(R.string.vpn_country_anyway)) }
         }
     }
 
     Label(stringResource(R.string.vpn_servers))
+    Choice(stringResource(R.string.vpn_tor), stringResource(R.string.vpn_tor_text), chosen = used == null, onChoose = { scope.launch { vpn.choose(null) } })
     servers.servers.forEach { server ->
-        val chosen = server.id == used?.id
-        Row(
-            Modifier.fillMaxWidth().selectable(selected = chosen, role = Role.RadioButton) { scope.launch { vpn.choose(server.id) } }.padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RadioButton(selected = chosen, onClick = null, Modifier.padding(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(server.name)
-                Small(remember(server.id) { VpnFile.host(server) })
-            }
-            TextButton(onClick = { scope.launch { vpn.remove(server.id) } }) { Text(stringResource(R.string.common_remove)) }
-        }
+        Choice(
+            server.name, remember(server.id) { VpnFile.host(server) }, chosen = server.id == used?.id,
+            onChoose = { scope.launch { vpn.choose(server.id); askAgain() } }, onRemove = { scope.launch { vpn.remove(server.id) } },
+        )
     }
     Small(stringResource(R.string.vpn_servers_text))
     Row { OutlinedButton(onClick = { fileProblem = null; picker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.vpn_import)) } }
@@ -141,6 +149,21 @@ internal fun VpnPage() {
 fun VpnSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { VpnPage() }
+    }
+}
+
+@Composable
+private fun Choice(name: String, about: String, chosen: Boolean, onChoose: () -> Unit, onRemove: (() -> Unit)? = null) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = chosen, role = Role.RadioButton, onClick = onChoose).padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = chosen, onClick = null, Modifier.padding(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name)
+            Small(about)
+        }
+        if (onRemove != null) TextButton(onClick = onRemove) { Text(stringResource(R.string.common_remove)) }
     }
 }
 

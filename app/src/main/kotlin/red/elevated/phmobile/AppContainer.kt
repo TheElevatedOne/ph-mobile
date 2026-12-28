@@ -53,6 +53,7 @@ class AppContainer(private val context: Context) {
 
     val settings = SettingsRepository(context)
     private val vpnGate = red.elevated.phmobile.vpn.VpnGate { vpn }
+    val torPages = red.elevated.phmobile.vpn.TorPages(vpnGate.guard(OkHttpClient.Builder()))
     /** Settings → VPN. Every client that asks the internet goes through its gate. */
     val vpn: red.elevated.phmobile.vpn.VpnManager = red.elevated.phmobile.vpn.VpnManager(context, appScope, vpnGate)
     /** PIN / password lock (Settings → Privacy). */

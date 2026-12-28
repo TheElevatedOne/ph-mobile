@@ -184,6 +184,7 @@
     <string name="error_refused">Die Website hat die Aktion abgelehnt.</string>
     <string name="error_http">Die Website antwortete mit HTTP %1$s.</string>
     <string name="error_network_timeout">Netzwerkfehler (Zeitüberschreitung). Zieh nach unten oder versuch es erneut.</string>
+    <string name="error_vpn_down">Das VPN ist nicht verbunden, deshalb wird nichts geladen. Siehe Einstellungen → VPN.</string>
     <string name="error_network_offline">Netzwerkfehler (kein DNS / offline). Zieh nach unten oder versuch es erneut.</string>
     <string name="error_network_refused">Netzwerkfehler (keine Verbindung). Zieh nach unten oder versuch es erneut.</string>
     <string name="error_network_tls">Netzwerkfehler (TLS: %1$s). Zieh nach unten oder versuch es erneut.</string>

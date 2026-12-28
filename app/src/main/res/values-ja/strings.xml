@@ -180,6 +180,7 @@
     <string name="error_refused">サイトが操作を拒否しました。</string>
     <string name="error_http">サイトから HTTP %1$s が返されました。</string>
     <string name="error_network_timeout">ネットワークエラー（タイムアウト）。下に引っ張って更新するか、再試行してください。</string>
+    <string name="error_vpn_down">VPN が接続されていないため、何も読み込まれません。設定 → VPN を確認してください。</string>
     <string name="error_network_offline">ネットワークエラー（DNS なし / オフライン）。下に引っ張って更新するか、再試行してください。</string>
     <string name="error_network_refused">ネットワークエラー（接続できません）。下に引っ張って更新するか、再試行してください。</string>
     <string name="error_network_tls">ネットワークエラー（TLS: %1$s）。下に引っ張って更新するか、再試行してください。</string>

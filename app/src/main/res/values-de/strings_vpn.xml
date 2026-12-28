@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Verbirgt deine Adresse vor der Website, nur in dieser App</string>
+    <string name="vpn_use">VPN verwenden</string>
+    <string name="vpn_use_text">Nur diese App läuft darüber. Solange es an, aber nicht verbunden ist, lädt die App nichts.</string>
+    <string name="vpn_connecting">Verbindung wird hergestellt…</string>
+    <string name="vpn_connecting_percent">Verbindung wird hergestellt… %1$d\u00A0%%</string>
+    <string name="vpn_connected">Verbunden mit %1$s</string>
+    <string name="vpn_connected_tor">Über Tor verbunden</string>
+    <string name="vpn_traffic">%1$s empfangen, %2$s gesendet</string>
+    <string name="vpn_not_allowed">Android lässt das VPN nicht zu. Vielleicht hat ein anderes VPN übernommen.</string>
+    <string name="vpn_no_answer">Der Server antwortet nicht. Vielleicht ist die Datei abgelaufen oder dieses Netzwerk blockiert VPNs.</string>
+    <string name="vpn_tor_no_answer">Tor kann sich nicht verbinden. Vielleicht wird es von diesem Netzwerk blockiert.</string>
+    <string name="vpn_ended">Das VPN wurde beendet.</string>
+    <string name="vpn_country_check">Land dieses Servers: %1$s. Dort oder in Teilen davon müssen Websites wie diese das Alter oder die Identität ihrer Besucher prüfen.</string>
+    <string name="vpn_country_forbidden">Land dieses Servers: %1$s. Websites wie diese sind dort verboten oder gesperrt.</string>
+    <string name="vpn_country_anyway">Trotzdem verwenden</string>
+    <string name="vpn_retry">Erneut verbinden</string>
+    <string name="vpn_new_route">Neue Route</string>
+    <string name="vpn_new_route_text">Wenn Seiten langsam sind oder nicht laden, nimm eine neue Route.</string>
+    <string name="vpn_servers">Server</string>
+    <string name="vpn_tor_text">Eingebaut und kostenlos, ohne Konto. Wird von Freiwilligen betrieben und ist deshalb langsamer.</string>
+    <string name="vpn_servers_text">Du kannst auch dein eigenes VPN verwenden: Importiere seine WireGuard-Datei. Anbieter wie Proton VPN stellen auf ihrer Website in deinem Konto für jeden Server eine bereit.</string>
+    <string name="vpn_import">Datei importieren</string>
+    <string name="vpn_file_not_wireguard">Das ist keine WireGuard-Datei.</string>
+    <string name="vpn_file_no_server">In der Datei muss genau ein Server stehen.</string>
+    <string name="vpn_file_not_everything">Diese Datei führt nur in ein privates Netzwerk, nicht ins Internet.</string>
+    <string name="vpn_file_unreadable">Die Datei konnte nicht gelesen werden.</string>
+</resources>

@@ -1038,6 +1038,7 @@
     <string name="about_libraries_google" translatable="false">AndroidX, Jetpack Compose, Media3 — Apache-2.0</string>
     <string name="about_libraries_square" translatable="false">OkHttp, Coil, kotlinx.serialization, kotlinx.coroutines — Apache-2.0</string>
     <string name="about_libraries_jsoup" translatable="false">jsoup — MIT</string>
+    <string name="about_libraries_vpn" translatable="false">Tor — BSD-3-Clause, WireGuard for Android — Apache-2.0</string>
 
     <!-- Settings: Privacy -->
     <!-- Privacy mode: the site is asked without the account, and the phone keeps nothing. -->

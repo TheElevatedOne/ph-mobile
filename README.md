@@ -125,6 +125,11 @@ The site has no public API, so the app reads the website itself, with its own Ko
 - **Privacy mode**: a switch in **You** and in **Settings → Privacy**. Videos, search and lists load without your login, so
   the site logs nothing, and the phone keeps no history, position or search. Likes, favorites, playlists, subscriptions,
   comments and posts are blocked and say why. Your own lists stay readable.
+- **VPN** (**Settings → VPN**, also on the sign-in page; off by default): hides your address from the site and the site from
+  your internet provider. [Tor](https://www.torproject.org) is built in and needs no account; or import the WireGuard file
+  of a VPN of your own. Only this app goes through it. While it is on but not connected, the app loads nothing. If your
+  server is in a country where such sites must check their visitors' age or identity, or are forbidden, the app warns
+  before it uses it. Tor only leaves in countries without such laws (list of December 2026, in `vpn/Countries.kt`).
 - **App lock**: PIN or password (only a salted PBKDF2 hash is kept), fingerprint or face unlock, re-lock timing, optional
   screenshot blocking.
 - **Disguise** (**Settings → Privacy → App name and icon**): show the app as Calculator, Camera, Gallery or Notes, or give it
@@ -166,7 +171,9 @@ The site has no public API, so the app reads the website itself, with its own Ko
 - **Google may refuse to sign you in** inside an app. Then use **Forgot password** to give the account a password of its own,
   and sign in with that.
 - **Privacy mode hides you from the site's history, not from the network.** Your provider and the site still see your
-  address. A video the site only shows to signed-in members does not open.
+  address, unless you switch the VPN on. A video the site only shows to signed-in members does not open.
+- **Tor is slow at times.** Volunteers carry the traffic. If pages are slow or do not load, take a **New route** in
+  **Settings → VPN**. Links that open in a browser tab do not go through the VPN.
 - **Cosmetic filtering is partial.** uBO scriptlets (`+js()`) and procedural cosmetic filters (`:has-text`, `:style`, …) need
   uBO's own runtime and are skipped. Network rules, exceptions and plain CSS rules are applied.
 - **VR view needs a phone with motion sensors** to look around by turning it; dragging works on every phone.
@@ -174,8 +181,8 @@ The site has no public API, so the app reads the website itself, with its own Ko
 ## Requirements
 
 - JDK 21 (Gradle's daemon is pinned to 21 in `gradle/gradle-daemon-jvm.properties`)
-- Android SDK with **platform 37** (`platforms;android-37.0`) and build-tools 37. The current AndroidX/Compose
-  libraries need compileSdk 37.
+- Android SDK with **platform 37.2** (`platforms;android-37.2`) and build-tools 37. The library with Tor needs
+  compileSdk 37.2.
 - Device: Android 10 (API 29) or newer. Target device: Xiaomi 15T Pro.
 
 ## Building

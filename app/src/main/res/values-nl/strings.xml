@@ -184,6 +184,7 @@
     <string name="error_refused">De site heeft de actie geweigerd.</string>
     <string name="error_http">De site antwoordde met HTTP %1$s.</string>
     <string name="error_network_timeout">Netwerkfout (te lang geen antwoord). Trek omlaag of probeer het opnieuw.</string>
+    <string name="error_vpn_down">De VPN is niet verbonden, dus er wordt niets geladen. Zie Instellingen → VPN.</string>
     <string name="error_network_offline">Netwerkfout (geen DNS / offline). Trek omlaag of probeer het opnieuw.</string>
     <string name="error_network_refused">Netwerkfout (kon geen verbinding maken). Trek omlaag of probeer het opnieuw.</string>
     <string name="error_network_tls">Netwerkfout (TLS: %1$s). Trek omlaag of probeer het opnieuw.</string>

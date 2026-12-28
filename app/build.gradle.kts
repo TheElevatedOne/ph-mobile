@@ -11,7 +11,8 @@ val sdk = (findProperty("compileSdk") as String?)?.toInt() ?: 37
 
 android {
     namespace = "red.elevated.phmobile"
-    compileSdk = sdk
+    // Tor's library asks for 37.2.
+    compileSdk { version = release(sdk) { if (sdk == 37) minorApiLevel = 2 } }
 
     defaultConfig {
         applicationId = "red.elevated.phmobile"
@@ -19,6 +20,8 @@ android {
         targetSdk = sdk
         versionCode = 20001 // major * 10000 + minor * 100 + patch
         versionName = "2.0.1"
+        // Tor and WireGuard come for every kind of processor. No phone with Android 10 has a 32-bit x86 one.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }
 
     // The release key: PH_KEYSTORE and its passwords (the GitHub build), else the file
@@ -80,6 +83,8 @@ android {
     packaging {
         resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
         // WireGuard's parts for rooted phones; the app uses libwg-go.so alone.
+        // Packed, they make the download half as large.
+        jniLibs.useLegacyPackaging = true
         jniLibs.excludes += setOf("**/libwg.so", "**/libwg-quick.so")
     }
 
@@ -129,6 +134,7 @@ dependencies {
 
     // The app's own VPN (vpn/).
     implementation(libs.wireguard.tunnel)
+    implementation(libs.tor.android)
 
     // Signs the helper app that carries a custom app name and icon (privacy/HelperApp.kt).
     implementation(libs.apksig)

@@ -409,6 +409,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 R.string.about_libraries_google,
                 R.string.about_libraries_square,
                 R.string.about_libraries_jsoup,
+                R.string.about_libraries_vpn,
             ).forEach { Bullet(stringResource(it)) }
         }
         if (page == SettingsPage.HISTORY) {

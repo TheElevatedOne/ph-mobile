@@ -192,6 +192,7 @@
     <string name="error_refused">Web tuto akci odmítl.</string>
     <string name="error_http">Web odpověděl HTTP %1$s.</string>
     <string name="error_network_timeout">Chyba sítě (vypršel čas). Potáhni dolů nebo to zkus znovu.</string>
+    <string name="error_vpn_down">VPN není připojená, proto se nic nenačítá. Viz Nastavení → VPN.</string>
     <string name="error_network_offline">Chyba sítě (bez DNS / offline). Potáhni dolů nebo to zkus znovu.</string>
     <string name="error_network_refused">Chyba sítě (nepodařilo se připojit). Potáhni dolů nebo to zkus znovu.</string>
     <string name="error_network_tls">Chyba sítě (TLS: %1$s). Potáhni dolů nebo to zkus znovu.</string>

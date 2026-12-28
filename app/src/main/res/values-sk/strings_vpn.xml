@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Skryje tvoju adresu pred webom, len v tejto aplikácii</string>
+    <string name="vpn_use">Používať VPN</string>
+    <string name="vpn_use_text">Ide cez ňu len táto aplikácia. Keď je zapnutá, ale nepripojená, aplikácia nič nenačítava.</string>
+    <string name="vpn_connecting">Pripája sa…</string>
+    <string name="vpn_connecting_percent">Pripája sa… %1$d\u00A0%%</string>
+    <string name="vpn_connected">Pripojené k serveru %1$s</string>
+    <string name="vpn_connected_tor">Pripojené cez Tor</string>
+    <string name="vpn_traffic">Prijaté: %1$s, odoslané: %2$s</string>
+    <string name="vpn_not_allowed">Android nepovoľuje VPN. Možno ju nahradila iná VPN.</string>
+    <string name="vpn_no_answer">Server neodpovedá. Platnosť súboru možno vypršala alebo táto sieť blokuje VPN.</string>
+    <string name="vpn_tor_no_answer">Tor sa nemôže pripojiť. Možno ho blokuje táto sieť.</string>
+    <string name="vpn_ended">VPN sa zastavila.</string>
+    <string name="vpn_country_check">Krajina tohto servera: %1$s. Tam alebo v niektorých jej častiach musia weby ako tento overovať vek alebo totožnosť návštevníkov.</string>
+    <string name="vpn_country_forbidden">Krajina tohto servera: %1$s. Weby ako tento sú tam zakázané alebo blokované.</string>
+    <string name="vpn_country_anyway">Aj tak použiť</string>
+    <string name="vpn_retry">Pripojiť znova</string>
+    <string name="vpn_new_route">Nová trasa</string>
+    <string name="vpn_new_route_text">Ak sú stránky pomalé alebo sa nenačítajú, skús novú trasu.</string>
+    <string name="vpn_servers">Servery</string>
+    <string name="vpn_tor_text">Zabudovaný a zadarmo, bez účtu. Prevádzkujú ho dobrovoľníci, preto je pomalší.</string>
+    <string name="vpn_servers_text">Môžeš použiť aj vlastnú VPN: importuj jej súbor WireGuard. Poskytovatelia ako Proton VPN ho ponúkajú pre každý server na svojom webe, v tvojom účte.</string>
+    <string name="vpn_import">Importovať súbor</string>
+    <string name="vpn_file_not_wireguard">Toto nie je súbor WireGuard.</string>
+    <string name="vpn_file_no_server">V súbore musí byť uvedený presne jeden server.</string>
+    <string name="vpn_file_not_everything">Tento súbor vedie len do súkromnej siete, nie na internet.</string>
+    <string name="vpn_file_unreadable">Súbor sa nepodarilo prečítať.</string>
+</resources>

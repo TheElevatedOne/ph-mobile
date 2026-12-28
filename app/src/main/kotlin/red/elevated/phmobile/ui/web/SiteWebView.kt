@@ -22,6 +22,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import org.json.JSONTokener
+import red.elevated.phmobile.vpn.WebExit
+import red.elevated.phmobile.container
 import red.elevated.phmobile.AppContainer
 import red.elevated.phmobile.data.AppLog
 import red.elevated.phmobile.extractor.SiteLinks
@@ -36,7 +38,9 @@ import kotlin.coroutines.resume
  */
 @SuppressLint("SetJavaScriptEnabled")
 fun siteWebView(context: Context, guard: WebGuard, client: SiteWebClient): WebView? = try {
+    val vpn = context.container.vpn
     WebView(context).apply {
+        vpn.web.use()
         settings.javaScriptEnabled = true
         settings.domStorageEnabled = true
         // Without the WebView mark the site sends its normal phone page, which fits the screen.
@@ -51,6 +55,7 @@ fun siteWebView(context: Context, guard: WebGuard, client: SiteWebClient): WebVi
         webViewClient = client
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(this, client.script(), setOf("https://*.pornhub.com", "https://pornhub.com"))
+            if (vpn.isTor) WebViewCompat.addDocumentStartJavaScript(this, WebExit.NO_CALLS, setOf("*"))
         }
         guard.pageHost = WebGuard.SITE_HOST
     }
@@ -101,9 +106,10 @@ open class SiteWebClient(
     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
         val url = request.url.toString()
         // A page has its own way to the internet, which would lead around a VPN that is not there.
-        if (container.vpn.isBlocking) return WebResourceResponse("text/plain", "utf-8", 503, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+        if (!container.vpn.mayAsk() || !container.vpn.web.isRight()) return WebResourceResponse("text/plain", "utf-8", 503, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
         val allowed = if (request.isForMainFrame) guard.allowsPage(url) else guard.allowsPart(url, type(request))
         // A blocked request gets an empty answer; for a page "204" also means: stay where you are.
+        if (allowed && container.vpn.isTor && WebGuard.isSite(request.url.host.orEmpty())) container.torPages.load(request)?.let { return it }
         return if (allowed) null else WebResourceResponse("text/plain", "utf-8", 204, "Blocked", emptyMap(), ByteArrayInputStream(ByteArray(0)))
     }
 

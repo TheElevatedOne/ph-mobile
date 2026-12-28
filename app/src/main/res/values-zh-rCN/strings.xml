@@ -180,6 +180,7 @@
     <string name="error_refused">网站拒绝了此操作。</string>
     <string name="error_http">网站返回 HTTP %1$s。</string>
     <string name="error_network_timeout">网络错误（超时）。请下拉刷新或重试。</string>
+    <string name="error_vpn_down">VPN 未连接，因此不会加载任何内容。请查看设置 → VPN。</string>
     <string name="error_network_offline">网络错误（无 DNS / 离线）。请下拉刷新或重试。</string>
     <string name="error_network_refused">网络错误（无法连接）。请下拉刷新或重试。</string>
     <string name="error_network_tls">网络错误（TLS：%1$s）。请下拉刷新或重试。</string>

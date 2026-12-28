@@ -1,21 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings → VPN: the app's own VPN with a WireGuard file from a VPN provider. -->
+<!-- Settings → VPN: the way out of the app through Tor, or through a VPN provider with a WireGuard file. -->
 <resources>
     <string name="vpn_title">VPN</string>
-    <string name="vpn_summary">Your own VPN, only for this app</string>
+    <string name="vpn_summary">Hides your address from the site, only in this app</string>
     <string name="vpn_use">Use a VPN</string>
     <string name="vpn_use_text">Only this app goes through it. While it is on but not connected, the app loads nothing.</string>
     <string name="vpn_connecting">Connecting…</string>
+    <!-- %1$d: how far it is, 0 to 100 -->
+    <string name="vpn_connecting_percent">Connecting… %1$d%%</string>
     <!-- %1$s: name of the server, for example US-FREE#6 -->
     <string name="vpn_connected">Connected to %1$s</string>
+    <string name="vpn_connected_tor">Connected through Tor</string>
     <!-- %1$s and %2$s: amounts such as 12 MB -->
     <string name="vpn_traffic">%1$s received, %2$s sent</string>
     <string name="vpn_not_allowed">Android does not allow the VPN. Another VPN may have taken over.</string>
     <string name="vpn_no_answer">The server does not answer. The file may have expired, or this network blocks VPNs.</string>
-    <string name="vpn_ended">Android ended the VPN.</string>
+    <string name="vpn_tor_no_answer">Tor does not connect. This network may block it.</string>
+    <string name="vpn_ended">The VPN has stopped.</string>
+    <!-- Instead of connecting. %1$s: name of a country, for example France -->
+    <string name="vpn_country_check">Country of this server: %1$s. There, or in parts of it, sites like this must check the age or identity of their visitors.</string>
+    <string name="vpn_country_forbidden">Country of this server: %1$s. Sites like this are forbidden or blocked there.</string>
+    <string name="vpn_country_anyway">Use it anyway</string>
     <string name="vpn_retry">Connect again</string>
+    <!-- Button while connected through Tor: other computers of the network carry the traffic from then on -->
+    <string name="vpn_new_route">New route</string>
+    <string name="vpn_new_route_text">If pages are slow or do not load, take a new route.</string>
     <string name="vpn_servers">Servers</string>
-    <string name="vpn_servers_text">Import a WireGuard file. VPN providers such as Proton VPN offer one for each server on their website, under your account.</string>
+    <string name="vpn_tor" translatable="false">Tor</string>
+    <string name="vpn_tor_text">Built in and free, without an account. Run by volunteers, so it is slower.</string>
+    <string name="vpn_servers_text">You can also use your own VPN: import its WireGuard file. Providers such as Proton VPN offer one for each server on their website, under your account.</string>
     <string name="vpn_import">Import a file</string>
     <string name="vpn_file_not_wireguard">This is not a WireGuard file.</string>
     <string name="vpn_file_no_server">The file must name exactly one server.</string>

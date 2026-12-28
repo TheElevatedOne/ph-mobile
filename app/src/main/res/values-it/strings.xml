@@ -167,6 +167,7 @@
     <string name="error_refused">Il sito ha rifiutato l\'azione.</string>
     <string name="error_http">Il sito ha risposto HTTP %1$s.</string>
     <string name="error_network_timeout">Errore di rete (tempo scaduto). Trascina verso il basso o riprova.</string>
+    <string name="error_vpn_down">La VPN non è connessa, quindi non viene caricato nulla. Vedi Impostazioni → VPN.</string>
     <string name="error_network_offline">Errore di rete (nessun DNS o offline). Trascina verso il basso o riprova.</string>
     <string name="error_network_refused">Errore di rete (connessione non riuscita). Trascina verso il basso o riprova.</string>
     <string name="error_network_tls">Errore di rete (TLS: %1$s). Trascina verso il basso o riprova.</string>

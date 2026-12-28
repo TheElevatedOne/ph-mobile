@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">向网站隐藏你的 IP 地址，仅限本应用</string>
+    <string name="vpn_use">使用 VPN</string>
+    <string name="vpn_use_text">只有本应用通过它联网。VPN 已开启但未连接时，应用不会加载任何内容。</string>
+    <string name="vpn_connecting">正在连接…</string>
+    <string name="vpn_connecting_percent">正在连接… %1$d%%</string>
+    <string name="vpn_connected">已连接到 %1$s</string>
+    <string name="vpn_connected_tor">已通过 Tor 连接</string>
+    <string name="vpn_traffic">已接收 %1$s，已发送 %2$s</string>
+    <string name="vpn_not_allowed">Android 不允许使用此 VPN。它可能已被其他 VPN 取代。</string>
+    <string name="vpn_no_answer">服务器没有响应。文件可能已过期，或者此网络屏蔽了 VPN。</string>
+    <string name="vpn_tor_no_answer">Tor 无法连接。此网络可能屏蔽了它。</string>
+    <string name="vpn_ended">VPN 已停止。</string>
+    <string name="vpn_country_check">此服务器所在的国家/地区：%1$s。在当地或其部分地区，此类网站必须核实访问者的年龄或身份。</string>
+    <string name="vpn_country_forbidden">此服务器所在的国家/地区：%1$s。此类网站在当地被禁止或屏蔽。</string>
+    <string name="vpn_country_anyway">仍然使用</string>
+    <string name="vpn_retry">重新连接</string>
+    <string name="vpn_new_route">新线路</string>
+    <string name="vpn_new_route_text">如果页面很慢或无法加载，请换一条新线路。</string>
+    <string name="vpn_servers">服务器</string>
+    <string name="vpn_tor_text">已内置，免费，无需账号。由志愿者运行，因此速度较慢。</string>
+    <string name="vpn_servers_text">你也可以使用自己的 VPN：导入它的 WireGuard 文件。Proton VPN 等提供商在其网站上为每台服务器提供一个文件，可在你的账号中找到。</string>
+    <string name="vpn_import">导入文件</string>
+    <string name="vpn_file_not_wireguard">这不是 WireGuard 文件。</string>
+    <string name="vpn_file_no_server">文件中必须恰好指定一台服务器。</string>
+    <string name="vpn_file_not_everything">此文件只通往专用网络，不通往互联网。</string>
+    <string name="vpn_file_unreadable">无法读取该文件。</string>
+</resources>

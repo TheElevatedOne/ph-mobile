@@ -184,6 +184,7 @@
     <string name="error_refused">Tinanggihan ng site ang ginawa mo.</string>
     <string name="error_http">Sumagot ang site ng HTTP %1$s.</string>
     <string name="error_network_timeout">Error sa network (nag-time out). Hilahin pababa o subukan ulit.</string>
+    <string name="error_vpn_down">Hindi nakakonekta ang VPN, kaya walang nilo-load. Tingnan ang Mga Setting → VPN.</string>
     <string name="error_network_offline">Error sa network (walang DNS / offline). Hilahin pababa o subukan ulit.</string>
     <string name="error_network_refused">Error sa network (hindi makakonekta). Hilahin pababa o subukan ulit.</string>
     <string name="error_network_tls">Error sa network (TLS: %1$s). Hilahin pababa o subukan ulit.</string>

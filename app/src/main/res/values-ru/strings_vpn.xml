@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Скрывает ваш адрес от сайта, только в этом приложении</string>
+    <string name="vpn_use">Использовать VPN</string>
+    <string name="vpn_use_text">Через него работает только это приложение. Пока VPN включён, но не подключён, приложение ничего не загружает.</string>
+    <string name="vpn_connecting">Подключение…</string>
+    <string name="vpn_connecting_percent">Подключение… %1$d%%</string>
+    <string name="vpn_connected">Подключено к %1$s</string>
+    <string name="vpn_connected_tor">Подключено через Tor</string>
+    <string name="vpn_traffic">Получено: %1$s, отправлено: %2$s</string>
+    <string name="vpn_not_allowed">Android не разрешает VPN. Возможно, его сменил другой VPN.</string>
+    <string name="vpn_no_answer">Сервер не отвечает. Возможно, срок действия файла истёк или эта сеть блокирует VPN.</string>
+    <string name="vpn_tor_no_answer">Tor не подключается. Возможно, эта сеть его блокирует.</string>
+    <string name="vpn_ended">VPN остановлен.</string>
+    <string name="vpn_country_check">Страна этого сервера: %1$s. Там или в некоторых её частях такие сайты обязаны проверять возраст или личность посетителей.</string>
+    <string name="vpn_country_forbidden">Страна этого сервера: %1$s. Такие сайты там запрещены или заблокированы.</string>
+    <string name="vpn_country_anyway">Всё равно использовать</string>
+    <string name="vpn_retry">Подключить снова</string>
+    <string name="vpn_new_route">Новый маршрут</string>
+    <string name="vpn_new_route_text">Если страницы открываются медленно или не загружаются, выберите новый маршрут.</string>
+    <string name="vpn_servers">Серверы</string>
+    <string name="vpn_tor_text">Встроен и бесплатен, аккаунт не нужен. Его поддерживают добровольцы, поэтому он медленнее.</string>
+    <string name="vpn_servers_text">Можно использовать и свой VPN: импортируйте его файл WireGuard. Провайдеры, например Proton VPN, дают такой файл для каждого сервера на своём сайте, в вашем аккаунте.</string>
+    <string name="vpn_import">Импортировать файл</string>
+    <string name="vpn_file_not_wireguard">Это не файл WireGuard.</string>
+    <string name="vpn_file_no_server">В файле должен быть указан ровно один сервер.</string>
+    <string name="vpn_file_not_everything">Этот файл ведёт только в частную сеть, а не в интернет.</string>
+    <string name="vpn_file_unreadable">Не удалось прочитать файл.</string>
+</resources>

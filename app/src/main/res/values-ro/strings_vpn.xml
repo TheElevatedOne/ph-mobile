@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Îți ascunde adresa față de site, doar în această aplicație</string>
+    <string name="vpn_use">Folosește un VPN</string>
+    <string name="vpn_use_text">Doar această aplicație trece prin el. Cât timp este pornit, dar neconectat, aplicația nu încarcă nimic.</string>
+    <string name="vpn_connecting">Se conectează…</string>
+    <string name="vpn_connecting_percent">Se conectează… %1$d%%</string>
+    <string name="vpn_connected">Conectat la %1$s</string>
+    <string name="vpn_connected_tor">Conectat prin Tor</string>
+    <string name="vpn_traffic">Primit: %1$s, trimis: %2$s</string>
+    <string name="vpn_not_allowed">Android nu permite VPN-ul. Poate că un alt VPN i-a luat locul.</string>
+    <string name="vpn_no_answer">Serverul nu răspunde. Poate că fișierul a expirat sau această rețea blochează VPN-urile.</string>
+    <string name="vpn_tor_no_answer">Tor nu se conectează. Poate că această rețea îl blochează.</string>
+    <string name="vpn_ended">VPN-ul s-a oprit.</string>
+    <string name="vpn_country_check">Țara acestui server: %1$s. Acolo sau în unele părți ale ei, site-urile ca acesta trebuie să verifice vârsta sau identitatea vizitatorilor.</string>
+    <string name="vpn_country_forbidden">Țara acestui server: %1$s. Site-urile ca acesta sunt interzise sau blocate acolo.</string>
+    <string name="vpn_country_anyway">Folosește oricum</string>
+    <string name="vpn_retry">Conectează din nou</string>
+    <string name="vpn_new_route">Rută nouă</string>
+    <string name="vpn_new_route_text">Dacă paginile sunt lente sau nu se încarcă, alege o rută nouă.</string>
+    <string name="vpn_servers">Servere</string>
+    <string name="vpn_tor_text">Integrat și gratuit, fără cont. Este întreținut de voluntari, deci este mai lent.</string>
+    <string name="vpn_servers_text">Poți folosi și propriul VPN: importă fișierul lui WireGuard. Furnizori precum Proton VPN oferă câte unul pentru fiecare server pe site-ul lor, în contul tău.</string>
+    <string name="vpn_import">Importă un fișier</string>
+    <string name="vpn_file_not_wireguard">Acesta nu este un fișier WireGuard.</string>
+    <string name="vpn_file_no_server">Fișierul trebuie să indice exact un server.</string>
+    <string name="vpn_file_not_everything">Acest fișier duce doar la o rețea privată, nu la internet.</string>
+    <string name="vpn_file_unreadable">Fișierul nu a putut fi citit.</string>
+</resources>

@@ -200,6 +200,7 @@
     <string name="error_refused">رفض الموقع هذا الإجراء.</string>
     <string name="error_http">ردّ الموقع بالرمز HTTP %1$s.</string>
     <string name="error_network_timeout">خطأ في الشبكة (انتهت المهلة). اسحب للأسفل أو أعد المحاولة.</string>
+    <string name="error_vpn_down">شبكة VPN غير متصلة، لذا لا يُحمَّل شيء. راجع الإعدادات ← VPN.</string>
     <string name="error_network_offline">خطأ في الشبكة (لا يوجد DNS / بلا إنترنت). اسحب للأسفل أو أعد المحاولة.</string>
     <string name="error_network_refused">خطأ في الشبكة (تعذّر الاتصال). اسحب للأسفل أو أعد المحاولة.</string>
     <string name="error_network_tls">خطأ في الشبكة (TLS: %1$s). اسحب للأسفل أو أعد المحاولة.</string>

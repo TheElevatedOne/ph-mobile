@@ -97,7 +97,7 @@ class StringsTest {
     @Test fun noTextIsLeftInTheCode() {
         // Not for people: names of HTTP headers and components, stored values, the extractor's own words, the intro's
         // artwork, what a download writes into the file. "…" stands for what a template puts there.
-        val allowed = setOf("Referer", "Origin", "Accept", "Range", "Launcher", "you paused it", "the site asked to wait … min", "You", "Porn", "… (viewkey …)",
+        val allowed = setOf("Referer", "Origin", "Accept", "Range", "Cookie", "Location", "Launcher", "you paused it", "the site asked to wait … min", "You", "Porn", "… (viewkey …)",
             // Names of other sites and what the sign-in page is searched for.
             "Google", "Discord", "Instagram", "Reddit", "Facebook", "Snapchat", "Threads", "Bluesky", "Telegram", "Twitch", "Linktree", "Fansly", "Patreon",
             "too many", "try again later", "Blocked", "account-picture … …", "… not replaced")
@@ -128,7 +128,7 @@ class StringsTest {
         val NOT_CHECKED = listOf("demo/", "data/AppLog.kt", "data/AppLanguage.kt", "cast/")
 
         /** Scripts and styles for the site's pages, and the shaders. */
-        val SCRIPT = Regex("""function ?\(|display: none|querySelector|^#\w+, |void main\(\)""")
+        val SCRIPT = Regex("""function ?\(|display: none|querySelector|^#\w+, |location\.replace|delete window\.|void main\(\)""")
     }
 }
 

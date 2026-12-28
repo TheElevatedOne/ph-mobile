@@ -10,7 +10,13 @@ import java.net.Inet4Address
 
 /** One imported WireGuard file. [text] holds the secret key: it is only kept encrypted ([VpnStore]) and never logged. */
 @Serializable
-class VpnServer(val id: String, val name: String, val text: String) {
+data class VpnServer(
+    val id: String,
+    val name: String,
+    val text: String,
+    /** The user wants to use it although its country is one of [Countries]. */
+    val anyway: Boolean = false,
+) {
     override fun toString() = "VpnServer($name)"
 }
 
@@ -36,6 +42,10 @@ internal object VpnFile {
 
     /** The address of the server, as the file has it. */
     fun host(server: VpnServer): String = parse(server.text).peers.firstOrNull()?.endpoint?.orElse(null)?.host.orEmpty()
+
+    /** The same as a number, looked up if the file has a name. */
+    fun address(server: VpnServer): String? =
+        parse(server.text).peers.firstOrNull()?.endpoint?.orElse(null)?.resolved?.orElse(null)?.host
 
     /**
      * What [text] means for this app: only [app] uses the tunnel, all of the internet goes through it, and the home network

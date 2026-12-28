@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Ukrywa twój adres przed serwisem, tylko w tej aplikacji</string>
+    <string name="vpn_use">Używaj VPN</string>
+    <string name="vpn_use_text">Korzysta z niego tylko ta aplikacja. Gdy jest włączony, ale niepołączony, aplikacja niczego nie wczytuje.</string>
+    <string name="vpn_connecting">Łączenie…</string>
+    <string name="vpn_connecting_percent">Łączenie… %1$d%%</string>
+    <string name="vpn_connected">Połączono z %1$s</string>
+    <string name="vpn_connected_tor">Połączono przez Tor</string>
+    <string name="vpn_traffic">Odebrano: %1$s, wysłano: %2$s</string>
+    <string name="vpn_not_allowed">Android nie zezwala na VPN. Możliwe, że zastąpił go inny VPN.</string>
+    <string name="vpn_no_answer">Serwer nie odpowiada. Możliwe, że plik stracił ważność albo ta sieć blokuje VPN.</string>
+    <string name="vpn_tor_no_answer">Tor się nie łączy. Możliwe, że blokuje go ta sieć.</string>
+    <string name="vpn_ended">VPN przestał działać.</string>
+    <string name="vpn_country_check">Kraj tego serwera: %1$s. Tam lub w niektórych jego częściach serwisy takie jak ten muszą sprawdzać wiek lub tożsamość odwiedzających.</string>
+    <string name="vpn_country_forbidden">Kraj tego serwera: %1$s. Serwisy takie jak ten są tam zakazane lub blokowane.</string>
+    <string name="vpn_country_anyway">Użyj mimo to</string>
+    <string name="vpn_retry">Połącz ponownie</string>
+    <string name="vpn_new_route">Nowa trasa</string>
+    <string name="vpn_new_route_text">Jeśli strony są wolne lub się nie wczytują, wybierz nową trasę.</string>
+    <string name="vpn_servers">Serwery</string>
+    <string name="vpn_tor_text">Wbudowany i darmowy, bez konta. Prowadzą go wolontariusze, więc jest wolniejszy.</string>
+    <string name="vpn_servers_text">Możesz też użyć własnego VPN: zaimportuj jego plik WireGuard. Dostawcy tacy jak Proton VPN udostępniają taki plik dla każdego serwera na swojej stronie, na twoim koncie.</string>
+    <string name="vpn_import">Importuj plik</string>
+    <string name="vpn_file_not_wireguard">To nie jest plik WireGuard.</string>
+    <string name="vpn_file_no_server">W pliku musi być podany dokładnie jeden serwer.</string>
+    <string name="vpn_file_not_everything">Ten plik prowadzi tylko do sieci prywatnej, a nie do internetu.</string>
+    <string name="vpn_file_unreadable">Nie udało się odczytać pliku.</string>
+</resources>

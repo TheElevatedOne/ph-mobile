@@ -167,6 +167,7 @@
     <string name="error_refused">Site-ul a refuzat acțiunea.</string>
     <string name="error_http">Site-ul a răspuns HTTP %1$s.</string>
     <string name="error_network_timeout">Eroare de rețea (timp expirat). Trage în jos sau reîncearcă.</string>
+    <string name="error_vpn_down">VPN-ul nu este conectat, așa că nu se încarcă nimic. Vezi Setări → VPN.</string>
     <string name="error_network_offline">Eroare de rețea (fără DNS sau offline). Trage în jos sau reîncearcă.</string>
     <string name="error_network_refused">Eroare de rețea (conectare eșuată). Trage în jos sau reîncearcă.</string>
     <string name="error_network_tls">Eroare de rețea (TLS: %1$s). Trage în jos sau reîncearcă.</string>

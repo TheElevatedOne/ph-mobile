@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">تُخفي عنوانك عن الموقع، في هذا التطبيق فقط</string>
+    <string name="vpn_use">استخدام شبكة VPN</string>
+    <string name="vpn_use_text">لا يمرّ عبرها سوى هذا التطبيق. ما دامت مفعّلة وغير متصلة، لا يحمّل التطبيق شيئًا.</string>
+    <string name="vpn_connecting">جارٍ الاتصال…</string>
+    <string name="vpn_connecting_percent">جارٍ الاتصال… %1$d%%</string>
+    <string name="vpn_connected">متصل بالخادم %1$s</string>
+    <string name="vpn_connected_tor">متصل عبر Tor</string>
+    <string name="vpn_traffic">تم استلام %1$s وإرسال %2$s</string>
+    <string name="vpn_not_allowed">لا يسمح Android بشبكة VPN. ربما حلّت محلّها شبكة VPN أخرى.</string>
+    <string name="vpn_no_answer">الخادم لا يستجيب. ربما انتهت صلاحية الملف، أو أن هذه الشبكة تحظر شبكات VPN.</string>
+    <string name="vpn_tor_no_answer">تعذّر اتصال Tor. ربما تحظره هذه الشبكة.</string>
+    <string name="vpn_ended">توقّفت شبكة VPN.</string>
+    <string name="vpn_country_check">بلد هذا الخادم: %1$s. هناك، أو في أجزاء منه، يجب على المواقع المشابهة لهذا الموقع التحقّق من عمر زوّارها أو هويتهم.</string>
+    <string name="vpn_country_forbidden">بلد هذا الخادم: %1$s. المواقع المشابهة لهذا الموقع ممنوعة أو محظورة هناك.</string>
+    <string name="vpn_country_anyway">الاستخدام على أي حال</string>
+    <string name="vpn_retry">إعادة الاتصال</string>
+    <string name="vpn_new_route">مسار جديد</string>
+    <string name="vpn_new_route_text">إذا كانت الصفحات بطيئة أو لا تُحمَّل، فاختر مسارًا جديدًا.</string>
+    <string name="vpn_servers">الخوادم</string>
+    <string name="vpn_tor_text">مدمج ومجاني وبدون حساب. يشغّله متطوّعون، لذا فهو أبطأ.</string>
+    <string name="vpn_servers_text">يمكنك أيضًا استخدام شبكة VPN الخاصة بك: استورد ملف WireGuard الخاص بها. يقدّم مزوّدون مثل Proton VPN ملفًا لكل خادم على موقعهم، ضمن حسابك.</string>
+    <string name="vpn_import">استيراد ملف</string>
+    <string name="vpn_file_not_wireguard">هذا ليس ملف WireGuard.</string>
+    <string name="vpn_file_no_server">يجب أن يحدّد الملف خادمًا واحدًا بالضبط.</string>
+    <string name="vpn_file_not_everything">يؤدي هذا الملف إلى شبكة خاصة فقط، وليس إلى الإنترنت.</string>
+    <string name="vpn_file_unreadable">تعذّرت قراءة الملف.</string>
+</resources>

@@ -17,6 +17,7 @@ coreKtx = "1.19.1"
 coil = "3.6.3"
 webkit = "1.18.0"
 wireguard = "1.0.20260102"
+tor = "0.4.9.18.1"
 browser = "1.10.0"
 iconsExtended = "1.7.8"
 
@@ -61,6 +62,7 @@ media3-muxer = { module = "androidx.media3:media3-muxer", version.ref = "media3"
 androidx-work = { module = "androidx.work:work-runtime-ktx", version = "2.10.0" }
 androidx-documentfile = { module = "androidx.documentfile:documentfile", version = "1.0.1" }
 wireguard-tunnel = { module = "com.wireguard.android:tunnel", version.ref = "wireguard" }
+tor-android = { module = "info.guardianproject:tor-android", version.ref = "tor" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 

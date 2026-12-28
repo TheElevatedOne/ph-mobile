@@ -10,7 +10,8 @@ import java.io.File
 internal class VpnStore(filesDir: File) {
     @Serializable
     data class Content(val servers: List<VpnServer> = emptyList(), val chosen: String? = null) {
-        val server: VpnServer? get() = servers.firstOrNull { it.id == chosen } ?: servers.firstOrNull()
+        /** Null: Tor. */
+        val server: VpnServer? get() = servers.firstOrNull { it.id == chosen }
     }
 
     private val file = File(filesDir, "vpn.bin")

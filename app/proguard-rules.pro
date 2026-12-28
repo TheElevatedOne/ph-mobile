@@ -15,3 +15,6 @@
 -keep class com.android.apksig.internal.asn1.** { *; }
 -keep @com.android.apksig.internal.asn1.Asn1Class class * { *; }
 -keepclassmembers class * { @com.android.apksig.internal.asn1.Asn1Field *; }
+
+# Tor's native part sets fields of its service by name.
+-keep class org.torproject.jni.TorService { *; }

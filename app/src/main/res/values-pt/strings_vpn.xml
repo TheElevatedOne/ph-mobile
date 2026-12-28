@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Esconde seu endereço do site, só neste app</string>
+    <string name="vpn_use">Usar uma VPN</string>
+    <string name="vpn_use_text">Só este app passa por ela. Se ela estiver ativada, mas não conectada, o app não carrega nada.</string>
+    <string name="vpn_connecting">Conectando…</string>
+    <string name="vpn_connecting_percent">Conectando… %1$d%%</string>
+    <string name="vpn_connected">Conectado a %1$s</string>
+    <string name="vpn_connected_tor">Conectado pelo Tor</string>
+    <string name="vpn_traffic">%1$s recebidos, %2$s enviados</string>
+    <string name="vpn_not_allowed">O Android não permite a VPN. Talvez outra VPN tenha tomado o lugar dela.</string>
+    <string name="vpn_no_answer">O servidor não responde. Talvez o arquivo tenha expirado ou esta rede bloqueie VPNs.</string>
+    <string name="vpn_tor_no_answer">O Tor não se conecta. Talvez esta rede o bloqueie.</string>
+    <string name="vpn_ended">A VPN parou.</string>
+    <string name="vpn_country_check">País deste servidor: %1$s. Lá, ou em partes dele, sites como este precisam verificar a idade ou a identidade dos visitantes.</string>
+    <string name="vpn_country_forbidden">País deste servidor: %1$s. Lá, sites como este são proibidos ou bloqueados.</string>
+    <string name="vpn_country_anyway">Usar mesmo assim</string>
+    <string name="vpn_retry">Conectar de novo</string>
+    <string name="vpn_new_route">Nova rota</string>
+    <string name="vpn_new_route_text">Se as páginas estiverem lentas ou não carregarem, use uma nova rota.</string>
+    <string name="vpn_servers">Servidores</string>
+    <string name="vpn_tor_text">Integrado e grátis, sem conta. É mantido por voluntários, por isso é mais lento.</string>
+    <string name="vpn_servers_text">Você também pode usar sua própria VPN: importe o arquivo WireGuard dela. Provedores como o Proton VPN oferecem um para cada servidor no site deles, na sua conta.</string>
+    <string name="vpn_import">Importar um arquivo</string>
+    <string name="vpn_file_not_wireguard">Este não é um arquivo WireGuard.</string>
+    <string name="vpn_file_no_server">O arquivo deve indicar exatamente um servidor.</string>
+    <string name="vpn_file_not_everything">Este arquivo só leva a uma rede privada, não à internet.</string>
+    <string name="vpn_file_unreadable">Não foi possível ler o arquivo.</string>
+</resources>

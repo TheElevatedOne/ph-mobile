@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">サイトに対して IP アドレスを隠します（このアプリのみ）</string>
+    <string name="vpn_use">VPN を使う</string>
+    <string name="vpn_use_text">VPN を通るのはこのアプリだけです。オンでも接続されていない間は、アプリは何も読み込みません。</string>
+    <string name="vpn_connecting">接続しています…</string>
+    <string name="vpn_connecting_percent">接続しています… %1$d%%</string>
+    <string name="vpn_connected">%1$s に接続済み</string>
+    <string name="vpn_connected_tor">Tor 経由で接続済み</string>
+    <string name="vpn_traffic">受信 %1$s、送信 %2$s</string>
+    <string name="vpn_not_allowed">Android が VPN を許可していません。別の VPN に切り替わった可能性があります。</string>
+    <string name="vpn_no_answer">サーバーが応答しません。ファイルの有効期限が切れているか、このネットワークが VPN をブロックしている可能性があります。</string>
+    <string name="vpn_tor_no_answer">Tor に接続できません。このネットワークがブロックしている可能性があります。</string>
+    <string name="vpn_ended">VPN が停止しました。</string>
+    <string name="vpn_country_check">このサーバーの国: %1$s。この国、またはその一部の地域では、このようなサイトは訪問者の年齢や身元を確認しなければなりません。</string>
+    <string name="vpn_country_forbidden">このサーバーの国: %1$s。この国では、このようなサイトは禁止またはブロックされています。</string>
+    <string name="vpn_country_anyway">それでも使う</string>
+    <string name="vpn_retry">再接続</string>
+    <string name="vpn_new_route">新しい経路</string>
+    <string name="vpn_new_route_text">ページが遅い、または読み込まれない場合は、新しい経路に切り替えてください。</string>
+    <string name="vpn_servers">サーバー</string>
+    <string name="vpn_tor_text">アプリに内蔵されていて無料です。アカウントは不要です。ボランティアが運営しているため、速度は遅めです。</string>
+    <string name="vpn_servers_text">自分の VPN も使えます。その WireGuard ファイルをインポートしてください。Proton VPN などのプロバイダーは、ウェブサイトのアカウントページでサーバーごとのファイルを提供しています。</string>
+    <string name="vpn_import">ファイルをインポート</string>
+    <string name="vpn_file_not_wireguard">これは WireGuard ファイルではありません。</string>
+    <string name="vpn_file_no_server">ファイルに書かれているサーバーは、ちょうど 1 つでなければなりません。</string>
+    <string name="vpn_file_not_everything">このファイルでつながるのはプライベートネットワークだけで、インターネットにはつながりません。</string>
+    <string name="vpn_file_unreadable">ファイルを読み取れませんでした。</string>
+</resources>

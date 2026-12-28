@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Itinatago ang address mo sa site, sa app na ito lang</string>
+    <string name="vpn_use">Gumamit ng VPN</string>
+    <string name="vpn_use_text">Ang app na ito lang ang dumadaan dito. Habang naka-on ito pero hindi nakakonekta, walang nilo-load ang app.</string>
+    <string name="vpn_connecting">Kumokonekta…</string>
+    <string name="vpn_connecting_percent">Kumokonekta… %1$d%%</string>
+    <string name="vpn_connected">Nakakonekta sa %1$s</string>
+    <string name="vpn_connected_tor">Nakakonekta sa pamamagitan ng Tor</string>
+    <string name="vpn_traffic">%1$s ang natanggap, %2$s ang naipadala</string>
+    <string name="vpn_not_allowed">Hindi pinapayagan ng Android ang VPN. Baka pinalitan ito ng ibang VPN.</string>
+    <string name="vpn_no_answer">Hindi sumasagot ang server. Baka nag-expire na ang file, o hinaharangan ng network na ito ang mga VPN.</string>
+    <string name="vpn_tor_no_answer">Hindi makakonekta ang Tor. Baka hinaharangan ito ng network na ito.</string>
+    <string name="vpn_ended">Huminto ang VPN.</string>
+    <string name="vpn_country_check">Bansa ng server na ito: %1$s. Doon, o sa ilang bahagi nito, kailangang suriin ng mga site na tulad nito ang edad o pagkakakilanlan ng mga bisita nila.</string>
+    <string name="vpn_country_forbidden">Bansa ng server na ito: %1$s. Ipinagbabawal o naka-block doon ang mga site na tulad nito.</string>
+    <string name="vpn_country_anyway">Gamitin pa rin</string>
+    <string name="vpn_retry">Kumonekta ulit</string>
+    <string name="vpn_new_route">Bagong ruta</string>
+    <string name="vpn_new_route_text">Kung mabagal o hindi naglo-load ang mga page, kumuha ng bagong ruta.</string>
+    <string name="vpn_servers">Mga server</string>
+    <string name="vpn_tor_text">Kasama na sa app at libre, hindi kailangan ng account. Mga volunteer ang nagpapatakbo nito, kaya mas mabagal.</string>
+    <string name="vpn_servers_text">Puwede mo ring gamitin ang sarili mong VPN: i-import ang WireGuard file nito. May ganitong file ang mga provider gaya ng Proton VPN para sa bawat server, sa website nila sa ilalim ng account mo.</string>
+    <string name="vpn_import">Mag-import ng file</string>
+    <string name="vpn_file_not_wireguard">Hindi ito WireGuard file.</string>
+    <string name="vpn_file_no_server">Dapat eksaktong isang server ang nakalagay sa file.</string>
+    <string name="vpn_file_not_everything">Papunta lang sa pribadong network ang file na ito, hindi sa internet.</string>
+    <string name="vpn_file_unreadable">Hindi mabasa ang file.</string>
+</resources>

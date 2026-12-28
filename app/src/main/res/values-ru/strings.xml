@@ -192,6 +192,7 @@
     <string name="error_refused">Сайт отклонил действие.</string>
     <string name="error_http">Сайт ответил HTTP %1$s.</string>
     <string name="error_network_timeout">Ошибка сети (истекло время ожидания). Потяните вниз или повторите попытку.</string>
+    <string name="error_vpn_down">VPN не подключён, поэтому ничего не загружается. См. Настройки → VPN.</string>
     <string name="error_network_offline">Ошибка сети (нет DNS / интернета). Потяните вниз или повторите попытку.</string>
     <string name="error_network_refused">Ошибка сети (не удалось подключиться). Потяните вниз или повторите попытку.</string>
     <string name="error_network_tls">Ошибка сети (TLS: %1$s). Потяните вниз или повторите попытку.</string>

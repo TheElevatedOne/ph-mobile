@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vpn_title">VPN</string>
+    <string name="vpn_summary">Verbergt je adres voor de site, alleen in deze app</string>
+    <string name="vpn_use">Een VPN gebruiken</string>
+    <string name="vpn_use_text">Alleen deze app gaat erdoorheen. Staat de VPN aan maar is hij niet verbonden, dan laadt de app niets.</string>
+    <string name="vpn_connecting">Verbinden…</string>
+    <string name="vpn_connecting_percent">Verbinden… %1$d%%</string>
+    <string name="vpn_connected">Verbonden met %1$s</string>
+    <string name="vpn_connected_tor">Verbonden via Tor</string>
+    <string name="vpn_traffic">%1$s ontvangen, %2$s verzonden</string>
+    <string name="vpn_not_allowed">Android staat de VPN niet toe. Misschien heeft een andere VPN het overgenomen.</string>
+    <string name="vpn_no_answer">De server antwoordt niet. Misschien is het bestand verlopen of blokkeert dit netwerk VPN\'s.</string>
+    <string name="vpn_tor_no_answer">Tor maakt geen verbinding. Misschien blokkeert dit netwerk het.</string>
+    <string name="vpn_ended">De VPN is gestopt.</string>
+    <string name="vpn_country_check">Land van deze server: %1$s. Daar, of in delen ervan, moeten sites zoals deze de leeftijd of identiteit van hun bezoekers controleren.</string>
+    <string name="vpn_country_forbidden">Land van deze server: %1$s. Sites zoals deze zijn daar verboden of geblokkeerd.</string>
+    <string name="vpn_country_anyway">Toch gebruiken</string>
+    <string name="vpn_retry">Opnieuw verbinden</string>
+    <string name="vpn_new_route">Nieuwe route</string>
+    <string name="vpn_new_route_text">Zijn pagina\'s traag of laden ze niet, neem dan een nieuwe route.</string>
+    <string name="vpn_servers">Servers</string>
+    <string name="vpn_tor_text">Ingebouwd en gratis, zonder account. Het draait op vrijwilligers en is daarom trager.</string>
+    <string name="vpn_servers_text">Je kunt ook je eigen VPN gebruiken: importeer het WireGuard-bestand ervan. Aanbieders zoals Proton VPN hebben er een voor elke server op hun website, in je account.</string>
+    <string name="vpn_import">Een bestand importeren</string>
+    <string name="vpn_file_not_wireguard">Dit is geen WireGuard-bestand.</string>
+    <string name="vpn_file_no_server">In het bestand moet precies één server staan.</string>
+    <string name="vpn_file_not_everything">Dit bestand leidt alleen naar een privénetwerk, niet naar het internet.</string>
+    <string name="vpn_file_unreadable">Het bestand kon niet worden gelezen.</string>
+</resources>

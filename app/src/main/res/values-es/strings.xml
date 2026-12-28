@@ -167,6 +167,7 @@
     <string name="error_refused">El sitio rechazó la acción.</string>
     <string name="error_http">El sitio respondió HTTP %1$s.</string>
     <string name="error_network_timeout">Error de red (tiempo agotado). Desliza hacia abajo o reintenta.</string>
+    <string name="error_vpn_down">La VPN no está conectada, así que no se carga nada. Mira Ajustes → VPN.</string>
     <string name="error_network_offline">Error de red (sin DNS o sin conexión). Desliza hacia abajo o reintenta.</string>
     <string name="error_network_refused">Error de red (no se pudo conectar). Desliza hacia abajo o reintenta.</string>
     <string name="error_network_tls">Error de red (TLS: %1$s). Desliza hacia abajo o reintenta.</string>
