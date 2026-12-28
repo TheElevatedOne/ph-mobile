@@ -21,15 +21,17 @@ import red.elevated.phmobile.privacy.Disguise
 
 /**
  * The app's own download notifications: PH status icon, the video's title and thumbnail, a real progress bar with
- * size and speed, Pause / Resume / Cancel, then "Downloaded" (tap to play) or "Download failed" (Retry).
- * With the app lock on, titles and thumbnails are left out ("Video"), and the lock screen only shows that a
- * download is running.
+ * size and speed (for an album, how many of its photos are there), Pause / Resume / Cancel, then "Downloaded" (tap to
+ * play) or "Download failed" (Retry). With the app lock on, titles and thumbnails are left out ("Video"), and the
+ * lock screen only shows that a download is running.
  */
 object DownloadNotifications {
     const val CHANNEL = "downloads"
     private const val CHANNEL_DONE = "downloads_done"
     const val ACTION_OPEN_DOWNLOADS = "red.elevated.phmobile.OPEN_DOWNLOADS"
+    /** The finished video to play, or the photo, GIF or album to show ([DownloadRepository.show]). */
     const val EXTRA_PLAY = "play"
+    const val EXTRA_SHOW = "show"
 
     fun ensureChannels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -50,13 +52,19 @@ object DownloadNotifications {
 
     private fun private(context: Context) = context.container.lock.enabled
 
-    private fun title(context: Context, meta: DownloadMeta) = if (private(context)) context.getString(R.string.downloads_notification_video) else meta.title
+    private fun title(context: Context, meta: DownloadMeta) = if (!private(context)) meta.title else context.getString(when (meta.kind) {
+        DownloadMeta.Kind.VIDEO -> R.string.downloads_notification_video
+        DownloadMeta.Kind.PHOTO -> R.string.title_photo
+        DownloadMeta.Kind.GIF -> R.string.title_gif
+        DownloadMeta.Kind.ALBUM -> R.string.title_album
+    })
 
-    fun openDownloads(context: Context, playId: String? = null): PendingIntent {
+    /** Opens the Downloads page, and [finished] there or in the player. */
+    fun openDownloads(context: Context, finished: DownloadMeta? = null): PendingIntent {
         val i = Intent(context, MainActivity::class.java).setAction(ACTION_OPEN_DOWNLOADS)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
-            .apply { playId?.let { putExtra(EXTRA_PLAY, it) } }
-        return PendingIntent.getActivity(context, (playId ?: "list").hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            .apply { finished?.let { putExtra(if (it.kind == DownloadMeta.Kind.VIDEO) EXTRA_PLAY else EXTRA_SHOW, it.id) } }
+        return PendingIntent.getActivity(context, (finished?.id ?: "list").hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     private fun action(context: Context, action: String, id: String): PendingIntent {
@@ -87,6 +95,8 @@ object DownloadNotifications {
         val id = meta.id.orEmpty()
         val text = when {
             meta.status == DownloadMeta.Status.PROCESSING -> context.getString(R.string.downloads_metadata)
+            meta.status == DownloadMeta.Status.QUEUED -> context.getString(R.string.downloads_waiting)
+            meta.photoIds.isNotEmpty() -> photosText(context, meta)
             progress == null || totalBytes == null -> if (doneBytes > 0) "${size(context, doneBytes)} · ${speed(context, bytesPerSecond)}" else context.getString(R.string.downloads_notification_starting)
             else -> context.getString(R.string.downloads_notification_progress, (progress * 100).toInt(),
                 size(context, doneBytes), size(context, totalBytes), speed(context, bytesPerSecond))
@@ -104,6 +114,12 @@ object DownloadNotifications {
             .build()
     }
 
+    /** "12 of 40 photos · 3.4 MB" */
+    internal fun photosText(context: Context, meta: DownloadMeta): String {
+        val photos = context.resources.getQuantityString(R.plurals.media_album_progress, meta.photoIds.size, meta.photosDone, meta.photoIds.size)
+        return if (meta.bytes > 0) "$photos · ${size(context, meta.bytes)}" else photos
+    }
+
     fun paused(context: Context, meta: DownloadMeta) {
         val id = meta.id ?: return
         post(context, id, base(context, CHANNEL, meta, null).setContentText(context.getString(R.string.downloads_paused)).setContentIntent(openDownloads(context))
@@ -113,8 +129,9 @@ object DownloadNotifications {
 
     fun finished(context: Context, meta: DownloadMeta, thumb: Bitmap?) {
         val id = meta.id ?: return
-        post(context, id, base(context, CHANNEL_DONE, meta, thumb).setContentText(context.getString(R.string.downloads_notification_done)).setAutoCancel(true)
-            .setContentIntent(openDownloads(context, id)).build())
+        post(context, id, base(context, CHANNEL_DONE, meta, thumb).setAutoCancel(true)
+            .setContentText(context.getString(if (meta.kind == DownloadMeta.Kind.VIDEO) R.string.downloads_notification_done else R.string.media_notification_done))
+            .setContentIntent(openDownloads(context, meta)).build())
     }
 
     fun failed(context: Context, meta: DownloadMeta, error: String?) {
@@ -122,7 +139,7 @@ object DownloadNotifications {
         val text = if (error == null) context.getString(R.string.downloads_failed) else context.getString(R.string.downloads_failed_reason, context.errorText(error))
         post(context, id, base(context, CHANNEL_DONE, meta, null).setContentText(text).setAutoCancel(true)
             .setContentIntent(openDownloads(context))
-            .apply { if (meta.detail != null) addAction(0, context.getString(R.string.common_retry), action(context, DownloadActionReceiver.RETRY, id)) }.build())
+            .apply { if (meta.detail != null || meta.mediaId != null) addAction(0, context.getString(R.string.common_retry), action(context, DownloadActionReceiver.RETRY, id)) }.build())
     }
 
     fun clear(context: Context, id: String) {
@@ -137,7 +154,8 @@ object DownloadNotifications {
         runCatching { NotificationManagerCompat.from(context).notify(statusId(id), n) }
     }
 
-    private fun size(context: Context, b: Long): String = when {
+    /** "3.4 MB" */
+    internal fun size(context: Context, b: Long): String = when {
         b >= 1L shl 30 -> context.getString(R.string.size_gb, "%.2f".format(AppLanguages.locale, b / (1024.0 * 1024 * 1024)))
         b >= 1L shl 20 -> context.getString(R.string.size_mb, "%.1f".format(AppLanguages.locale, b / (1024.0 * 1024)))
         else -> context.getString(R.string.size_kb, (b / 1024).toString())

@@ -5,5 +5,4 @@ import red.elevated.phmobile.data.Settings
 
 /** Settings → Hidden videos. */
 @Composable
-internal fun HiddenVideosPage(settings: Settings) {
-}
+internal fun HiddenVideosPage(@Suppress("UNUSED_PARAMETER") settings: Settings) = HideRulesPage()

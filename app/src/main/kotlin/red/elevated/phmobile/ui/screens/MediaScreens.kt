@@ -6,8 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,13 +64,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,8 +83,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -125,6 +124,7 @@ import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
 import red.elevated.phmobile.extractor.model.GifSort
 import red.elevated.phmobile.extractor.model.GifSummary
+import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.StreamFormat
@@ -147,7 +147,7 @@ import androidx.compose.ui.res.stringResource
 /** One ExoPlayer for a looping clip (GIFs, Shorts). Released with the composable. */
 @OptIn(UnstableApi::class)
 @Composable
-private fun rememberLoopPlayer(muted: Boolean): ExoPlayer {
+internal fun rememberLoopPlayer(muted: Boolean): ExoPlayer {
     val context = LocalContext.current
     val c = context.container
     val player = remember {
@@ -164,6 +164,10 @@ private fun rememberLoopPlayer(muted: Boolean): ExoPlayer {
     return player
 }
 
+/**
+ * Search field, [filters] and sort chips above a grid. While the field is open, [suggestions] stand below it, narrowed
+ * down by what is typed; [onOpen] is the moment to load them.
+ */
 @Composable
 private fun SearchAndSort(
     hint: String,
@@ -172,9 +176,14 @@ private fun SearchAndSort(
     @StringRes sorts: List<Int>,
     selected: Int,
     onSort: (Int) -> Unit,
+    suggestions: List<String> = emptyList(),
+    onOpen: () -> Unit = {},
+    filters: (@Composable () -> Unit)? = null,
 ) {
     var text by rememberSaveable(query) { mutableStateOf(query) }
+    var typing by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
+    val fitting = remember(text, query, suggestions) { if (text.trim() == query) suggestions else suggestions.filter { it.contains(text.trim(), ignoreCase = true) } }
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedTextField(
             value = text, onValueChange = { text = it }, singleLine = true,
@@ -184,9 +193,16 @@ private fun SearchAndSort(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { onQuery(text.trim()); focus.clearFocus() }),
             shape = CircleShape,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().onFocusChanged { typing = it.isFocused; if (it.isFocused) onOpen() },
         )
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (typing && fitting.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            fitting.forEach { tag ->
+                SuggestionChip(onClick = { onQuery(tag); focus.clearFocus() }, label = { Text(tag) }, border = null,
+                    colors = SuggestionChipDefaults.suggestionChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh))
+            }
+        }
+        filters?.invoke()
+        if (sorts.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             sorts.forEachIndexed { i, label ->
                 FilterChip(
                     selected = selected == i, onClick = { onSort(i) }, label = { Text(stringResource(label)) }, border = null,
@@ -229,7 +245,7 @@ internal fun <T : Any> LazyGridScope.pagingStates(items: LazyPagingItems<T>, @St
 }
 
 @Composable
-private fun ActionPill(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
+internal fun ActionPill(icon: ImageVector, label: String, active: Boolean = false, onClick: () -> Unit) {
     Row(
         Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh).clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -255,12 +271,13 @@ private fun TagChips(tags: List<Pair<String, String>>, onTag: (String) -> Unit) 
 private fun UploaderLine(u: UploaderRef?, onUploader: (UploaderRef) -> Unit) {
     u ?: return
     Row(
-        // Channels, models and pornstars have pages in the app; plain user profiles don't.
-        Modifier.fillMaxWidth().clickable(enabled = u.path?.startsWith("/users/") == false) { onUploader(u) }.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(enabled = u.path != null) { onUploader(u) }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         red.elevated.phmobile.ui.components.InitialAvatar(u.name, 32.dp)
-        Text(u.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp))
+        Text(u.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp))
+        red.elevated.phmobile.ui.components.UploaderBadges(u)
     }
 }
 
@@ -280,7 +297,7 @@ fun GifsScreen(initialQuery: String?, onGif: (GifSummary) -> Unit) {
         item(span = { GridItemSpan(maxLineSpan) }) {
             // The site's GIF search has no sort, and neither have the trans GIFs; the chips apply to the other directories.
             val sorted = query.isBlank() && LocalContext.current.container.api.segment != red.elevated.phmobile.extractor.model.Segment.TRANS
-            SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, if (sorted) GIF_SORTS.map { it.second } else emptyList(), sort) { sort = it }
+            SearchAndSort(stringResource(R.string.gifs_search), query, { query = it }, if (sorted) GIF_SORTS.map { it.second } else emptyList(), sort, { sort = it })
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val g = items[i] ?: return@items
@@ -339,6 +356,7 @@ fun GifScreen(
                         ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((g.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                         ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((g.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
                         ActionPill(if (g.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (g.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), g.isFavourite) { vm.toggleFavourite() }
+                        GifDownload(g)
                     }
                     g.sourceVideo?.let { src ->
                         val vkey = red.elevated.phmobile.extractor.parser.viewKeyOf(src.path)
@@ -373,19 +391,46 @@ private val ALBUM_SORTS = listOf(AlbumSort.FEATURED to R.string.sort_featured, A
 @Composable
 fun AlbumsScreen(initialQuery: String?, onAlbum: (AlbumSummary) -> Unit) {
     val vm: MediaListViewModel = viewModel(key = "albums:${initialQuery.orEmpty()}")
+    val c = LocalContext.current.container
     var query by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
     var sort by rememberSaveable { mutableStateOf(0) }
-    val items = vm.albums(ALBUM_SORTS[sort].first, query.ifBlank { null }).collectAsLazyPagingItems()
+    // Empty until something is chosen here: until then a search looks through more kinds than the list shows.
+    var chosen by rememberSaveable { mutableStateOf(emptySet<PhotoSegment>()) }
+    val part = c.api.segment
+    val kinds = chosen.ifEmpty { PhotoKinds.shown(part, searching = query.isNotBlank()) }
+    val tags by vm.albumTags.collectAsState()
+    val items = vm.albums(ALBUM_SORTS[sort].first, query.ifBlank { null }, kinds).collectAsLazyPagingItems()
     LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            SearchAndSort(stringResource(R.string.photos_search), query, { query = it }, ALBUM_SORTS.map { it.second }, sort) { sort = it }
+            val lastOne = stringResource(R.string.photo_kinds_one)
+            SearchAndSort(stringResource(R.string.photos_search), query, { query = it }, ALBUM_SORTS.map { it.second }, sort, { sort = it }, tags, vm::loadAlbumTags) {
+                PhotoKindChips(kinds) { kind ->
+                    val now = PhotoKinds.toggle(kinds, kind)
+                    if (now == null) c.playback.message(lastOne) else { chosen = now; PhotoKinds.choose(part, now) }
+                }
+            }
         }
         items(items.itemCount, key = { i -> "${items.peek(i)?.id}#$i" }) { i ->
             val a = items[i] ?: return@items
             AlbumTile(a) { onAlbum(a) }
         }
         pagingStates(items, R.string.photos_no_albums)
+    }
+}
+
+/** The kinds of albums, several at a time; the check mark tells them from the sort chips below, of which one is on. */
+@Composable
+private fun PhotoKindChips(shown: Set<PhotoSegment>, onToggle: (PhotoSegment) -> Unit) {
+    // The colour of the label: a chip's own icon colour does not go with the light chips of the app's own look.
+    val mark = if (red.elevated.phmobile.ui.theme.LocalMaterialStyle.current) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.surface
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PhotoSegment.entries.forEach { kind ->
+            val on = kind in shown
+            FilterChip(selected = on, onClick = { onToggle(kind) }, label = { Text(stringResource(PhotoKinds.label(kind))) }, border = null,
+                leadingIcon = if (on) ({ Icon(Icons.Default.Check, null, Modifier.size(FilterChipDefaults.IconSize), tint = mark) }) else null,
+                colors = red.elevated.phmobile.ui.theme.tabChipColors())
+        }
     }
 }
 
@@ -482,9 +527,9 @@ internal fun PhotoGrid(
 
 /** 1 / 2 / 3 / 4 photos per row. */
 @Composable
-private fun PhotoColumnsPicker(columns: Int, onPick: (Int) -> Unit) {
+internal fun PhotoColumnsPicker(columns: Int, hint: String = stringResource(R.string.photos_select_hint), onPick: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.photos_select_hint), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(hint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
         listOf(1 to Icons.Default.ViewAgenda, 2 to Icons.Default.GridView, 3 to Icons.Default.Apps, 4 to Icons.Default.ViewComfy).forEach { (n, icon) ->
             IconButton(onClick = { onPick(n) }) {
                 Icon(icon, if (n == 1) stringResource(R.string.photos_columns_list) else pluralStringResource(R.plurals.photos_columns, n, n), tint = if (n == columns) Accent else MaterialTheme.colorScheme.onSurfaceVariant)
@@ -506,6 +551,7 @@ fun AlbumScreen(id: Long, onPhoto: (PhotoSummary) -> Unit, onSearch: (String) ->
                 if (stats.isNotEmpty()) Text(stats, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 12.dp))
                 UploaderLine(a.owner, onUploader)
+                Row(Modifier.padding(horizontal = 12.dp)) { AlbumDownloadPill(a) }
                 TagChips(a.tags.map { it.name to it.path }, onSearch)
             }
         }
@@ -529,23 +575,15 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
     val p = state.data?.takeIf { it.id == current }
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(1f).background(Color.Black), contentAlignment = Alignment.Center) {
-            var scale by remember(current) { mutableFloatStateOf(1f) }
-            var offsetX by remember(current) { mutableFloatStateOf(0f) }
-            var offsetY by remember(current) { mutableFloatStateOf(0f) }
-            val zoom = rememberTransformableState { z, pan, _ ->
-                scale = (scale * z).coerceIn(1f, 5f)
-                if (scale > 1f) { offsetX += pan.x; offsetY += pan.y } else { offsetX = 0f; offsetY = 0f }
-            }
+            var zoomed by remember(current) { mutableStateOf(false) }
             when {
-                p != null -> AsyncImage(p.imageUrl, p.albumTitle, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize()
-                        .pointerInput(current) { detectTapGestures(onDoubleTap = { scale = if (scale > 1f) 1f else 2.5f; offsetX = 0f; offsetY = 0f }) }
-                        .transformable(zoom)
-                        .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offsetX, translationY = offsetY))
+                p != null -> androidx.compose.runtime.key(current) {
+                    ZoomBox(Modifier.fillMaxSize(), onZoomed = { zoomed = it }) { AsyncImage(p.imageUrl, p.albumTitle, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                }
                 state.error != null -> ErrorBox(state.error!!) { vm.load(current, force = true) }
                 else -> LoadingBox()
             }
-            if (p != null && scale == 1f) {
+            if (p != null && !zoomed) {
                 p.previousId?.let { prev ->
                     IconButton(onClick = { current = prev }, modifier = Modifier.align(Alignment.CenterStart).padding(4.dp).background(Color(0x88000000), CircleShape)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.photos_previous), tint = Color.White)
@@ -571,6 +609,7 @@ fun PhotoScreen(id: Long, onAlbum: (Long, String) -> Unit, onUploader: (Uploader
                     ActionPill(if (vote == 1) Icons.Filled.ThumbUp else Icons.Outlined.ThumbUp, formatCount((it.likes ?: 0).toLong()), vote == 1) { vm.rate(true) }
                     ActionPill(if (vote == 0) Icons.Filled.ThumbDown else Icons.Outlined.ThumbDown, formatCount((it.dislikes ?: 0).toLong()), vote == 0) { vm.rate(false) }
                     ActionPill(if (it.isFavourite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder, stringResource(if (it.isFavourite) R.string.photos_favorite else R.string.photos_favorite_add), it.isFavourite) { vm.toggleFavourite() }
+                    PhotoDownload(it)
                 }
                 UploaderLine(it.owner, onUploader)
             }
@@ -808,13 +847,14 @@ private fun ShortOverlay(
                 Row(Modifier.clip(CircleShape).clickable(onClick = onUploader), verticalAlignment = Alignment.CenterVertically) {
                     red.elevated.phmobile.ui.components.InitialAvatar(n, 34.dp, s.uploaderAvatar)
                     Text(n, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(shadow = shadow), fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp, end = 6.dp))
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp))
+                    red.elevated.phmobile.ui.components.UploaderBadges(UploaderRef(n, s.uploaderPath, red.elevated.phmobile.extractor.parser.VideoItemParser.uploaderType(s.uploaderPath)), 16.dp)
                     // YouTube's Subscribe pill beside the name (white = not subscribed).
                     if (s.uploaderId != null) Text(
                         stringResource(if (s.isSubscribed) R.string.common_subscribed else R.string.common_subscribe),
                         color = if (s.isSubscribed) Color.White else Color.Black,
                         style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(start = 4.dp).clip(CircleShape)
+                        modifier = Modifier.padding(start = 10.dp).clip(CircleShape)
                             .background(if (s.isSubscribed) Color(0x66303030) else Color.White)
                             .clickable(onClick = onSubscribe).padding(horizontal = 12.dp, vertical = 6.dp),
                     )

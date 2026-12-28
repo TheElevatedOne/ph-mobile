@@ -21,4 +21,65 @@
     <string name="account_picture_use">Use picture</string>
     <string name="account_picture_cancel">Cancel</string>
     <string name="account_picture_error">This picture could not be opened.</string>
+    <!-- Edit mark on the picture of an account in the Library, and in the list of accounts. -->
+    <string name="account_picture_change">Change the picture</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">These settings belong to your account on the site and count everywhere you are signed in.</string>
+    <string name="site_account_private">Privacy mode is on: you can look at the settings of your account, but not change them.</string>
+    <string name="site_account_group_account">Account</string>
+    <string name="site_account_username">Username</string>
+    <string name="site_account_email">E-mail address</string>
+    <string name="site_account_password">Password</string>
+    <!-- Which part of the site the account starts with, such as Straight or Gay. -->
+    <string name="site_account_preference">Content preference</string>
+    <!-- Button behind each of the four lines above: opens the site's own form inside the app. -->
+    <string name="site_account_change">Change on the site</string>
+    <!-- Headings of groups of switches. -->
+    <string name="site_account_group_emails">E-mails from the site</string>
+    <string name="site_account_group_profile">What others see on your profile</string>
+    <!-- The stream is a list of posts on a profile, like a wall. -->
+    <string name="site_account_group_stream">Your stream</string>
+    <string name="site_account_group_other">More</string>
+    <!-- %1$s is the name of a setting, %2$s the reason. -->
+    <string name="site_account_not_changed">“%1$s” was not changed. %2$s</string>
+    <!-- Message after the username was changed on the site. -->
+    <string name="site_account_renamed">The app now calls this account %1$s, too.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">Signed in</string>
+    <string name="site_account_session_here">This device</string>
+    <!-- %1$s is a date and time. -->
+    <string name="site_account_session_since">since %1$s</string>
+    <!-- In the place of the country a device signed in from. -->
+    <string name="site_account_session_unknown">Unknown country</string>
+    <!-- Button: signs another device out. -->
+    <string name="site_account_session_end">Sign out</string>
+    <string name="site_account_sessions_end_all">Sign out all other devices</string>
+    <string name="site_account_session_question">Sign this device out?</string>
+    <string name="site_account_sessions_question">Sign out all other devices?</string>
+    <string name="site_account_session_next">To use your account there, somebody has to sign in again.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">%1$d device was signed out.</item>
+        <item quantity="other">%1$d devices were signed out.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">Blocked members</string>
+    <string name="site_account_blocked_none">You have not blocked anyone.</string>
+    <string name="site_account_unblock">Unblock</string>
+    <!-- %1$s is a name. The message has an Undo button. -->
+    <string name="site_account_unblocked">%1$s is no longer blocked.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Show %1$d more</item>
+        <item quantity="other">Show %1$d more</item>
+    </plurals>
+
+    <string name="site_account_deactivate">Deactivate the account</string>
+    <string name="site_account_deactivate_about">Only for leaving the site. Signing out or removing the account from the app does not touch the account itself.</string>
+    <string name="site_account_deactivate_button">Deactivate…</string>
+    <string name="site_account_deactivate_question">Deactivate your account?</string>
+    <string name="site_account_deactivate_next">The next page is the site\'s own. It says what happens to your profile, and nothing changes until you confirm it there.</string>
+    <string name="site_account_continue">Continue</string>
 </resources>

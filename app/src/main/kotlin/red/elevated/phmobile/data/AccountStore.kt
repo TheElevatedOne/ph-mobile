@@ -155,6 +155,14 @@ class AccountStore(dir: File, private val cipher: KeystoreCipher) {
         save()
     }
 
+    /** The account has another name on the site; its login and password stay. False if it is not here or the new name is taken. */
+    fun rename(from: String, to: String): Boolean = synchronized(lock) {
+        if (to.isBlank() || data.accounts.none { it.username == from } || data.accounts.any { it.username == to }) return false
+        data = data.copy(active = if (data.active == from) to else data.active, accounts = data.accounts.map { if (it.username == from) it.copy(username = to) else it })
+        save()
+        true
+    }
+
     fun wipe(): Unit = synchronized(lock) {
         data = AccountsFile()
         file.delete()
