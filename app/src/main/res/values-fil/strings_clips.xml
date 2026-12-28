@@ -46,11 +46,11 @@
     <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
     <string name="gif_new">Bagong GIF</string>
     <string name="gif_about">1 hanggang 10 segundo, walang tunog.</string>
-    <string name="gif_details">Pamagat at mga tag</string>
+    <string name="gif_details">Pamagat at tag</string>
     <string name="gif_tags_about">Hindi bababa sa %1$d. Pumili sa mga tag ng video, o isulat ang sarili mong tag.</string>
     <string name="gif_tag_add">Magdagdag ng tag</string>
     <string name="gif_public">Pampubliko ang GIF sa sandaling magawa ito. Makikita ito ng lahat sa profile mo, kasama ang pangalan mo.</string>
-    <string name="gif_make">Gumawa ng GIF</string>
+    <string name="gif_make">Gawing GIF</string>
     <string name="gif_ask_title">Gawin ang GIF na ito?</string>
     <string name="gif_ask_text">Makikita ito agad ng lahat, kasama ang pangalan mo. Puwede mo pa rin itong i-delete.</string>
     <string name="gif_making">Ginagawa ng site ang GIF. Posibleng abutin ito nang isang minuto.</string>

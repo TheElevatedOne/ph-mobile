@@ -12,7 +12,7 @@
     <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
     <string name="clip_make">Клип</string>
     <string name="clip_new">Новый клип</string>
-    <string name="clip_details">Обложка и название</string>
+    <string name="clip_details">Оформление</string>
     <string name="clip_next">Далее</string>
     <string name="clip_publish">Опубликовать</string>
     <string name="clip_length">%1$s с</string>
@@ -50,7 +50,7 @@
     <string name="gif_tags_about">Не меньше %1$d. Выберите из тегов видео или напишите свои.</string>
     <string name="gif_tag_add">Добавить тег</string>
     <string name="gif_public">GIF становится доступен всем сразу после создания. Он будет виден в вашем профиле, с вашим именем.</string>
-    <string name="gif_make">Создать GIF</string>
+    <string name="gif_make">Создать</string>
     <string name="gif_ask_title">Создать этот GIF?</string>
     <string name="gif_ask_text">Он сразу будет виден всем, с вашим именем. Потом его можно удалить.</string>
     <string name="gif_making">Сайт создаёт GIF. Это может занять минуту.</string>
