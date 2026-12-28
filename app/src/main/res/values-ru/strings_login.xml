@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Вход</string>
+    <string name="login_reason_expired">Сеанс истёк. Войди снова, чтобы продолжить.</string>
+    <string name="login_reason_signed_out">Вход в аккаунт не выполнен.</string>
+    <string name="login_reason_add">Добавь ещё один аккаунт.</string>
+    <string name="login_reason_first">Для приложения нужен аккаунт.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Сохранённые аккаунты</string>
+    <string name="login_account_ready">Вход выполнен. Коснись, чтобы продолжить.</string>
+    <string name="login_account_ended">Сеанс завершён. Коснись, чтобы войти.</string>
+    <string name="login_user">Имя пользователя или эл. почта</string>
+    <string name="login_password">Пароль</string>
+    <string name="login_password_show">Показать пароль</string>
+    <string name="login_password_hide">Скрыть пароль</string>
+    <string name="login_remember">Запомнить пароль (зашифрован на этом устройстве)</string>
+    <string name="login_submit">Войти</string>
+    <string name="login_cancel">Отмена</string>
+    <string name="login_forgot">Не помнишь пароль?</string>
+    <string name="login_or">или</string>
+    <string name="login_with">Войти через %1$s</string>
+    <string name="login_create">Создать аккаунт</string>
+    <string name="login_create_hint">Страница сайта откроется во вкладке браузера. Когда аккаунт будет готов, вернись и войди здесь.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Выполняется вход…</string>
+    <string name="login_step_account">Загрузка твоего аккаунта…</string>
+    <string name="login_error_wrong">Неверное имя пользователя или пароль.</string>
+    <string name="login_error_too_many">Слишком много попыток. Попробуй позже.</string>
+    <string name="login_error_account">Вход выполнен, но страницу аккаунта на сайте не удалось прочитать. Попробуй ещё раз.</string>
+    <string name="login_error_other">Не удалось войти. Попробуй ещё раз.</string>
+    <string name="login_error_load">Не удалось загрузить страницу входа сайта. Проверь соединение и попробуй ещё раз.</string>
+    <string name="login_error_no_webview">Для этого нужен Android System WebView, а на этом телефоне он отключён или отсутствует.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Заверши вход</string>
+    <string name="login_web_form_changed">Форма входа изменилась. Заверши вход ниже.</string>
+    <string name="login_web_captcha">Сайт просит пройти капчу. Реши её ниже; дальше вход продолжится сам.</string>
+    <string name="login_web_code">Введи ниже код подтверждения; дальше вход продолжится сам.</string>
+    <string name="login_web_unfinished">Вход не завершился сам. Заверши его ниже.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">Открывается %1$s…</string>
+    <string name="login_provider_page">Это страница %1$s. То, что ты здесь введёшь, получит %1$s, а не приложение.</string>
+    <string name="login_provider_press">Нажми ниже кнопку %1$s.</string>
+    <string name="login_provider_waiting">Ждём сайт…</string>
+    <string name="login_provider_more">Сайту нужно от тебя ещё кое-что. Заверши это ниже.</string>
+    <string name="login_refused_google">Google не разрешает входить внутри приложения</string>
+    <string name="login_refused">Не удалось войти через %1$s</string>
+    <string name="login_refused_answer">Сайт говорит: %1$s</string>
+    <string name="login_refused_help">Вот что сработает: через «Не помнишь пароль?» тот же аккаунт получит пароль. Введи там адрес почты своего аккаунта %1$s. Когда задашь пароль, войди здесь с этим адресом и новым паролем.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Не помнишь пароль?</string>
+    <string name="forgot_text">Введи адрес почты своего аккаунта. Сайт пришлёт на него ссылку, чтобы задать новый пароль.</string>
+    <string name="forgot_email">Адрес эл. почты</string>
+    <string name="forgot_continue">Продолжить</string>
+    <string name="forgot_loading">Загрузка формы сайта…</string>
+    <string name="forgot_form">Эта форма принадлежит сайту. Реши капчу и отправь её.</string>
+    <string name="forgot_sending">Ждём ответ сайта…</string>
+    <string name="forgot_error_load">Не удалось загрузить форму сайта. Проверь соединение и попробуй ещё раз.</string>
+    <string name="forgot_retry">Попробовать ещё раз</string>
+    <string name="forgot_browser">Открыть в браузере</string>
+    <string name="forgot_answer">Ответ сайта</string>
+    <string name="forgot_answer_none">Сайт не дал ответа, который приложение смогло бы прочитать. Если этот адрес связан с аккаунтом, письмо придёт через несколько минут. Загляни и в папку со спамом.</string>
+    <string name="forgot_next">Открой ссылку в письме и задай новый пароль. Потом вернись и войди здесь с адресом почты.</string>
+    <string name="forgot_done">Готово</string>
+</resources>

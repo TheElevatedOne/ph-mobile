@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Женщины</string>
+    <string name="photo_kind_straight">Гетеро</string>
+    <string name="photo_kind_lesbian">Лесби</string>
+    <string name="photo_kind_male">Мужчины</string>
+    <string name="photo_kind_gay">Геи</string>
+    <string name="photo_kind_transgender">Транс</string>
+    <string name="photo_kind_misc">Разное</string>
+    <string name="photo_kind_uncategorized">Без категории</string>
+    <string name="photo_kinds_one">Хотя бы один вид остаётся включённым.</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d из %2$d фото</item>
+        <item quantity="few">%1$d из %2$d фото</item>
+        <item quantity="many">%1$d из %2$d фото</item>
+        <item quantity="other">%1$d из %2$d фото</item>
+    </plurals>
+    <string name="media_notification_done">Скачано · коснись, чтобы открыть</string>
+    <string name="media_download_photo">Это фото</string>
+    <string name="media_download_album">Весь альбом</string>
+    <string name="media_download_gif">GIF (больше)</string>
+    <string name="media_download_clip">%1$s (меньше)</string>
+    <string name="media_download_album_button">Скачать альбом</string>
+    <string name="media_download_there">Этот альбом уже есть в «Скачанном».</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">Скачан %1$d элемент · %2$s в памяти приложения · новые сохраняются сюда: %3$s</item>
+        <item quantity="few">Скачано %1$d элемента · %2$s в памяти приложения · новые сохраняются сюда: %3$s</item>
+        <item quantity="many">Скачано %1$d элементов · %2$s в памяти приложения · новые сохраняются сюда: %3$s</item>
+        <item quantity="other">Скачано %1$d элемента · %2$s в памяти приложения · новые сохраняются сюда: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Нажми «Скачать» у видео, фото, альбома или GIF, чтобы они были доступны без сети.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d фото</item>
+        <item quantity="few">%1$d фото</item>
+        <item quantity="many">%1$d фото</item>
+        <item quantity="other">%1$d фото</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d больше нет на сайте</item>
+        <item quantity="few">%1$d больше нет на сайте</item>
+        <item quantity="many">%1$d больше нет на сайте</item>
+        <item quantity="other">%1$d больше нет на сайте</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d из %2$d</string>
+    <string name="media_photo_number">Фото %1$d из %2$d</string>
+    <string name="media_files_gone">Этих файлов там больше нет.</string>
+    <string name="media_cannot_show">Этот файл нельзя показать.</string>
+    <string name="media_share_album">Поделиться фото</string>
+</resources>

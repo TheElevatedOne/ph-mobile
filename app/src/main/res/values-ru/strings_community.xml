@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The community page. Its three parts, shown as chips -->
+    <string name="community_following">Подписки</string>
+    <string name="community_everyone">Все</string>
+    <string name="community_members">Участники</string>
+
+    <!-- Buttons at the top of the community page (read aloud) and titles of the pages they open -->
+    <string name="community_messages">Сообщения</string>
+    <plurals name="community_messages_unread">
+        <item quantity="one">Сообщения, %1$s непрочитанное</item>
+        <item quantity="few">Сообщения, %1$s непрочитанных</item>
+        <item quantity="many">Сообщения, %1$s непрочитанных</item>
+        <item quantity="other">Сообщения, %1$s непрочитанного</item>
+    </plurals>
+    <string name="community_notifications">Уведомления</string>
+    <string name="community_contests">Конкурсы</string>
+    <string name="community_write">Написать пост</string>
+    <string name="community_no_undo">Это нельзя отменить.</string>
+    <string name="community_activity">Активность</string>
+
+    <!-- Following: which entries to show (a menu) -->
+    <string name="feed_all">Вся активность</string>
+    <string name="feed_videos">Видео</string>
+    <string name="feed_people_videos">Видео моделей и порнозвёзд</string>
+    <string name="feed_channel_videos">Видео каналов</string>
+    <string name="feed_photos">Фото</string>
+    <string name="feed_playlists">Плейлисты</string>
+    <string name="feed_posts">Посты</string>
+    <string name="feed_comments">Комментарии</string>
+    <string name="feed_favorites">Избранное</string>
+
+    <!-- Lists of entries without anything in them -->
+    <string name="feed_following_empty">Здесь пока ничего нет. Тут появится то, что делают на сайте люди и каналы из твоих подписок.</string>
+    <string name="feed_everyone_empty">Под эти фильтры ничего не подходит.</string>
+    <string name="feed_member_empty">Здесь ничего нет. Возможно, участник скрыл свою активность.</string>
+    <string name="feed_all_hidden">Всё, что могло бы быть здесь, у тебя скрыто.</string>
+    <string name="feed_load_more">Загрузить ещё</string>
+
+    <!-- Filters, for "Everyone" and for the member search -->
+    <string name="community_filters_title">Фильтры</string>
+    <string name="community_filters_count">Фильтры (%1$s)</string>
+    <string name="community_filters_reset">Сбросить</string>
+    <string name="community_filters_show">Показать результаты</string>
+    <string name="community_filters_order">Порядок</string>
+    <string name="community_filters_order_top">Лучшие</string>
+    <string name="community_filters_content">Что</string>
+    <string name="community_filters_content_all">Всё</string>
+    <string name="community_filters_members">Кто</string>
+    <string name="community_filters_members_verified">Проверенные участники</string>
+    <string name="community_filters_members_partners">Партнёры</string>
+    <string name="community_filters_members_models">Проверенные модели</string>
+    <string name="community_filters_section">Раздел сайта</string>
+
+    <!-- One entry of the feed -->
+    <plurals name="feed_more_like_this">
+        <item quantity="one">+%1$s похожий пост</item>
+        <item quantity="few">+%1$s похожих поста</item>
+        <item quantity="many">+%1$s похожих постов</item>
+        <item quantity="other">+%1$s похожего поста</item>
+    </plurals>
+    <string name="feed_only_one">Показать только один</string>
+    <string name="feed_show_more">Показать больше</string>
+    <string name="feed_show_less">Показать меньше</string>
+    <plurals name="feed_comment_count">
+        <item quantity="one">%1$s комментарий</item>
+        <item quantity="few">%1$s комментария</item>
+        <item quantity="many">%1$s комментариев</item>
+        <item quantity="other">%1$s комментария</item>
+    </plurals>
+    <string name="feed_comment">Комментировать</string>
+    <plurals name="feed_all_photos">
+        <item quantity="one">Посмотреть %1$s фото</item>
+        <item quantity="few">Посмотреть все %1$s фото</item>
+        <item quantity="many">Посмотреть все %1$s фото</item>
+        <item quantity="other">Посмотреть все %1$s фото</item>
+    </plurals>
+    <string name="feed_photo">Фото %1$s из %2$s</string>
+    <string name="feed_open_site">Открыть на сайте</string>
+    <string name="feed_copy_text">Копировать текст</string>
+    <string name="feed_copied">Скопировано</string>
+    <string name="feed_delete_title">Удалить этот пост?</string>
+    <string name="feed_delete_text">Он исчезнет из твоего профиля для всех. Это нельзя отменить.</string>
+    <string name="feed_deleted">Пост удалён</string>
+
+    <!-- A link in a text that leads away from the site -->
+    <string name="community_link_title">Открыть эту ссылку?</string>
+    <string name="community_link_text">Она ведёт не на сайт. Будь осторожнее со ссылками от незнакомых людей.</string>
+    <string name="community_link_open">Открыть в браузере</string>
+
+    <!-- Writing a post -->
+    <string name="post_title_hint">Заголовок</string>
+    <string name="post_title_count">%1$s/%2$s</string>
+    <string name="post_text_hint">Что хочешь сказать?</string>
+    <string name="post_public">Это сможет прочитать каждый в профиле %1$s.</string>
+    <string name="post_send">Опубликовать</string>
+    <string name="post_sent">Твой пост опубликован</string>
+
+    <!-- The list of messages -->
+    <string name="messages_people">Люди</string>
+    <string name="messages_notices">Новые видео</string>
+    <string name="messages_chip_count">%1$s (%2$s)</string>
+    <string name="messages_requests">Запросы на переписку</string>
+    <plurals name="messages_request_count">
+        <item quantity="one">%1$s человек хочет написать тебе</item>
+        <item quantity="few">%1$s человека хотят написать тебе</item>
+        <item quantity="many">%1$s человек хотят написать тебе</item>
+        <item quantity="other">%1$s человека хочет написать тебе</item>
+    </plurals>
+    <string name="messages_empty">Сообщений нет.</string>
+    <string name="messages_notices_empty">Сообщений о новых видео нет.</string>
+    <string name="messages_requests_empty">Запросов на переписку нет.</string>
+    <plurals name="messages_unread">
+        <item quantity="one">%1$s непрочитанное</item>
+        <item quantity="few">%1$s непрочитанных</item>
+        <item quantity="many">%1$s непрочитанных</item>
+        <item quantity="other">%1$s непрочитанного</item>
+    </plurals>
+    <string name="messages_muted">Без уведомлений</string>
+
+    <!-- One conversation. %1$s is always the other person's name -->
+    <string name="chat_hint">Сообщение</string>
+    <string name="chat_empty">Сообщений пока нет.</string>
+    <string name="chat_profile">Открыть профиль</string>
+    <string name="chat_delete">Удалить переписку</string>
+    <string name="chat_delete_title">Удалить эту переписку?</string>
+    <string name="chat_delete_text">Все сообщения с %1$s удалятся из твоего аккаунта. Это нельзя отменить.</string>
+    <string name="chat_deleted">Переписка удалена</string>
+    <string name="chat_mute">Не сообщать о новых видео</string>
+    <string name="chat_unmute">Сообщать о новых видео</string>
+    <string name="chat_mute_done">Больше не будет сообщений о новых видео: %1$s</string>
+    <string name="chat_unmute_done">Снова будут сообщения о новых видео: %1$s</string>
+    <string name="chat_block">Заблокировать</string>
+    <string name="chat_block_title">Заблокировать %1$s?</string>
+    <string name="chat_block_text">%1$s больше не сможет тебе писать и не узнает об этом. Отменить это можно в настройках аккаунта.</string>
+    <string name="chat_block_done">Заблокировано: %1$s</string>
+    <string name="chat_private">Включён приватный режим: можно читать, но не писать.</string>
+    <string name="chat_read_only">Здесь нельзя писать.</string>
+    <string name="chat_request">%1$s хочет тебе написать.</string>
+    <string name="chat_request_accept">Принять</string>
+    <string name="chat_request_accepted">Теперь ты и %1$s можете переписываться</string>
+    <string name="chat_request_delete_title">Удалить этот запрос?</string>
+    <string name="chat_request_deleted">Запрос удалён</string>
+
+    <!-- Notifications -->
+    <string name="notes_empty">Уведомлений нет.</string>
+    <string name="notes_new">Новое</string>
+
+    <!-- Contests: the site's monthly contest, people vote for videos -->
+    <string name="contest_running">Идёт сейчас</string>
+    <string name="contest_earlier">Прошлые конкурсы</string>
+    <string name="contest_empty">Конкурсов нет.</string>
+    <string name="contest_no_entries">Пока никто не участвует.</string>
+    <string name="contest_vote">Голосовать на сайте</string>
+    <string name="contest_fame">Зал славы</string>
+    <string name="contest_fame_about">Все победители и видео, с которыми они победили</string>
+    <string name="contest_fame_empty">Пока никто не победил.</string>
+    <string name="contest_winners">Победители</string>
+    <string name="contest_winning_videos">Победившие видео</string>
+    <string name="contest_views">Просмотры</string>
+    <string name="contest_videos">Видео</string>
+    <string name="contest_subscribers">Подписчики</string>
+
+    <!-- Members: search and filters -->
+    <string name="members_search">Имя участника</string>
+    <string name="members_all">Все участники</string>
+    <string name="members_popular_verified">Популярные проверенные участники</string>
+    <string name="members_most_viewed">Самые просматриваемые участники</string>
+    <string name="members_most_subscribed_models">Модели с наибольшим числом подписчиков</string>
+    <string name="members_most_subscribed">Участники с наибольшим числом подписчиков</string>
+    <string name="members_best_videos">Участники с лучшими оценками видео</string>
+    <string name="members_best_albums">Участники с лучшими фотоальбомами</string>
+    <string name="members_top_commenters">Лучшие комментаторы</string>
+    <string name="members_active_posters">Самые активные авторы постов</string>
+    <string name="members_empty">Никто не подходит.</string>
+    <string name="members_gender">Пол</string>
+    <string name="members_orientation">Ориентация</string>
+    <string name="members_relationship">Отношения</string>
+    <string name="members_age">Возраст</string>
+    <string name="members_any">Неважно</string>
+    <string name="members_man">Мужчина</string>
+    <string name="members_woman">Женщина</string>
+    <string name="members_couple">Пара</string>
+    <string name="members_trans_woman">Транс-женщина</string>
+    <string name="members_trans_man">Транс-мужчина</string>
+    <string name="members_couple_women">Пара, две женщины</string>
+    <string name="members_couple_men">Пара, двое мужчин</string>
+    <string name="members_non_binary">Небинарный человек</string>
+    <string name="members_group">Группа</string>
+    <string name="members_other">Другое</string>
+    <string name="members_straight">Гетеро</string>
+    <string name="members_gay">Гей</string>
+    <string name="members_bisexual">Би</string>
+    <string name="members_lesbian">Лесбиянка</string>
+    <string name="members_transgender">Трансгендер</string>
+    <string name="members_single">Без отношений</string>
+    <string name="members_taken">В отношениях</string>
+    <string name="members_open">Свободные отношения</string>
+    <string name="members_ages">от %1$s до %2$s</string>
+    <string name="members_ages_open">%1$s и старше</string>
+    <string name="members_more">Ещё</string>
+    <string name="members_online">Сейчас онлайн</string>
+    <string name="members_verified">Проверенные</string>
+    <string name="members_picture">С фото профиля</string>
+    <string name="members_videos">С видео</string>
+    <string name="members_photos">С фото</string>
+    <string name="members_playlists">С плейлистами</string>
+</resources>

@@ -1,0 +1,1082 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">ru</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">Только для взрослых</string>
+    <string name="age_text">В этом приложении есть откровенные материалы сексуального характера. Продолжай, только если тебе уже есть 18 лет (или возраст совершеннолетия, принятый там, где ты живёшь) и смотреть их по закону можно.</string>
+    <string name="age_once">На этом устройстве вопрос появится только один раз.</string>
+    <string name="age_confirm">Мне 18 или больше — продолжить</string>
+    <string name="age_leave">Выйти</string>
+    <string name="intro_skip">Пропустить заставку</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">Главная</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">Обзор</string>
+    <string name="nav_categories">Категории</string>
+    <string name="nav_pornstars">Порнозвёзды</string>
+    <string name="nav_channels">Каналы</string>
+    <string name="nav_gifs">GIF</string>
+    <string name="nav_photos">Фото</string>
+    <string name="nav_clips">Клипы</string>
+    <string name="nav_community">Сообщество</string>
+    <string name="nav_downloads">Скачанное</string>
+    <string name="nav_history">История</string>
+    <string name="nav_playlists">Плейлисты</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_you">Ты</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">Альбом</string>
+    <string name="title_favorite_photos">Избранные фото</string>
+    <string name="title_favorite_playlists">Избранные плейлисты</string>
+    <string name="title_favorites">Избранное</string>
+    <string name="title_filter_videos">Фильтр видео</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">Понравившиеся видео</string>
+    <string name="title_pending">Ожидающие изменения</string>
+    <string name="title_photo">Фото</string>
+    <string name="title_playlist">Плейлист</string>
+    <string name="title_subscriptions">Подписки</string>
+    <string name="title_watch_later">Смотреть позже</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">Фильтр по категории</string>
+    <string name="main_link_unsupported">Эту ссылку нельзя открыть в приложении</string>
+    <string name="main_link_browser">Браузер</string>
+    <string name="main_segment">Раздел: %1$s. Изменить</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">Назад</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_clear">Очистить</string>
+    <string name="common_close">Закрыть</string>
+    <string name="common_comments">Комментарии</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_download">Скачать</string>
+    <string name="common_more">Ещё</string>
+    <string name="common_dislike">Не нравится</string>
+    <string name="common_full_video">Полное видео</string>
+    <string name="common_like">Нравится</string>
+    <string name="common_mute">Выключить звук</string>
+    <string name="common_nothing_here">Здесь ничего нет.</string>
+    <string name="common_pause">Пауза</string>
+    <string name="common_play">Воспроизвести</string>
+    <string name="common_quality">Качество</string>
+    <string name="common_remove">Убрать</string>
+    <string name="common_resume">Продолжить</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_save">Сохранить</string>
+    <string name="common_search">Поиск</string>
+    <string name="common_settings">Настройки</string>
+    <string name="common_share">Поделиться</string>
+    <string name="common_subscribe">Подписаться</string>
+    <string name="common_subscribed">В подписках</string>
+    <string name="common_undo">Отменить</string>
+    <string name="common_yes">Да</string>
+    <string name="common_no">Нет</string>
+    <string name="common_other">Другое</string>
+    <string name="common_selected">Выбрано</string>
+    <string name="common_unmute">Включить звук</string>
+    <string name="common_unsubscribed">Подписка отменена</string>
+    <string name="common_liked_done">Отмечено «Нравится»</string>
+    <string name="common_disliked_done">Отмечено «Не нравится»</string>
+    <plurals name="common_views">
+        <item quantity="one">%1$s просмотр</item>
+        <item quantity="few">%1$s просмотра</item>
+        <item quantity="many">%1$s просмотров</item>
+        <item quantity="other">%1$s просмотра</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="one">%1$s видео</item>
+        <item quantity="few">%1$s видео</item>
+        <item quantity="many">%1$s видео</item>
+        <item quantity="other">%1$s видео</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="one">%1$s подписчик</item>
+        <item quantity="few">%1$s подписчика</item>
+        <item quantity="many">%1$s подписчиков</item>
+        <item quantity="other">%1$s подписчика</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="one">%1$s раз в избранном</item>
+        <item quantity="few">%1$s раза в избранном</item>
+        <item quantity="many">%1$s раз в избранном</item>
+        <item quantity="other">%1$s раза в избранном</item>
+    </plurals>
+    <string name="common_liked">Нравится %1$d%%</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">Все</string>
+    <string name="sort_featured">Рекомендуемые</string>
+    <string name="sort_latest">Новые</string>
+    <string name="sort_longest">Самые длинные</string>
+    <string name="sort_most_popular">Самые популярные</string>
+    <string name="sort_most_recent">Новые</string>
+    <string name="sort_most_relevant">Самые подходящие</string>
+    <string name="sort_hottest">Самые горячие</string>
+    <string name="sort_most_subscribed">Больше всего подписчиков</string>
+    <string name="sort_most_videos">Больше всего видео</string>
+    <string name="sort_most_viewed">Самые просматриваемые</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">Старые</string>
+    <string name="sort_recently_updated">Недавно обновлённые</string>
+    <string name="search_pornstars">Поиск порнозвёзд</string>
+    <string name="search_channels">Поиск каналов</string>
+    <string name="search_directory_none">По запросу «%1$s» никого не найдено.</string>
+    <string name="search_channels_none">По запросу «%1$s» каналов не найдено.</string>
+    <string name="search_related">Похожие запросы</string>
+    <string name="sort_random">Случайные</string>
+    <string name="sort_newest">Новые</string>
+    <string name="sort_popular">Популярные</string>
+    <string name="sort_relevance">По релевантности</string>
+    <string name="sort_top_rated">С лучшей оценкой</string>
+    <string name="sort_trending">В тренде</string>
+    <string name="period_all">За всё время</string>
+    <string name="period_today">Сегодня</string>
+    <string name="period_week">Эта неделя</string>
+    <string name="period_month">Этот месяц</string>
+    <string name="period_year">Этот год</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">Гетеро</string>
+    <string name="segment_gay">Геи</string>
+    <string name="segment_sapphic">Лесби</string>
+    <string name="segment_trans">Транс</string>
+    <string name="segment_missing_trans_videos">На сайте нет транс-видео · показан раздел «Гетеро»</string>
+    <string name="segment_missing_trans_categories">На сайте нет транс-категорий · показан раздел «Гетеро»</string>
+    <string name="segment_missing_trans_pornstars">На сайте нет транс-порнозвёзд · показан раздел «Гетеро»</string>
+    <string name="segment_missing_trans_channels">На сайте нет транс-каналов · показан раздел «Гетеро»</string>
+    <string name="segment_missing">В этом разделе сайта нет такой страницы · показан раздел «Гетеро»</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">Все</string>
+    <string name="performers_pornstars">Порнозвёзды</string>
+    <string name="performers_amateurs">Любители</string>
+    <string name="gender_any">Любой пол</string>
+    <string name="gender_women">Женщины</string>
+    <string name="gender_men">Мужчины</string>
+    <string name="gender_trans_women">Транс-женщины</string>
+    <string name="gender_trans_men">Транс-мужчины</string>
+    <string name="subscriptions_users">Пользователи</string>
+    <string name="subscriptions_pornstars">Порнозвёзды</string>
+    <string name="subscriptions_channels">Каналы</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s КБ</string>
+    <string name="size_mb">%1$s МБ</string>
+    <string name="size_gb">%1$s ГБ</string>
+    <string name="size_per_second">%1$s/с</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">Сайт ограничивает число запросов. Подожди минуту и повтори.</string>
+    <string name="error_session_expired">Сеанс истёк. Войди снова.</string>
+    <string name="error_not_signed_in">Сначала войди в аккаунт.</string>
+    <string name="error_private_mode">Включён приватный режим, поэтому в аккаунте ничего не меняется. Для этого действия выключи его.</string>
+    <string name="error_region">Недоступно в твоём регионе</string>
+    <string name="error_region_video">Это видео недоступно в твоей стране</string>
+    <string name="error_region_age_check">В этом регионе сайт сам проверяет возраст</string>
+    <string name="error_not_found">Этой страницы больше нет.</string>
+    <string name="error_paid">Это платный контент, в приложении он скрыт.</string>
+    <string name="error_site_changed">Сайт изменился (%1$s). Нужно обновить приложение.</string>
+    <string name="error_not_supported">Это пока не поддерживается.</string>
+    <string name="error_refused">Сайт отклонил действие.</string>
+    <string name="error_http">Сайт ответил HTTP %1$s.</string>
+    <string name="error_network_timeout">Ошибка сети (истекло время ожидания). Потяни вниз или повтори.</string>
+    <string name="error_network_offline">Ошибка сети (нет DNS / интернета). Потяни вниз или повтори.</string>
+    <string name="error_network_refused">Ошибка сети (не удалось подключиться). Потяни вниз или повтори.</string>
+    <string name="error_network_tls">Ошибка сети (TLS: %1$s). Потяни вниз или повтори.</string>
+    <string name="error_network_other">Ошибка сети (%1$s). Потяни вниз или повтори.</string>
+    <string name="error_rating">Не удалось поставить оценку</string>
+    <string name="error_favorite">Не удалось изменить избранное</string>
+    <string name="error_watch_later_save">Не удалось сохранить в «Смотреть позже»</string>
+    <string name="error_watch_later_remove">Не удалось убрать из «Смотреть позже»</string>
+    <string name="error_like_remove">Не удалось убрать отметку «Нравится»</string>
+    <string name="error_subscription">Не удалось изменить подписку</string>
+    <string name="error_no_subscribe_button">На странице видео нет кнопки подписки</string>
+    <string name="error_comment">Не удалось отправить комментарий</string>
+    <string name="error_comment_vote">Не удалось оценить комментарий</string>
+    <string name="error_comment_delete">Не удалось удалить комментарий</string>
+    <string name="error_playlist_create">Не удалось создать плейлист</string>
+    <string name="error_playlist_rename">Не удалось переименовать</string>
+    <string name="error_playlist_delete">Не удалось удалить плейлист</string>
+    <string name="error_playlist_remove">Не удалось убрать из плейлиста</string>
+    <string name="error_playlist_not_yours">Менять можно только свои плейлисты</string>
+    <string name="error_title_short">В названии должно быть не меньше 3 символов</string>
+    <string name="error_title_characters">В названии не должно быть &lt; и ></string>
+    <string name="error_tags">Не меньше 2 тегов по 3–20 символов</string>
+    <string name="error_cannot_write">Этому участнику нельзя написать.</string>
+    <string name="error_banned_words">В тексте есть слова, которые сайт не разрешает.</string>
+    <string name="error_bad_characters">В тексте есть символы, которые сайт не разрешает.</string>
+    <string name="error_text_long">Текст слишком длинный.</string>
+    <string name="error_clip_exists">Клип из этого фрагмента уже есть: %1$s</string>
+    <string name="error_account_setting">Сайт не сохранил эту настройку.</string>
+    <string name="error_message_request">Сайт не принял этот ответ.</string>
+    <string name="error_mute">Не удалось переключить сообщения о новых видео.</string>
+    <string name="error_not_interested">Сайт это не принял.</string>
+    <string name="error_download_link_expired">Ссылка на скачивание истекла (HTTP %1$s). Открой видео и скачай его снова.</string>
+    <string name="error_download_no_link">Нет адреса потока (подписанная ссылка могла истечь)</string>
+    <string name="error_download_resume">Не удалось продолжить, скачивание начнётся заново</string>
+    <string name="error_download_cut_off">Соединение закрылось раньше времени</string>
+    <string name="error_download_folder">Папка для скачивания больше недоступна</string>
+    <string name="error_download_create">Не удалось создать файл в папке для скачивания</string>
+    <string name="error_download_write">Не удалось записать в папку для скачивания</string>
+    <string name="error_backup_write">Не удалось записать файл резервной копии</string>
+    <string name="error_backup_read">Не удалось прочитать файл</string>
+    <string name="error_backup_not_ours">Это не резервная копия из этого приложения</string>
+    <string name="error_backup_password">Неверный пароль к аккаунтам в этой копии</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">Сохранить в «Смотреть позже»</string>
+    <string name="card_watch_later_saved">Сохранено в «Смотреть позже»</string>
+    <string name="card_watch_later_remove">Убрать из «Смотреть позже»</string>
+    <string name="card_watch_later_removed">Убрано из «Смотреть позже»</string>
+    <string name="card_favorites_add">Добавить в избранное</string>
+    <string name="card_favorites_added">Добавлено в избранное</string>
+    <string name="card_favorites_remove">Убрать из избранного</string>
+    <string name="card_favorites_removed">Убрано из избранного</string>
+    <string name="card_liked_remove">Убрать из понравившихся видео</string>
+    <string name="card_liked_removed">Убрано из понравившихся видео</string>
+    <string name="card_save_to_playlist">Сохранить в плейлист</string>
+    <string name="card_copy_link">Копировать ссылку</string>
+    <string name="card_link_copied">Ссылка скопирована</string>
+    <string name="card_verified">Проверенный любитель</string>
+    <string name="card_professional">Канал или порнозвезда</string>
+    <string name="card_share_video">Поделиться видео</string>
+    <string name="card_added_in_app">Добавлено в приложении · синхронизируется</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">Продолжить просмотр</string>
+    <string name="explore_performers">Порнозвёзды и модели</string>
+    <string name="explore_filter">Фильтр видео по категориям</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">Видео</string>
+    <string name="profile_uploads">Загрузки</string>
+    <string name="profile_clips">Клипы</string>
+    <string name="profile_watched">Просмотрено</string>
+    <string name="profile_activity">Активность</string>
+    <string name="profile_achievements">Достижения</string>
+    <string name="profile_about">О себе</string>
+    <string name="profile_no_gifs">Нет GIF.</string>
+    <string name="profile_no_shorts">Нет Shorts.</string>
+    <string name="profile_no_photos">Нет фото.</string>
+    <string name="profile_no_playlists">Нет открытых плейлистов.</string>
+    <string name="profile_no_activity">Нет активности.</string>
+    <string name="profile_no_achievements">Нет достижений.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Поиск видео</string>
+    <string name="search_filters">Фильтры</string>
+    <string name="search_filters_active">Фильтры (включены)</string>
+    <string name="filters_count">Фильтры (%1$d)</string>
+    <string name="filters_reset">Сбросить</string>
+    <string name="filters_apply">Применить</string>
+    <string name="search_use">Подставить этот запрос</string>
+    <string name="search_recent">Недавние запросы</string>
+    <string name="search_removed">Удалено: «%1$s»</string>
+    <string name="search_filters_title">Фильтры поиска</string>
+    <string name="search_sort">Сортировка</string>
+    <string name="search_date">Дата</string>
+    <string name="search_production">Производство</string>
+    <string name="search_production_all">Все</string>
+    <string name="search_production_professional">Студийное</string>
+    <string name="search_production_homemade">Домашнее</string>
+    <string name="search_production_homemade_about">Без видео каналов и порнозвёзд.</string>
+    <string name="search_production_homemade_verified">Только видео проверенных любителей.</string>
+    <string name="search_duration">Длительность (минуты)</string>
+    <string name="search_duration_any">Любая</string>
+    <string name="search_quality">Качество</string>
+    <string name="search_quality_hd">Только HD</string>
+    <string name="trending_searches">Популярные запросы</string>
+    <string name="trending_people">Порнозвёзды в тренде</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Самые горячие видео в стране</string>
+    <string name="country_here">Где я сейчас</string>
+    <string name="country_world">Весь мир</string>
+    <string name="country_find">Найти страну</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">Для тебя</string>
+    <string name="recommend_personal_about">Подобрано по тому, что смотрели в твоём аккаунте</string>
+    <string name="recommend_general">Для всех</string>
+    <string name="recommend_general_about">Не зависит от того, что ты смотришь. Меняет настройку твоего аккаунта</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Не интересует</string>
+    <string name="card_not_interested_done">Это видео больше не будет в рекомендациях</string>
+    <string name="not_interested_empty">Здесь видео, для которых в меню ⋮ выбрано «Не интересует», чтобы это можно было отменить.</string>
+    <string name="not_interested_about">Эти видео сайт тебе не рекомендует.</string>
+    <string name="not_interested_undo">Показывать снова</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">Ещё</string>
+    <string name="list_community_about">Посты, участники, сообщения и конкурсы</string>
+    <string name="list_clips_about">Короткие отрывки, которые участники вырезали из видео</string>
+    <string name="list_random">Случайное видео</string>
+    <string name="list_random_about">Открывает любое видео с сайта</string>
+    <string name="list_random_looking">Идёт поиск…</string>
+    <string name="list_women">Популярно у женщин</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Виртуальная реальность</string>
+    <string name="list_interactive">Интерактивные</string>
+    <string name="list_described">С аудиоописанием</string>
+    <string name="list_sfw">Без наготы</string>
+    <string name="list_spoken">По языку речи</string>
+    <string name="list_spoken_in">Язык в видео: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Тип</string>
+    <string name="performer_gender">Пол</string>
+    <string name="performer_period">Самые просматриваемые за период</string>
+    <string name="performer_ethnicity">Этническая группа</string>
+    <string name="performer_hair">Волосы</string>
+    <string name="performer_breasts">Грудь</string>
+    <string name="performer_natural">Натуральная</string>
+    <string name="performer_fake">Увеличенная</string>
+    <string name="performer_cup">Размер чашки</string>
+    <string name="performer_tattoos">Татуировки</string>
+    <string name="performer_piercings">Пирсинг</string>
+    <string name="ethnicity_asian">Азиатская</string>
+    <string name="ethnicity_black">Чернокожая</string>
+    <string name="ethnicity_indian">Индийская</string>
+    <string name="ethnicity_latin">Латиноамериканская</string>
+    <string name="ethnicity_middle_eastern">Ближневосточная</string>
+    <string name="ethnicity_white">Белая</string>
+    <string name="ethnicity_mixed">Смешанная</string>
+    <string name="hair_blonde">Блонд</string>
+    <string name="hair_brunette">Каштановые</string>
+    <string name="hair_black">Чёрные</string>
+    <string name="hair_red">Рыжие</string>
+    <string name="hair_auburn">Тёмно-рыжие</string>
+    <string name="hair_grey">Седые</string>
+    <string name="hair_bald">Без волос</string>
+    <string name="hair_various">Разные</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">Первое касание включает категорию (до %1$d, должны подходить все), второе исключает её (до 10), третье снимает выбор.</string>
+    <string name="filter_find">Найти категорию</string>
+    <string name="filter_show">Показать видео</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">Поиск GIF</string>
+    <string name="gifs_empty">GIF не найдены.</string>
+    <string name="gifs_from_video">Из видео</string>
+    <string name="gifs_from_video_at">Из видео, момент %1$s</string>
+    <string name="gifs_related">Похожие GIF</string>
+    <string name="gifs_favorite_added">Добавлено в избранные GIF</string>
+    <string name="gifs_favorite_removed">Убрано из избранных GIF</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">Поиск фото</string>
+    <string name="photos_no_albums">Альбомы не найдены.</string>
+    <string name="photos_album_empty">В этом альбоме нет фото.</string>
+    <string name="photos_favorites_empty">Избранных фото пока нет.</string>
+    <string name="photos_favorite_add">Добавить в избранное</string>
+    <string name="photos_favorite">В избранном</string>
+    <string name="photos_favorite_added">Добавлено в избранные фото</string>
+    <string name="photos_favorite_removed">Убрано из избранных фото</string>
+    <string name="photos_favorite_remove">Убрать из избранного</string>
+    <string name="photos_previous">Предыдущее фото</string>
+    <string name="photos_next">Следующее фото</string>
+    <string name="photos_album">Альбом: %1$s</string>
+    <string name="photos_select_hint">Удерживай, чтобы выбрать</string>
+    <string name="photos_select_clear">Снять выбор</string>
+    <plurals name="photos_selected">
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="few">Выбрано: %1$d</item>
+        <item quantity="many">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
+    </plurals>
+    <string name="photos_selected_mark">Выбрано</string>
+    <string name="photos_columns_list">По одному в ряд (список)</string>
+    <plurals name="photos_columns">
+        <item quantity="one">%1$d в ряд</item>
+        <item quantity="few">%1$d в ряд</item>
+        <item quantity="many">%1$d в ряд</item>
+        <item quantity="other">%1$d в ряд</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="one">Добавлено в избранное: %1$d</item>
+        <item quantity="few">Добавлено в избранное: %1$d</item>
+        <item quantity="many">Добавлено в избранное: %1$d</item>
+        <item quantity="other">Добавлено в избранное: %1$d</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="one">Убрано из избранного: %1$d</item>
+        <item quantity="few">Убрано из избранного: %1$d</item>
+        <item quantity="many">Убрано из избранного: %1$d</item>
+        <item quantity="other">Убрано из избранного: %1$d</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="one">Добавлено в избранное: %1$d; не удалось: %2$d (%3$s)</item>
+        <item quantity="few">Добавлено в избранное: %1$d; не удалось: %2$d (%3$s)</item>
+        <item quantity="many">Добавлено в избранное: %1$d; не удалось: %2$d (%3$s)</item>
+        <item quantity="other">Добавлено в избранное: %1$d; не удалось: %2$d (%3$s)</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="one">Убрано из избранного: %1$d; не удалось: %2$d (%3$s)</item>
+        <item quantity="few">Убрано из избранного: %1$d; не удалось: %2$d (%3$s)</item>
+        <item quantity="many">Убрано из избранного: %1$d; не удалось: %2$d (%3$s)</item>
+        <item quantity="other">Убрано из избранного: %1$d; не удалось: %2$d (%3$s)</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">Здесь нет Shorts.</string>
+    <string name="shorts_empty_tag">Нет Shorts с тегом «%1$s».</string>
+    <string name="shorts_paused">На паузе</string>
+    <string name="shorts_find_tag">Найти Shorts по тегу</string>
+    <string name="shorts_search">Тег или категория, например blonde</string>
+    <string name="shorts_search_close">Закрыть поиск</string>
+    <string name="shorts_all">Назад ко всем Shorts</string>
+    <string name="shorts_favorite">В избранное</string>
+    <string name="shorts_open_video">Открыть как видео</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">Нет потока, который можно воспроизвести</string>
+    <string name="player_offline">Нет сети: показана сохранённая страница</string>
+    <string name="player_error">Ошибка воспроизведения: %1$s</string>
+    <string name="player_unplayable">Сейчас это видео нельзя воспроизвести</string>
+    <string name="player_comment_posted">Комментарий отправлен</string>
+    <string name="player_reply_posted">Ответ отправлен</string>
+    <string name="player_comment_deleted">Комментарий удалён</string>
+    <string name="player_playlist_saved">Сохранено в плейлист</string>
+    <string name="player_playlist_created">Создан плейлист «%1$s» с этим видео</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">Свернуть</string>
+    <string name="player_autoplay">Автовоспроизведение</string>
+    <string name="player_loop_video">Повтор: это видео</string>
+    <string name="player_loop_playlist">Повтор: плейлист</string>
+    <string name="player_loop_off">Повтор: выключен</string>
+    <string name="player_pip">Картинка в картинке</string>
+    <string name="player_previous">Предыдущее</string>
+    <string name="player_next">Следующее</string>
+    <string name="player_back">Назад на %1$d с</string>
+    <string name="player_fullscreen">Полный экран</string>
+    <string name="player_fullscreen_exit">Выйти из полного экрана</string>
+    <string name="player_more_videos">Другие видео</string>
+    <string name="player_speed">Скорость воспроизведения</string>
+    <string name="player_speed_normal">Обычная</string>
+    <string name="player_auto">Авто</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунды</item>
+    </plurals>
+    <string name="player_up_next">Следующее через %1$d с</string>
+    <string name="player_play_now">Смотреть сейчас</string>
+
+    <!-- Video page -->
+    <string name="video_open">Открыть видео</string>
+    <string name="video_more">…ещё</string>
+    <string name="video_saved">Сохранено</string>
+    <string name="video_downloaded_copy">Скачанная копия</string>
+    <string name="video_description">Описание</string>
+    <string name="video_likes">Нравится</string>
+    <string name="video_views">Просмотры</string>
+    <string name="video_rating">%1$d%% оценок — «Нравится»</string>
+    <string name="video_tags">Теги</string>
+    <string name="video_collapse">Свернуть</string>
+    <string name="video_expand">Развернуть</string>
+    <string name="video_queue">Плейлист · %1$d / %2$d</string>
+    <string name="video_queue_next">Плейлист · %1$d / %2$d · Дальше: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">Лучшие</string>
+    <string name="comments_empty">Комментариев пока нет.</string>
+    <string name="comments_replying">Ответ для @%1$s</string>
+    <string name="comments_reply_hint">Напиши ответ…</string>
+    <string name="comments_hint">Напиши комментарий…</string>
+    <string name="comments_send">Отправить</string>
+    <string name="comments_like">Комментарий нравится</string>
+    <string name="comments_dislike">Комментарий не нравится</string>
+    <string name="comments_reply">Ответить</string>
+    <string name="comments_delete">Удалить комментарий</string>
+    <string name="comments_you">Ты</string>
+    <string name="comments_now">сейчас</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">аккаунт</string>
+    <string name="library_accounts">Аккаунты</string>
+    <string name="library_account_active">Активный</string>
+    <string name="library_switch_account">Сменить аккаунт</string>
+    <string name="library_add_account">Добавить аккаунт</string>
+    <plurals name="library_pending_paused">
+        <item quantity="one">Синхронизация на паузе · %1$d изменение хранится в приложении</item>
+        <item quantity="few">Синхронизация на паузе · %1$d изменения хранятся в приложении</item>
+        <item quantity="many">Синхронизация на паузе · %1$d изменений хранятся в приложении</item>
+        <item quantity="other">Синхронизация на паузе · %1$d изменения хранится в приложении</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="one">%1$d изменение только в приложении</item>
+        <item quantity="few">%1$d изменения только в приложении</item>
+        <item quantity="many">%1$d изменений только в приложении</item>
+        <item quantity="other">%1$d изменения только в приложении</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="one">%1$d изменение ждёт синхронизации</item>
+        <item quantity="few">%1$d изменения ждут синхронизации</item>
+        <item quantity="many">%1$d изменений ждут синхронизации</item>
+        <item quantity="other">%1$d изменения ждёт синхронизации</item>
+    </plurals>
+    <string name="library_pending_tap">Коснись, чтобы посмотреть.</string>
+    <string name="library_view_all">Показать все</string>
+    <string name="library_history_empty">На этом телефоне пока ничего не смотрели.</string>
+    <string name="library_downloads_count">Скачанное · %1$d</string>
+    <string name="library_pending_count">Ожидающие изменения · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">Личный</string>
+    <string name="playlist_private_playlist">Личный · Плейлист</string>
+    <string name="playlist_public_playlist">Открытый · Плейлист</string>
+    <string name="playlist_view_full">Показать весь плейлист</string>
+    <plurals name="playlist_count">
+        <item quantity="one">Плейлист · %1$s видео</item>
+        <item quantity="few">Плейлист · %1$s видео</item>
+        <item quantity="many">Плейлист · %1$s видео</item>
+        <item quantity="other">Плейлист · %1$s видео</item>
+    </plurals>
+    <string name="playlist_play_all">Воспроизвести все</string>
+    <string name="playlist_shuffle">В случайном порядке</string>
+    <string name="playlist_rename">Переименовать</string>
+    <string name="playlist_rename_title">Переименовать плейлист</string>
+    <string name="playlist_renamed">Плейлист переименован</string>
+    <string name="playlist_title">Название</string>
+    <string name="playlist_delete">Удалить плейлист</string>
+    <string name="playlist_delete_title">Удалить плейлист?</string>
+    <string name="playlist_delete_text">«%1$s» будет удалён из твоего аккаунта.</string>
+    <string name="playlist_deleted">Плейлист удалён</string>
+    <string name="playlist_remove">Убрать из плейлиста</string>
+    <string name="playlist_removed">Убрано из плейлиста</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">Здесь нет плейлистов.</string>
+    <string name="playlists_favorites_empty">Избранных плейлистов пока нет.</string>
+    <string name="playlists_favorites_none_saved">На этом устройстве пока нет сохранённых избранных плейлистов.</string>
+    <string name="playlist_sent_later">Сохранено здесь; на сайт отправится позже (%1$s)</string>
+    <string name="playlist_like">Плейлист нравится</string>
+    <string name="playlist_dislike">Плейлист не нравится</string>
+    <string name="playlist_favorite">В избранное</string>
+    <string name="playlist_favorited">В избранном</string>
+    <string name="playlist_favorite_added">Добавлено в избранные плейлисты</string>
+    <string name="playlist_favorite_removed">Убрано из избранных плейлистов</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">Новый плейлист</string>
+    <string name="playlist_none">Плейлистов пока нет.</string>
+    <string name="playlist_new_title">Название (от 3 символов)</string>
+    <string name="playlist_new_tags">Теги через запятую (от 2, по 3–20 символов)</string>
+    <string name="playlist_new_description">Описание</string>
+    <string name="playlist_new_private">Личный</string>
+    <string name="playlist_create">Создать</string>
+    <string name="playlist_created">Создан плейлист «%1$s»</string>
+
+    <!-- History page -->
+    <string name="history_device">Это устройство</string>
+    <string name="history_site">На сайте</string>
+    <string name="history_signed_out">Войди, чтобы увидеть видео, просмотренные на сайте.</string>
+    <string name="history_empty">Здесь появятся видео, которые ты посмотришь.</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d видео · хранится на этом устройстве</item>
+        <item quantity="few">%1$d видео · хранятся на этом устройстве</item>
+        <item quantity="many">%1$d видео · хранятся на этом устройстве</item>
+        <item quantity="other">%1$d видео · хранится на этом устройстве</item>
+    </plurals>
+    <string name="history_yesterday">Вчера</string>
+    <string name="history_remove">Убрать из истории</string>
+    <string name="history_removed">Убрано из истории</string>
+    <string name="history_clear_all">Очистить всё</string>
+    <string name="history_clear_title">Очистить историю просмотра?</string>
+    <string name="history_clear_text">Удалятся история, сохранённая в приложении, и места, с которых можно продолжить просмотр.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">Подпишись на модель, порнозвезду или канал, и они появятся здесь.</string>
+    <string name="subscriptions_count">В подписках (%1$d)</string>
+    <string name="subscriptions_new">Новые видео</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">Синхронизация на паузе</string>
+    <string name="sync_done">Всё синхронизировано</string>
+    <string name="sync_nothing_to_send">Отправлять нечего</string>
+    <plurals name="sync_about">
+        <item quantity="one">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минуты, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
+        <item quantity="few">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минут, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
+        <item quantity="many">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минут, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
+        <item quantity="other">В приложении изменения действуют сразу, а на сайт отправляются в фоне. Если сайт просит подождать больше %1$d минуты, синхронизация встаёт на паузу, пока ты её не продолжишь.</item>
+    </plurals>
+    <string name="sync_now">Синхронизировать</string>
+    <string name="sync_keep_all">Оставить всё в приложении</string>
+    <string name="sync_empty">Ожидающих изменений нет. Отметки «Нравится», избранное, «Смотреть позже», изменения плейлистов и подписок видны здесь, пока не попадут на сайт.</string>
+    <string name="sync_change_local">Только в приложении, на сайт не отправляется</string>
+    <string name="sync_change_failed">Неудачных попыток: %1$d (%2$s), будет ещё одна</string>
+    <string name="sync_change_paused">Ждёт (синхронизация на паузе)</string>
+    <string name="sync_change_waiting">Ждёт синхронизации</string>
+    <string name="sync_change_send">Синхронизировать это изменение</string>
+    <string name="sync_change_again">Повторить</string>
+    <string name="sync_change_remove">Убрать это изменение</string>
+    <string name="sync_change_removed">Изменение убрано</string>
+    <string name="sync_change_refused">Сайт отказал: %1$s</string>
+    <string name="sync_remove_all">Убрать все</string>
+    <string name="sync_remove_all_title">Убрать все ожидающие изменения?</string>
+    <string name="sync_remove_all_text">Они не отправятся на сайт, а приложение отменит то, что они изменили на этом телефоне.</string>
+    <string name="sync_action_playlist_add_to">Добавить в «%1$s»</string>
+    <string name="sync_action_playlist_remove_from">Убрать из «%1$s»</string>
+    <string name="sync_gone_playlist">Плейлиста для «%1$s» больше нет на сайте, поэтому ожидающее изменение отброшено.</string>
+    <string name="sync_gone_playlist_named">Плейлиста «%1$s» больше нет на сайте, поэтому ожидающее изменение для «%2$s» отброшено.</string>
+    <string name="sync_gone_video">«%1$s» больше нет на сайте, поэтому ожидающее изменение отброшено.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="one">Отброшено %1$d ожидающее изменение: его плейлиста или видео больше нет на сайте.</item>
+        <item quantity="few">Отброшено %1$d ожидающих изменения: их плейлистов или видео больше нет на сайте.</item>
+        <item quantity="many">Отброшено %1$d ожидающих изменений: их плейлистов или видео больше нет на сайте.</item>
+        <item quantity="other">Отброшено %1$d ожидающего изменения: их плейлистов или видео больше нет на сайте.</item>
+    </plurals>
+    <string name="sync_change_keep">Оставить только в приложении</string>
+    <string name="sync_action_favorite">Добавить в избранное</string>
+    <string name="sync_action_unlike">Убрать отметку «Нравится»</string>
+    <string name="sync_action_playlist">Добавить в плейлист</string>
+    <string name="sync_action_subscribe">Подписаться: %1$s</string>
+    <string name="sync_action_subscribe_channel">Подписаться на канал</string>
+    <string name="sync_action_unsubscribe">Отменить подписку: %1$s</string>
+    <string name="sync_action_unsubscribe_channel">Отменить подписку на канал</string>
+    <string name="sync_status_stay">Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
+    <string name="sync_status_paused">Синхронизация на паузе. Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
+    <string name="sync_status_paused_by_you">Синхронизация на паузе по твоей команде. Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
+    <string name="sync_status_paused_by_site">Синхронизация на паузе: сайт просит подождать %1$d мин. Изменения остаются в приложении, пока ты не нажмёшь «Синхронизировать».</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="one">Синхронизируется %1$d изменение…</item>
+        <item quantity="few">Синхронизируются %1$d изменения…</item>
+        <item quantity="many">Синхронизируются %1$d изменений…</item>
+        <item quantity="other">Синхронизируется %1$d изменения…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="one">Ждём %1$d с (лимит сайта), в очереди %2$d изменение</item>
+        <item quantity="few">Ждём %1$d с (лимит сайта), в очереди %2$d изменения</item>
+        <item quantity="many">Ждём %1$d с (лимит сайта), в очереди %2$d изменений</item>
+        <item quantity="other">Ждём %1$d с (лимит сайта), в очереди %2$d изменения</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="one">Нет сети, в очереди %1$d изменение</item>
+        <item quantity="few">Нет сети, в очереди %1$d изменения</item>
+        <item quantity="many">Нет сети, в очереди %1$d изменений</item>
+        <item quantity="other">Нет сети, в очереди %1$d изменения</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d изменение ждёт, пока приватный режим не будет выключен.</item>
+        <item quantity="few">%1$d изменения ждут, пока приватный режим не будет выключен.</item>
+        <item quantity="many">%1$d изменений ждут, пока приватный режим не будет выключен.</item>
+        <item quantity="other">%1$d изменения ждёт, пока приватный режим не будет выключен.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="one">Нет входа в аккаунт, ждёт %1$d изменение</item>
+        <item quantity="few">Нет входа в аккаунт, ждут %1$d изменения</item>
+        <item quantity="many">Нет входа в аккаунт, ждут %1$d изменений</item>
+        <item quantity="other">Нет входа в аккаунт, ждёт %1$d изменения</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="one">Сеанс истёк, ждёт %1$d изменение</item>
+        <item quantity="few">Сеанс истёк, ждут %1$d изменения</item>
+        <item quantity="many">Сеанс истёк, ждут %1$d изменений</item>
+        <item quantity="other">Сеанс истёк, ждёт %1$d изменения</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">в твоей папке</string>
+    <string name="downloads_failed">Не удалось скачать</string>
+    <string name="downloads_failed_reason">Не удалось скачать: %1$s</string>
+    <string name="downloads_paused">На паузе</string>
+    <string name="downloads_waiting">Ожидание…</string>
+    <string name="downloads_metadata">Запись метаданных…</string>
+    <string name="downloads_running">Скачивание…</string>
+    <string name="downloads_running_percent">Скачивание: %1$d%%</string>
+    <string name="downloads_open_with">Открыть с помощью…</string>
+    <string name="downloads_share_file">Поделиться файлом</string>
+    <string name="downloads_cancel">Отменить скачивание</string>
+    <string name="downloads_delete">Удалить из скачанного</string>
+    <string name="downloads_delete_title">Удалить скачанный файл?</string>
+    <string name="downloads_channel_running">Идёт скачивание</string>
+    <string name="downloads_channel_done">Скачивание завершено</string>
+    <string name="downloads_notification_video">Видео</string>
+    <string name="downloads_notification_public">Скачивание</string>
+    <string name="downloads_notification_starting">Начинается…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s из %3$s · %4$s</string>
+    <string name="downloads_notification_done">Скачано · коснись, чтобы смотреть</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">У этого видео нет файла для скачивания.</string>
+    <string name="download_file_name">Имя файла</string>
+    <string name="download_metadata_about">Название, канал, теги, порнозвёзды, дата загрузки, URL и ID видео — внутри файла MP4.</string>
+    <string name="download_container">Формат: MP4 (исходный файл сайта, копируется без перекодирования).</string>
+    <string name="download_save_to">Сохранить в</string>
+    <string name="download_choose">Выбрать…</string>
+    <string name="download_app_storage">Память приложения</string>
+    <string name="download_folder_app">Память приложения (удаляется вместе с ним)</string>
+    <string name="download_folder_named">Папка: %1$s</string>
+    <string name="download_folder_chosen">Выбранная папка</string>
+    <string name="download_started">Скачивается %1$s…</string>
+    <string name="download_started_quiet">Скачивается %1$s… Ход виден на странице «Скачанное» (уведомления выключены).</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">Свой цвет</string>
+    <string name="color_lightness">Светлота</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">Использовать цвет</string>
+    <string name="color_wheel">Цветовой круг: оттенок и насыщенность</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">Аккаунты</string>
+    <string name="settings_accounts_summary">Сменить, добавить или выйти</string>
+    <string name="settings_site_title">Аккаунт на сайте</string>
+    <string name="settings_site_summary">Письма, кто что видит, входы, заблокированные участники</string>
+    <string name="settings_appearance_title">Оформление</string>
+    <string name="settings_appearance_summary">Стиль, тема, акцентный цвет</string>
+    <string name="settings_language_title">Язык</string>
+    <string name="settings_language_summary">Тексты приложения, названия и категории с сайта</string>
+    <string name="settings_privacy_title">Конфиденциальность</string>
+    <string name="settings_privacy_summary">Блокировка, название и значок приложения, ссылки на сайт</string>
+    <string name="settings_hidden_title">Скрытые видео</string>
+    <string name="settings_hidden_summary">Слова, теги и авторы, которых ты не хочешь видеть</string>
+    <string name="settings_notices_title">Уведомления</string>
+    <string name="settings_notices_summary">Новые видео из твоих подписок</string>
+    <string name="settings_bar_title">Нижняя панель</string>
+    <string name="settings_bar_summary">Выбери и расставь до 5 кнопок</string>
+    <string name="settings_quality_title">Качество видео</string>
+    <string name="settings_quality_summary">Wi-Fi и мобильный интернет</string>
+    <string name="settings_playback_title">Воспроизведение</string>
+    <string name="settings_playback_summary">Фон, картинка в картинке, автовоспроизведение, скорость</string>
+    <string name="settings_streaming_title">Трансляция на устройство</string>
+    <string name="settings_streaming_summary">Просмотр на телевизоре в той же сети</string>
+    <string name="settings_gestures_title">Жесты</string>
+    <string name="settings_gestures_summary">Двойное касание, свайпы, ускорение удержанием</string>
+    <string name="settings_layout_title">Расположение</string>
+    <string name="settings_layout_summary">Комментарии, похожие видео, миниатюры при перемотке</string>
+    <string name="settings_previews_title">Предпросмотр на миниатюрах</string>
+    <string name="settings_previews_summary">Просмотр удержанием, автовоспроизведение при прокрутке</string>
+    <string name="settings_ads_title">Блокировка рекламы</string>
+    <string name="settings_ads_summary">Списки фильтров uBlock Origin</string>
+    <string name="settings_downloads_title">Скачивание</string>
+    <string name="settings_downloads_summary">Папка, имена файлов, метаданные</string>
+    <string name="settings_history_title">История и данные</string>
+    <string name="settings_history_summary">История просмотра и поиска, сброс</string>
+    <string name="settings_backup_title">Резервная копия</string>
+    <string name="settings_backup_summary">Экспорт или импорт настроек, истории и аккаунтов</string>
+    <string name="settings_about_title">О приложении</string>
+    <string name="settings_about_summary">Версия, списки фильтров и лицензии</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">Активный</string>
+    <string name="settings_accounts_switch">Коснись, чтобы переключиться</string>
+    <string name="settings_accounts_signed_out">Вход не выполнен — коснись, чтобы войти</string>
+    <string name="settings_accounts_forget_password">Забыть пароль</string>
+    <string name="settings_accounts_log_out">Выйти</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">Стиль</string>
+    <string name="settings_style_default">Обычный</string>
+    <string name="settings_style_material_about">Material 3: тонированные поверхности, нижняя панель с подписями, цвета по обоям или акценту.</string>
+    <string name="settings_style_default_about">Собственный вид приложения. Material You включает дизайн Material 3 из Android.</string>
+    <string name="settings_wallpaper">Цвета обоев</string>
+    <string name="settings_wallpaper_about">Выключено: цвета строятся от акцентного цвета ниже.</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_amoled">Чёрная AMOLED</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_theme_dark_grey">Тёмно-серая</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_system">Как в системе</string>
+    <string name="settings_accent">Акцентный цвет</string>
+    <string name="settings_accent_wallpaper">Акцентный цвет (если цвета обоев выключены)</string>
+    <string name="color_orange">Оранжевый</string>
+    <string name="color_red">Красный</string>
+    <string name="color_pink">Розовый</string>
+    <string name="color_purple">Фиолетовый</string>
+    <string name="color_blue">Синий</string>
+    <string name="color_teal">Бирюзовый</string>
+    <string name="color_green">Зелёный</string>
+    <string name="color_yellow">Жёлтый</string>
+    <string name="color_custom">Свой</string>
+    <string name="color_selected">%1$s (выбран)</string>
+    <string name="settings_outline">Контур у цветных элементов</string>
+    <string name="settings_outline_about">Тонкий контур вокруг кнопок, переключателей и ползунка перемотки, чтобы был виден даже очень тёмный акцент (чёрный, тёмно-серый).</string>
+    <string name="settings_colors">Свои цвета</string>
+    <string name="settings_colors_number">Свой цвет %1$d</string>
+    <string name="settings_colors_edit">Изменить цвет</string>
+    <plurals name="settings_colors_about">
+        <item quantity="one">Каждый новый цвет добавляется к остальным; хранится %1$d последний.</item>
+        <item quantity="few">Каждый новый цвет добавляется к остальным; хранятся %1$d последних.</item>
+        <item quantity="many">Каждый новый цвет добавляется к остальным; хранятся %1$d последних.</item>
+        <item quantity="other">Каждый новый цвет добавляется к остальным; хранится %1$d последнего.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">Язык приложения</string>
+    <string name="language_phone">Как в телефоне</string>
+    <string name="language_site">Названия и категории с сайта</string>
+    <string name="language_same">Как в приложении</string>
+    <string name="language_site_other">На сайте нет этого языка. Будет показан: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">До 5 кнопок в этом порядке. «Ты» остаётся всегда (там твой аккаунт и настройки).</string>
+    <string name="settings_bar_chosen">На панели</string>
+    <string name="settings_bar_add">Добавить</string>
+    <string name="settings_bar_move_left">Сдвинуть влево: %1$s</string>
+    <string name="settings_bar_move_right">Сдвинуть вправо: %1$s</string>
+    <string name="settings_bar_remove">Убрать: %1$s</string>
+    <string name="settings_bar_full">Панель заполнена. Убери кнопку, чтобы добавить другую.</string>
+    <string name="settings_bar_reset">Вернуть: Главная, Shorts, Обзор, Ты</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">По Wi-Fi</string>
+    <string name="settings_quality_mobile">По мобильному интернету</string>
+    <string name="settings_quality_highest">Самое высокое</string>
+    <string name="settings_quality_site">Как на сайте</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">Воспроизведение в фоне</string>
+    <string name="settings_background_about">Видео играет и с выключенным экраном, и когда приложение в фоне (управление в уведомлении).</string>
+    <string name="settings_pip">Картинка в картинке при выходе</string>
+    <string name="settings_pip_about">Когда выходишь из приложения, видео уменьшается до плавающего окна.</string>
+    <string name="settings_autoplay">Автоматически включать следующее видео</string>
+    <string name="settings_autoplay_about">Когда видео заканчивается, включается первое из похожих.</string>
+    <string name="settings_mute">Видео по умолчанию без звука</string>
+    <string name="settings_mute_about">Каждое видео начинается без звука; чтобы включить его, коснись динамика в плеере.</string>
+    <string name="settings_resume">Продолжать с того же места</string>
+    <string name="settings_speed">Запоминать скорость воспроизведения</string>
+    <string name="settings_speed_about">Последняя выбранная скорость действует для всех видео.</string>
+    <string name="settings_rotate">Полный экран при повороте</string>
+    <string name="settings_rotate_about">Если повернуть телефон набок, горизонтальные видео откроются на весь экран.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">Полоса перемотки над зоной жестов</string>
+    <string name="settings_raise_seek_about">Для Shorts и видео на полном экране: поднимает полосу перемотки над краем, где телефон ловит жесты «Домой» и «Назад», если касания там не срабатывают.</string>
+    <string name="settings_double_tap">Перемотка двойным касанием</string>
+    <string name="settings_seconds">%1$d с</string>
+    <string name="settings_swipe_brightness">Яркость свайпом</string>
+    <string name="settings_swipe_brightness_about">На полном экране: вертикальный свайп в левой трети экрана.</string>
+    <string name="settings_swipe_volume">Громкость свайпом</string>
+    <string name="settings_swipe_volume_about">На полном экране: вертикальный свайп в правой трети экрана.</string>
+    <string name="settings_hold_speed">Ускорение удержанием</string>
+    <string name="settings_hold_speed_about">Удерживай палец на плеере, и видео пойдёт быстрее, пока не отпустишь.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">Заставка</string>
+    <string name="settings_intro_about">Показывать анимацию при запуске приложения. Коснись её, чтобы пропустить.</string>
+    <string name="settings_seek_thumbnails">Миниатюры на полосе перемотки</string>
+    <string name="settings_seek_thumbnails_about">При перемотке показывается кадр из этого места.</string>
+    <string name="settings_hide_comments">Скрыть комментарии</string>
+    <string name="settings_hide_related">Скрыть похожие видео</string>
+    <string name="settings_marks">Значки рядом с авторами</string>
+    <string name="settings_marks_about">Галочка у проверенных любителей, телевизор у каналов и порнозвёзд.</string>
+    <string name="settings_homemade">Домашние видео</string>
+    <string name="settings_homemade_about">Что показывают фильтр «Домашнее» и поиск домашних видео.</string>
+    <string name="homemade_no_professionals">Без каналов и порнозвёзд</string>
+    <string name="homemade_verified_only">Только проверенные любители</string>
+    <string name="homemade_as_listed">Всё, что есть на сайте</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">Просмотр удержанием</string>
+    <string name="settings_previews_scroll">Автовоспроизведение при прокрутке</string>
+    <string name="settings_previews_off">Выключено</string>
+    <string name="settings_previews_wifi">Предпросмотр только по Wi-Fi</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">Страницы только читаются, а не показываются, поэтому реклама сайта вообще не загружается. Рекламные места, Premium и ссылки на другие сайты (веб-камеры, партнёры) убираются. Страница входа, единственное место, где виден настоящий сайт, использует стандартные списки фильтров uBlock Origin.</string>
+    <string name="settings_ads_updating">Списки фильтров обновляются…</string>
+    <string name="settings_ads_missing">Списки фильтров ещё не скачаны</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="one">%1$s правило, обновлено %2$s</item>
+        <item quantity="few">%1$s правила, обновлено %2$s</item>
+        <item quantity="many">%1$s правил, обновлено %2$s</item>
+        <item quantity="other">%1$s правила, обновлено %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="one">Не удалось скачать списков: %1$d из %2$d</item>
+        <item quantity="few">Не удалось скачать списков: %1$d из %2$d</item>
+        <item quantity="many">Не удалось скачать списков: %1$d из %2$d</item>
+        <item quantity="other">Не удалось скачать списков: %1$d из %2$d</item>
+    </plurals>
+    <string name="settings_ads_update">Обновить списки фильтров</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">Папка для скачивания</string>
+    <string name="settings_folder_about">Выбери любую папку (например, Download/Pornhub), чтобы видео видели другие приложения и файловый менеджер. Приложение получит доступ только к этой папке.</string>
+    <string name="settings_folder_choose">Выбрать папку…</string>
+    <string name="settings_folder_app">Использовать память приложения</string>
+    <string name="settings_folder_find">Найти видео, которые уже есть в папке</string>
+    <string name="settings_folder_finding">Идёт поиск…</string>
+    <string name="settings_folder_find_about">Видео, скачанные туда раньше (в том числе до переустановки приложения), снова появятся в «Скачанном».</string>
+    <string name="settings_folder_none_found">Новых видео в папке не найдено</string>
+    <plurals name="settings_folder_found">
+        <item quantity="one">В «Скачанное» добавлено %1$d видео из папки</item>
+        <item quantity="few">В «Скачанное» добавлено %1$d видео из папки</item>
+        <item quantity="many">В «Скачанное» добавлено %1$d видео из папки</item>
+        <item quantity="other">В «Скачанное» добавлено %1$d видео из папки</item>
+    </plurals>
+    <string name="settings_folder_app_about">Память приложения стирается при его удалении. Чтобы скачанные видео пережили переустановку, выбери папку.</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_notifications_on">Ход скачивания виден в уведомлении с кнопками «Пауза» и «Отмена».</string>
+    <string name="settings_notifications_off">Уведомления выключены, поэтому ход скачивания виден только на странице «Скачанное».</string>
+    <string name="settings_notifications_open">Настройки уведомлений…</string>
+    <string name="settings_names">Имена файлов</string>
+    <string name="settings_names_keep">Оставить пробелы</string>
+    <string name="settings_names_underscores">Пробелы → _</string>
+    <string name="settings_names_dashes">Пробелы → -</string>
+    <string name="settings_metadata">Записывать метаданные</string>
+    <string name="settings_metadata_about">Название, канал, теги, порнозвёзды, дата загрузки, URL и ID видео внутри MP4 (без перекодирования).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">Сохранять историю просмотра</string>
+    <string name="settings_history_clear">Очистить историю просмотра</string>
+    <string name="settings_searches_clear">Очистить историю поиска</string>
+    <string name="settings_reset">Сбросить приложение</string>
+    <string name="settings_reset_about">Удаляет все аккаунты, историю и настройки, включая подтверждение 18+.</string>
+    <string name="settings_reset_title">Сбросить приложение?</string>
+    <string name="settings_reset_text">Все аккаунты, сохранённые пароли, история и настройки будут удалены.</string>
+    <string name="settings_reset_confirm">Сбросить</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">Экспорт</string>
+    <string name="backup_export_about">Сохраняет в выбранный файл настройки, историю просмотра и поиска, списки на телефоне (избранное, «Смотреть позже», «Нравится»), изменения, которые ждут синхронизации, и запомненные аватары.</string>
+    <string name="backup_accounts">Включить аккаунты</string>
+    <string name="backup_accounts_about">Входы (и запомненные пароли), зашифрованные паролем ниже. Аккаунтами сможет пользоваться любой, у кого есть и файл, и пароль.</string>
+    <string name="backup_password_new">Пароль копии (от 8 символов)</string>
+    <string name="backup_export_button">Экспортировать…</string>
+    <string name="backup_saved">Резервная копия сохранена</string>
+    <string name="backup_failed">Не удалось создать копию: %1$s</string>
+    <string name="backup_import">Импорт</string>
+    <string name="backup_import_about">Объединяет копию с этим приложением: настройки заменяются, история и аккаунты добавляются к имеющимся.</string>
+    <string name="backup_import_button">Импортировать…</string>
+    <string name="backup_unreadable">Не удалось прочитать этот файл: %1$s</string>
+    <string name="backup_restore_title">Восстановить аккаунты?</string>
+    <string name="backup_restore_text">В этой копии есть аккаунты. Введи её пароль, чтобы восстановить и их, или пропусти.</string>
+    <string name="backup_password">Пароль копии</string>
+    <string name="backup_restore_all">Восстановить всё</string>
+    <string name="backup_restore_skip">Пропустить аккаунты</string>
+    <string name="backup_restored">Копия восстановлена</string>
+    <string name="backup_restore_failed">Не удалось восстановить: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">Неофициальный клиент для личного использования. Не связан с сайтом и не одобрен им.</string>
+    <string name="about_filters">Списки фильтров для блокировки рекламы (скачиваются во время работы, не входят в приложение)</string>
+    <string name="about_filters_easylist">EasyList и EasyPrivacy — GPL-3.0 или CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">Список рекламных серверов Питера Лоу — условия на pgl.yoyo.org</string>
+    <string name="about_diagnostics">Диагностика</string>
+    <string name="about_log_about">Приложение ведёт небольшой журнал (без токенов, cookie, паролей и адресов почты), чтобы находить зависания и ошибки.</string>
+    <string name="about_log_view">Открыть журнал</string>
+    <string name="about_log_share">Поделиться журналом</string>
+    <string name="about_log_title">Журнал приложения</string>
+    <string name="about_log_empty">Пусто.</string>
+    <string name="about_libraries">Библиотеки</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">Приватный режим</string>
+    <string name="private_on">Приватный режим включён</string>
+    <string name="private_about">Сайт получает запросы без твоего аккаунта и не может записать, что ты смотришь и ищешь. Приложение тоже не хранит историю, места в видео и запросы. Отметки «Нравится», избранное, плейлисты, подписки, комментарии и сообщения остаются как есть, пока ты его не выключишь. Из аккаунта ты не выходишь и можешь открывать свои списки.</string>
+    <string name="private_short_on">Ничего не записывается, в аккаунте ничего не меняется</string>
+    <string name="private_short_off">Смотри, не оставляя следов</string>
+    <string name="private_stay">Оставить включённым</string>
+    <string name="private_turn_off">Выключить</string>
+    <string name="privacy_lock">Блокировка приложения</string>
+    <string name="privacy_lock_off">Выключена. Заблокируй приложение PIN-кодом или паролем; к ним можно добавить отпечаток пальца или лицо.</string>
+    <string name="privacy_lock_on_pin">Включена (PIN-код).</string>
+    <string name="privacy_lock_on_password">Включена (пароль).</string>
+    <string name="privacy_set_pin">Задать PIN-код</string>
+    <string name="privacy_set_password">Задать пароль</string>
+    <string name="privacy_change">Изменить</string>
+    <string name="privacy_turn_off">Выключить</string>
+    <string name="privacy_biometrics">Вход по отпечатку пальца или лицу</string>
+    <string name="privacy_biometrics_pin">Предлагается сначала; кнопка «Ввести PIN-код» возвращает к вводу кода.</string>
+    <string name="privacy_biometrics_password">Предлагается сначала; кнопка «Ввести пароль» возвращает к вводу пароля.</string>
+    <string name="privacy_biometrics_missing">На этом телефоне не настроено (добавь отпечаток пальца или лицо в настройках телефона).</string>
+    <string name="privacy_lock_again">Блокировать снова</string>
+    <string name="privacy_lock_leaving">При выходе из приложения</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="one">Через %1$d минуту</item>
+        <item quantity="few">Через %1$d минуты</item>
+        <item quantity="many">Через %1$d минут</item>
+        <item quantity="other">Через %1$d минуты</item>
+    </plurals>
+    <string name="privacy_lock_start">Только при запуске приложения</string>
+    <string name="privacy_lock_about">Когда приложение заблокировано, видео ставится на паузу, а его карточка среди недавних приложений пустая. Пока блокировка задана, уведомления о скачивании не показывают названия и миниатюры.</string>
+    <string name="privacy_screenshots">Запретить скриншоты</string>
+    <string name="privacy_screenshots_about">Никаких скриншотов и записи экрана приложения, пустая карточка среди недавних приложений.</string>
+    <string name="privacy_links">Ссылки на сайт</string>
+    <string name="privacy_links_about">Ссылки на сайт из других приложений могут открываться здесь. Android спросит, какое приложение использовать. Можно включить это и насовсем: Открывать по умолчанию → Добавить ссылку → выбери адреса сайта.</string>
+    <string name="privacy_links_open">Открывать по умолчанию…</string>
+    <string name="privacy_set_pin_title">Задай PIN-код</string>
+    <string name="privacy_set_password_title">Задай пароль</string>
+    <string name="privacy_pin_label">PIN-код (4–12 цифр)</string>
+    <string name="privacy_password_label">Пароль (от 6 символов)</string>
+    <string name="privacy_type_again">Введи ещё раз</string>
+    <string name="privacy_forget_warning">Если забудешь его, вернуться можно будет, только стерев данные приложения (Настройки телефона → Приложения → это приложение → Хранилище). При этом удалятся аккаунты, история, настройки и список скачанного. Чтобы их не потерять, сначала сделай резервную копию.</string>
+    <string name="privacy_lock_on">Блокировка приложения включена</string>
+    <string name="privacy_current_pin">Текущий PIN-код</string>
+    <string name="privacy_current_password">Текущий пароль</string>
+    <string name="privacy_wait">Слишком много неверных попыток. Подожди немного.</string>
+    <string name="privacy_continue">Продолжить</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">Разблокировать %1$s</string>
+    <string name="lock_use_pin">Ввести PIN-код</string>
+    <string name="lock_use_password">Ввести пароль</string>
+    <string name="lock_enter_pin">Введи свой PIN-код</string>
+    <string name="lock_enter_password">Введи свой пароль</string>
+    <string name="lock_wrong_pin">Неверный PIN-код</string>
+    <string name="lock_wrong_password">Неверный пароль</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="one">Неверный PIN-код · ещё %1$d попытка, потом придётся ждать</item>
+        <item quantity="few">Неверный PIN-код · ещё %1$d попытки, потом придётся ждать</item>
+        <item quantity="many">Неверный PIN-код · ещё %1$d попыток, потом придётся ждать</item>
+        <item quantity="other">Неверный PIN-код · ещё %1$d попытки, потом придётся ждать</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="one">Неверный пароль · ещё %1$d попытка, потом придётся ждать</item>
+        <item quantity="few">Неверный пароль · ещё %1$d попытки, потом придётся ждать</item>
+        <item quantity="many">Неверный пароль · ещё %1$d попыток, потом придётся ждать</item>
+        <item quantity="other">Неверный пароль · ещё %1$d попытки, потом придётся ждать</item>
+    </plurals>
+    <string name="lock_blocked">Слишком много неверных попыток</string>
+    <string name="lock_wait_seconds">Повтори через %1$d с</string>
+    <string name="lock_wait_minutes">Повтори через %1$d мин %2$d с</string>
+    <string name="lock_checking">Проверка…</string>
+    <string name="lock_unlock">Разблокировать</string>
+    <string name="lock_use_biometrics">Использовать отпечаток пальца или лицо</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">Название и значок приложения</string>
+    <string name="disguise_about">У приложения может быть другое название и значок. Коснись встроенного значка или возьми значок из набора либо своё изображение, а затем введи любое название.</string>
+    <string name="disguise_name">Название приложения</string>
+    <string name="disguise_icon">Значок</string>
+    <string name="disguise_icon_pack">Набор значков</string>
+    <string name="disguise_icon_packs">Наборы значков</string>
+    <string name="disguise_icon_packs_none">Наборы значков не установлены.</string>
+    <string name="disguise_icon_pack_empty">Этот набор не показывает список своих значков.</string>
+    <string name="disguise_icon_search">Поиск значков</string>
+    <string name="disguise_image">Изображение</string>
+    <string name="disguise_image_unreadable">Не удалось открыть это изображение.</string>
+    <string name="disguise_helper_about">Android не умеет переименовывать установленные приложения. Поэтому твои название и значок получит маленькое вспомогательное приложение, которое открывает это, а собственная запись этого приложения исчезнет из списка. Android попросит разрешить установку.</string>
+    <string name="disguise_name_missing">Сначала введи название.</string>
+    <string name="disguise_apply">Применить</string>
+    <string name="disguise_done">Готово. На некоторых главных экранах изменения появляются не сразу. Значок приложения на главном экране может исчезнуть; добавь его снова из списка приложений.</string>
+    <string name="disguise_done_confirm">Готово. Подтверди ещё удаление старой записи.</string>
+    <string name="disguise_done_helper">Готово. «%1$s» есть в списке приложений и открывает это приложение; его собственной записи больше нет. Чтобы отменить, выбери встроенный значок с его названием или удали «%1$s».</string>
+    <string name="disguise_done_removed">Готово. Старая запись удалена.</string>
+    <string name="disguise_working">Создаётся запись приложения…</string>
+    <string name="disguise_confirm">Подтверди это в окне Android. Если Android спросит, разреши этому приложению устанавливать приложения, а потом вернись.</string>
+    <string name="disguise_failed">Не удалось создать запись приложения (%1$s).</string>
+    <string name="disguise_not_installed">Ничего не установлено, поэтому ничего не изменилось.</string>
+    <string name="disguise_kept">Старая запись осталась.</string>
+    <string name="disguise_refused">Android отказал.</string>
+    <string name="disguise_refused_reason">Android отказал: %1$s</string>
+    <string name="disguise_refused_question">Android отказал: не удалось показать его вопрос</string>
+    <string name="disguise_shortcut_removed">Удалено. Убери этот ярлык с главного экрана.</string>
+    <string name="disguise_calculator">Калькулятор</string>
+    <string name="disguise_camera">Камера</string>
+    <string name="disguise_gallery">Галерея</string>
+    <string name="disguise_notes">Заметки</string>
+</resources>

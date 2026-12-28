@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">Ссылки</string>
+    <string name="links_no_browser">На этом телефоне нет браузера.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">Изменить пароль</string>
+    <string name="site_form_email">Изменить адрес эл. почты</string>
+    <string name="site_form_username">Изменить имя пользователя</string>
+    <string name="site_form_deactivate">Деактивировать аккаунт</string>
+    <string name="site_page_loading">Загрузка формы сайта…</string>
+    <string name="site_page_error">Не удалось загрузить страницу сайта. Проверь соединение и попробуй ещё раз.</string>
+    <string name="site_page_error_code">Сайт ответил ошибкой %1$d. Попробуй позже.</string>
+    <string name="site_page_no_webview">Для этого нужен Android System WebView, а на этом телефоне он отключён или отсутствует.</string>
+    <string name="site_page_retry">Попробовать ещё раз</string>
+    <string name="site_page_elsewhere">Следующая страница находится на %1$s, вне приложения.</string>
+    <string name="site_page_browser">Открыть в браузере</string>
+    <string name="site_page_stay">Остаться здесь</string>
+</resources>
