@@ -80,6 +80,11 @@ android {
     packaging {
         resources.excludes += setOf("META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
+
+    // The language can be changed in the app: a bundle has to bring the texts of all languages along, not only the phone's.
+    bundle {
+        language { enableSplit = false }
+    }
 }
 
 dependencies {

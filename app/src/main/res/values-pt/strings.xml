@@ -674,7 +674,7 @@
     <string name="settings_accounts_active">Ativa</string>
     <string name="settings_accounts_switch">Toque para trocar</string>
     <string name="settings_accounts_signed_out">Fora da conta: toque para entrar</string>
-    <string name="settings_accounts_forget_password">Esquecer senha</string>
+    <string name="settings_accounts_forget_password">Apagar senha</string>
     <string name="settings_accounts_log_out">Sair da conta</string>
     <string name="settings_style">Estilo</string>
     <string name="settings_style_default">Padrão</string>

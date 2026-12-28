@@ -71,8 +71,8 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.INFO" />
             </intent-filter>
-            <!-- Links to the site from other apps open here (no autoVerify: that needs files on the site's domain). -->
-            <intent-filter>
+            <!-- Links to the site from other apps open here (not verified: that needs files on the site's domain). -->
+            <intent-filter android:autoVerify="false">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />

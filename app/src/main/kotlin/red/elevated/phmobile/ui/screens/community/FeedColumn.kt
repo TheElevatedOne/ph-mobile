@@ -39,6 +39,7 @@ import red.elevated.phmobile.extractor.model.Page
 import red.elevated.phmobile.ui.components.EmptyBox
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.countForPlural
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.screens.SiteViewModel
 
@@ -113,7 +114,7 @@ internal fun FeedColumn(feed: LoadedFeed, @StringRes empty: Int, modifier: Modif
                     is FeedLine.Fold -> {
                         TextButton(onClick = { line.row.first.key.let { k -> unfolded = if (line.open) unfolded - k else unfolded + k } }) {
                             val n = line.row.same.size
-                            Text(if (line.open) stringResource(R.string.feed_only_one) else pluralStringResource(R.plurals.feed_more_like_this, n, formatCount(n.toLong())))
+                            Text(if (line.open) stringResource(R.string.feed_only_one) else pluralStringResource(R.plurals.feed_more_like_this, countForPlural(n.toLong()), formatCount(n.toLong())))
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }

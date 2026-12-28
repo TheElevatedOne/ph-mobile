@@ -68,6 +68,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -198,6 +199,7 @@ private fun Modifier.ownTap(press: androidx.compose.foundation.interaction.Mutab
 @Composable
 fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val previews = c.previews
     val active by previews.activeKey.collectAsState()
@@ -298,7 +300,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                             if (!c.mayChange()) return@DropdownMenuItem
                             // Local-first: saved at once, synced to the site in the background.
                             c.sync.setWatchLater(video, !saved)
-                            c.playback.message(context.getString(if (saved) R.string.card_watch_later_removed else R.string.card_watch_later_saved))
+                            c.playback.message(resources.getString(if (saved) R.string.card_watch_later_removed else R.string.card_watch_later_saved))
                         })
                     }
                     if (!video.isClip) {
@@ -311,7 +313,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                     video.uploader?.let { u ->
                         DropdownMenuItem(text = { Text(stringResource(R.string.hide_menu_uploader, u.name), maxLines = 1, overflow = TextOverflow.Ellipsis) }, onClick = {
                             menu = false
-                            context.hideRules.add(u)?.let { rule -> c.playback.undoable(context.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
+                            context.hideRules.add(u)?.let { rule -> c.playback.undoable(resources.getString(R.string.hide_added, u.name)) { context.hideRules.remove(rule) } }
                         })
                     }
                     DropdownMenuItem(text = { Text(stringResource(R.string.common_share)) }, onClick = { menu = false; shareVideo(context, video.viewKey, video.title) })
@@ -320,7 +322,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
                         menu = false
                         val cm = context.getSystemService(android.content.ClipboardManager::class.java)
                         cm?.setPrimaryClip(android.content.ClipData.newPlainText(video.title, videoUrl(video.viewKey)))
-                        c.playback.message(context.getString(R.string.card_link_copied))
+                        c.playback.message(resources.getString(R.string.card_link_copied))
                     })
                 }
                 if (saving) red.elevated.phmobile.video.SaveToPlaylistFlow(video) { saving = false }
@@ -334,6 +336,7 @@ fun VideoCard(video: VideoSummary, settings: Settings, onOpen: (VideoSummary) ->
 @Composable
 fun ShareToStreamDialog(video: VideoSummary, onClose: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     var text by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     androidx.compose.material3.AlertDialog(
@@ -351,7 +354,7 @@ fun ShareToStreamDialog(video: VideoSummary, onClose: () -> Unit) {
                 val id = video.id ?: return@TextButton
                 c.userAction {
                     runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { c.api.shareToStream(c.accounts.active.value ?: c.api.currentUser().username, id, text.trim()) } }
-                        .onSuccess { c.playback.message(context.getString(R.string.card_share_stream_done)) }
+                        .onSuccess { c.playback.message(resources.getString(R.string.card_share_stream_done)) }
                         .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
                 }
             }) { Text(stringResource(R.string.common_share)) }

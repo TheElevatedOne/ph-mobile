@@ -674,7 +674,7 @@
     <string name="settings_accounts_active">Attivo</string>
     <string name="settings_accounts_switch">Tocca per cambiare</string>
     <string name="settings_accounts_signed_out">Accesso non effettuato: tocca per accedere</string>
-    <string name="settings_accounts_forget_password">Dimentica password</string>
+    <string name="settings_accounts_forget_password">Elimina password</string>
     <string name="settings_accounts_log_out">Esci dall\'account</string>
     <string name="settings_style">Stile</string>
     <string name="settings_style_default">Predefinito</string>

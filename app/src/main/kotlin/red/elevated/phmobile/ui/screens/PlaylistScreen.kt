@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -84,6 +85,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (VideoSummary) -> Unit, publicPlaylist: Boolean = false, onDeleted: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val c = context.container
     val scope = rememberCoroutineScope()
     val vm: VideoListViewModel = viewModel(key = "PLAYLIST:$id")
@@ -194,7 +196,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                 // Local-first: hidden at once, removal queued for the site; Undo queues the re-add.
                 c.sync.removeFromPlaylist(v, id, title)
                 hidden = hidden + v.viewKey
-                c.playback.undoable(context.getString(R.string.playlist_removed)) {
+                c.playback.undoable(resources.getString(R.string.playlist_removed)) {
                     withContext(Dispatchers.Main) { c.sync.addToPlaylist(v, id, title); hidden = hidden - v.viewKey }
                 }
             }
@@ -212,7 +214,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                     if (!c.mayChange()) return@TextButton
                     editing = false
                     val t = draft.title.trim()
-                    run(context.getString(R.string.playlist_edited), { c.api.editPlaylist(id, t, draft.tagList, draft.description, draft.private) }) {
+                    run(resources.getString(R.string.playlist_edited), { c.api.editPlaylist(id, t, draft.tagList, draft.description, draft.private) }) {
                         title = t
                         detail = d.copy(title = t, tags = draft.tagList, description = draft.description.trim().ifEmpty { null }, isPrivate = draft.private)
                     }
@@ -230,7 +232,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
                 TextButton(onClick = {
                     emptying = null
                     if (!c.mayChange()) return@TextButton
-                    run(context.getString(R.string.playlist_emptied), { c.api.emptyPlaylist(id, watched) }) { items.refresh() }
+                    run(resources.getString(R.string.playlist_emptied), { c.api.emptyPlaylist(id, watched) }) { items.refresh() }
                 }) { Text(stringResource(R.string.common_remove)) }
             },
             dismissButton = { TextButton(onClick = { emptying = null }) { Text(stringResource(R.string.common_cancel)) } },
@@ -241,7 +243,7 @@ fun PlaylistScreen(id: Long, initialTitle: String, settings: Settings, onOpen: (
             onDismissRequest = { deleting = false },
             title = { Text(stringResource(R.string.playlist_delete_title)) },
             text = { Text(stringResource(R.string.playlist_delete_text, title)) },
-            confirmButton = { TextButton(onClick = { deleting = false; run(context.getString(R.string.playlist_deleted), { c.api.deletePlaylist(id); c.sync.forgetPlaylist(id) }, onDeleted) }) { Text(stringResource(R.string.common_delete)) } },
+            confirmButton = { TextButton(onClick = { deleting = false; run(resources.getString(R.string.playlist_deleted), { c.api.deletePlaylist(id); c.sync.forgetPlaylist(id) }, onDeleted) }) { Text(stringResource(R.string.common_delete)) } },
             dismissButton = { TextButton(onClick = { deleting = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
