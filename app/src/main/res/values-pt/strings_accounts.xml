@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_picture_title">Imagem para %1$s</string>
+    <string name="account_picture_hint">Ajuda você a diferenciar as suas contas. Ela fica neste celular: nem o site nem outras pessoas a veem.</string>
+    <string name="account_picture_choose">Escolher uma imagem</string>
+    <string name="account_picture_replace">Escolher outra imagem</string>
+    <string name="account_picture_remove">Remover a imagem</string>
+    <string name="account_picture_color">Ou uma cor com as iniciais</string>
+    <string name="account_picture_color_n">Cor %1$d</string>
+    <string name="account_picture_color_own">Cor personalizada</string>
+    <string name="account_picture_color_reset">Voltar à primeira cor</string>
+    <string name="account_picture_done">Pronto</string>
+    <string name="account_picture_crop">Mover e ampliar</string>
+    <string name="account_picture_crop_hint">Arraste a imagem e use dois dedos para ampliar. A parte dentro do círculo é mantida.</string>
+    <string name="account_picture_zoom">Zoom</string>
+    <string name="account_picture_use">Usar imagem</string>
+    <string name="account_picture_cancel">Cancelar</string>
+    <string name="account_picture_error">Não foi possível abrir esta imagem.</string>
+    <string name="account_picture_change">Mudar a imagem</string>
+    <string name="account_profile">Seu perfil</string>
+    <string name="account_comments">Seus comentários</string>
+    <string name="site_account_about">Estas configurações pertencem à sua conta no site e valem em todos os lugares onde você entrou nela.</string>
+    <string name="site_account_private">O modo privado está ativado: você pode ver as configurações da sua conta, mas não mudá-las.</string>
+    <string name="site_account_group_account">Conta</string>
+    <string name="site_account_username">Nome de usuário</string>
+    <string name="site_account_email">Endereço de e-mail</string>
+    <string name="site_account_password">Senha</string>
+    <string name="site_account_preference">Preferência de conteúdo</string>
+    <string name="site_account_change">Mudar no site</string>
+    <string name="site_account_group_emails">E-mails do site</string>
+    <string name="site_account_group_profile">O que os outros veem no seu perfil</string>
+    <string name="site_account_group_stream">Seu mural</string>
+    <string name="site_account_group_other">Mais</string>
+    <string name="site_account_not_changed">“%1$s” não foi alterada. %2$s</string>
+    <string name="site_account_renamed">Agora o app também chama esta conta de %1$s.</string>
+    <string name="site_account_group_sessions">Sessões abertas</string>
+    <string name="site_account_session_here">Este dispositivo</string>
+    <string name="site_account_session_since">desde %1$s</string>
+    <string name="site_account_session_unknown">País desconhecido</string>
+    <string name="site_account_session_end">Encerrar sessão</string>
+    <string name="site_account_sessions_end_all">Encerrar a sessão em todos os outros dispositivos</string>
+    <string name="site_account_session_question">Encerrar a sessão nesse dispositivo?</string>
+    <string name="site_account_sessions_question">Encerrar a sessão em todos os outros dispositivos?</string>
+    <string name="site_account_session_next">Para usar a sua conta ali, alguém precisa entrar de novo.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">A sessão foi encerrada em %1$d dispositivo.</item>
+        <item quantity="many">A sessão foi encerrada em %1$d dispositivos.</item>
+        <item quantity="other">A sessão foi encerrada em %1$d dispositivos.</item>
+    </plurals>
+    <string name="site_account_group_blocked">Membros bloqueados</string>
+    <string name="site_account_blocked_none">Você não bloqueou ninguém.</string>
+    <string name="site_account_unblock">Desbloquear</string>
+    <string name="site_account_unblocked">%1$s não está mais na lista de bloqueados.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Mostrar mais %1$d</item>
+        <item quantity="many">Mostrar mais %1$d</item>
+        <item quantity="other">Mostrar mais %1$d</item>
+    </plurals>
+    <string name="site_account_deactivate">Desativar a conta</string>
+    <string name="site_account_deactivate_about">Só para deixar o site. Sair ou remover a conta do app não afeta a conta em si.</string>
+    <string name="site_account_deactivate_button">Desativar…</string>
+    <string name="site_account_deactivate_question">Desativar a sua conta?</string>
+    <string name="site_account_deactivate_next">A próxima página é do próprio site. Ela explica o que acontece com o seu perfil, e nada muda até você confirmar lá.</string>
+    <string name="site_account_continue">Continuar</string>
+</resources>

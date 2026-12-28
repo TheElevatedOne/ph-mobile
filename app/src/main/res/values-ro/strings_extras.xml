@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sleep_title">Temporizator de somn</string>
+    <string name="sleep_off">Dezactivat</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minut</item>
+        <item quantity="few">%1$d minute</item>
+        <item quantity="other">%1$d de minute</item>
+    </plurals>
+    <string name="sleep_end">La sfârșitul acestui videoclip</string>
+    <string name="sleep_left">Rămase: %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Adaugă %1$d minut</item>
+        <item quantity="few">Adaugă %1$d minute</item>
+        <item quantity="other">Adaugă %1$d de minute</item>
+    </plurals>
+    <string name="sleep_stopped">Temporizatorul a pus videoclipul în pauză.</string>
+    <plurals name="library_pending_refused">
+        <item quantity="one">%1$d modificare refuzată de site</item>
+        <item quantity="few">%1$d modificări refuzate de site</item>
+        <item quantity="other">%1$d de modificări refuzate de site</item>
+    </plurals>
+    <string name="hide_intro">Videoclipurile care se potrivesc sunt scoase din toate listele. Totul rămâne pe telefonul tău; site-ul nu află.</string>
+    <string name="hide_switch">Ascunde videoclipurile care se potrivesc</string>
+    <string name="hide_kind_word">Cuvânt</string>
+    <string name="hide_kind_tag">Etichetă</string>
+    <string name="hide_kind_uploader">Autor</string>
+    <string name="hide_words">Cuvinte din titlu</string>
+    <string name="hide_tags">Etichete</string>
+    <string name="hide_uploaders">Autori</string>
+    <string name="hide_field_word">Cuvânt sau cuvinte din titlu</string>
+    <string name="hide_field_tag">Etichetă</string>
+    <string name="hide_field_uploader">Numele canalului, al modelului sau al utilizatorului</string>
+    <string name="hide_hint_word">Contează numai cuvintele întregi. Cu * la sfârșit contează și cuvintele mai lungi: soare* ascunde și „soarele”.</string>
+    <string name="hide_hint_tag">Listele nu arată ce etichete are un videoclip. De acum înainte, aplicația ține minte etichetele videoclipurilor pe care le deschizi. Pentru toate celelalte caută eticheta în titlu.</string>
+    <string name="hide_hint_uploader">Numele întreg, așa cum apare sub videoclip.</string>
+    <string name="hide_add">Ascunde</string>
+    <string name="hide_empty">Nimic ascuns încă.</string>
+    <string name="hide_menu_uploader">Ascunde videoclipurile de la %1$s</string>
+    <string name="hide_remove">Afișează din nou „%1$s”</string>
+    <string name="hide_added">Ascuns: %1$s</string>
+    <string name="hide_removed">Nu mai este ascuns: %1$s</string>
+    <string name="new_videos_title">Videoclipuri noi</string>
+    <string name="new_videos_switch">Anunță-mă despre videoclipuri noi</string>
+    <string name="new_videos_switch_hint">O notificare când canalele sau modelele pe care le urmărești au videoclipuri noi. Aplicația întreabă site-ul la câteva ore, cât timp telefonul este online.</string>
+    <string name="new_videos_names">Afișează numele</string>
+    <string name="new_videos_names_hint">Dezactivat: notificarea spune numai câte sunt.</string>
+    <string name="new_videos_names_locked">Cu blocarea aplicației activată, notificarea nu arată niciodată nume.</string>
+    <string name="new_videos_every">Cât de des</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">La fiecare %1$d oră</item>
+        <item quantity="few">La fiecare %1$d ore</item>
+        <item quantity="other">La fiecare %1$d de ore</item>
+    </plurals>
+    <string name="new_videos_off">Notificările sunt dezactivate pentru această aplicație.</string>
+    <string name="new_videos_settings">Setări pentru notificări</string>
+    <string name="new_videos_channel">Videoclipuri noi</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d videoclip nou</item>
+        <item quantity="few">%1$d videoclipuri noi</item>
+        <item quantity="other">%1$d de videoclipuri noi</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d videoclip nou sau mai multe</item>
+        <item quantity="few">%1$d videoclipuri noi sau mai multe</item>
+        <item quantity="other">%1$d de videoclipuri noi sau mai multe</item>
+    </plurals>
+    <string name="new_videos_from">De la %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">De la %1$s și încă %2$d</item>
+        <item quantity="few">De la %1$s și încă %2$d</item>
+        <item quantity="other">De la %1$s și încă %2$d</item>
+    </plurals>
+</resources>

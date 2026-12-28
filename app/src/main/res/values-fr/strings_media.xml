@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_kind_female">Femmes</string>
+    <string name="photo_kind_straight">Hétéro</string>
+    <string name="photo_kind_lesbian">Lesbiennes</string>
+    <string name="photo_kind_male">Hommes</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgenre</string>
+    <string name="photo_kind_misc">Divers</string>
+    <string name="photo_kind_uncategorized">Sans catégorie</string>
+    <string name="photo_kinds_one">Au moins un type reste activé.</string>
+    <string name="profile_co_stars">Partenaires</string>
+    <string name="profile_no_co_stars">Aucun partenaire connu.</string>
+    <string name="profile_clips_by">Par %1$s</string>
+    <string name="profile_clips_others">Par d\'autres membres</string>
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d sur %2$d photo</item>
+        <item quantity="many">%1$d sur %2$d de photos</item>
+        <item quantity="other">%1$d sur %2$d photos</item>
+    </plurals>
+    <string name="media_notification_done">Téléchargé · touchez pour ouvrir</string>
+    <string name="media_download_photo">Cette photo</string>
+    <string name="media_download_album">L\'album entier</string>
+    <string name="media_download_gif">GIF (volumineux)</string>
+    <string name="media_download_clip">%1$s (plus léger)</string>
+    <string name="media_download_album_button">Télécharger l\'album</string>
+    <string name="media_download_there">Cet album est déjà dans Téléchargements.</string>
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d téléchargement · %2$s dans le stockage de l\'appli · les nouveaux téléchargements vont dans : %3$s</item>
+        <item quantity="many">%1$d de téléchargements · %2$s dans le stockage de l\'appli · les nouveaux téléchargements vont dans : %3$s</item>
+        <item quantity="other">%1$d téléchargements · %2$s dans le stockage de l\'appli · les nouveaux téléchargements vont dans : %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Utilisez « Télécharger » sur une vidéo, une photo, un album ou un GIF pour les garder hors connexion.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="many">%1$d de photos</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d n\'est plus sur le site</item>
+        <item quantity="many">%1$d ne sont plus sur le site</item>
+        <item quantity="other">%1$d ne sont plus sur le site</item>
+    </plurals>
+    <string name="media_position">%1$d sur %2$d</string>
+    <string name="media_photo_number">Photo %1$d sur %2$d</string>
+    <string name="media_files_gone">Les fichiers ne sont plus là.</string>
+    <string name="media_cannot_show">Impossible d\'afficher ce fichier.</string>
+    <string name="media_share_album">Partager les photos</string>
+    <string name="media_hand_over_failed">Le téléphone n\'a pas pu transmettre ceci à une autre appli.</string>
+</resources>

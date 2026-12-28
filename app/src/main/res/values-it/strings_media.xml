@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="photo_kind_female">Donne</string>
+    <string name="photo_kind_straight">Etero</string>
+    <string name="photo_kind_lesbian">Lesbiche</string>
+    <string name="photo_kind_male">Uomini</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgender</string>
+    <string name="photo_kind_misc">Varie</string>
+    <string name="photo_kind_uncategorized">Senza categoria</string>
+    <string name="photo_kinds_one">Almeno un tipo resta attivo.</string>
+    <string name="profile_co_stars">Colleghi di scena</string>
+    <string name="profile_no_co_stars">Nessun collega di scena noto.</string>
+    <string name="profile_clips_by">Di %1$s</string>
+    <string name="profile_clips_others">Di altri membri</string>
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d di %2$d foto</item>
+        <item quantity="many">%1$d di %2$d di foto</item>
+        <item quantity="other">%1$d di %2$d foto</item>
+    </plurals>
+    <string name="media_notification_done">Scaricato · tocca per aprire</string>
+    <string name="media_download_photo">Questa foto</string>
+    <string name="media_download_album">Tutto l\'album</string>
+    <string name="media_download_gif">GIF (grande)</string>
+    <string name="media_download_clip">%1$s (più piccolo)</string>
+    <string name="media_download_album_button">Scarica album</string>
+    <string name="media_download_there">Questo album è già in Download.</string>
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d download · %2$s nella memoria dell\'app · i nuovi download vanno in: %3$s</item>
+        <item quantity="many">%1$d di download · %2$s nella memoria dell\'app · i nuovi download vanno in: %3$s</item>
+        <item quantity="other">%1$d download · %2$s nella memoria dell\'app · i nuovi download vanno in: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Usa “Scarica” su un video, una foto, un album o una GIF per averli offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d foto</item>
+        <item quantity="many">%1$d di foto</item>
+        <item quantity="other">%1$d foto</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d non è più sul sito</item>
+        <item quantity="many">%1$d non sono più sul sito</item>
+        <item quantity="other">%1$d non sono più sul sito</item>
+    </plurals>
+    <string name="media_position">%1$d di %2$d</string>
+    <string name="media_photo_number">Foto %1$d di %2$d</string>
+    <string name="media_files_gone">I file non ci sono più.</string>
+    <string name="media_cannot_show">Impossibile mostrare questo file.</string>
+    <string name="media_share_album">Condividi foto</string>
+    <string name="media_hand_over_failed">Il telefono non è riuscito a passarlo a un\'altra app.</string>
+</resources>
