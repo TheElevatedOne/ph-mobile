@@ -114,7 +114,7 @@ must be ignored):
 | Category intersection | `GET /video/incategories/<a>/<b>?…` | `#incategoryVideos` |
 | Personal recommendations | `GET /recommended?page=N` | `#recommendedListings` |
 | Playlist | `GET /playlist/<id>` | `#videoPlaylist` |
-| Site watch history | `GET /users/<u>/videos/recent` (+ `POST …/recent/ajax?o=mr&page=N` for more) | `#moreData` |
+| Site watch history | `GET /users/<u>/videos/recent[?search=<words>]` (+ `POST …/recent/ajax?o=mr&page=N` for more) | `#moreData` |
 | Search | `GET /video/search?search=<q>&o=&t=&p=&page=N` | `#videoSearchResult` |
 | Channel videos | `GET /channels/<slug>/videos?o=<vi\|ra\|da>&page=N` | `#showAllChanelVideos` |
 | Pornstar/model videos | `GET /pornstar/<slug>/videos?page=N` | `#mostRecentVideosSection` (+ `#uploadedVideosSection`) |
@@ -225,6 +225,7 @@ count `.videoCount var`. Separate segment pages exist: `/gayporn`, `/lesbian`, `
 | Watch later list | `GET /api/v2/playlist/videos_watchlater?token=<t>` | | same JSON as playlist videos | ✔ (mobile) |
 | Remove from Watch later | `DELETE /api/v2/playlist/video_remove_watchlater?token=<t>&vid=<videoId>&vtype=1` (XHR) | – | `{"success":1,"toaster":{…}}` | ✔ (3-deleting-a-video-from-watch-later.har) |
 | Unlike | `GET /likedvideos/delete?id=<videoId>&type=video` (XHR, referer `/likedvideos`; URL from `LIKED_VIDEOS.deleteLikedVideoUrl`). Rating the video again is answered 429 | – | `{"success":true}` | ✔ (4-unliking…har) |
+| Remove from the watch history | `POST` the address in the video's `removeProfileItem(…)` on `/users/<u>/videos/recent`: `/api/v1/video/remove_box?vkey=<vkey>&t=p&token=<t>` | empty | not recorded, the page itself ignores it. There is no way back | ◐ |
 | Edit playlist | `PUT /api/v2/playlist/<id>/update?token=<t>` (JSON), URL from the page's `playlistUpdateUrl` | always the whole form: `{"id","token","tags":"a\|b","title","description","status":"private"\|"public"}` (the desktop page also sends `videosToDelete` and `orderedItems`; the mobile drawer omits them) | `{"success":1,"message":"Success!","toaster":{…}}` | ✔ (desktop only) |
 | Delete playlist | `DELETE` the page's `playlistDeleteUrl` (`/api/v1/playlist/<id>/delete?token=`), XHR | – | the page navigates away before the answer arrives | ✔ request captured (1-deleting-a-playlist.har) |
 | Remove a video | `DELETE <playlistActionBaseUrl><pid>/video_remove/<vid>?token=<t>&vtype=1` (XHR) | – | `{"success":1,"toaster":{"message":"Removed from <title>"…}}` | ✔ (2-deleting-a-video-from-a-playlist.har) |
@@ -523,7 +524,7 @@ again, – only against captured answers, or never sent.
 | `/pornstars`, `/channels` with their filters, `/pornstars/search`, `/channels/search` | `performers`, `channels`, `searchPerformers`, `searchChannels` | Explore | R |
 | `/pornstar/…`, `/model/…`, `/channels/…`, `/users/…` and their pages | `performer`, `channel`, `performerVideos`, `profile*`, `userPlaylists`, `userSubscriptions` | Profile and its tabs | R |
 | `/pornstar/<slug>/costars`, `/clips/by-community` | `coStars`, `communityClips` | Profile: Co-stars, Clips | R |
-| `/users/<name>/videos/recent` | `recentlyWatched` | History → On the site, a user's Watched tab | R |
+| `/users/<name>/videos/recent`, `/api/v1/video/remove_box` | `recentlyWatched`, `forgetWatched` | History → On the site, a user's Watched tab | R, removing – |
 | `/shorties/userProfile`, `/shorties/getVideo` | `uploaderShorts`, `short` | Shorts tab, Short links | R |
 | `/view_video.php`, `/view_clip.php`, `/video/get_media` | `video`, `progressiveStreams` | Player, downloads, streaming | R |
 | `/comment/show`, comment `add` / `rate` / `delete` | `comments`, `shortComments`, `commentsOn`, `postComment`, `postCommentOn`, `rateComment`, `deleteComment` | Comments of videos, Shorts, GIFs, photos and playlists | R, writing – |
