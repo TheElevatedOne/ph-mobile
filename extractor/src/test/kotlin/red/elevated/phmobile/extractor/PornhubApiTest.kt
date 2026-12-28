@@ -118,6 +118,11 @@ class PornhubApiTest {
         val req = server.takeRequest()
         assertEquals("/playlists?o=mv&t=w", req.target)
         assertTrue(req.headers["Cookie"]!!.contains("platform=mobile"))
+        // Without a period the site shows this month's most viewed.
+        html("playlists_directory.html"); api.publicPlaylists(red.elevated.phmobile.extractor.model.PlaylistSort.DEFAULT, red.elevated.phmobile.extractor.model.PlaylistPeriod.ALL)
+        assertEquals("/playlists?o=mv&t=a", server.takeRequest().target)
+        html("playlists_directory.html"); api.publicPlaylists(red.elevated.phmobile.extractor.model.PlaylistSort.MOST_RECENT, red.elevated.phmobile.extractor.model.PlaylistPeriod.WEEK)
+        assertEquals("/playlists?o=mr", server.takeRequest().target)
         html("playlists_favorites.html")
         assertEquals(1, api.favouritePlaylists("testuser").items.size)
         assertTrue(server.takeRequest().headers["Cookie"]!!.contains("platform=mobile"))

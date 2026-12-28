@@ -320,7 +320,7 @@ class PornhubApi private constructor(
 
     override suspend fun publicPlaylists(sort: red.elevated.phmobile.extractor.model.PlaylistSort, period: red.elevated.phmobile.extractor.model.PlaylistPeriod, page: Int): Page<red.elevated.phmobile.extractor.model.PlaylistCard> {
         // The period needs an explicit sort: the site's own links are `o=mv&t=…` and `o=tr&t=…`.
-        val timed = period.param != null && sort != red.elevated.phmobile.extractor.model.PlaylistSort.MOST_RECENT
+        val timed = sort != red.elevated.phmobile.extractor.model.PlaylistSort.MOST_RECENT
         val o = sort.param ?: "mv".takeIf { timed }
         val q = Query().add("o", o).add("t", period.param.takeIf { timed }).page(page)
         // The directory's cards are read from the mobile layout (the captures came from a phone browser).

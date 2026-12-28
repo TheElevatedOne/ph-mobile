@@ -514,8 +514,8 @@ enum class PlaylistSort(val label: String, val param: String?) { DEFAULT("Most v
     constructor(label: String) : this(label, null)
 }
 
-/** `/playlists?o=mv|tr&t=` (captured 2026-12-16: t, w, m, a on every segment's most-viewed and on top rated). */
-enum class PlaylistPeriod(val label: String, val param: String?) { ALL("All time", null), DAY("Today", "t"), WEEK("This week", "w"), MONTH("This month", "m") }
+/** `/playlists?o=mv|tr&t=` (captured 2026-12-16: t, w, m, a on every segment's most-viewed and on top rated). Without `t` the most viewed are this month's. */
+enum class PlaylistPeriod(val label: String, val param: String) { ALL("All time", "a"), DAY("Today", "t"), WEEK("This week", "w"), MONTH("This month", "m") }
 
 /** Someone in a profile's subscription lists (users, pornstars or channels). */
 @Serializable
