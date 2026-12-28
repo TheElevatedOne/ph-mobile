@@ -354,9 +354,9 @@ fun PerformerGrid(items: androidx.paging.compose.LazyPagingItems<red.elevated.ph
     }
 }
 
-/** Looks a name up in a directory. [query] is what is shown now; clearing the field brings the whole directory back. */
+/** Looks something up in a list. [query] is what is shown now; clearing the field brings the whole list back. */
 @Composable
-private fun DirectorySearch(query: String, @StringRes hint: Int, onSearch: (String) -> Unit) {
+internal fun DirectorySearch(query: String, @StringRes hint: Int, onSearch: (String) -> Unit) {
     var text by androidx.compose.runtime.saveable.rememberSaveable(query) { mutableStateOf(query) }
     val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
     androidx.compose.material3.OutlinedTextField(

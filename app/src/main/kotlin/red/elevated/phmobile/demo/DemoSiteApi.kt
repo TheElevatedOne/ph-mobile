@@ -159,6 +159,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun favorites(username: String, page: Int, sort: red.elevated.phmobile.extractor.model.FavouriteSort) = page(21 + sort.ordinal, page)
     override suspend fun likedVideos(page: Int) = page(22, page)
     override suspend fun removeLike(videoId: Long) = Unit
+    override suspend fun forgetWatched(viewKey: String) = Unit
     override suspend fun profileGifs(profilePath: String, page: Int) = gifs(red.elevated.phmobile.extractor.model.GifSort.NEWEST, page)
     override suspend fun profileUploads(profilePath: String, page: Int) = page(31, page)
     override suspend fun profileStream(profilePath: String) = listOf(
@@ -173,7 +174,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun userPlaylists(profilePath: String) = playlists("demo")
     override suspend fun profileClips(profilePath: String, page: Int) = Page((0 until 8).map { video(it, 34).copy(viewKey = "p000000${it}a", title = "Clip ${it + 1} of a sample video") }, 1, null)
     override suspend fun profileAlbums(profilePath: String, page: Int) = albums(null, red.elevated.phmobile.extractor.model.AlbumSort.FEATURED, page)
-    override suspend fun recentlyWatched(username: String, page: Int) = page(35, page)
+    override suspend fun recentlyWatched(username: String, page: Int, search: String) = page(35, page)
     override suspend fun uploaderShorts(userId: Long, channel: Boolean) = slow().let { (0 until 9).map { i -> shortItem(i).let { VideoSummary(null, it.viewKey, it.title, it.posterUrl, null, 20 + i, null, null) } } }
     override suspend fun playlistQueue(playlistId: Long) = (0 until 33).map { video(it, 30 + playlistId.toInt()) }
     override suspend fun shortComments(short: red.elevated.phmobile.extractor.model.Short, popular: Boolean) = comments(video("demo1"), popular)

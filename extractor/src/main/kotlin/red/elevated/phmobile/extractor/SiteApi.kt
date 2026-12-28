@@ -183,7 +183,9 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     /** A model's or pornstar's public photo albums (`<root>/photos/public`). */
     suspend fun profileAlbums(profilePath: String, page: Int = 1): Page<AlbumSummary> = unsupported("Photos")
     /** What a user watched lately, as their profile shows it (`/users/<name>/videos/recent`); one's own list too. */
-    suspend fun recentlyWatched(username: String, page: Int = 1): Page<VideoSummary> = unsupported("Watch history")
+    suspend fun recentlyWatched(username: String, page: Int = 1, search: String = ""): Page<VideoSummary> = unsupported("Watch history")
+    /** Takes a video out of the account's own list of what it watched. */
+    suspend fun forgetWatched(viewKey: String): Unit = unsupported("History")
     /** A model's, pornstar's or channel's Shorts (at most 30, the site has no second page). */
     suspend fun uploaderShorts(userId: Long, channel: Boolean = false): List<VideoSummary> = unsupported("Shorts")
     /** A user's or pornstar's public playlists (`<root>/playlists`). */
@@ -605,8 +607,16 @@ class PornhubApi private constructor(
         } catch (e: ExtractorException.NotFound) { Page(emptyList(), page, null) } // no albums: the site answers 404
     }
 
-    override suspend fun recentlyWatched(username: String, page: Int): Page<VideoSummary> = ownList(page) {
-        mobileList("/users/${enc(username)}/videos/recent" + Query().page(page), "recently watched", page)
+    override suspend fun recentlyWatched(username: String, page: Int, search: String): Page<VideoSummary> = ownList(page) {
+        mobileList("/users/${enc(username)}/videos/recent" + Query().add("search", search.ifBlank { null }).page(page), "recently watched", page)
+    }
+
+    override suspend fun forgetWatched(viewKey: String) {
+        val q = Query().add("vkey", viewKey).add("t", "p").add("token", core.token())
+        val r = http.postForm("$base/api/v1/video/remove_box$q", emptyMap(), referer = "$base/")
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        val no = runCatching { InlineJson.json.parseToJsonElement(r.body).jsonObject }.getOrNull()?.takeIf { it["success"].bool() == false } ?: return
+        throw ExtractorException.ActionFailed(no["message"].str() ?: "Remove from history failed")
     }
 
     override suspend fun uploaderShorts(userId: Long, channel: Boolean): List<VideoSummary> {

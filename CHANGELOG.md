@@ -31,7 +31,9 @@ The whole site in the app: community, clips, account settings and 16 languages.
 - **Playlists** show who made them, what they are about and their tags. Of your own you can change all of that, and remove
   the watched videos or all of them at once. Below a video you see which playlists contain it. Favorites, liked videos
   and Watch later can be played in one go or shuffled.
-- **Comments** on GIFs, photos and playlists too.
+- **Comments** on GIFs, photos and playlists too. A comment can be reported.
+- **History**: videos can be removed from the site's own history too.
+- **Profiles** have a menu to leave out their videos or to block the member.
 - **Accounts**: every account can have its own picture or color in the app, to tell them apart.
 - **Player**: the seek bar shows which parts are watched most, and where the site has marked what happens; **Jump to** in
   the menu lists those places. **VR videos** can be looked around in by dragging or by turning the phone, and shown for a
