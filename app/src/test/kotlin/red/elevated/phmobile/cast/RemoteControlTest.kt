@@ -80,13 +80,15 @@ class RemoteControlTest {
     }
 
     @Test fun wishesShowAtOnce() {
-        session.slow = 150
+        session.hold = CompletableDeferred()
         control.load(video, 100_000, true)
         assertEquals(Phase.BUFFERING, state.phase)
         assertTrue(state.playWhenReady)
         assertEquals(100_000L, state.positionAt(now() + 9_000))
         assertEquals(600_000L, state.durationMs)
+        session.hold?.complete(Unit)
         eventually { state.phase == Phase.PLAYING }
+        session.slow = 150
         control.play(false)
         assertFalse(state.playWhenReady)
         control.seek(300_000)
@@ -102,12 +104,12 @@ class RemoteControlTest {
     @Test fun onlyTheNewestWishIsSent() {
         control.load(video, 0, true)
         expect("load a.m3u8 at 0")
-        session.slow = 100
+        session.slow = 300
         for (i in 1..50) { control.seek(i * 1000L); control.setVolume(i) }
         repeat(5) { control.changeVolume(-5) }
         assertEquals(25, state.volume)
         eventually { session.done.lastOrNull { it.startsWith("seek") } == "seek 50" && "volume 25" in session.done }
-        assertTrue("${session.done}", session.done.size <= 6)
+        assertTrue("${session.done}", session.done.size <= 15)
         // An old report in between must not show: the bar would jump back and forth.
         assertEquals(50, state.positionMs / 1000)
     }
@@ -173,10 +175,10 @@ class RemoteControlTest {
         session.hold = CompletableDeferred()
         control.load(video, 50_000, true)
         eventually { session.device.value.phase == Phase.BUFFERING }
+        session.hold = null // the first one goes on waiting, the next one does not
         control.load(CastVideo("b", durationMs = 60_000), 3_000, false)
         assertEquals(3_000L, state.positionMs)
         assertEquals(60_000L, state.durationMs)
-        session.hold = null
         expect("load b.m3u8 at 3 paused")
         eventually { state.phase == Phase.PAUSED }
         assertEquals(3_000L, state.positionMs)

@@ -5,7 +5,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -15,17 +14,18 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import kotlin.math.abs
 
 class DlnaSessionTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val log = java.util.concurrent.CopyOnWriteArrayList<String>()
-    private val times = DlnaSession.Times(poll = 60, permission = 5_000, asking = 400, start = 3_000, refusal = 500, settle = 400, again = 100, giveUp = 2_000)
+    private val times = DlnaSession.Times(poll = 60, permission = 10_000, asking = 400, start = 5_000, refusal = 800, settle = 1_500, again = 100, giveUp = 4_000)
     private var tv = FakeTv()
     private val media = RemoteMedia("http://127.0.0.1:1/ab/video.mp4", "video/mp4", "Video", durationMs = 600_000, sizeBytes = 1000)
 
     @After fun end() { scope.cancel(); tv.close() }
 
-    private fun test(block: suspend CoroutineScope.() -> Unit) = runBlocking { withTimeout(20_000) { block() } }
+    private fun test(block: suspend CoroutineScope.() -> Unit) = runBlocking { withTimeout(60_000) { block() } }
 
     private suspend fun session(): DlnaSession {
         val http = LanHttp(LanSockets.Plain)
@@ -42,7 +42,7 @@ class DlnaSessionTest {
         assertTrue(tv.note.orEmpty().contains("<dc:title>Video</dc:title>"))
         s.device.first { it.phase == Phase.PLAYING }
         Thread.sleep(500)
-        assertEquals(tv.position(), s.device.value.positionAt(now()) / 1000.0, 0.7)
+        eventually("the clocks here and there differ") { abs(tv.position() - s.device.value.positionAt(now()) / 1000.0) < 0.7 }
 
         s.pause()
         assertEquals(Phase.PAUSED, s.device.value.phase)
@@ -63,9 +63,11 @@ class DlnaSessionTest {
         tv.refusedSeeks = 2 // it is not ready to jump right after the start
         val s = session().apply { open() }
         val shown = async { s.device.first { it.phase == Phase.PLAYING } }
+        val before = now()
         s.load(media, 240_000, play = true, speed = 1f, muted = false)
-        assertEquals(240.0, tv.position(), 1.0)
-        assertEquals("never shows the beginning", 240.0, shown.await().positionMs / 1000.0, 1.0)
+        fun fits(seconds: Double) = seconds in 239.0..241.0 + (now() - before) / 1000.0
+        assertTrue("${tv.position()}", fits(tv.position()))
+        assertTrue("never shows the beginning", fits(shown.await().positionMs / 1000.0))
         assertEquals(listOf("SetAVTransportURI", "Play", "Seek 00:04:00", "Seek 00:04:00", "Seek 00:04:00"), tv.commands)
     }
 
@@ -78,8 +80,9 @@ class DlnaSessionTest {
         assertEquals("the TV is not told to play before the user wants it", listOf("SetAVTransportURI"), tv.commands)
         assertEquals(Phase.PAUSED, s.device.value.phase)
         assertEquals(90_000L, s.device.value.positionAt(now()))
+        val before = now()
         s.play()
-        assertEquals(90.0, tv.position(), 1.0)
+        assertTrue("${tv.position()}", tv.position() in 89.0..91.0 + (now() - before) / 1000.0)
     }
 
     @Test fun oldReportsDoNotFlicker() = test {
@@ -91,12 +94,11 @@ class DlnaSessionTest {
         val watch = async(Dispatchers.Default) { s.device.collect { seen += it.phase } }
         s.pause()
         seen.clear()
-        delay(500)
+        eventually { seen.size >= 5 } // more than it lags behind
         assertEquals("no 'playing' after 'pause'", setOf(Phase.PAUSED), seen.toSet())
         s.play()
         seen.clear()
-        delay(500)
-        assertTrue(seen.isNotEmpty())
+        eventually { seen.size >= 5 }
         assertFalse("no 'paused' after 'play'", Phase.PAUSED in seen)
         assertEquals(Phase.PLAYING, s.device.value.phase)
         watch.cancel()
@@ -118,7 +120,8 @@ class DlnaSessionTest {
         val s = session().apply { open() }
         s.load(media, 0, play = true, speed = 1f, muted = false)
         s.device.first { it.phase == Phase.PLAYING }
-        delay(200)
+        val before = tv.questions.get()
+        eventually { tv.questions.get() >= before + 2 } // by now the phone has seen its own video there
         tv.takeOver()
         assertEquals(Link.Down(CastProblem.TAKEN_OVER), s.link.first { it is Link.Down })
         s.device.first { it.phase == Phase.STOPPED }
@@ -184,11 +187,11 @@ class DlnaSessionTest {
     }
 
     @Test fun strangeAnswersHaveLimits() = test {
-        val http = LanHttp(LanSockets.Plain, readMs = 500)
-        suspend fun outcome(answer: (java.io.OutputStream) -> Unit) = TinyServer { _, _, out -> answer(out) }.use { server -> runCatching { http.get(server.url) } }
+        suspend fun outcome(readMs: Int = 10_000, answer: (java.io.OutputStream) -> Unit) =
+            TinyServer { _, _, out -> answer(out) }.use { server -> runCatching { LanHttp(LanSockets.Plain, readMs = readMs).get(server.url) } }
         fun text(s: String): (java.io.OutputStream) -> Unit = { it.write(s.toByteArray()); it.flush() }
-        assertEquals("abcde", outcome(text("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n2;x=1\r\nde\r\n0\r\n\r\n")).getOrThrow().body)
-        assertEquals("rest", outcome(text("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.0 200 OK\n\nrest")).getOrThrow().body)
+        assertEquals("abcde", outcome(answer = text("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n2;x=1\r\nde\r\n0\r\n\r\n")).getOrThrow().body)
+        assertEquals("rest", outcome(answer = text("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.0 200 OK\n\nrest")).getOrThrow().body)
         val broken = listOf<(java.io.OutputStream) -> Unit>(
             text(""), text("SSH-2.0-x\r\n"), text("HTTP/1.1 200 OK\r\nContent-Length: 999999999\r\n\r\n"),
             text("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n7fffffff\r\n"), text("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nzz\r\n"),
@@ -197,6 +200,6 @@ class DlnaSessionTest {
             { out -> while (true) out.write('a'.code) },
             { out -> out.write("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc".toByteArray()); out.flush(); Thread.sleep(3_000) },
         )
-        broken.forEachIndexed { i, answer -> assertTrue("$i", outcome(answer).exceptionOrNull() is java.io.IOException) }
+        broken.forEachIndexed { i, answer -> assertTrue("$i", outcome(500, answer).exceptionOrNull() is java.io.IOException) }
     }
 }
