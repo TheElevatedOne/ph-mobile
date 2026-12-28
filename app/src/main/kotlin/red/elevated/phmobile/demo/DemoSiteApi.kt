@@ -215,7 +215,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
             LinkRef("${words[n % words.size]} — sample video #${n + 1}", "/view_video.php?viewkey=demo$n"), "2:05",
             listOf(LinkRef("sunset", "sunset"), LinkRef("ocean", "ocean")),
             UploaderRef("Demo Uploader", "/users/demo", UploaderType.USER), false, "/demo/rate", "/demo/fav",
-            (1..8).map { gifItem(n + it) },
+            (1..8).map { gifItem(n + it) }, gifUrl = thumb(n),
         )
     }
     override suspend fun rateGif(gif: red.elevated.phmobile.extractor.model.GifDetail, like: Boolean) =

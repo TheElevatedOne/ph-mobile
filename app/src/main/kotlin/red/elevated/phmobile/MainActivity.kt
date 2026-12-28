@@ -173,8 +173,11 @@ class MainActivity : ComponentActivity() {
                 c.pendingOpen.value = red.elevated.phmobile.extractor.SiteLinks.parse(url)?.let { red.elevated.phmobile.ui.PendingOpen.Link(it) }
                     ?: red.elevated.phmobile.ui.PendingOpen.Unsupported(url)
             }
-            red.elevated.phmobile.data.DownloadNotifications.ACTION_OPEN_DOWNLOADS ->
+            red.elevated.phmobile.data.DownloadNotifications.ACTION_OPEN_DOWNLOADS -> {
                 c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Downloads(intent.getStringExtra(red.elevated.phmobile.data.DownloadNotifications.EXTRA_PLAY))
+                // A finished photo or GIF opens at once.
+                intent.getStringExtra(red.elevated.phmobile.data.DownloadNotifications.EXTRA_SHOW)?.let(c.downloads::show)
+            }
             red.elevated.phmobile.data.NewVideos.ACTION_OPEN -> c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Subscriptions
         }
     }

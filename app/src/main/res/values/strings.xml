@@ -704,12 +704,7 @@
     </plurals>
 
     <!-- Downloads: the page, the notifications -->
-    <string name="downloads_empty">Use \"Download\" on a video to keep it offline.</string>
     <!-- %2$s: a size ("120 MB"), %3$s: the name of a folder. -->
-    <plurals name="downloads_summary">
-        <item quantity="one">%1$d video · %2$s in app storage · new downloads go to: %3$s</item>
-        <item quantity="other">%1$d videos · %2$s in app storage · new downloads go to: %3$s</item>
-    </plurals>
     <!-- Instead of the size, for a file in a folder the user picked. -->
     <string name="downloads_in_your_folder">in your folder</string>
     <string name="downloads_failed">Download failed</string>
