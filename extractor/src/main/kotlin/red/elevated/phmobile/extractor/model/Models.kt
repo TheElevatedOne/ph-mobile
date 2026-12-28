@@ -9,10 +9,32 @@ data class Page<T>(
     val page: Int,
     val nextPage: Int?,
     val filtered: Int = 0,
+    /** Searches the site suggests beside a search; empty for every other list. */
+    val related: List<String> = emptyList(),
 )
 
 @Serializable
-enum class UploaderType { CHANNEL, MODEL, PORNSTAR, USER, UNKNOWN }
+enum class UploaderType { CHANNEL, MODEL, PORNSTAR, USER, UNKNOWN;
+    /** Studios and pornstars, as opposed to people filming themselves. */
+    val isProfessional: Boolean get() = this == CHANNEL || this == PORNSTAR
+}
+
+/** Whose videos count as homemade. The site's own "Homemade" also lists studios and pornstars. */
+@Serializable
+enum class HomemadeRule {
+    /** Everybody but channels and pornstars. */
+    NO_PROFESSIONALS,
+    /** Only amateurs the site has verified. */
+    VERIFIED_ONLY,
+    /** Whatever the site lists. */
+    AS_LISTED;
+
+    fun allows(uploader: UploaderRef?): Boolean = when (this) {
+        NO_PROFESSIONALS -> uploader?.type?.isProfessional != true
+        VERIFIED_ONLY -> uploader?.isVerifiedAmateur == true
+        AS_LISTED -> true
+    }
+}
 
 @Serializable
 data class UploaderRef(
@@ -21,7 +43,10 @@ data class UploaderRef(
     val path: String?,
     val type: UploaderType,
     val verified: Boolean = false,
-)
+) {
+    /** Verified by the site, and neither a studio nor a pornstar. */
+    val isVerifiedAmateur: Boolean get() = verified && !type.isProfessional
+}
 
 @Serializable
 data class VideoSummary(
@@ -241,6 +266,24 @@ enum class ChannelListSort(val label: String, val param: String) {
     POPULAR("Most popular", "rk"), TRENDING("Trending", "tr"), NEWEST("Most recent", "mr"), NAME("A–Z", "al")
 }
 
+/** `/channels/search?o=`. */
+@Serializable
+enum class ChannelSearchSort(val param: String?) {
+    RELEVANCE(null), POPULAR("rk"), SUBSCRIBERS("sub"), MOST_VIEWED("mv"), MOST_VIDEOS("nv"), TRENDING("tr"), UPDATED("mru"), NEWEST("mrj"),
+}
+
+/** `/pornstars/search?o=`. */
+@Serializable
+enum class PerformerSearchSort(val param: String?) { RELEVANCE(null), POPULAR("mp"), MOST_VIEWED("mv"), MOST_VIDEOS("nv") }
+
+/** `/users/<name>/videos/favorites?o=`. */
+@Serializable
+enum class FavouriteSort(val param: String?) { NEWEST(null), OLDEST("oldest"), MOST_VIEWED("mv"), TOP_RATED("tr"), LONGEST("lg") }
+
+/** `/users/<name>/playlists/favorites?o=`. */
+@Serializable
+enum class FavouritePlaylistSort(val param: String?) { NEWEST(null), TOP_RATED("tr"), NAME("playlistsByTitleAsc"), NAME_DOWN("playlistsByTitleDesc") }
+
 /** `/pornstars?performerType=`: everyone, verified pornstars or verified amateur models. */
 @Serializable
 enum class PerformerType(val label: String, val param: String?) { ALL("All", null), PORNSTARS("Pornstars", "pornstar"), AMATEURS("Amateurs", "amateur") }
@@ -363,7 +406,7 @@ data class FilterCategory(val id: Int, val slug: String, val name: String)
 /**
  * The site's Straight / Gay / Sapphic / Trans switch. It is only the URL: gay pages live under `/gay/…` (home
  * `/gayporn`), sapphic under `/lesbian/…`; trans has its own landing page (`/transgender`) and otherwise uses the
- * default site. Gay photos are under `/albums/gay` (`/gay/albums` → 404); the sapphic site has no Shorts.
+ * default site. Gay photos are under `/albums/gay` (`/gay/albums` → 404); sapphic and trans Shorts are categories.
  */
 enum class Segment(val label: String, val homePath: String, val prefix: String, val playlistsPath: String) {
     STRAIGHT("Straight", "/", "", "/playlists"),
@@ -378,7 +421,7 @@ enum class Segment(val label: String, val homePath: String, val prefix: String, 
 
     /**
      * Which parts of the site exist in this part. Straight and gay have everything (gay photos are `/albums/gay`, the
-     * link in the gay menu); sapphic has everything but Shorts (`/lesbian/gifs`, `/albums/female-lesbian`); trans has
+     * link in the gay menu), and so has sapphic (`/lesbian/gifs`, `/albums/female-lesbian`, a category of Shorts); trans has
      * its home page, playlist directory, GIFs (`/transgender/gifs`, newest first only), photos
      * (`/albums/female-straight-transgender`) and Shorts (a category of them, linked from its home page), but no video,
      * category, pornstar or channel lists of its own.
@@ -386,7 +429,7 @@ enum class Segment(val label: String, val homePath: String, val prefix: String, 
     fun supports(section: SiteSection): Boolean = when (this) {
         STRAIGHT -> true
         GAY -> true
-        SAPPHIC -> section != SiteSection.SHORTS
+        SAPPHIC -> true
         TRANS -> section in setOf(SiteSection.HOME, SiteSection.PLAYLISTS, SiteSection.PHOTOS, SiteSection.GIFS, SiteSection.SHORTS)
     }
 

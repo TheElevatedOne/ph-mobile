@@ -132,8 +132,10 @@ class PornhubApiTest {
         assertEquals("/lesbian/pornstars", server.takeRequest().target)
         html("gifs_list.html"); api.gifs(red.elevated.phmobile.extractor.model.GifSort.NEWEST, 1)
         assertEquals("/lesbian/gifs", server.takeRequest().target)
-        html("shorties.html"); api.shorts()
+        // Sapphic Shorts are a category, asked for with the token of the Shorts page.
+        html("shorties.html"); server.enqueue(MockResponse.Builder().body("""{"seed":7,"offset":48,"shortiesWatchPageData":[]}""").build()); api.shorts()
         assertEquals("/shorties", server.takeRequest().target)
+        assertTrue(server.takeRequest().target.startsWith("/shorties/tag/Lesbian?"))
         api.segment = red.elevated.phmobile.extractor.model.Segment.STRAIGHT
     }
 

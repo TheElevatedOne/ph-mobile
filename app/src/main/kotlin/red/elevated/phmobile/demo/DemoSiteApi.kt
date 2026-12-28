@@ -61,7 +61,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         )
     }
 
-    override suspend fun favouritePlaylists(username: String, page: Int) = slow().let {
+    override suspend fun favouritePlaylists(username: String, page: Int, sort: red.elevated.phmobile.extractor.model.FavouritePlaylistSort) = slow().let {
         red.elevated.phmobile.extractor.model.Page(listOf(red.elevated.phmobile.extractor.model.PlaylistCard(5001L, "Sample playlist #1", thumb(1), 11, 99_000, 51)), page, null)
     }
 
@@ -82,7 +82,20 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun filterCategories() = listOf("Category A", "Category B", "Category C", "Category D", "Category E", "Category F", "Category G", "Category H", "Category I", "Category J")
         .mapIndexed { i, n -> red.elevated.phmobile.extractor.model.FilterCategory(i, "category-${'a' + i}", n) }
     override suspend fun categoryVideos(categoryPath: String, page: Int) = page(categoryPath.length, page)
-    override suspend fun search(query: String, filters: SearchFilters, page: Int) = slow().let { page(query.length + 11, page) }
+    override var homemade = red.elevated.phmobile.extractor.model.HomemadeRule.NO_PROFESSIONALS
+    override suspend fun search(query: String, filters: SearchFilters, page: Int) = slow().let {
+        val found = page(query.length + 11, page).copy(related = listOf("$query at night", "$query from above", "slow $query", "$query 4k", "old $query"))
+        if (filters.production != red.elevated.phmobile.extractor.model.Production.HOMEMADE) found
+        else found.copy(items = found.items.filter { homemade.allows(it.uploader) })
+    }
+    override suspend fun searchPerformers(query: String, sort: red.elevated.phmobile.extractor.model.PerformerSearchSort, page: Int) = slow().let {
+        performers(page, red.elevated.phmobile.extractor.model.PerformerFilters()).let { p -> Page(p.items.filter { query.lowercase() in it.name.lowercase() }, page, null) }
+    }
+    override suspend fun searchChannels(query: String, sort: red.elevated.phmobile.extractor.model.ChannelSearchSort, page: Int) = slow().let {
+        channels(page, red.elevated.phmobile.extractor.model.ChannelListSort.POPULAR, 'a').let { p -> Page(p.items.filter { query.lowercase() in it.name.lowercase() }, page, null) }
+    }
+    override suspend fun coStars(profilePath: String, page: Int) = performers(page, red.elevated.phmobile.extractor.model.PerformerFilters())
+    override suspend fun communityClips(profilePath: String, page: Int) = page(33, page)
     override suspend fun suggestions(query: String) = Suggestions(
         listOf("$query timelapse", "$query 4k", "$query compilation", "$query long"),
         listOf(LinkRef("${query.replaceFirstChar { it.uppercase() }} Model", "/model/demo")),
@@ -136,7 +149,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun comments(video: VideoDetail, popular: Boolean) = if (popular) video.comments else video.comments.reversed()
     override suspend fun rate(video: VideoDetail, like: Boolean) = RateResult((video.likes ?: 0) + if (like) 1 else 0, (video.dislikes ?: 0) + if (like) 0 else 1, "Thanks!")
     override suspend fun currentUser() = CurrentUser("demo_user", "/users/demo_user")
-    override suspend fun favorites(username: String, page: Int) = page(21, page)
+    override suspend fun favorites(username: String, page: Int, sort: red.elevated.phmobile.extractor.model.FavouriteSort) = page(21 + sort.ordinal, page)
     override suspend fun likedVideos(page: Int) = page(22, page)
     override suspend fun removeLike(videoId: Long) = Unit
     override suspend fun profileGifs(profilePath: String, page: Int) = gifs(red.elevated.phmobile.extractor.model.GifSort.NEWEST, page)

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import red.elevated.phmobile.extractor.model.HomemadeRule
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -105,6 +106,10 @@ data class Settings(
     val photoColumns: Int = 3,
     /** Language of the titles and categories from the site: one of its codes ([SITE_LANGUAGES]), empty = the app's. Read it with [siteLanguage]. */
     val siteLanguage: String = "",
+    /** Whose videos count as homemade. */
+    val homemade: HomemadeRule = HomemadeRule.NO_PROFESSIONALS,
+    /** Marks beside uploaders: a badge for verified amateurs, a TV for channels and pornstars. */
+    val uploaderMarks: Boolean = true,
     /** The player offers TVs and other devices to play on. Off until the user confirmed it (Settings → Stream to a device). */
     val streaming: Boolean = false,
     /** A notification when somebody the account follows has a new video. */
@@ -156,6 +161,8 @@ class SettingsRepository(private val context: Context) {
         val RAISE_SEEK = booleanPreferencesKey("raise_seek_bar")
         val SEGMENT = stringPreferencesKey("segment")
         val SITE_LANGUAGE = stringPreferencesKey("site_language")
+        val HOMEMADE = stringPreferencesKey("homemade")
+        val UPLOADER_MARKS = booleanPreferencesKey("uploader_marks")
         val STREAMING = booleanPreferencesKey("streaming")
         val NEW_VIDEOS = booleanPreferencesKey("new_video_notices")
         val HOTTEST = stringPreferencesKey("hottest_country")
@@ -205,6 +212,8 @@ class SettingsRepository(private val context: Context) {
             saveHistory = p[K.HISTORY_ON] ?: d.saveHistory,
             photoColumns = p[K.PHOTO_COLS] ?: d.photoColumns,
             siteLanguage = p[K.SITE_LANGUAGE] ?: d.siteLanguage,
+            homemade = HomemadeRule.entries.firstOrNull { it.name == p[K.HOMEMADE] } ?: d.homemade,
+            uploaderMarks = p[K.UPLOADER_MARKS] ?: d.uploaderMarks,
             streaming = p[K.STREAMING] ?: d.streaming,
             newVideoNotices = p[K.NEW_VIDEOS] ?: d.newVideoNotices,
             hottestCountry = p[K.HOTTEST] ?: d.hottestCountry,
@@ -302,6 +311,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setRaiseSeekBar(v: Boolean) = edit { it[K.RAISE_SEEK] = v }
     suspend fun setSegment(v: String) = edit { it[K.SEGMENT] = v }
     suspend fun setSiteLanguage(v: String) = edit { it[K.SITE_LANGUAGE] = v }
+    suspend fun setHomemade(v: HomemadeRule) = edit { it[K.HOMEMADE] = v.name }
+    suspend fun setUploaderMarks(v: Boolean) = edit { it[K.UPLOADER_MARKS] = v }
     suspend fun setStreaming(v: Boolean) = edit { it[K.STREAMING] = v }
     suspend fun setNewVideoNotices(v: Boolean) = edit { it[K.NEW_VIDEOS] = v }
     suspend fun setHottestCountry(v: String) = edit { it[K.HOTTEST] = v }

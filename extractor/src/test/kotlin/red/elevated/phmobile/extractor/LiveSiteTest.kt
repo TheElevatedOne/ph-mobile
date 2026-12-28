@@ -65,6 +65,7 @@ class LiveSiteTest {
         }.getOrNull()
     }
 
+    private fun shorts(p: ShortsPage) = "${p.items.size}, offset=${p.offset}, seed=${p.seed != null}, streams=${p.items.count { it.streams.isNotEmpty() }}, uploader=${p.items.count { it.uploaderId != null }}, tags=${p.items.count { it.tags.isNotEmpty() }}"
     private fun videos(p: Page<VideoSummary>) = with(p.items) {
         "$size videos, next=${p.nextPage}, no id=${count { it.id == null }}, thumb=${count { it.thumbnailUrl != null }}, " +
             "length=${count { it.durationSeconds != null }}, views=${count { it.views != null }}, uploader=${count { it.uploader != null }}, preview=${count { it.previewUrl != null }}"
@@ -152,7 +153,6 @@ class LiveSiteTest {
         album?.let { a -> check<Album>("album", { d -> "${d.photos.items.size} photos, next=${d.photos.nextPage}, owner=${d.owner != null}" }) { api.album(a.id) }?.photos?.items?.firstOrNull()?.let { ph ->
             check<PhotoDetail>("photo", { d -> "image=${d.imageUrl != null}, next=${d.nextId != null}, rate=${d.rateUrl != null}, fav=${d.favouriteUrl != null}" }) { api.photo(ph.id) } } }
 
-        fun shorts(p: ShortsPage) = "${p.items.size}, offset=${p.offset}, seed=${p.seed != null}, streams=${p.items.count { it.streams.isNotEmpty() }}, uploader=${p.items.count { it.uploaderId != null }}, tags=${p.items.count { it.tags.isNotEmpty() }}"
         val first = check("Shorts", ::shorts) { api.shorts() }
         first?.let { f -> check("Shorts next batch", { p: ShortsPage -> shorts(p) + ", repeated=${p.items.count { i -> f.items.any { it.viewKey == i.viewKey } }}" }) { api.shorts(f.offset, f.seed) } }
         first?.items?.firstNotNullOfOrNull { it.tags.firstOrNull() }?.let { t -> check("Shorts tag", ::shorts) { api.shortsByTag(t) } }
@@ -194,6 +194,17 @@ class LiveSiteTest {
         check<List<*>>("not interested", { "${it.size}" }) { api.notInterestedVideos() }
         SpecialList.entries.forEach { l -> check("list ${l.path}", ::videos) { api.categoryVideos(l.path) } }
         check("spoken Czech", ::videos) { api.categoryVideos(SpokenLanguage.CZECH.path) }
+        fun people(p: Page<Performer>) = "${p.items.size}, next=${p.nextPage}, no image=${p.items.count { it.imageUrl == null }}"
+        val star = check("pornstar search", ::people) { api.searchPerformers("lana") }?.items?.maxByOrNull { it.videoCountText?.filter(Char::isDigit)?.toLongOrNull() ?: 0 }
+        check("pornstar search, most viewed 2", ::people) { api.searchPerformers("lana", PerformerSearchSort.MOST_VIEWED, 2) }
+        star?.let { s -> check("co-stars", ::people) { api.coStars(s.path) }; check("clips by members", ::clips) { api.communityClips(s.path) } }
+        check<Page<ChannelSummary>>("channel search", { "${it.items.size}, next=${it.nextPage}" }) { api.searchChannels("studio", ChannelSearchSort.SUBSCRIBERS) }
+        check<Page<VideoSummary>>("related searches", { "${it.related.size}" }) { api.search("massage") }
+        for (o in FavouriteSort.entries) check("favourites $o", ::videos) { api.favorites(me.username, 1, o) }
+        for (o in FavouritePlaylistSort.entries) check("favourite playlists $o", { p: Page<PlaylistCard> -> "${p.items.size}" }) { api.favouritePlaylists(me.username, 1, o) }
+        api.segment = Segment.SAPPHIC
+        check("sapphic Shorts", ::shorts) { api.shorts() }?.let { f -> check("sapphic Shorts, next", ::shorts) { api.shorts(f.offset, f.seed) } }
+        api.segment = Segment.STRAIGHT
         check<Page<Performer>>("pornstars, red hair", { "${it.items.size}, next=${it.nextPage}" }) { api.performers(1, PerformerFilters(hair = PerformerHair.RED, tattoos = true)) }
         check<List<String>>("album tags", { "${it.size}" }) { api.albumTags() }
         check<Page<AlbumSummary>>("albums gay+male", { "${it.items.size}, next=${it.nextPage}" }) { api.albums(null, AlbumSort.TOP_RATED, 1, setOf(PhotoSegment.GAY, PhotoSegment.SOLO_MALE)) }
@@ -254,6 +265,23 @@ class LiveSiteTest {
         check("clips", ::videos) { api.clips() }
         for (seg in listOf(Segment.GAY, Segment.SAPPHIC, Segment.TRANS)) { api.segment = seg; check("${seg.label} home", ::videos) { api.home() }; check("${seg.label} home 2", ::videos) { api.home(2) }; check("${seg.label} search", ::videos) { api.search("massage") } }
         println("requests: $requests, failed: $problems")
+    }
+
+    /** What the site answers when something the app still wanted to change is gone. Makes a private playlist and deletes it. */
+    @Test fun gone() {
+        assumeTrue(step == "gone")
+        val me = check<CurrentUser>("current user", { "signed in" }) { api.currentUser() }?.username ?: return
+        val (video, second) = runBlocking { api.home().items.filter { it.id != null }.take(2).map { api.video(it.viewKey) } }
+        val id = runBlocking { api.createPlaylist("test list", listOf("test", "sample"), "", true, video) }.id
+        check(id > 0)
+        fun tried(name: String, block: suspend () -> Any?) = println("$name → " + runBlocking { runCatching { block() } }.fold({ "went through: $it" }, { "${it.javaClass.simpleName}: ${it.message?.replace(Regex("\\d{5,}"), "#")}" }))
+        runBlocking { api.deletePlaylist(id) }
+        println("still listed: ${runBlocking { api.playlists(me).any { it.id == id } }}")
+        tried("add to a deleted playlist") { api.addToPlaylist(id, second) }
+        tried("remove from a deleted playlist") { api.removeFromPlaylist(id, second.id) }
+        tried("open a deleted playlist") { api.playlistVideos(id).items.size }
+        tried("open a video that doesn't exist") { api.video("ph000000000000") }
+        println("listed again: ${runBlocking { api.playlists(me).any { it.id == id } }}")
     }
 
     // ---- Writes ----

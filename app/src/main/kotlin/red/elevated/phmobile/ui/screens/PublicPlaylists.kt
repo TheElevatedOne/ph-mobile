@@ -1,5 +1,7 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.extractor.model.FavouritePlaylistSort
+import androidx.compose.runtime.mutableStateOf
 import android.app.Application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -195,8 +197,8 @@ class PublicPlaylistsViewModel(app: Application) : SiteViewModel(app) {
     fun playlists(segment: Segment, sort: PlaylistSort, period: PlaylistPeriod): Flow<PagingData<PlaylistCard>> =
         flows.getOrPut("$segment|$sort|$period") { sitePager(c::report) { page -> c.api.publicPlaylists(sort, period, page) }.cachedIn(viewModelScope) }
 
-    fun favourites(username: String): Flow<PagingData<PlaylistCard>> = flows.getOrPut("fav|$username") {
-        sitePager(c::report) { page -> c.api.favouritePlaylists(username, page).also { c.playlistMarks.mirrorFavourites(it.items) } }.cachedIn(viewModelScope)
+    fun favourites(username: String, sort: FavouritePlaylistSort): Flow<PagingData<PlaylistCard>> = flows.getOrPut("fav|$username|$sort") {
+        sitePager(c::report) { page -> c.api.favouritePlaylists(username, page, sort).also { c.playlistMarks.mirrorFavourites(it.items) } }.cachedIn(viewModelScope)
     }
 }
 
@@ -225,12 +227,14 @@ fun PublicPlaylistsScreen(onPlaylist: (PlaylistCard) -> Unit) {
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 /** Playlists the user favourited: from the site when online, the saved copies otherwise. */
 @Composable
 fun FavouritePlaylistsScreen(username: String, onPlaylist: (PlaylistCard) -> Unit) {
     val c = LocalContext.current.container
     val vm: PublicPlaylistsViewModel = viewModel()
-    val items = vm.favourites(username).collectAsLazyPagingItems()
+    var order by rememberSaveable { mutableStateOf(FavouritePlaylistSort.NEWEST) }
+    val items = vm.favourites(username, order).collectAsLazyPagingItems()
     val marks by c.playlistMarks.marks.collectAsState()
     // Offline, or the site's list came back empty: what was saved on the device.
     val loaded = items.loadState.refresh is androidx.paging.LoadState.NotLoading && items.loadState.append.endOfPaginationReached
@@ -241,7 +245,11 @@ fun FavouritePlaylistsScreen(username: String, onPlaylist: (PlaylistCard) -> Uni
         PlaylistCardGrid(saved.size, { saved[it] }, { saved[it].id }, onPlaylist) {}
         return
     }
-    PlaylistCardGrid(items.itemCount, { items[it] }, { items.peek(it)?.id }, onPlaylist, footer = { pagingStates(items, R.string.playlists_favorites_empty) }) {}
+    PlaylistCardGrid(items.itemCount, { items[it] }, { items.peek(it)?.id }, onPlaylist, footer = { pagingStates(items, R.string.playlists_favorites_empty) }) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FavouritePlaylistSort.entries.forEach { o -> FilterChip(selected = order == o, onClick = { order = o }, label = { Text(stringResource(o.labelRes)) }) }
+        }
+    }
 }
 
 @Composable

@@ -129,6 +129,14 @@
     <string name="sort_most_videos">Most videos</string>
     <string name="sort_most_viewed">Most viewed</string>
     <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_recently_updated">Recently updated</string>
+    <string name="search_pornstars">Search pornstars</string>
+    <string name="search_channels">Search channels</string>
+    <string name="search_directory_none">Nobody found for “%1$s”.</string>
+    <string name="search_channels_none">No channel found for “%1$s”.</string>
+    <string name="search_related">Related searches</string>
     <string name="sort_random">Random</string>
     <string name="sort_newest">Newest</string>
     <string name="sort_popular">Popular</string>
@@ -146,7 +154,6 @@
     <string name="segment_gay">Gay</string>
     <string name="segment_sapphic">Sapphic</string>
     <string name="segment_trans">Trans</string>
-    <string name="segment_missing_sapphic_shorts">No sapphic Shorts on the site · showing Straight</string>
     <string name="segment_missing_trans_videos">No trans videos on the site · showing Straight</string>
     <string name="segment_missing_trans_categories">No trans categories on the site · showing Straight</string>
     <string name="segment_missing_trans_pornstars">No trans pornstars on the site · showing Straight</string>
@@ -250,8 +257,8 @@
     <string name="card_save_to_playlist">Save to playlist</string>
     <string name="card_copy_link">Copy link</string>
     <string name="card_link_copied">Link copied</string>
-    <string name="card_verified">Verified</string>
-    <string name="card_professional">Professional studio or pornstar</string>
+    <string name="card_verified">Verified amateur</string>
+    <string name="card_professional">Channel or pornstar</string>
     <!-- Title of Android's share sheet. -->
     <string name="card_share_video">Share video</string>
     <!-- Above videos that were added in the app and are not on the site's list yet. -->
@@ -298,6 +305,7 @@
     <string name="search_production_professional">Professional</string>
     <string name="search_production_homemade">Homemade</string>
     <string name="search_production_homemade_about">Without videos by channels and pornstars.</string>
+    <string name="search_production_homemade_verified">Only videos by verified amateurs.</string>
     <string name="search_duration">Duration (minutes)</string>
     <string name="search_duration_any">Any</string>
     <string name="search_quality">Quality</string>
@@ -339,6 +347,7 @@
     <string name="list_interactive">Interactive</string>
     <!-- Videos whose picture is described by a voice, for people who can\'t see it. -->
     <string name="list_described">With audio description</string>
+    <string name="list_sfw">Without nudity</string>
     <string name="list_spoken">By spoken language</string>
     <!-- Title of a list; %1$s is a language: "Spoken in Czech". -->
     <string name="list_spoken_in">Spoken in %1$s</string>
@@ -639,6 +648,22 @@
     <string name="sync_change_paused">Waiting (sync paused)</string>
     <string name="sync_change_waiting">Waiting to sync</string>
     <string name="sync_change_send">Sync this change</string>
+    <string name="sync_change_again">Try again</string>
+    <string name="sync_change_remove">Remove this change</string>
+    <string name="sync_change_removed">Change removed</string>
+    <string name="sync_change_refused">The site refused it: %1$s</string>
+    <string name="sync_remove_all">Remove all</string>
+    <string name="sync_remove_all_title">Remove all waiting changes?</string>
+    <string name="sync_remove_all_text">They are not sent to the site, and the app takes back what they changed on this phone.</string>
+    <string name="sync_action_playlist_add_to">Add to “%1$s”</string>
+    <string name="sync_action_playlist_remove_from">Remove from “%1$s”</string>
+    <string name="sync_gone_playlist">The playlist for “%1$s” is no longer on the site, so the waiting change was dropped.</string>
+    <string name="sync_gone_playlist_named">The playlist “%1$s” is no longer on the site, so the waiting change for “%2$s” was dropped.</string>
+    <string name="sync_gone_video">“%1$s” is no longer on the site, so the waiting change was dropped.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="one">%1$d waiting change was dropped: its playlist or video is no longer on the site.</item>
+        <item quantity="other">%1$d waiting changes were dropped: their playlists or videos are no longer on the site.</item>
+    </plurals>
     <string name="sync_change_keep">Keep in the app only</string>
     <string name="sync_action_favorite">Add to Favorites</string>
     <string name="sync_action_unlike">Remove like</string>
@@ -885,6 +910,13 @@
     <string name="settings_seek_thumbnails_about">Show a frame preview while dragging the seek bar.</string>
     <string name="settings_hide_comments">Hide comments</string>
     <string name="settings_hide_related">Hide related videos</string>
+    <string name="settings_marks">Marks beside uploaders</string>
+    <string name="settings_marks_about">A badge for verified amateurs, a TV for channels and pornstars.</string>
+    <string name="settings_homemade">Homemade videos</string>
+    <string name="settings_homemade_about">What the filter “Homemade” and searches for homemade videos show.</string>
+    <string name="homemade_no_professionals">No channels or pornstars</string>
+    <string name="homemade_verified_only">Verified amateurs only</string>
+    <string name="homemade_as_listed">Everything the site lists</string>
 
     <!-- Settings: Thumbnail previews -->
     <string name="settings_previews_hold">Hold to preview</string>
