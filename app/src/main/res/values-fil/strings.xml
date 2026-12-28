@@ -1,0 +1,1028 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">fil</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">Para lang sa mga nasa hustong gulang</string>
+    <string name="age_text">Nagpapakita ang app na ito ng mga materyal na tahasang sekswal. Magpatuloy lang kung 18 taong gulang ka na o higit pa (o nasa hustong gulang ayon sa batas kung saan ka nakatira) at legal para sa iyo na panoorin ito.</string>
+    <string name="age_once">Isang beses lang itong itatanong sa device na ito.</string>
+    <string name="age_confirm">18 taong gulang na ako o higit pa — magpatuloy</string>
+    <string name="age_leave">Umalis</string>
+    <string name="intro_skip">Laktawan ang intro</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">I-explore</string>
+    <string name="nav_categories">Mga Kategorya</string>
+    <string name="nav_pornstars">Mga Pornstar</string>
+    <string name="nav_channels">Mga Channel</string>
+    <string name="nav_gifs">Mga GIF</string>
+    <string name="nav_photos">Mga Larawan</string>
+    <string name="nav_clips">Mga Clip</string>
+    <string name="nav_community">Komunidad</string>
+    <string name="nav_downloads">Mga Download</string>
+    <string name="nav_history">History</string>
+    <string name="nav_playlists">Mga Playlist</string>
+    <string name="nav_settings">Mga Setting</string>
+    <string name="nav_you">Ikaw</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">Album</string>
+    <string name="title_favorite_photos">Mga paboritong larawan</string>
+    <string name="title_favorite_playlists">Mga paboritong playlist</string>
+    <string name="title_favorites">Mga Paborito</string>
+    <string name="title_filter_videos">I-filter ang mga video</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">Mga ni-like na video</string>
+    <string name="title_pending">Mga nakabinbing pagbabago</string>
+    <string name="title_photo">Larawan</string>
+    <string name="title_playlist">Playlist</string>
+    <string name="title_subscriptions">Mga Subscription</string>
+    <string name="title_watch_later">Panoorin mamaya</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">I-filter ayon sa kategorya</string>
+    <string name="main_link_unsupported">Hindi maipapakita sa app ang link na ito</string>
+    <string name="main_link_browser">Browser</string>
+    <string name="main_segment">Ipinapakita: %1$s. Palitan</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">Bumalik</string>
+    <string name="common_cancel">Kanselahin</string>
+    <string name="common_clear">I-clear</string>
+    <string name="common_close">Isara</string>
+    <string name="common_comments">Mga Komento</string>
+    <string name="common_delete">I-delete</string>
+    <string name="common_download">I-download</string>
+    <string name="common_more">Higit pa</string>
+    <string name="common_dislike">I-dislike</string>
+    <string name="common_full_video">Buong video</string>
+    <string name="common_like">I-like</string>
+    <string name="common_mute">I-mute</string>
+    <string name="common_nothing_here">Walang laman dito.</string>
+    <string name="common_pause">I-pause</string>
+    <string name="common_play">I-play</string>
+    <string name="common_quality">Kalidad</string>
+    <string name="common_remove">Alisin</string>
+    <string name="common_resume">Ituloy</string>
+    <string name="common_retry">Subukan ulit</string>
+    <string name="common_save">I-save</string>
+    <string name="common_search">Maghanap</string>
+    <string name="common_settings">Mga Setting</string>
+    <string name="common_share">Ibahagi</string>
+    <string name="common_subscribe">Mag-subscribe</string>
+    <string name="common_subscribed">Naka-subscribe</string>
+    <string name="common_undo">I-undo</string>
+    <string name="common_yes">Oo</string>
+    <string name="common_no">Hindi</string>
+    <string name="common_other">Iba pa</string>
+    <string name="common_selected">Napili</string>
+    <string name="common_unmute">I-unmute</string>
+    <string name="common_unsubscribed">Hindi na naka-subscribe</string>
+    <string name="common_liked_done">Ni-like</string>
+    <string name="common_disliked_done">Ni-dislike</string>
+    <plurals name="common_views">
+        <item quantity="one">%1$s view</item>
+        <item quantity="other">%1$s na view</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="one">%1$s video</item>
+        <item quantity="other">%1$s na video</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="one">%1$s subscriber</item>
+        <item quantity="other">%1$s na subscriber</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="one">Pinaborito nang %1$s beses</item>
+        <item quantity="other">Pinaborito nang %1$s na beses</item>
+    </plurals>
+    <string name="common_liked">%1$d%% ang nag-like</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">Lahat</string>
+    <string name="sort_featured">Itinatampok</string>
+    <string name="sort_last_online">Huling nag-online</string>
+    <string name="sort_last_subscribed">Huling ni-subscribe</string>
+    <string name="sort_latest">Pinakabago</string>
+    <string name="sort_longest">Pinakamahaba</string>
+    <string name="sort_most_popular">Pinakasikat</string>
+    <string name="sort_most_recent">Pinakabago</string>
+    <string name="sort_most_relevant">Pinakanauugnay</string>
+    <string name="sort_hottest">Pinakamainit</string>
+    <string name="sort_most_subscribed">Pinakamaraming subscriber</string>
+    <string name="sort_most_videos">Pinakamaraming video</string>
+    <string name="sort_most_viewed">Pinakamaraming view</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">Pinakaluma</string>
+    <string name="sort_recently_updated">Kamakailang na-update</string>
+    <string name="search_pornstars">Maghanap ng mga pornstar</string>
+    <string name="search_channels">Maghanap ng mga channel</string>
+    <string name="search_directory_none">Walang nahanap para sa “%1$s”.</string>
+    <string name="search_channels_none">Walang nahanap na channel para sa “%1$s”.</string>
+    <string name="search_related">Mga kaugnay na paghahanap</string>
+    <string name="sort_random">Random</string>
+    <string name="sort_new_members">Mga pinakabagong miyembro</string>
+    <string name="sort_rank">Ranggo ng channel</string>
+    <string name="sort_newest">Pinakabago</string>
+    <string name="sort_popular">Sikat</string>
+    <string name="sort_relevance">Kaugnayan</string>
+    <string name="sort_top_rated">Pinakamataas ang rating</string>
+    <string name="sort_trending">Trending</string>
+    <string name="period_all">Lahat ng panahon</string>
+    <string name="period_today">Ngayong araw</string>
+    <string name="period_week">Ngayong linggo</string>
+    <string name="period_month">Ngayong buwan</string>
+    <string name="period_year">Ngayong taon</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">Straight</string>
+    <string name="segment_gay">Gay</string>
+    <string name="segment_sapphic">Lesbian</string>
+    <string name="segment_trans">Trans</string>
+    <string name="segment_missing_trans_videos">Walang trans na video sa site · ipinapakita ang Straight</string>
+    <string name="segment_missing_trans_categories">Walang trans na kategorya sa site · ipinapakita ang Straight</string>
+    <string name="segment_missing_trans_pornstars">Walang trans na pornstar sa site · ipinapakita ang Straight</string>
+    <string name="segment_missing_trans_channels">Walang trans na channel sa site · ipinapakita ang Straight</string>
+    <string name="segment_missing">Walang ganitong page ang site para sa bahaging ito · ipinapakita ang Straight</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">Lahat</string>
+    <string name="performers_pornstars">Mga Pornstar</string>
+    <string name="performers_amateurs">Mga Amateur</string>
+    <string name="gender_any">Anumang kasarian</string>
+    <string name="gender_women">Mga babae</string>
+    <string name="gender_men">Mga lalaki</string>
+    <string name="gender_trans_women">Mga trans na babae</string>
+    <string name="gender_trans_men">Mga trans na lalaki</string>
+    <string name="subscriptions_users">Mga User</string>
+    <string name="subscriptions_pornstars">Mga Pornstar</string>
+    <string name="subscriptions_channels">Mga Channel</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s KB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_per_second">%1$s/s</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">Nililimitahan ng site ang dami ng mga request. Maghintay ng isang minuto at subukan ulit.</string>
+    <string name="error_session_expired">Nag-expire na ang session mo. Mag-sign in ulit.</string>
+    <string name="error_not_signed_in">Mag-sign in muna.</string>
+    <string name="error_private_mode">Naka-on ang privacy mode, kaya walang nababago sa account mo. I-off ito para magawa ito.</string>
+    <string name="error_region">Hindi available sa rehiyon mo</string>
+    <string name="error_region_video">Hindi available ang video na ito sa bansa mo</string>
+    <string name="error_region_age_check">Sa rehiyong ito, ang site mismo ang nagbe-verify ng edad</string>
+    <string name="error_not_found">Wala na ang page na ito.</string>
+    <string name="error_paid">Bayad na content ito at nakatago ito sa app.</string>
+    <string name="error_site_changed">Nagbago ang site (%1$s). Kailangang i-update ang app.</string>
+    <string name="error_not_supported">Hindi pa ito sinusuportahan.</string>
+    <string name="error_refused">Tinanggihan ng site ang ginawa mo.</string>
+    <string name="error_http">Sumagot ang site ng HTTP %1$s.</string>
+    <string name="error_network_timeout">Error sa network (nag-time out). Hilahin pababa o subukan ulit.</string>
+    <string name="error_network_offline">Error sa network (walang DNS / offline). Hilahin pababa o subukan ulit.</string>
+    <string name="error_network_refused">Error sa network (hindi makakonekta). Hilahin pababa o subukan ulit.</string>
+    <string name="error_network_tls">Error sa network (TLS: %1$s). Hilahin pababa o subukan ulit.</string>
+    <string name="error_network_other">Error sa network (%1$s). Hilahin pababa o subukan ulit.</string>
+    <string name="error_rating">Hindi na-rate</string>
+    <string name="error_favorite">Hindi nabago ang paborito</string>
+    <string name="error_watch_later_save">Hindi na-save sa Panoorin mamaya</string>
+    <string name="error_watch_later_remove">Hindi naalis sa Panoorin mamaya</string>
+    <string name="error_like_remove">Hindi naalis ang like</string>
+    <string name="error_subscription">Hindi nabago ang subscription</string>
+    <string name="error_no_subscribe_button">Walang button para mag-subscribe sa page ng video</string>
+    <string name="error_comment">Hindi naipadala ang komento</string>
+    <string name="error_comment_vote">Hindi na-rate ang komento</string>
+    <string name="error_comment_delete">Hindi na-delete ang komento</string>
+    <string name="error_playlist_create">Hindi nagawa ang playlist</string>
+    <string name="error_playlist_rename">Hindi napalitan ang pangalan</string>
+    <string name="error_playlist_delete">Hindi na-delete ang playlist</string>
+    <string name="error_playlist_remove">Hindi naalis sa playlist</string>
+    <string name="error_playlist_not_yours">Mga sarili mong playlist lang ang puwedeng i-edit</string>
+    <string name="error_title_short">Dapat may 3 character man lang ang pamagat</string>
+    <string name="error_title_characters">Hindi puwede ang &lt; o > sa pamagat</string>
+    <string name="error_tags">Hindi bababa sa 2 tag na may 3–20 character</string>
+    <string name="error_cannot_write">Hindi ka makakasulat sa miyembrong ito.</string>
+    <string name="error_banned_words">May mga salita sa text na hindi pinapayagan ng site.</string>
+    <string name="error_bad_characters">May mga character sa text na hindi pinapayagan ng site.</string>
+    <string name="error_text_long">Masyadong mahaba ang text.</string>
+    <string name="error_clip_exists">May clip na ng bahaging ito: %1$s</string>
+    <string name="error_account_setting">Hindi na-save ng site ang setting na ito.</string>
+    <string name="error_message_request">Hindi tinanggap ng site ang sagot na ito.</string>
+    <string name="error_mute">Hindi nabago ang mga mensahe tungkol sa mga bagong video.</string>
+    <string name="error_not_interested">Hindi ito tinanggap ng site.</string>
+    <string name="error_download_link_expired">Nag-expire na ang link sa pag-download (HTTP %1$s). Buksan ang video at i-download ito ulit.</string>
+    <string name="error_download_no_link">Walang URL ng stream (baka nag-expire na ang signed na link)</string>
+    <string name="error_download_resume">Hindi naituloy; magsisimula ulit</string>
+    <string name="error_download_cut_off">Maagang naputol ang koneksyon</string>
+    <string name="error_download_folder">Hindi na maa-access ang folder ng mga download</string>
+    <string name="error_download_create">Hindi nagawa ang file sa folder ng mga download</string>
+    <string name="error_download_write">Hindi makapagsulat sa folder ng mga download</string>
+    <string name="error_backup_write">Hindi naisulat ang backup na file</string>
+    <string name="error_backup_read">Hindi nabasa ang file</string>
+    <string name="error_backup_not_ours">Hindi ito backup na gawa ng app na ito</string>
+    <string name="error_backup_password">Maling password para sa mga account sa backup na ito</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">I-save sa Panoorin mamaya</string>
+    <string name="card_watch_later_saved">Na-save sa Panoorin mamaya</string>
+    <string name="card_watch_later_remove">Alisin sa Panoorin mamaya</string>
+    <string name="card_watch_later_removed">Inalis sa Panoorin mamaya</string>
+    <string name="card_favorites_add">Idagdag sa Mga Paborito</string>
+    <string name="card_favorites_added">Idinagdag sa Mga Paborito</string>
+    <string name="card_favorites_remove">Alisin sa Mga Paborito</string>
+    <string name="card_favorites_removed">Inalis sa Mga Paborito</string>
+    <string name="card_liked_remove">Alisin sa mga ni-like na video</string>
+    <string name="card_liked_removed">Inalis sa mga ni-like na video</string>
+    <string name="card_save_to_playlist">I-save sa playlist</string>
+    <string name="card_copy_link">Kopyahin ang link</string>
+    <string name="card_link_copied">Nakopya ang link</string>
+    <string name="card_verified">Verified na amateur</string>
+    <string name="card_professional">Channel o pornstar</string>
+    <string name="card_share_stream">Ibahagi sa profile mo</string>
+    <string name="card_share_stream_about">Lalabas ang “%1$s” sa profile mo sa site. Makikita ito ng iba roon.</string>
+    <string name="card_share_stream_words">Sarili mong text (opsyonal)</string>
+    <string name="card_share_stream_done">Ibinahagi sa profile mo</string>
+    <string name="card_share_video">Ibahagi ang video</string>
+    <string name="card_added_in_app">Idinagdag sa app · nagsi-sync</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">Ituloy ang panonood</string>
+    <string name="explore_performers">Mga pornstar at model</string>
+    <string name="explore_filter">I-filter ang mga video ayon sa kategorya</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">Mga Video</string>
+    <string name="profile_uploads">Mga Upload</string>
+    <string name="profile_clips">Mga Clip</string>
+    <string name="profile_watched">Napanood</string>
+    <string name="profile_activity">Aktibidad</string>
+    <string name="profile_achievements">Mga Achievement</string>
+    <string name="profile_about">Tungkol</string>
+    <string name="profile_no_gifs">Walang GIF.</string>
+    <string name="profile_no_shorts">Walang Shorts.</string>
+    <string name="profile_no_photos">Walang larawan.</string>
+    <string name="profile_no_playlists">Walang pampublikong playlist.</string>
+    <string name="profile_no_achievements">Walang achievement.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Maghanap ng mga video</string>
+    <string name="search_filters">Mga Filter</string>
+    <string name="search_filters_active">Mga Filter (aktibo)</string>
+    <string name="filters_count">Mga Filter (%1$d)</string>
+    <string name="filters_reset">I-reset</string>
+    <string name="filters_apply">Ilapat</string>
+    <string name="search_use">Gamitin ang paghahanap na ito</string>
+    <string name="search_recent">Mga kamakailang paghahanap</string>
+    <string name="search_removed">Inalis ang “%1$s”</string>
+    <string name="search_filters_title">Mga filter sa paghahanap</string>
+    <string name="search_sort">Pag-uuri</string>
+    <string name="search_date">Petsa</string>
+    <string name="search_production">Produksyon</string>
+    <string name="search_production_all">Lahat</string>
+    <string name="search_production_professional">Propesyonal</string>
+    <string name="search_production_homemade">Gawang-bahay</string>
+    <string name="search_production_homemade_about">Walang video ng mga channel at pornstar.</string>
+    <string name="search_production_homemade_verified">Mga video lang ng mga verified na amateur.</string>
+    <string name="search_duration">Tagal (minuto)</string>
+    <string name="search_duration_any">Kahit ano</string>
+    <string name="search_quality">Kalidad</string>
+    <string name="search_quality_hd">HD lang</string>
+    <string name="trending_searches">Mga trending na paghahanap</string>
+    <string name="trending_people">Mga trending na pornstar</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Mga pinakamainit na video sa bansa</string>
+    <string name="country_here">Kung nasaan ako</string>
+    <string name="country_world">Buong mundo</string>
+    <string name="country_find">Maghanap ng bansa</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">Para sa iyo</string>
+    <string name="recommend_personal_about">Pinili batay sa mga napanood ng account mo</string>
+    <string name="recommend_general">Para sa lahat</string>
+    <string name="recommend_general_about">Hindi batay sa mga pinapanood mo. Binabago nito ang setting ng account mo</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Hindi interesado</string>
+    <string name="card_not_interested_done">Hindi na irerekomenda sa iyo ang video na ito</string>
+    <string name="not_interested_empty">Nakalista rito ang mga video na minarkahan mo ng “Hindi interesado” sa menu na ⋮, para mabawi mo ito.</string>
+    <string name="not_interested_about">Hindi inirerekomenda ng site sa iyo ang mga video na ito.</string>
+    <string name="not_interested_undo">Ipakita ulit</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">Higit pa</string>
+    <string name="list_community_about">Mga post, miyembro, mensahe at paligsahan</string>
+    <string name="list_clips_about">Maiikling bahagi na ginupit ng mga miyembro mula sa mga video</string>
+    <string name="list_random">Random na video</string>
+    <string name="list_random_about">Nagbubukas ng kahit anong video sa site</string>
+    <string name="list_random_looking">Naghahanap…</string>
+    <string name="list_women">Sikat sa mga babae</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Virtual reality</string>
+    <string name="list_interactive">Interactive</string>
+    <string name="list_described">May audio description</string>
+    <string name="list_sfw">Walang kahubaran</string>
+    <string name="list_spoken">Ayon sa wikang ginagamit</string>
+    <string name="list_spoken_in">Wikang ginagamit: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Uri</string>
+    <string name="performer_gender">Kasarian</string>
+    <string name="performer_period">Pinakamaraming view, panahon</string>
+    <string name="performer_ethnicity">Etnisidad</string>
+    <string name="performer_hair">Buhok</string>
+    <string name="performer_breasts">Dibdib</string>
+    <string name="performer_natural">Natural</string>
+    <string name="performer_fake">Pinalaki</string>
+    <string name="performer_cup">Cup size</string>
+    <string name="performer_tattoos">Mga tattoo</string>
+    <string name="performer_piercings">Mga piercing</string>
+    <string name="ethnicity_asian">Asian</string>
+    <string name="ethnicity_black">Black</string>
+    <string name="ethnicity_indian">Indian</string>
+    <string name="ethnicity_latin">Latin</string>
+    <string name="ethnicity_middle_eastern">Middle Eastern</string>
+    <string name="ethnicity_white">White</string>
+    <string name="ethnicity_mixed">Magkahalo</string>
+    <string name="hair_blonde">Blonde</string>
+    <string name="hair_brunette">Brunette</string>
+    <string name="hair_black">Itim</string>
+    <string name="hair_red">Pula</string>
+    <string name="hair_auburn">Auburn</string>
+    <string name="hair_grey">Gray</string>
+    <string name="hair_bald">Kalbo</string>
+    <string name="hair_various">Pabago-bago</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">Mag-tap nang isang beses para isama (hanggang %1$d, dapat tugma ang lahat), isa pa para huwag isama (hanggang 10), at pangatlo para i-clear.</string>
+    <string name="filter_find">Maghanap ng kategorya</string>
+    <string name="filter_show">Ipakita ang mga video</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">Maghanap ng mga GIF</string>
+    <string name="gifs_empty">Walang nahanap na GIF.</string>
+    <string name="gifs_from_video">Mula sa video</string>
+    <string name="gifs_from_video_at">Mula sa video, sa %1$s</string>
+    <string name="gifs_related">Mga kaugnay na GIF</string>
+    <string name="gifs_favorite_added">Idinagdag sa mga paboritong GIF</string>
+    <string name="gifs_favorite_removed">Inalis sa mga paboritong GIF</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">Maghanap ng mga larawan</string>
+    <string name="photos_no_albums">Walang nahanap na album.</string>
+    <string name="photos_album_empty">Walang larawan sa album na ito.</string>
+    <string name="photos_favorites_empty">Wala pang paboritong larawan.</string>
+    <string name="photos_favorite_add">Idagdag sa mga paborito</string>
+    <string name="photos_favorite">Paborito na</string>
+    <string name="photos_favorite_added">Idinagdag sa mga paboritong larawan</string>
+    <string name="photos_favorite_removed">Inalis sa mga paboritong larawan</string>
+    <string name="photos_favorite_remove">Alisin sa mga paborito</string>
+    <string name="photos_previous">Nakaraang larawan</string>
+    <string name="photos_next">Susunod na larawan</string>
+    <string name="photos_album">Album: %1$s</string>
+    <string name="photos_select_hint">Pindutin nang matagal para pumili</string>
+    <string name="photos_select_clear">I-clear ang pinili</string>
+    <plurals name="photos_selected">
+        <item quantity="one">%1$d ang napili</item>
+        <item quantity="other">%1$d ang napili</item>
+    </plurals>
+    <string name="photos_selected_mark">Napili</string>
+    <string name="photos_columns_list">Isa bawat hanay (listahan)</string>
+    <plurals name="photos_columns">
+        <item quantity="one">%1$d bawat hanay</item>
+        <item quantity="other">%1$d bawat hanay</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="one">Idinagdag ang %1$d sa mga paborito</item>
+        <item quantity="other">Idinagdag ang %1$d sa mga paborito</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="one">Inalis ang %1$d sa mga paborito</item>
+        <item quantity="other">Inalis ang %1$d sa mga paborito</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="one">Idinagdag ang %1$d sa mga paborito; hindi nagawa ang %2$d: %3$s</item>
+        <item quantity="other">Idinagdag ang %1$d sa mga paborito; hindi nagawa ang %2$d: %3$s</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="one">Inalis ang %1$d sa mga paborito; hindi nagawa ang %2$d: %3$s</item>
+        <item quantity="other">Inalis ang %1$d sa mga paborito; hindi nagawa ang %2$d: %3$s</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">Walang Shorts dito.</string>
+    <string name="shorts_empty_tag">Walang Shorts na may tag na “%1$s”.</string>
+    <string name="shorts_paused">Naka-pause</string>
+    <string name="shorts_find_tag">Maghanap ng Shorts ayon sa tag</string>
+    <string name="shorts_search">Tag o kategorya, hal. blonde</string>
+    <string name="shorts_search_close">Isara ang paghahanap</string>
+    <string name="shorts_all">Bumalik sa lahat ng Shorts</string>
+    <string name="shorts_favorite">Paborito</string>
+    <string name="shorts_open_video">Buksan bilang video</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">Walang stream na puwedeng i-play</string>
+    <string name="player_offline">Offline: ipinapakita ang na-save na page</string>
+    <string name="player_error">Error sa pag-play: %1$s</string>
+    <string name="player_unplayable">Hindi ma-play ang video na ito ngayon</string>
+    <string name="player_comment_posted">Na-post ang komento</string>
+    <string name="player_reply_posted">Na-post ang sagot</string>
+    <string name="player_comment_deleted">Na-delete ang komento</string>
+    <string name="player_playlist_saved">Na-save sa playlist</string>
+    <string name="player_playlist_created">Ginawa ang “%1$s” na may video na ito</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">I-minimize</string>
+    <string name="player_autoplay">Autoplay</string>
+    <string name="player_loop_video">Loop: ang video na ito</string>
+    <string name="player_loop_playlist">Loop: playlist</string>
+    <string name="player_loop_off">Loop: naka-off</string>
+    <string name="player_pip">Picture-in-picture</string>
+    <string name="player_previous">Nakaraan</string>
+    <string name="player_next">Susunod</string>
+    <string name="player_back">Bumalik nang %1$d s</string>
+    <string name="player_fullscreen">Fullscreen</string>
+    <string name="player_fullscreen_exit">Lumabas sa fullscreen</string>
+    <string name="player_more_videos">Higit pang video</string>
+    <string name="player_speed">Bilis ng pag-play</string>
+    <string name="player_speed_normal">Normal</string>
+    <string name="player_auto">Auto</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="other">%1$d na segundo</item>
+    </plurals>
+    <string name="player_up_next">Susunod sa loob ng %1$d</string>
+    <string name="player_play_now">I-play na</string>
+
+    <!-- Video page -->
+    <string name="video_open">Buksan ang video</string>
+    <string name="video_more">…higit pa</string>
+    <string name="video_saved">Na-save</string>
+    <string name="video_downloaded_copy">Na-download na kopya</string>
+    <string name="video_description">Paglalarawan</string>
+    <string name="video_likes">Mga like</string>
+    <string name="video_views">Mga view</string>
+    <string name="video_rating">%1$d%% ng mga rating ay like</string>
+    <string name="video_tags">Mga tag</string>
+    <string name="video_collapse">I-collapse</string>
+    <string name="video_expand">I-expand</string>
+    <string name="video_queue">Playlist · %1$d / %2$d</string>
+    <string name="video_queue_next">Playlist · %1$d / %2$d · Susunod: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">Nangunguna</string>
+    <string name="comments_empty">Wala pang komento.</string>
+    <string name="comments_replying">Sumasagot kay @%1$s</string>
+    <string name="comments_reply_hint">Magdagdag ng sagot…</string>
+    <string name="comments_hint">Magdagdag ng komento…</string>
+    <string name="comments_send">Ipadala</string>
+    <string name="comments_like">I-like ang komento</string>
+    <string name="comments_dislike">I-dislike ang komento</string>
+    <string name="comments_reply">Sumagot</string>
+    <string name="comments_delete">I-delete ang komento</string>
+    <string name="comments_you">Ikaw</string>
+    <string name="comments_now">ngayon</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">account</string>
+    <string name="library_accounts">Mga Account</string>
+    <string name="library_account_active">Aktibo</string>
+    <string name="library_switch_account">Lumipat ng account</string>
+    <string name="library_add_account">Magdagdag ng account</string>
+    <plurals name="library_pending_paused">
+        <item quantity="one">Naka-pause ang sync · %1$d pagbabago ang naka-save sa app</item>
+        <item quantity="other">Naka-pause ang sync · %1$d na pagbabago ang naka-save sa app</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="one">%1$d pagbabago ang nasa app lang</item>
+        <item quantity="other">%1$d na pagbabago ang nasa app lang</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="one">%1$d pagbabago ang naghihintay na ma-sync</item>
+        <item quantity="other">%1$d na pagbabago ang naghihintay na ma-sync</item>
+    </plurals>
+    <string name="library_pending_tap">I-tap para makita.</string>
+    <string name="library_view_all">Tingnan lahat</string>
+    <string name="library_history_empty">Wala pang napapanood sa teleponong ito.</string>
+    <string name="library_downloads_count">Mga Download · %1$d</string>
+    <string name="library_pending_count">Mga nakabinbing pagbabago · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">Pribado</string>
+    <string name="playlist_private_playlist">Pribado · Playlist</string>
+    <string name="playlist_public_playlist">Pampubliko · Playlist</string>
+    <string name="playlist_view_full">Tingnan ang buong playlist</string>
+    <plurals name="playlist_count">
+        <item quantity="one">Playlist · %1$s video</item>
+        <item quantity="other">Playlist · %1$s na video</item>
+    </plurals>
+    <string name="playlist_play_all">I-play lahat</string>
+    <string name="playlist_shuffle">I-shuffle</string>
+    <string name="playlist_rename">Palitan ang pangalan</string>
+    <string name="playlist_rename_title">Palitan ang pangalan ng playlist</string>
+    <string name="playlist_renamed">Napalitan ang pangalan ng playlist</string>
+    <string name="playlist_title">Pamagat</string>
+    <string name="playlist_delete">I-delete ang playlist</string>
+    <string name="playlist_delete_title">I-delete ang playlist?</string>
+    <string name="playlist_delete_text">Made-delete ang “%1$s” sa account mo.</string>
+    <string name="playlist_deleted">Na-delete ang playlist</string>
+    <string name="playlist_remove">Alisin sa playlist</string>
+    <string name="playlist_removed">Inalis sa playlist</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">Walang playlist dito.</string>
+    <string name="playlists_favorites_empty">Wala pang paboritong playlist.</string>
+    <string name="playlists_favorites_none_saved">Wala pang paboritong playlist na naka-save sa device na ito.</string>
+    <string name="playlist_sent_later">Na-save dito; ipapadala ito sa site mamaya (%1$s)</string>
+    <string name="playlist_like">I-like ang playlist</string>
+    <string name="playlist_dislike">I-dislike ang playlist</string>
+    <string name="playlist_favorite">Gawing paborito</string>
+    <string name="playlist_favorited">Paborito na</string>
+    <string name="playlist_favorite_added">Idinagdag sa mga paboritong playlist</string>
+    <string name="playlist_favorite_removed">Inalis sa mga paboritong playlist</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">Bagong playlist</string>
+    <string name="playlist_none">Wala pang playlist.</string>
+    <string name="playlist_new_title">Pamagat (3 character o higit pa)</string>
+    <string name="playlist_new_tags">Mga tag na may kuwit sa pagitan (2 o higit pa, 3–20 character)</string>
+    <string name="playlist_new_description">Paglalarawan</string>
+    <string name="playlist_new_private">Pribado</string>
+    <string name="playlist_create">Gawin</string>
+    <string name="playlist_created">Ginawa ang “%1$s”</string>
+
+    <!-- History page -->
+    <string name="history_device">Device na ito</string>
+    <string name="history_site">Sa site</string>
+    <string name="history_signed_out">Mag-sign in para makita ang mga video na napanood mo sa site.</string>
+    <string name="history_empty">Lalabas dito ang mga video na pinapanood mo.</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d video · naka-store sa device na ito</item>
+        <item quantity="other">%1$d na video · naka-store sa device na ito</item>
+    </plurals>
+    <string name="history_yesterday">Kahapon</string>
+    <string name="history_remove">Alisin sa history</string>
+    <string name="history_removed">Inalis sa history</string>
+    <string name="history_clear_all">I-clear lahat</string>
+    <string name="history_clear_title">I-clear ang history ng panonood?</string>
+    <string name="history_clear_text">Aalisin nito ang history at ang mga puntong pagtutuloyan ng panonood na naka-save sa app.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">Mag-subscribe sa isang model, pornstar o channel para makita sila rito.</string>
+    <string name="subscriptions_count">Naka-subscribe (%1$d)</string>
+    <string name="subscriptions_new">Mga bagong video</string>
+    <string name="subscriptions_all">Ipakita lahat</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">Naka-pause ang sync</string>
+    <string name="sync_done">Naka-sync ang lahat</string>
+    <string name="sync_nothing_to_send">Walang ipapadala</string>
+    <plurals name="sync_about">
+        <item quantity="one">Gumagana agad sa app ang mga pagbabago at ipinapadala sa site sa background. Kung hilingin ng site na maghintay nang mahigit %1$d minuto, mapo-pause ang pag-sync hanggang sa ituloy mo ito.</item>
+        <item quantity="other">Gumagana agad sa app ang mga pagbabago at ipinapadala sa site sa background. Kung hilingin ng site na maghintay nang mahigit %1$d na minuto, mapo-pause ang pag-sync hanggang sa ituloy mo ito.</item>
+    </plurals>
+    <string name="sync_now">I-sync na</string>
+    <string name="sync_keep_all">Panatilihin lahat sa app</string>
+    <string name="sync_empty">Walang naghihintay na pagbabago. Lalabas dito ang mga like, paborito, Panoorin mamaya, at mga pagbabago sa playlist at subscription hanggang sa makuha ng site ang mga ito.</string>
+    <string name="sync_change_local">Nasa app lang, hindi ipinapadala sa site</string>
+    <string name="sync_change_failed">%1$d× hindi nagawa (%2$s), susubukan ulit</string>
+    <string name="sync_change_paused">Naghihintay (naka-pause ang sync)</string>
+    <string name="sync_change_waiting">Naghihintay na ma-sync</string>
+    <string name="sync_change_send">I-sync ang pagbabagong ito</string>
+    <string name="sync_change_again">Subukan ulit</string>
+    <string name="sync_change_remove">Alisin ang pagbabagong ito</string>
+    <string name="sync_change_removed">Inalis ang pagbabago</string>
+    <string name="sync_change_refused">Tinanggihan ito ng site: %1$s</string>
+    <string name="sync_remove_all">Alisin lahat</string>
+    <string name="sync_remove_all_title">Alisin ang lahat ng naghihintay na pagbabago?</string>
+    <string name="sync_remove_all_text">Hindi ipapadala ang mga ito sa site, at babawiin ng app ang binago ng mga ito sa teleponong ito.</string>
+    <string name="sync_action_playlist_add_to">Idagdag sa “%1$s”</string>
+    <string name="sync_action_playlist_remove_from">Alisin sa “%1$s”</string>
+    <string name="sync_gone_playlist">Wala na sa site ang playlist para sa “%1$s”, kaya inalis ang naghihintay na pagbabago.</string>
+    <string name="sync_gone_playlist_named">Wala na sa site ang playlist na “%1$s”, kaya inalis ang naghihintay na pagbabago para sa “%2$s”.</string>
+    <string name="sync_gone_video">Wala na sa site ang “%1$s”, kaya inalis ang naghihintay na pagbabago.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="one">Inalis ang %1$d naghihintay na pagbabago dahil wala na sa site ang playlist o video.</item>
+        <item quantity="other">Inalis ang %1$d na naghihintay na pagbabago dahil wala na sa site ang playlist o video.</item>
+    </plurals>
+    <string name="sync_change_keep">Sa app lang panatilihin</string>
+    <string name="sync_action_favorite">Idagdag sa Mga Paborito</string>
+    <string name="sync_action_unlike">Alisin ang like</string>
+    <string name="sync_action_playlist">Idagdag sa playlist</string>
+    <string name="sync_action_subscribe">Mag-subscribe sa %1$s</string>
+    <string name="sync_action_subscribe_channel">Mag-subscribe sa channel</string>
+    <string name="sync_action_unsubscribe">Mag-unsubscribe sa %1$s</string>
+    <string name="sync_action_unsubscribe_channel">Mag-unsubscribe sa channel</string>
+    <string name="sync_status_stay">Mananatili sa app ang mga pagbabago hanggang sa i-tap mo ang “I-sync na”.</string>
+    <string name="sync_status_paused">Naka-pause ang sync. Mananatili sa app ang mga pagbabago hanggang sa i-tap mo ang “I-sync na”.</string>
+    <string name="sync_status_paused_by_you">Na-pause mo ang sync. Mananatili sa app ang mga pagbabago hanggang sa i-tap mo ang “I-sync na”.</string>
+    <string name="sync_status_paused_by_site">Naka-pause ang sync: hiniling ng site na maghintay nang %1$d min. Mananatili sa app ang mga pagbabago hanggang sa i-tap mo ang “I-sync na”.</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="one">Nagsi-sync ng %1$d pagbabago…</item>
+        <item quantity="other">Nagsi-sync ng %1$d na pagbabago…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="one">Naghihintay nang %1$d s (limitasyon ng site), %2$d pagbabago ang nakapila</item>
+        <item quantity="other">Naghihintay nang %1$d s (limitasyon ng site), %2$d na pagbabago ang nakapila</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="one">Offline, %1$d pagbabago ang nakapila</item>
+        <item quantity="other">Offline, %1$d na pagbabago ang nakapila</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d pagbabago ang naghihintay hanggang sa ma-off ang privacy mode.</item>
+        <item quantity="other">%1$d na pagbabago ang naghihintay hanggang sa ma-off ang privacy mode.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="one">Naka-sign out, %1$d pagbabago ang naghihintay</item>
+        <item quantity="other">Naka-sign out, %1$d na pagbabago ang naghihintay</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="one">Nag-expire ang session, %1$d pagbabago ang naghihintay</item>
+        <item quantity="other">Nag-expire ang session, %1$d na pagbabago ang naghihintay</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">sa folder mo</string>
+    <string name="downloads_failed">Hindi na-download</string>
+    <string name="downloads_failed_reason">Hindi na-download: %1$s</string>
+    <string name="downloads_paused">Naka-pause</string>
+    <string name="downloads_waiting">Naghihintay…</string>
+    <string name="downloads_metadata">Isinusulat ang metadata…</string>
+    <string name="downloads_running">Nagda-download…</string>
+    <string name="downloads_running_percent">Nagda-download: %1$d%%</string>
+    <string name="downloads_open_with">Buksan gamit ang…</string>
+    <string name="downloads_share_file">Ibahagi ang file</string>
+    <string name="downloads_cancel">Kanselahin ang pag-download</string>
+    <string name="downloads_delete">I-delete sa mga download</string>
+    <string name="downloads_delete_title">I-delete ang download?</string>
+    <string name="downloads_channel_running">Mga kasalukuyang download</string>
+    <string name="downloads_channel_done">Mga tapos nang download</string>
+    <string name="downloads_notification_video">Video</string>
+    <string name="downloads_notification_public">Download</string>
+    <string name="downloads_notification_starting">Nagsisimula…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s ng %3$s · %4$s</string>
+    <string name="downloads_notification_done">Na-download · i-tap para i-play</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">Walang mada-download na file ang video na ito.</string>
+    <string name="download_file_name">Pangalan ng file</string>
+    <string name="download_metadata_about">Pamagat, channel, mga tag, pornstar, petsa ng pag-upload, URL at ID ng video, sa loob ng MP4.</string>
+    <string name="download_container">Format: MP4 (sariling file ng site, kinopya nang walang pag-re-encode).</string>
+    <string name="download_save_to">I-save sa</string>
+    <string name="download_choose">Pumili…</string>
+    <string name="download_app_storage">Storage ng app</string>
+    <string name="download_folder_app">Storage ng app (naaalis kasama ng app)</string>
+    <string name="download_folder_named">Folder: %1$s</string>
+    <string name="download_folder_chosen">Napiling folder</string>
+    <string name="download_started">Dina-download ang %1$s…</string>
+    <string name="download_started_quiet">Dina-download ang %1$s… Nasa page na Mga Download ang progreso (naka-off ang mga notification).</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">Custom na kulay</string>
+    <string name="color_lightness">Liwanag</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">Gamitin ang kulay</string>
+    <string name="color_wheel">Gulong ng kulay: hue at saturation</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">Mga Account</string>
+    <string name="settings_accounts_summary">Lumipat, magdagdag o mag-sign out</string>
+    <string name="settings_site_title">Account sa site</string>
+    <string name="settings_site_summary">Mga e-mail, kung sino ang nakakakita ng ano, mga pag-sign in, mga na-block na miyembro</string>
+    <string name="settings_appearance_title">Hitsura</string>
+    <string name="settings_appearance_summary">Istilo, tema, accent na kulay</string>
+    <string name="settings_language_title">Wika</string>
+    <string name="settings_language_summary">Mga text ng app, mga pamagat at kategorya mula sa site</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_summary">Lock ng app, pangalan at icon ng app, mga link sa site</string>
+    <string name="settings_hidden_title">Mga nakatagong video</string>
+    <string name="settings_hidden_summary">Mga salita, tag at uploader na ayaw mong makita</string>
+    <string name="settings_notices_title">Mga Notification</string>
+    <string name="settings_notices_summary">Mga bagong video mula sa mga subscription mo</string>
+    <string name="settings_bar_title">Bar sa ibaba</string>
+    <string name="settings_bar_summary">Pumili at mag-ayos ng hanggang 5 button</string>
+    <string name="settings_quality_title">Kalidad ng video</string>
+    <string name="settings_quality_summary">Wi-Fi at mobile data</string>
+    <string name="settings_playback_title">Pag-play</string>
+    <string name="settings_playback_summary">Background, picture-in-picture, autoplay, bilis</string>
+    <string name="settings_streaming_title">Mag-stream sa device</string>
+    <string name="settings_streaming_summary">Mag-play sa TV na nasa parehong network</string>
+    <string name="settings_gestures_title">Mga Galaw</string>
+    <string name="settings_gestures_summary">Pag-double tap, pag-swipe, pagpindot para bumilis</string>
+    <string name="settings_layout_title">Layout</string>
+    <string name="settings_layout_summary">Mga komento, kaugnay na video, thumbnail sa pag-seek</string>
+    <string name="settings_previews_title">Mga preview sa thumbnail</string>
+    <string name="settings_previews_summary">Preview sa pagpindot, autoplay sa pag-scroll</string>
+    <string name="settings_ads_title">Pag-block ng ad</string>
+    <string name="settings_ads_summary">Mga listahan ng filter ng uBlock Origin</string>
+    <string name="settings_downloads_title">Mga Download</string>
+    <string name="settings_downloads_summary">Folder, mga pangalan ng file, metadata</string>
+    <string name="settings_history_title">History at data</string>
+    <string name="settings_history_summary">History ng panonood at paghahanap, pag-reset</string>
+    <string name="settings_backup_title">Backup at pag-restore</string>
+    <string name="settings_backup_summary">I-export o i-import ang mga setting, history, account</string>
+    <string name="settings_about_title">Tungkol dito</string>
+    <string name="settings_about_summary">Bersyon, mga listahan ng filter at lisensya</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">Aktibo</string>
+    <string name="settings_accounts_switch">I-tap para lumipat</string>
+    <string name="settings_accounts_signed_out">Naka-sign out — i-tap para mag-sign in</string>
+    <string name="settings_accounts_forget_password">Kalimutan ang password</string>
+    <string name="settings_accounts_log_out">Mag-sign out</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">Istilo</string>
+    <string name="settings_style_default">Default</string>
+    <string name="settings_style_material_about">Material 3: mga surface na may tint, bar sa ibaba na may mga label, mga kulay na sumusunod sa wallpaper o accent mo.</string>
+    <string name="settings_style_default_about">Sariling hitsura ng app. Lumilipat ang Material You sa disenyong Material 3 ng Android.</string>
+    <string name="settings_wallpaper">Gamitin ang mga kulay ng wallpaper</string>
+    <string name="settings_wallpaper_about">Naka-off: binubuo ang mga kulay mula sa accent na kulay sa ibaba.</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_amoled">AMOLED na itim</string>
+    <string name="settings_theme_dark">Madilim</string>
+    <string name="settings_theme_dark_grey">Madilim na gray</string>
+    <string name="settings_theme_light">Maliwanag</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_accent">Accent na kulay</string>
+    <string name="settings_accent_wallpaper">Accent na kulay (ginagamit kapag naka-off ang mga kulay ng wallpaper)</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Pula</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_purple">Lila</string>
+    <string name="color_blue">Asul</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_green">Berde</string>
+    <string name="color_yellow">Dilaw</string>
+    <string name="color_custom">Custom</string>
+    <string name="color_selected">%1$s (napili)</string>
+    <string name="settings_outline">Outline sa mga may kulay na kontrol</string>
+    <string name="settings_outline_about">Manipis na outline sa paligid ng mga button, switch at hawakan ng seek bar, para makita pa rin kahit ang napakadilim na accent (itim, madilim na gray).</string>
+    <string name="settings_colors">Mga custom na kulay</string>
+    <string name="settings_colors_number">Custom na kulay %1$d</string>
+    <string name="settings_colors_edit">I-edit ang kulay</string>
+    <plurals name="settings_colors_about">
+        <item quantity="one">Idinaragdag ang bawat bagong kulay sa tabi ng iba; ang huling %1$d ang pinapanatili.</item>
+        <item quantity="other">Idinaragdag ang bawat bagong kulay sa tabi ng iba; ang huling %1$d ang pinapanatili.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">Wika ng app</string>
+    <string name="language_phone">Kapareho ng telepono</string>
+    <string name="language_site">Mga pamagat at kategorya mula sa site</string>
+    <string name="language_same">Kapareho ng app</string>
+    <string name="language_site_other">Wala sa site ang wikang ito. Ipinapakita sa: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">Hanggang 5 button, sa ganitong ayos. Laging nananatili ang “Ikaw” (nandoon ang account mo at ang Mga Setting).</string>
+    <string name="settings_bar_chosen">Nasa bar</string>
+    <string name="settings_bar_add">Idagdag</string>
+    <string name="settings_bar_move_left">Ilipat ang %1$s pakaliwa</string>
+    <string name="settings_bar_move_right">Ilipat ang %1$s pakanan</string>
+    <string name="settings_bar_remove">Alisin ang %1$s</string>
+    <string name="settings_bar_full">Puno na ang bar. Mag-alis ng button para makapagdagdag ng iba.</string>
+    <string name="settings_bar_reset">Ibalik sa Home, Shorts, I-explore, Ikaw</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">Sa Wi-Fi</string>
+    <string name="settings_quality_mobile">Sa mobile data</string>
+    <string name="settings_quality_highest">Pinakamataas</string>
+    <string name="settings_quality_site">Default ng site</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">Pag-play sa background</string>
+    <string name="settings_background_about">Tuloy ang pag-play kahit naka-off ang screen o nasa background ang app (may kontrol sa notification).</string>
+    <string name="settings_pip">Picture-in-picture kapag umalis</string>
+    <string name="settings_pip_about">Pinaliliit sa lumulutang na window ang nagpe-play na video kapag umalis ka sa app.</string>
+    <string name="settings_autoplay">Awtomatikong i-play ang susunod na video</string>
+    <string name="settings_autoplay_about">I-play ang unang kaugnay na video kapag natapos ang isa.</string>
+    <string name="settings_mute">I-mute ang mga video bilang default</string>
+    <string name="settings_mute_about">Nagsisimulang naka-mute ang bawat video; i-tap ang speaker sa player para i-unmute.</string>
+    <string name="settings_resume">Ituloy kung saan ka huminto</string>
+    <string name="settings_speed">Tandaan ang bilis ng pag-play</string>
+    <string name="settings_speed_about">Gamitin sa bawat video ang huling bilis na pinili mo.</string>
+    <string name="settings_rotate">Fullscreen kapag inikot</string>
+    <string name="settings_rotate_about">Kapag inihiga mo ang telepono, bubukas nang fullscreen ang mga pahalang na video.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">Itaas ang seek bar sa bahaging para sa mga galaw</string>
+    <string name="settings_raise_seek_about">Para sa Shorts at mga fullscreen na video: inaangat ang seek bar mula sa bahagi kung saan gumagana ang mga swipe ng telepono para sa Home at Bumalik, kung hindi ito naaabot ng mga tap doon.</string>
+    <string name="settings_double_tap">Mag-double tap para mag-seek</string>
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_swipe_brightness">Mag-swipe para sa liwanag</string>
+    <string name="settings_swipe_brightness_about">Sa fullscreen: patayong pag-swipe sa kaliwang ikatlong bahagi ng screen.</string>
+    <string name="settings_swipe_volume">Mag-swipe para sa volume</string>
+    <string name="settings_swipe_volume_about">Sa fullscreen: patayong pag-swipe sa kanang ikatlong bahagi ng screen.</string>
+    <string name="settings_hold_speed">Pindutin nang matagal para bumilis</string>
+    <string name="settings_hold_speed_about">Pindutin nang matagal ang player para bumilis ang pag-play hanggang sa bitawan mo ito.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">Animation ng intro</string>
+    <string name="settings_intro_about">I-play ang animation sa pagbubukas kapag nagsimula ang app. I-tap ito para laktawan.</string>
+    <string name="settings_seek_thumbnails">Mga thumbnail sa seek bar</string>
+    <string name="settings_seek_thumbnails_about">Magpakita ng preview ng frame habang dina-drag ang seek bar.</string>
+    <string name="settings_hide_comments">Itago ang mga komento</string>
+    <string name="settings_hide_related">Itago ang mga kaugnay na video</string>
+    <string name="settings_marks">Mga marka sa tabi ng mga uploader</string>
+    <string name="settings_marks_about">Badge para sa mga verified na amateur, TV para sa mga channel at pornstar.</string>
+    <string name="settings_homemade">Mga gawang-bahay na video</string>
+    <string name="settings_homemade_about">Kung ano ang ipinapakita ng filter na “Gawang-bahay” at ng mga paghahanap ng gawang-bahay na video.</string>
+    <string name="homemade_no_professionals">Walang channel o pornstar</string>
+    <string name="homemade_verified_only">Mga verified na amateur lang</string>
+    <string name="homemade_as_listed">Lahat ng nakalista sa site</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">Pindutin nang matagal para i-preview</string>
+    <string name="settings_previews_scroll">Autoplay sa pag-scroll</string>
+    <string name="settings_previews_off">Naka-off</string>
+    <string name="settings_previews_wifi">Mga preview sa Wi-Fi lang</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">Binabasa lang ang mga page at hindi ipinapakita, kaya hindi kailanman nagla-load ang mga ad ng site. Inaalis ang mga puwesto ng ad, Premium at mga link sa ibang site (cam, affiliate). Ang page sa pag-sign in, ang tanging lugar kung saan ipinapakita ang tunay na site, ay gumagamit ng mga default na listahan ng filter ng uBlock Origin.</string>
+    <string name="settings_ads_updating">Ina-update ang mga listahan ng filter…</string>
+    <string name="settings_ads_missing">Hindi pa na-download ang mga listahan ng filter</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="one">%1$s panuntunan, na-update noong %2$s</item>
+        <item quantity="other">%1$s na panuntunan, na-update noong %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="one">Mga listahang hindi na-download: %1$d sa %2$d</item>
+        <item quantity="other">Mga listahang hindi na-download: %1$d sa %2$d</item>
+    </plurals>
+    <string name="settings_ads_update">I-update ang mga listahan ng filter</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">Folder ng mga download</string>
+    <string name="settings_folder_about">Pumili ng anumang folder (hal. Download/Pornhub) para makita ng ibang app at ng file manager mo ang mga video. Sa folder na iyon lang magkakaroon ng access ang app.</string>
+    <string name="settings_folder_choose">Pumili ng folder…</string>
+    <string name="settings_folder_app">Gamitin ang storage ng app</string>
+    <string name="settings_folder_find">Hanapin ang mga video na nasa folder na</string>
+    <string name="settings_folder_finding">Naghahanap…</string>
+    <string name="settings_folder_find_about">Idinaragdag ulit sa Mga Download ang mga video na na-download doon dati (pati ng naunang pag-install ng app).</string>
+    <string name="settings_folder_none_found">Walang nahanap na bagong video sa folder</string>
+    <plurals name="settings_folder_found">
+        <item quantity="one">Nagdagdag ng %1$d video mula sa folder sa Mga Download</item>
+        <item quantity="other">Nagdagdag ng %1$d na video mula sa folder sa Mga Download</item>
+    </plurals>
+    <string name="settings_folder_app_about">Naaalis ang storage ng app kapag in-uninstall ang app. Para mapanatili ang mga download kahit mag-install ulit, pumili ng folder.</string>
+    <string name="settings_notifications">Mga Notification</string>
+    <string name="settings_notifications_on">Ipinapakita sa notification ang progreso ng pag-download, na may I-pause at Kanselahin.</string>
+    <string name="settings_notifications_off">Naka-off ang mga notification, kaya sa page na Mga Download lang makikita ang progreso.</string>
+    <string name="settings_notifications_open">Mga setting ng notification…</string>
+    <string name="settings_names">Mga pangalan ng file</string>
+    <string name="settings_names_keep">Panatilihin ang mga space</string>
+    <string name="settings_names_underscores">Mga space → _</string>
+    <string name="settings_names_dashes">Mga space → -</string>
+    <string name="settings_metadata">Isulat ang metadata</string>
+    <string name="settings_metadata_about">Pamagat, channel, mga tag, pornstar, petsa ng pag-upload, URL at ID ng video sa loob ng MP4 (walang pag-re-encode).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">Panatilihin ang history ng panonood</string>
+    <string name="settings_history_clear">I-clear ang history ng panonood</string>
+    <string name="settings_searches_clear">I-clear ang history ng paghahanap</string>
+    <string name="settings_reset">I-reset ang app</string>
+    <string name="settings_reset_about">Aalisin ng pag-reset ang lahat ng account, history at setting, pati ang kumpirmasyong 18+.</string>
+    <string name="settings_reset_title">I-reset ang app?</string>
+    <string name="settings_reset_text">Made-delete ang lahat ng account, naka-save na password, history at setting.</string>
+    <string name="settings_reset_confirm">I-reset</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">I-export</string>
+    <string name="backup_export_about">Sine-save sa file na pipiliin mo ang mga setting, history ng panonood at paghahanap, mga listahan sa telepono (mga paborito, Panoorin mamaya, mga like), mga pagbabagong naghihintay pang ma-sync at mga natandaang larawan sa profile.</string>
+    <string name="backup_accounts">Isama ang mga account</string>
+    <string name="backup_accounts_about">Mga pag-sign in (at mga natandaang password), naka-encrypt gamit ang password sa ibaba. Magagamit ang mga account ng sinumang may file at password.</string>
+    <string name="backup_password_new">Password ng backup (8 character o higit pa)</string>
+    <string name="backup_export_button">I-export…</string>
+    <string name="backup_saved">Na-save ang backup</string>
+    <string name="backup_failed">Hindi nagawa ang backup: %1$s</string>
+    <string name="backup_import">I-import</string>
+    <string name="backup_import_about">Pinagsasama ang backup at ang app na ito: papalitan ang mga setting, pagsasamahin ang history at mga account.</string>
+    <string name="backup_import_button">I-import…</string>
+    <string name="backup_unreadable">Hindi mabasa ang file na iyon: %1$s</string>
+    <string name="backup_restore_title">I-restore ang mga account?</string>
+    <string name="backup_restore_text">May mga account ang backup na ito. Ilagay ang password nito para ma-restore din ang mga ito, o laktawan ang mga ito.</string>
+    <string name="backup_password">Password ng backup</string>
+    <string name="backup_restore_all">I-restore lahat</string>
+    <string name="backup_restore_skip">Laktawan ang mga account</string>
+    <string name="backup_restored">Na-restore ang backup</string>
+    <string name="backup_restore_failed">Hindi na-restore: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">Hindi opisyal na client para sa personal na paggamit. Hindi ito konektado sa site o ineendorso nito.</string>
+    <string name="about_filters">Mga listahan ng filter para sa pag-block ng ad (dina-download habang ginagamit, hindi kasama sa app)</string>
+    <string name="about_filters_easylist">EasyList at EasyPrivacy — GPL-3.0 o CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">Listahan ng mga ad server ni Peter Lowe — tingnan ang pgl.yoyo.org para sa mga tuntunin nito</string>
+    <string name="about_diagnostics">Diagnostics</string>
+    <string name="about_log_about">Nagtatabi ang app ng maliit na log (walang token, cookie, password o e-mail address) para mahanap ang mga pag-freeze at error.</string>
+    <string name="about_log_view">Tingnan ang log</string>
+    <string name="about_log_share">Ibahagi ang log</string>
+    <string name="about_log_title">Log ng app</string>
+    <string name="about_log_empty">Walang laman.</string>
+    <string name="about_libraries">Mga library</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">Privacy mode</string>
+    <string name="private_on">Naka-on ang privacy mode</string>
+    <string name="private_about">Tinatanong ang site nang wala ang account mo, kaya hindi nito mai-log kung ano ang pinapanood o hinahanap mo. Wala ring itinatabing history, posisyon o paghahanap ang app. Hindi magbabago ang mga like, paborito, playlist, subscription, komento at mensahe hanggang sa i-off mo ito. Naka-sign in ka pa rin at mabubuksan mo pa rin ang mga sarili mong listahan.</string>
+    <string name="private_short_on">Walang naitatala, walang nababago sa account mo</string>
+    <string name="private_short_off">Manood nang walang naiiwang bakas</string>
+    <string name="private_stay">Panatilihing naka-on</string>
+    <string name="private_turn_off">I-off</string>
+    <string name="privacy_lock">Lock ng app</string>
+    <string name="privacy_lock_off">Naka-off. I-lock ang app gamit ang PIN o password; puwedeng idagdag dito ang pag-unlock gamit ang fingerprint o mukha.</string>
+    <string name="privacy_lock_on_pin">Naka-on (PIN).</string>
+    <string name="privacy_lock_on_password">Naka-on (password).</string>
+    <string name="privacy_set_pin">Itakda ang PIN</string>
+    <string name="privacy_set_password">Itakda ang password</string>
+    <string name="privacy_change">Baguhin</string>
+    <string name="privacy_turn_off">I-off</string>
+    <string name="privacy_biometrics">Pag-unlock gamit ang fingerprint o mukha</string>
+    <string name="privacy_biometrics_pin">Ito ang unang hihilingin; ibabalik ka ng “Gamitin ang PIN” sa paglalagay ng PIN.</string>
+    <string name="privacy_biometrics_password">Ito ang unang hihilingin; ibabalik ka ng “Gamitin ang password” sa password.</string>
+    <string name="privacy_biometrics_missing">Hindi naka-set up sa teleponong ito (magdagdag ng fingerprint o mukha sa mga setting ng telepono).</string>
+    <string name="privacy_lock_again">I-lock ulit</string>
+    <string name="privacy_lock_leaving">Kapag umalis sa app</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="one">Pagkatapos ng %1$d minuto</item>
+        <item quantity="other">Pagkatapos ng %1$d na minuto</item>
+    </plurals>
+    <string name="privacy_lock_start">Kapag nagsimula lang ang app</string>
+    <string name="privacy_lock_about">Habang naka-lock, naka-pause ang video at blangko ang card ng app sa mga kamakailang app. Hindi ipinapakita ng mga notification sa pag-download ang mga pamagat o thumbnail hangga\'t may nakatakdang lock.</string>
+    <string name="privacy_screenshots">I-block ang mga screenshot</string>
+    <string name="privacy_screenshots_about">Walang screenshot o pag-record ng screen ng app, at blangkong card sa mga kamakailang app.</string>
+    <string name="privacy_links">Mga link sa site</string>
+    <string name="privacy_links_about">Puwedeng bumukas dito ang mga link sa site mula sa ibang app. Itatanong ng Android kung aling app ang gagamitin, o i-on ito nang permanente: Buksan bilang default → Magdagdag ng link → piliin ang mga address ng site.</string>
+    <string name="privacy_links_open">Buksan bilang default…</string>
+    <string name="privacy_set_pin_title">Magtakda ng PIN</string>
+    <string name="privacy_set_password_title">Magtakda ng password</string>
+    <string name="privacy_pin_label">PIN (4–12 digit)</string>
+    <string name="privacy_password_label">Password (6 character o higit pa)</string>
+    <string name="privacy_type_again">I-type ulit</string>
+    <string name="privacy_forget_warning">Kung makalimutan mo ito, ang pag-clear lang ng data ng app ang paraan para makapasok ulit (Mga Setting ng telepono → Mga App → ang app na ito → Storage). Aalisin nito ang mga account, history, setting at listahan ng mga download. Mag-export muna ng backup kung gusto mong panatilihin ang mga ito.</string>
+    <string name="privacy_lock_on">Naka-on ang lock ng app</string>
+    <string name="privacy_current_pin">Kasalukuyang PIN</string>
+    <string name="privacy_current_password">Kasalukuyang password</string>
+    <string name="privacy_wait">Masyadong maraming maling subok. Maghintay nang kaunti.</string>
+    <string name="privacy_continue">Magpatuloy</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">I-unlock ang %1$s</string>
+    <string name="lock_use_pin">Gamitin ang PIN</string>
+    <string name="lock_use_password">Gamitin ang password</string>
+    <string name="lock_enter_pin">Ilagay ang PIN mo</string>
+    <string name="lock_enter_password">Ilagay ang password mo</string>
+    <string name="lock_wrong_pin">Maling PIN</string>
+    <string name="lock_wrong_password">Maling password</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="one">Maling PIN · %1$d subok pa bago kailangang maghintay</item>
+        <item quantity="other">Maling PIN · %1$d na subok pa bago kailangang maghintay</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="one">Maling password · %1$d subok pa bago kailangang maghintay</item>
+        <item quantity="other">Maling password · %1$d na subok pa bago kailangang maghintay</item>
+    </plurals>
+    <string name="lock_blocked">Masyadong maraming maling subok</string>
+    <string name="lock_wait_seconds">Subukan ulit pagkalipas ng %1$d s</string>
+    <string name="lock_wait_minutes">Subukan ulit pagkalipas ng %1$d min %2$d s</string>
+    <string name="lock_checking">Sinusuri…</string>
+    <string name="lock_unlock">I-unlock</string>
+    <string name="lock_use_biometrics">Gamitin ang fingerprint o mukha</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">Pangalan at icon ng app</string>
+    <string name="disguise_about">Ipakita ang app na may ibang pangalan at icon. I-tap ang isang built-in na icon, o gumamit ng icon mula sa icon pack o sarili mong larawan, pagkatapos ay mag-type ng anumang pangalan.</string>
+    <string name="disguise_name">Pangalan ng app</string>
+    <string name="disguise_icon">Icon</string>
+    <string name="disguise_icon_pack">Icon pack</string>
+    <string name="disguise_icon_packs">Mga icon pack</string>
+    <string name="disguise_icon_packs_none">Walang naka-install na icon pack.</string>
+    <string name="disguise_icon_pack_empty">Hindi inililista ng pack na ito ang mga icon nito.</string>
+    <string name="disguise_icon_search">Maghanap ng mga icon</string>
+    <string name="disguise_image">Larawan</string>
+    <string name="disguise_image_unreadable">Hindi mabuksan ang larawang iyon.</string>
+    <string name="disguise_helper_about">Hindi kayang palitan ng Android ang pangalan ng naka-install na app. Kaya mapupunta ang pangalan at icon mo sa isang maliit na helper app na nagbubukas ng app na ito, at mawawala sa listahan ng mga app ang sariling entry nito. Hihilingin sa iyo ng Android na payagan ang pag-install.</string>
+    <string name="disguise_name_missing">Mag-type muna ng pangalan.</string>
+    <string name="disguise_apply">Ilapat</string>
+    <string name="disguise_done">Tapos na. May mga launcher na natatagalan bago mag-update. Posibleng mawala ang icon ng app sa home screen; idagdag ito ulit mula sa listahan ng mga app.</string>
+    <string name="disguise_done_confirm">Tapos na. Kumpirmahin ang pag-alis sa lumang entry.</string>
+    <string name="disguise_done_helper">Tapos na. Nasa listahan ng mga app ang “%1$s” at binubuksan nito ang app na ito; wala na ang sariling entry ng app na ito. Para bawiin, pumili ng built-in na icon na may sarili nitong pangalan, o i-uninstall ang “%1$s”.</string>
+    <string name="disguise_done_removed">Tapos na. Naalis ang lumang entry.</string>
+    <string name="disguise_working">Ginagawa ang entry ng app…</string>
+    <string name="disguise_confirm">Kumpirmahin ito sa dialog ng Android. Kung magtanong ang Android, payagan ang app na ito na mag-install ng mga app, pagkatapos ay bumalik.</string>
+    <string name="disguise_failed">Hindi nagawa ang entry ng app (%1$s).</string>
+    <string name="disguise_not_installed">Hindi na-install, kaya walang nagbago.</string>
+    <string name="disguise_kept">Nanatili ang lumang entry.</string>
+    <string name="disguise_refused">Tumanggi ang Android.</string>
+    <string name="disguise_refused_reason">Tumanggi ang Android: %1$s</string>
+    <string name="disguise_refused_question">Tumanggi ang Android: hindi maipakita ang tanong nito</string>
+    <string name="disguise_shortcut_removed">Inalis na. Alisin ang shortcut na ito sa home screen.</string>
+    <string name="disguise_calculator">Calculator</string>
+    <string name="disguise_camera">Camera</string>
+    <string name="disguise_gallery">Gallery</string>
+    <string name="disguise_notes">Mga Tala</string>
+</resources>

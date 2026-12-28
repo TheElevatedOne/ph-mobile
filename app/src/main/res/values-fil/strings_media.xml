@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Babae</string>
+    <string name="photo_kind_straight">Straight</string>
+    <string name="photo_kind_lesbian">Lesbian</string>
+    <string name="photo_kind_male">Lalaki</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Transgender</string>
+    <string name="photo_kind_misc">Iba-iba</string>
+    <string name="photo_kind_uncategorized">Walang kategorya</string>
+    <string name="photo_kinds_one">Mananatiling naka-on ang kahit isang uri.</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Mga co-star</string>
+    <string name="profile_no_co_stars">Walang kilalang co-star.</string>
+    <string name="profile_clips_by">Ni %1$s</string>
+    <string name="profile_clips_others">Ng ibang miyembro</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d ng %2$d larawan</item>
+        <item quantity="other">%1$d ng %2$d na larawan</item>
+    </plurals>
+    <string name="media_notification_done">Na-download · i-tap para buksan</string>
+    <string name="media_download_photo">Ang larawang ito</string>
+    <string name="media_download_album">Ang buong album</string>
+    <string name="media_download_gif">GIF (malaki)</string>
+    <string name="media_download_clip">%1$s (mas maliit)</string>
+    <string name="media_download_album_button">I-download ang album</string>
+    <string name="media_download_there">Nasa Mga Download na ang album na ito.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d download · %2$s sa storage ng app · mapupunta ang mga bagong download sa: %3$s</item>
+        <item quantity="other">%1$d na download · %2$s sa storage ng app · mapupunta ang mga bagong download sa: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">I-tap ang “I-download” sa isang video, larawan, album o GIF para magamit ito offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d larawan</item>
+        <item quantity="other">%1$d na larawan</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d ang wala na sa site</item>
+        <item quantity="other">%1$d ang wala na sa site</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d ng %2$d</string>
+    <string name="media_photo_number">Larawan %1$d ng %2$d</string>
+    <string name="media_files_gone">Wala na roon ang mga file.</string>
+    <string name="media_cannot_show">Hindi maipakita ang file na ito.</string>
+    <string name="media_share_album">Ibahagi ang mga larawan</string>
+    <string name="media_hand_over_failed">Hindi ito maipasa ng telepono sa ibang app.</string>
+</resources>

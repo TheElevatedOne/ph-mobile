@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_off">Naka-off</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d na minuto</item>
+    </plurals>
+    <string name="sleep_end">Dulo ng video na ito</string>
+    <string name="sleep_left">%1$s ang natitira</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Magdagdag ng %1$d minuto</item>
+        <item quantity="other">Magdagdag ng %1$d na minuto</item>
+    </plurals>
+    <string name="sleep_stopped">Na-pause ng sleep timer ang video.</string>
+
+    <!-- Library: changes the site did not accept. They wait until the user tries again or removes them. -->
+    <plurals name="library_pending_refused">
+        <item quantity="one">%1$d pagbabago ang tinanggihan ng site</item>
+        <item quantity="other">%1$d na pagbabago ang tinanggihan ng site</item>
+    </plurals>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">Hindi isinasama sa bawat listahan ang mga video na tumutugma. Sa telepono mo lang ito; hindi ito sinasabi sa site.</string>
+    <string name="hide_switch">Itago ang mga tumutugmang video</string>
+    <string name="hide_kind_word">Salita</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Uploader</string>
+    <string name="hide_words">Mga salita sa pamagat</string>
+    <string name="hide_tags">Mga tag</string>
+    <string name="hide_uploaders">Mga uploader</string>
+    <string name="hide_field_word">Salita o mga salita sa pamagat</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Pangalan ng channel, model o user</string>
+    <string name="hide_hint_word">Mga buong salita lang ang binibilang. Kapag may * sa dulo, kasama rin ang mas mahahabang salita: snow* ay nagtatago rin sa “snowman”.</string>
+    <string name="hide_hint_tag">Hindi sinasabi ng mga listahan kung anong mga tag ang mayroon ang isang video. Mula ngayon, tatandaan ng app ang mga tag ng mga video na binubuksan mo. Sa iba pa, hahanapin nito ang tag sa pamagat.</string>
+    <string name="hide_hint_uploader">Ang buong pangalan, gaya ng nakasulat sa ilalim ng video.</string>
+    <string name="hide_add">Itago</string>
+    <string name="hide_empty">Wala pang nakatago.</string>
+    <string name="hide_menu_uploader">Itago ang mga video ni %1$s</string>
+    <string name="hide_remove">Ipakita ulit ang “%1$s”</string>
+    <string name="hide_added">Nakatago: %1$s</string>
+    <string name="hide_removed">Hindi na nakatago: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">Mga bagong video</string>
+    <string name="new_videos_switch">Sabihan ako tungkol sa mga bagong video</string>
+    <string name="new_videos_switch_hint">Notification kapag may mga bagong video ang mga channel o model na sinusubaybayan mo. Nagtatanong ang app sa site bawat ilang oras, habang online ang telepono.</string>
+    <string name="new_videos_names">Ipakita ang mga pangalan</string>
+    <string name="new_videos_names_hint">Naka-off: bilang lang ang sinasabi ng notification.</string>
+    <string name="new_videos_names_locked">Kapag naka-on ang lock ng app, hindi kailanman nagpapakita ng mga pangalan ang notification.</string>
+    <string name="new_videos_every">Gaano kadalas</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Bawat %1$d oras</item>
+        <item quantity="other">Bawat %1$d na oras</item>
+    </plurals>
+    <string name="new_videos_off">Naka-off ang mga notification para sa app na ito.</string>
+    <string name="new_videos_settings">Mga setting ng notification</string>
+    <string name="new_videos_channel">Mga bagong video</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d bagong video</item>
+        <item quantity="other">%1$d na bagong video</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d o higit pang bagong video</item>
+        <item quantity="other">%1$d o higit pang bagong video</item>
+    </plurals>
+    <string name="new_videos_from">Mula kay %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">Mula kay %1$s at %2$d iba pa</item>
+        <item quantity="other">Mula kay %1$s at %2$d na iba pa</item>
+    </plurals>
+</resources>
