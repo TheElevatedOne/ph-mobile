@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The player and the page below it. More of its texts are in strings.xml (player_…, video_…). -->
 <resources>
-    <!-- Opens the site's own form for reporting a video; also the title of that page -->
+    <!-- Button. Reports a video (it opens the site's own form, whose title it is too) or a comment. -->
     <string name="player_report">Report</string>
     <!-- The form asks for the address of the video; it is in the clipboard by then. -->
     <string name="player_report_copied">The video\'s address is copied. Paste it into the form.</string>

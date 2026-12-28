@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -45,13 +46,14 @@ fun ReportComment(comment: Comment, onReported: () -> Unit) {
     if (comment.rateUrl == null || comment.id == null || comment.inFeed || comment.deleteUrl != null) return
     val context = LocalContext.current
     val c = context.container
+    val resources = LocalResources.current
     var asking by rememberSaveable(comment.id) { mutableStateOf(false) }
     IconButton(onClick = { if (c.mayChange()) asking = true }, modifier = Modifier.size(32.dp)) {
         Icon(Icons.Outlined.Flag, stringResource(R.string.comments_report), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (asking) ReasonDialog({ asking = false }) { reason ->
         asking = false
-        val done = context.getString(R.string.comments_report_sent)
+        val done = resources.getString(R.string.comments_report_sent)
         c.userAction {
             try {
                 c.api.reportComment(comment, reason)
@@ -90,7 +92,7 @@ private fun ReasonDialog(onDismiss: () -> Unit, onReport: (CommentReport) -> Uni
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(chosen == r, onClick = null)
-                        Text(stringResource(r.text()), Modifier.padding(start = 12.dp))
+                        Text(stringResource(r.text()), Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp))
                     }
                 }
             }

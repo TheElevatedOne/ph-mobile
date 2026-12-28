@@ -54,6 +54,7 @@ import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
 import red.elevated.phmobile.ui.components.ReportComment
 import red.elevated.phmobile.ui.components.formatCount
+import red.elevated.phmobile.ui.components.inOneLine
 import red.elevated.phmobile.ui.screens.community.LinkedText
 
 /** YouTube-style comments panel, for videos and Shorts: title + count, close, divider, Top / Newest chips, composer, list. */
@@ -143,7 +144,7 @@ private fun CommentRow(c: Comment, onVote: (Boolean) -> Unit = {}, onReply: () -
     Row(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 16.dp, vertical = 12.dp).alpha(if (reported) 0.4f else 1f)) {
         Box(Modifier.clip(CircleShape).then(author)) { InitialAvatar(c.author, 32.dp) }
         Column(Modifier.padding(start = 12.dp)) {
-            Text(listOfNotNull("@" + authorName(c), if (justPosted(c)) stringResource(R.string.comments_now) else c.dateText).joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+            Text(listOfNotNull("@" + authorName(c), if (justPosted(c)) stringResource(R.string.comments_now) else c.dateText).inOneLine(), style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = author)
             LinkedText(c.message, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium, maxLines = if (expanded) Int.MAX_VALUE else 4)
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {

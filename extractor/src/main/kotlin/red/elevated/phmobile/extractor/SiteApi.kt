@@ -89,10 +89,14 @@ import red.elevated.phmobile.extractor.parser.ProfileParsers
 import red.elevated.phmobile.extractor.parser.RelatedSearches
 import red.elevated.phmobile.extractor.parser.VideoPageParser
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import red.elevated.phmobile.extractor.model.CommentReport
+import red.elevated.phmobile.extractor.parser.InlineJson
+import red.elevated.phmobile.extractor.parser.bool
+import red.elevated.phmobile.extractor.parser.str
 
 /** Everything the app can ask the site for. One implementation per site layout. */
 interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, DirectoryApi {

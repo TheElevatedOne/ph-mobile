@@ -774,7 +774,7 @@ private fun MoreVideosPanel(
                     }
                     Text(v.title, color = Color.White, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-                    v.uploader?.let { Text(it.name, color = Color(0xFFAAAAAA), style = MaterialTheme.typography.bodySmall, maxLines = 1) }
+                    v.uploader?.let { Text(it.name, color = Color(0xFFAAAAAA), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             }
         }
