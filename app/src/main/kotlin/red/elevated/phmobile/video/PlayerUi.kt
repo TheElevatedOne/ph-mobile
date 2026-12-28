@@ -720,7 +720,7 @@ private fun MoreVideosPanel(
                     Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF111111))) {
                         coil3.compose.AsyncImage(red.elevated.phmobile.ui.components.thumbModel(v.viewKey, v.thumbnailUrl), null,
                             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                        red.elevated.phmobile.ui.components.WatchProgress(v.viewKey, Modifier.align(Alignment.BottomStart))
+                        red.elevated.phmobile.ui.components.WatchProgress(v.viewKey, Modifier.align(Alignment.BottomStart), v.watched)
                         v.durationSeconds?.let {
                             Text(formatDuration(it.toLong()), color = Color.White, style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xCC000000)).padding(horizontal = 4.dp, vertical = 1.dp))

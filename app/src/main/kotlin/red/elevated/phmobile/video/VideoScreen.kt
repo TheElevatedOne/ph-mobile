@@ -62,7 +62,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -79,7 +78,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -144,6 +142,8 @@ import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
+import red.elevated.phmobile.ui.components.PlaylistDraft
+import red.elevated.phmobile.ui.components.PlaylistFields
 import red.elevated.phmobile.ui.components.VideoCard
 import red.elevated.phmobile.ui.components.formatCount
 import red.elevated.phmobile.ui.components.shareVideo
@@ -156,6 +156,7 @@ import red.elevated.phmobile.ui.components.AppDirection
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.videoUrl
 import red.elevated.phmobile.ui.components.viewsText
+import red.elevated.phmobile.ui.screens.languageName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -689,6 +690,12 @@ private fun DescriptionSheet(d: red.elevated.phmobile.extractor.model.VideoDetai
             if (d.pornstars.isNotEmpty()) ChipRow(stringResource(R.string.nav_pornstars), d.pornstars.map { it.name to { leave { nav.onPerformer(it.path, it.name) } } })
             if (d.categories.isNotEmpty()) ChipRow(stringResource(R.string.nav_categories), d.categories.map { it.name to { leave { nav.onCategory(it.path, it.name) } } })
             if (d.tags.isNotEmpty()) ChipRow(stringResource(R.string.video_tags), d.tags.map { it.name to { leave { nav.onSearch(it.name) } } })
+            // Spoken in the video; the site seldom knows.
+            if (d.languages.isNotEmpty()) ChipRow(stringResource(R.string.settings_language_title), d.languages.map { l ->
+                val name = languageName(l)
+                val title = stringResource(R.string.list_spoken_in, name)
+                name to { leave { nav.onCategory(l.path, title) } }
+            })
         }
     }
 }
@@ -783,49 +790,34 @@ private fun PlaylistDialog(
     onCreate: (title: String, tags: List<String>, description: String, private: Boolean) -> Unit,
     onWatchLater: (() -> Unit)? = null,
 ) {
-    var creating by remember { mutableStateOf(false) }
-    var title by remember { mutableStateOf("") }
-    var tags by remember { mutableStateOf("") }
-    var description by remember { mutableStateOf("") }
-    var private by remember { mutableStateOf(true) }
-    val tagList = tags.split(',').map { it.trim() }.filter { it.isNotEmpty() }
-    val valid = title.trim().length >= 3 && tagList.size >= 2 && tagList.all { it.length in 3..20 }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    val draft = rememberSaveable(saver = PlaylistDraft.Saver) { PlaylistDraft() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (creating) R.string.playlist_new else R.string.card_save_to_playlist)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!creating) {
-                    // Watch later first, like YouTube's save sheet.
-                    if (onWatchLater != null) Row(Modifier.fillMaxWidth().clickable(onClick = onWatchLater).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.WatchLater, null)
-                        Text(stringResource(R.string.title_watch_later), modifier = Modifier.padding(start = 12.dp))
-                    }
-                    when {
-                        playlists == null -> LoadingBox()
-                        playlists.isEmpty() -> Text(stringResource(R.string.playlist_none))
-                        else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
-                            items(playlists, key = { it.id }) { p ->
-                                Row(Modifier.fillMaxWidth().clickable { onAdd(p) }.padding(vertical = 10.dp)) {
-                                    Text(p.title, modifier = Modifier.weight(1f))
-                                    p.videoCount?.let { Text("$it", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                                }
+            if (creating) PlaylistFields(draft) else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Watch later first, like YouTube's save sheet.
+                if (onWatchLater != null) Row(Modifier.fillMaxWidth().clickable(onClick = onWatchLater).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.WatchLater, null)
+                    Text(stringResource(R.string.title_watch_later), modifier = Modifier.padding(start = 12.dp))
+                }
+                when {
+                    playlists == null -> LoadingBox()
+                    playlists.isEmpty() -> Text(stringResource(R.string.playlist_none))
+                    else -> LazyColumn(Modifier.heightIn(max = 320.dp)) {
+                        items(playlists, key = { it.id }) { p ->
+                            Row(Modifier.fillMaxWidth().clickable { onAdd(p) }.padding(vertical = 10.dp)) {
+                                Text(p.title, modifier = Modifier.weight(1f))
+                                p.videoCount?.let { Text("$it", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         }
-                    }
-                } else {
-                    OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.playlist_new_title)) }, singleLine = true)
-                    OutlinedTextField(tags, { tags = it }, label = { Text(stringResource(R.string.playlist_new_tags)) }, singleLine = true)
-                    OutlinedTextField(description, { description = it }, label = { Text(stringResource(R.string.playlist_new_description)) })
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable { private = !private }) {
-                        Checkbox(private, { private = it })
-                        Text(stringResource(R.string.playlist_new_private))
                     }
                 }
             }
         },
         confirmButton = {
-            if (creating) TextButton(enabled = valid, onClick = { onCreate(title.trim(), tagList, description, private) }) { Text(stringResource(R.string.playlist_create)) }
+            if (creating) TextButton(enabled = draft.valid, onClick = { onCreate(draft.title.trim(), draft.tagList, draft.description, draft.private) }) { Text(stringResource(R.string.playlist_create)) }
             else TextButton(onClick = { creating = true }) { Text(stringResource(R.string.playlist_new)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
