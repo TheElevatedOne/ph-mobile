@@ -79,7 +79,9 @@ internal class CastChannel(
     /** Sends without waiting for an answer. */
     fun tell(namespace: String, to: String, type: String, fill: JsonObjectBuilder.() -> Unit = {}) {
         val body = buildJsonObject { put("type", type); fill() }
-        if (outbox.trySend(CastMessage(sender, to, namespace, body.toString())).isFailure) close("the device does not take messages any more")
+        val put = outbox.trySend(CastMessage(sender, to, namespace, body.toString()))
+        // Closed is not full: while [hangUp] sends the rest, a heartbeat must not cut it off.
+        if (put.isFailure && !put.isClosed) close("the device does not take messages any more")
     }
 
     /** Sends and waits for the message that carries the same number. */

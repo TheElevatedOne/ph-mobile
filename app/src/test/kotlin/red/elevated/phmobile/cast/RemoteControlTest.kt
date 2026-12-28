@@ -32,8 +32,11 @@ internal class PretendSession : RemoteSession {
         delay(slow)
         if (breaksOnce) { breaksOnce = false; throw IOException("the connection broke") }
         if (what in refuses) throw DeviceRefused(what)
-        done += what
-        device.update { change(it).copy(at = now()) }
+        // One step for [report]: a test that has seen the note must not have its report overwritten by what belongs to the note.
+        synchronized(done) {
+            done += what
+            device.update { change(it).copy(at = now()) }
+        }
     }
 
     override suspend fun open() = Unit
@@ -54,7 +57,9 @@ internal class PretendSession : RemoteSession {
     override suspend fun setDeviceMuted(muted: Boolean) = act("device muted $muted") { it.copy(deviceMuted = muted) }
     override suspend fun close() = Unit
 
-    fun report(phase: Phase, positionMs: Long = device.value.positionMs) { device.update { it.copy(phase = phase, positionMs = positionMs, at = now()) } }
+    fun report(phase: Phase, positionMs: Long = device.value.positionMs) = synchronized(done) {
+        device.update { it.copy(phase = phase, positionMs = positionMs, at = now()) }
+    }
 }
 
 class RemoteControlTest {
