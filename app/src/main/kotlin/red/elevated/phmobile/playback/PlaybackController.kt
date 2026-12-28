@@ -148,6 +148,8 @@ class PlaybackController(private val context: Context, private val c: AppContain
     val castSheet: StateFlow<Boolean> = _castSheet.asStateFlow()
     fun showCastSheet(on: Boolean) { _castSheet.value = on }
 
+    val vr = red.elevated.phmobile.video.VrMode()
+
     /** Pauses the video after a while or at its end, on the phone or the TV. It lasts longer than a video or its page. */
     val sleep: SleepTimer = SleepTimer(
         CoroutineScope(scope.coroutineContext + Dispatchers.Main),

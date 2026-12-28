@@ -74,6 +74,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
 import android.view.WindowManager
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -89,6 +90,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -126,6 +130,7 @@ import red.elevated.phmobile.ui.components.AppDirection
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import java.text.NumberFormat
+import red.elevated.phmobile.extractor.model.ActionMark
 
 
 /**
@@ -141,6 +146,10 @@ fun VideoPlayer(
     seekThumbs: SeekThumbnails?,
     /** How often each part of the video is watched, for the line over the seek bar. */
     hotspots: List<Int>,
+    /** The site's marks to jump to, in the order of the video. */
+    marks: List<ActionMark>,
+    /** Set for a VR video: where one looks in it. */
+    look: VrLook?,
     fullscreen: Boolean,
     inPip: Boolean,
     /** The ⚙ menu is open: the controls stay as long as that. */
@@ -172,6 +181,8 @@ fun VideoPlayer(
     // "Playing on Living room" while the video plays on a TV and this is its remote control.
     val place = pb.cast.placeText()
     val remote = place != null
+    // A TV shows a VR video as it was filmed.
+    val inside = look?.takeIf { pb.vr.on && !pb.vr.broken && !remote }
     var controls by remember { mutableStateOf(true) }
     var position by remember { mutableLongStateOf(0L) }
     var duration by remember { mutableLongStateOf(0L) }
@@ -231,7 +242,8 @@ fun VideoPlayer(
         // The picture resizes with the minimize / expand morph: a TextureView follows layout changes frame by frame
         // (a SurfaceView lags or flashes while resized). One view type throughout, so entering fullscreen or
         // minimizing never re-attaches the player (a paused video would go black).
-        ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
+        if (inside != null) VrPicture(player, inside, headset = pb.vr.headset && !compact && !inPip, onFailed = { pb.vr.broken = true }, modifier = Modifier.fillMaxSize())
+        else ContentFrame(player = player, modifier = Modifier.fillMaxSize(), surfaceType = androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW, contentScale = ContentScale.Fit)
         // Behind the controls it is only the picture; they say where the video plays themselves.
         if (remote) CastOverlay(pb.cast, thumbnail, sign = compact || inPip || !controls, words = !compact && (inPip || !controls))
         if (inPip || compact) return@Box
@@ -273,8 +285,8 @@ fun VideoPlayer(
                 }
                 // Brightness/volume swipes only in fullscreen; otherwise vertical drags fall through to the
                 // page's drag-down-to-minimize, as on YouTube.
-                .pointerInput(settings.swipeBrightness, settings.swipeVolume, fullscreen, remote) {
-                    if (!fullscreen) return@pointerInput
+                .pointerInput(settings.swipeBrightness, settings.swipeVolume, fullscreen, remote, inside) {
+                    if (!fullscreen || inside != null) return@pointerInput
                     // Left third: brightness, right third: volume, middle: swipe down leaves fullscreen.
                     var zone = 0
                     var total = 0f
@@ -297,6 +309,10 @@ fun VideoPlayer(
                             zone == 0 -> { change.consume(); total += dy }
                         }
                     }
+                }
+                // In a VR video one finger looks around, two bring it closer; nothing else is done by swiping there.
+                .pointerInput(inside) {
+                    if (inside != null) detectTransformGestures { _, pan, zoom, _ -> inside.drag(pan.x, pan.y, minOf(size.width, size.height).toFloat()); inside.zoom(zoom) }
                 },
         )
 
@@ -474,8 +490,13 @@ fun VideoPlayer(
                         Icons.Default.Bedtime, sleep.leftMs?.takeIf { sleep.setting is SleepSetting.After }?.let { formatDuration((it + 999) / 1000) },
                         stringResource(R.string.sleep_title), Modifier.padding(start = 8.dp),
                     ) { onMenu(PlayerMenuPage.SLEEP) }
-                    Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                        if (place != null) PlayerChip(Icons.Default.CastConnected, place, null) { pb.showCastSheet(true) }
+                    Row(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (marks.isNotEmpty()) {
+                            val heading = stringResource(R.string.player_marks)
+                            val now = marks.at((scrubbing?.let { (it * duration).toLong() } ?: position) / 1000)?.name
+                            PlayerChip(Icons.AutoMirrored.Default.FormatListBulleted, now ?: heading, heading.takeIf { now != null }, Modifier.weight(1f, fill = false)) { onMenu(PlayerMenuPage.MARKS) }
+                        }
+                        if (place != null) PlayerChip(Icons.Default.CastConnected, place, null, Modifier.weight(1f, fill = false)) { pb.showCastSheet(true) }
                     }
                     if (fullscreen) IconButton(onClick = onFullscreen) { Icon(Icons.Default.FullscreenExit, stringResource(R.string.player_fullscreen_exit), tint = Color.White, modifier = Modifier.size(28.dp)) }
                     else RoundButton(44.dp, onFullscreen) { Icon(Icons.Default.Fullscreen, stringResource(R.string.player_fullscreen), tint = Color.White) }
@@ -516,6 +537,7 @@ fun VideoPlayer(
         if (!fullscreen || controls || scrubbing != null) ThinSeekBar(
             progress = scrubbing ?: if (duration > 0) position.toFloat() / duration else 0f,
             showThumb = controls || scrubbing != null,
+            marks = remember(marks, duration) { if (duration > 0) marks.map { it.atSeconds * 1000f / duration } else emptyList() },
             onScrub = { scrubbing = it; interaction = System.currentTimeMillis(); controls = true },
             onScrubEnd = { scrubbing?.let { player.seekTo((it * duration).toLong()) }; scrubbing = null },
             modifier = seekLine,
@@ -535,6 +557,12 @@ private fun PlayerChip(icon: ImageVector, text: String?, about: String?, modifie
     }
 }
 
+/** What is going on at [seconds]: the last mark before it, or null before the first one. */
+internal fun List<ActionMark>.at(seconds: Long): ActionMark? = lastOrNull { it.atSeconds <= seconds }
+
+/** The seek line in pieces, cut where a part of the video begins. */
+internal fun parts(marks: List<Float>): List<Pair<Float, Float>> = (listOf(0f) + marks.filter { it > 0f && it < 1f }.distinct().sorted() + 1f).zipWithNext()
+
 /** The height of the seek line while nobody drags it. */
 private val SEEK_LINE = 3.dp
 
@@ -544,7 +572,15 @@ private fun RoundButton(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit, 
 }
 
 @Composable
-internal fun ThinSeekBar(progress: Float, showThumb: Boolean, onScrub: (Float) -> Unit, onScrubEnd: () -> Unit, modifier: Modifier = Modifier) {
+internal fun ThinSeekBar(
+    progress: Float,
+    showThumb: Boolean,
+    onScrub: (Float) -> Unit,
+    onScrubEnd: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Where a new part of the video begins, 0..1: small gaps in the line. */
+    marks: List<Float> = emptyList(),
+) {
     var dragging by remember { mutableStateOf(false) }
     // pointerInput(Unit) never restarts, so read the latest callbacks (they close over the current duration).
     val scrub by androidx.compose.runtime.rememberUpdatedState(onScrub)
@@ -564,8 +600,18 @@ internal fun ThinSeekBar(progress: Float, showThumb: Boolean, onScrub: (Float) -
         contentAlignment = Alignment.BottomStart,
     ) {
         val h = if (dragging) 5.dp else SEEK_LINE
-        Box(Modifier.fillMaxWidth().height(h).background(Color(0x55FFFFFF)))
-        Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(h).background(Accent))
+        val accent = Accent
+        Canvas(Modifier.fillMaxWidth().height(h)) {
+            val gap = if (marks.isEmpty()) 0f else 2.dp.toPx()
+            val at = progress.coerceIn(0f, 1f) * size.width
+            for ((from, to) in parts(marks)) {
+                val left = from * size.width + if (from > 0f) gap / 2 else 0f
+                val right = to * size.width - if (to < 1f) gap / 2 else 0f
+                if (right <= left) continue
+                drawRect(Color(0x55FFFFFF), Offset(left, 0f), Size(right - left, size.height))
+                if (at > left) drawRect(accent, Offset(left, 0f), Size(minOf(at, right) - left, size.height))
+            }
+        }
         if (showThumb || dragging) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val x = maxWidth * progress.coerceIn(0f, 1f) - 7.dp

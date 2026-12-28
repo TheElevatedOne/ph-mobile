@@ -199,6 +199,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     var playlistsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var commentsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var menu by rememberSaveable { mutableStateOf<PlayerMenuPage?>(null) }
+    // Every VR video starts straight ahead.
+    val look = remember(now.viewKey, detail?.vr) { detail?.vr?.let(::VrLook) }
     // As the mini player it leaves the screen to the page behind it.
     LaunchedEffect(sheet) { if (sheet != red.elevated.phmobile.playback.SheetState.EXPANDED) { playlistsFor = null; commentsFor = null; menu = null } }
     val suggestions by pb.suggestions.collectAsState()
@@ -269,6 +271,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             settings = settings,
             seekThumbs = detail?.seekThumbnails,
             hotspots = detail?.hotspots.orEmpty(),
+            marks = detail?.marks.orEmpty(),
+            look = look,
             fullscreen = fullscreen,
             inPip = inPip,
             menuOpen = menu != null,
@@ -298,7 +302,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             now, showPlaylists = playlistsFor != null && playlistsFor == now.viewKey, closePlaylists = { playlistsFor = null },
             showComments = commentsFor != null && commentsFor == now.viewKey, closeComments = { commentsFor = null }, leave = leave,
         )
-        menu?.let { page -> PlayerMenu(now, page, onPage = { menu = it }, onClose = { menu = null }) }
+        menu?.let { page -> PlayerMenu(now, page, look, onPage = { menu = it }, onClose = { menu = null }) }
     }
     if (fullscreen || inPip) {
         playerUi(Modifier.fillMaxSize())
