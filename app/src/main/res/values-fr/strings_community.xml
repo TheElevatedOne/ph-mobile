@@ -24,7 +24,7 @@
     <string name="feed_favorites">Favoris</string>
     <string name="feed_following_empty">Rien pour l\'instant. Ce que font sur le site les personnes et les chaînes auxquelles vous êtes abonné s\'affiche ici.</string>
     <string name="feed_everyone_empty">Rien ne correspond à ces filtres.</string>
-    <string name="feed_member_empty">Rien ici. Ce membre garde peut-être cela privé.</string>
+    <string name="feed_member_empty">Rien ici. Ce membre l\'a peut-être mis en privé.</string>
     <string name="feed_all_hidden">Vous avez masqué tout ce qui serait ici.</string>
     <string name="feed_load_more">Afficher la suite</string>
     <string name="community_filters_title">Filtres</string>
@@ -71,7 +71,7 @@
     <string name="community_link_open">Ouvrir dans le navigateur</string>
     <string name="post_title_hint">Titre</string>
     <string name="post_title_count">%1$s/%2$s</string>
-    <string name="post_text_hint">Que voulez-vous dire ?</string>
+    <string name="post_text_hint">Qu\'avez-vous à dire ?</string>
     <string name="post_public">Tout le monde peut lire ceci sur le mur de %1$s.</string>
     <string name="post_send">Publier</string>
     <string name="post_sent">Votre publication est en ligne</string>

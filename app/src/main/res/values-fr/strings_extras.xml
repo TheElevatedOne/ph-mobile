@@ -20,8 +20,8 @@
         <item quantity="many">%1$d de modifications refusées par le site</item>
         <item quantity="other">%1$d modifications refusées par le site</item>
     </plurals>
-    <string name="hide_intro">Les vidéos concernées n\'apparaissent plus dans aucune liste. Tout reste sur votre téléphone ; le site n\'en sait rien.</string>
-    <string name="hide_switch">Masquer les vidéos concernées</string>
+    <string name="hide_intro">Les vidéos qui correspondent n\'apparaissent plus dans aucune liste. Tout reste sur votre téléphone ; le site n\'en sait rien.</string>
+    <string name="hide_switch">Masquer les vidéos correspondantes</string>
     <string name="hide_kind_word">Mot</string>
     <string name="hide_kind_tag">Tag</string>
     <string name="hide_kind_uploader">Auteur</string>

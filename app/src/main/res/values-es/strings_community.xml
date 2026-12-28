@@ -71,7 +71,7 @@
     <string name="community_link_open">Abrir en el navegador</string>
     <string name="post_title_hint">Título</string>
     <string name="post_title_count">%1$s/%2$s</string>
-    <string name="post_text_hint">¿Qué quieres decir?</string>
+    <string name="post_text_hint">¿Qué quieres contar?</string>
     <string name="post_public">Cualquiera puede leer esto en el muro de %1$s.</string>
     <string name="post_send">Publicar</string>
     <string name="post_sent">Tu publicación ya está en el sitio</string>
