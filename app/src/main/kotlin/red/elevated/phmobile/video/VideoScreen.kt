@@ -8,7 +8,6 @@ import android.content.res.Configuration
 import android.graphics.Rect
 import android.icu.text.DateFormat
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.foundation.layout.imePadding
@@ -153,6 +152,7 @@ import red.elevated.phmobile.extractor.model.Playlist
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.components.AppDirection
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.videoUrl
 import red.elevated.phmobile.ui.components.viewsText
@@ -233,7 +233,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
         }
     }
     // Back minimizes the page; while minimized the app's own back handling applies.
-    BackHandler(enabled = fullscreenToggle || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
+    BackFirst(enabled = fullscreenToggle || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
         if (fullscreenToggle) fullscreenToggle = false else pb.minimize()
     }
     // Leave fullscreen when the video ends and nothing plays next (autoplay off), like Morphe's option.

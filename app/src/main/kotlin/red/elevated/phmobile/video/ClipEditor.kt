@@ -1,6 +1,5 @@
 package red.elevated.phmobile.video
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
@@ -117,6 +116,7 @@ import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.parser.viewKeyOf
 import red.elevated.phmobile.playback.NowPlaying
 import red.elevated.phmobile.ui.LocalAppNav
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.components.formatDuration
 import red.elevated.phmobile.ui.screens.rememberLoopPlayer
@@ -169,7 +169,7 @@ private fun ColumnScope.ClipPages(maker: ClipMaker, s: ClipMaker.State, now: Now
     var asking by rememberSaveable { mutableStateOf(false) }
     val close = { if (s.hasDraft && free) asking = true else pb.closeClip() }
     val back = { if (s.page == ClipMaker.Page.DETAILS && free) maker.back() else close() }
-    BackHandler { back() }
+    BackFirst { back() }
     SideEffect { preview.part = s.part }
     LaunchedEffect(s.page) { if (done) preview.player.pause() else preview.playFrom(s.part.start) }
     if (asking) AlertDialog(

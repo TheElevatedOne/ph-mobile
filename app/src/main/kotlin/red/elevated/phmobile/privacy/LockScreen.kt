@@ -6,7 +6,6 @@ import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.CancellationSignal
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.ui.components.BackFirst
 import red.elevated.phmobile.ui.components.LeftToRight
 import red.elevated.phmobile.ui.theme.Accent
 import red.elevated.phmobile.ui.theme.onAccent
@@ -121,7 +121,7 @@ fun LockScreen() {
     val fallback = stringResource(if (isPin) R.string.lock_use_pin else R.string.lock_use_password)
     val bio = cfg.biometrics && biometricsAvailable(context)
 
-    BackHandler { activity?.moveTaskToBack(true) }
+    BackFirst { activity?.moveTaskToBack(true) }
     LaunchedEffect(Unit) { if (bio && activity != null) showBiometricPrompt(activity, fallback) { lock.unlockWithBiometrics() } }
     LaunchedEffect(blockedUntil) {
         while (blockedUntil > System.currentTimeMillis()) { now = System.currentTimeMillis(); delay(500) }

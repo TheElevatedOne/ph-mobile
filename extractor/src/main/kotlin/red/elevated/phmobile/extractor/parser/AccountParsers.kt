@@ -199,7 +199,8 @@ object PlaylistDirectoryParser {
         val own = PlaylistEditParser.parse(doc, html)
         return PlaylistDetail(
             id = id,
-            title = Text.clean(doc.selectFirst("#watchPlaylist, h1.playlistTitle")?.text()),
+            // On the owner's page the element of that name is a button, "Watch Playlist".
+            title = Text.clean(own?.title) ?: Text.clean(doc.selectFirst("h1.playlistTitle")?.text()),
             owner = about?.selectFirst(".usernameWrap a[href]")?.let { VideoItemParser.parseUploader(it) },
             views = Text.parseCount(doc.selectFirst("#viewsRatings .count")?.text()),
             ratingPercent = doc.selectFirst("#playlistTopHeader .rating")?.text()?.filter { it.isDigit() }?.toIntOrNull(),

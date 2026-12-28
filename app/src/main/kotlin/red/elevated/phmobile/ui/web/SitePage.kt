@@ -5,7 +5,6 @@ import android.net.Uri
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,6 +56,7 @@ import red.elevated.phmobile.extractor.http.SessionCookieJar
 import red.elevated.phmobile.ui.LinkRules
 import red.elevated.phmobile.ui.LinkTarget
 import red.elevated.phmobile.ui.Links
+import red.elevated.phmobile.ui.components.BackFirst
 
 /** The site's own forms that the app shows as they are, because the site guards them with a captcha. */
 enum class SiteForm(@param:StringRes val title: Int, val path: String) {
@@ -121,6 +121,9 @@ private class SitePageState(
             if (form == null && request.isForMainFrame && request.hasGesture() && LinkRules.target(url, container.filters.engine.value) is LinkTarget.Screen) return Links.open(context, url)
             return super.shouldOverrideUrlLoading(view, request)
         }
+
+        /** The demo's page has no address, and the guard lets nothing through that isn't the site's. */
+        override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) = if (demo) null else super.shouldInterceptRequest(view, request)
 
         override fun onStarted(view: WebView, url: String) {
             failed = false
@@ -272,7 +275,7 @@ private fun SiteFrame(address: String, form: SiteForm?, onDone: () -> Unit, modi
     val view by page.view.collectAsState()
     val elsewhere by page.elsewhere.collectAsState()
     LaunchedEffect(step) { if (step == SitePageState.Step.Done) done() }
-    BackHandler(enabled = view?.canGoBack() == true && step != SitePageState.Step.Loading) { if (!page.back()) done() }
+    BackFirst(enabled = view?.canGoBack() == true && step != SitePageState.Step.Loading) { if (!page.back()) done() }
 
     Box(modifier.fillMaxSize()) {
         view?.let { v -> key(v) { AndroidView(factory = { v }, modifier = Modifier.fillMaxSize().imePadding()) } }
