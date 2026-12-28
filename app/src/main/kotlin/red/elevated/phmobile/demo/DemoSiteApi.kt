@@ -141,6 +141,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
                 Comment("tester", null, "2 weeks ago", "Works fine in the mini player too.", 0, id = "c3", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
             ),
             related = (1..10).map { video(n + it, 3) }, recommended = emptyList(),
+            inPlaylists = (1L..4L).map { p -> red.elevated.phmobile.extractor.model.PlaylistCard(p, "Sample playlist #$p", thumb((n + p).toInt()), 10 + p.toInt(), 100_000 / p, 50 + p, owner = "Member $p") },
             actionToken = "demo", uploaderAvatar = thumb(n + 7), subscription = Subscription(1, n % 2 == 0, "/x", "/y"),
             fullVideo = if (clip) LinkRef(s.title, "/view_video.php?viewkey=demo$n") else null,
         )
