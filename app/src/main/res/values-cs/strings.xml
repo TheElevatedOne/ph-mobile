@@ -1,0 +1,1082 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">cs</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">Jen pro dospělé</string>
+    <string name="age_text">Tato aplikace zobrazuje sexuálně explicitní obsah. Pokračuj jen tehdy, pokud máš alespoň 18 let (nebo věk plnoletosti platný tam, kde žiješ) a jeho sledování je pro tebe legální.</string>
+    <string name="age_once">Na tomto zařízení se tě na to zeptáme jen jednou.</string>
+    <string name="age_confirm">Je mi 18 nebo víc – pokračovat</string>
+    <string name="age_leave">Odejít</string>
+    <string name="intro_skip">Přeskočit úvod</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">Domů</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">Prozkoumat</string>
+    <string name="nav_categories">Kategorie</string>
+    <string name="nav_pornstars">Pornohvězdy</string>
+    <string name="nav_channels">Kanály</string>
+    <string name="nav_gifs">GIFy</string>
+    <string name="nav_photos">Fotky</string>
+    <string name="nav_clips">Klipy</string>
+    <string name="nav_community">Komunita</string>
+    <string name="nav_downloads">Stažené</string>
+    <string name="nav_history">Historie</string>
+    <string name="nav_playlists">Playlisty</string>
+    <string name="nav_settings">Nastavení</string>
+    <string name="nav_you">Ty</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">Album</string>
+    <string name="title_favorite_photos">Oblíbené fotky</string>
+    <string name="title_favorite_playlists">Oblíbené playlisty</string>
+    <string name="title_favorites">Oblíbené</string>
+    <string name="title_filter_videos">Filtrovat videa</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">Videa, která se mi líbí</string>
+    <string name="title_pending">Čekající změny</string>
+    <string name="title_photo">Fotka</string>
+    <string name="title_playlist">Playlist</string>
+    <string name="title_subscriptions">Odběry</string>
+    <string name="title_watch_later">Přehrát později</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">Filtrovat podle kategorie</string>
+    <string name="main_link_unsupported">Tento odkaz nejde v aplikaci zobrazit</string>
+    <string name="main_link_browser">Prohlížeč</string>
+    <string name="main_segment">Zobrazuje se: %1$s. Změnit</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">Zpět</string>
+    <string name="common_cancel">Zrušit</string>
+    <string name="common_clear">Vymazat</string>
+    <string name="common_close">Zavřít</string>
+    <string name="common_comments">Komentáře</string>
+    <string name="common_delete">Smazat</string>
+    <string name="common_download">Stáhnout</string>
+    <string name="common_more">Více</string>
+    <string name="common_dislike">Nelíbí se mi</string>
+    <string name="common_full_video">Celé video</string>
+    <string name="common_like">Líbí se mi</string>
+    <string name="common_mute">Vypnout zvuk</string>
+    <string name="common_nothing_here">Nic tu není.</string>
+    <string name="common_pause">Pozastavit</string>
+    <string name="common_play">Přehrát</string>
+    <string name="common_quality">Kvalita</string>
+    <string name="common_remove">Odebrat</string>
+    <string name="common_resume">Pokračovat</string>
+    <string name="common_retry">Zkusit znovu</string>
+    <string name="common_save">Uložit</string>
+    <string name="common_search">Hledat</string>
+    <string name="common_settings">Nastavení</string>
+    <string name="common_share">Sdílet</string>
+    <string name="common_subscribe">Odebírat</string>
+    <string name="common_subscribed">Odebíráno</string>
+    <string name="common_undo">Vrátit zpět</string>
+    <string name="common_yes">Ano</string>
+    <string name="common_no">Ne</string>
+    <string name="common_other">Jiné</string>
+    <string name="common_selected">Vybráno</string>
+    <string name="common_unmute">Zapnout zvuk</string>
+    <string name="common_unsubscribed">Odběr zrušen</string>
+    <string name="common_liked_done">Označeno jako Líbí se mi</string>
+    <string name="common_disliked_done">Označeno jako Nelíbí se mi</string>
+    <plurals name="common_views">
+        <item quantity="one">%1$s zhlédnutí</item>
+        <item quantity="few">%1$s zhlédnutí</item>
+        <item quantity="many">%1$s zhlédnutí</item>
+        <item quantity="other">%1$s zhlédnutí</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="one">%1$s video</item>
+        <item quantity="few">%1$s videa</item>
+        <item quantity="many">%1$s videa</item>
+        <item quantity="other">%1$s videí</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="one">%1$s odběratel</item>
+        <item quantity="few">%1$s odběratelé</item>
+        <item quantity="many">%1$s odběratele</item>
+        <item quantity="other">%1$s odběratelů</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="one">%1$s× v oblíbených</item>
+        <item quantity="few">%1$s× v oblíbených</item>
+        <item quantity="many">%1$s× v oblíbených</item>
+        <item quantity="other">%1$s× v oblíbených</item>
+    </plurals>
+    <string name="common_liked">Líbí se %1$d %%</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">Vše</string>
+    <string name="sort_featured">Doporučené</string>
+    <string name="sort_latest">Nejnovější</string>
+    <string name="sort_longest">Nejdelší</string>
+    <string name="sort_most_popular">Nejpopulárnější</string>
+    <string name="sort_most_recent">Nejnovější</string>
+    <string name="sort_most_relevant">Nejrelevantnější</string>
+    <string name="sort_hottest">Nejžhavější</string>
+    <string name="sort_most_subscribed">Nejvíc odběratelů</string>
+    <string name="sort_most_videos">Nejvíc videí</string>
+    <string name="sort_most_viewed">Nejsledovanější</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">Nejstarší</string>
+    <string name="sort_recently_updated">Nedávno aktualizované</string>
+    <string name="search_pornstars">Hledat pornohvězdy</string>
+    <string name="search_channels">Hledat kanály</string>
+    <string name="search_directory_none">Pro „%1$s“ se nikdo nenašel.</string>
+    <string name="search_channels_none">Pro „%1$s“ se nenašel žádný kanál.</string>
+    <string name="search_related">Související vyhledávání</string>
+    <string name="sort_random">Náhodně</string>
+    <string name="sort_newest">Nejnovější</string>
+    <string name="sort_popular">Populární</string>
+    <string name="sort_relevance">Relevance</string>
+    <string name="sort_top_rated">Nejlépe hodnocené</string>
+    <string name="sort_trending">Trendy</string>
+    <string name="period_all">Celé období</string>
+    <string name="period_today">Dnes</string>
+    <string name="period_week">Tento týden</string>
+    <string name="period_month">Tento měsíc</string>
+    <string name="period_year">Tento rok</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">Hetero</string>
+    <string name="segment_gay">Gay</string>
+    <string name="segment_sapphic">Lesbické</string>
+    <string name="segment_trans">Trans</string>
+    <string name="segment_missing_trans_videos">Web nemá žádná trans videa · zobrazuje se Hetero</string>
+    <string name="segment_missing_trans_categories">Web nemá žádné trans kategorie · zobrazuje se Hetero</string>
+    <string name="segment_missing_trans_pornstars">Web nemá žádné trans pornohvězdy · zobrazuje se Hetero</string>
+    <string name="segment_missing_trans_channels">Web nemá žádné trans kanály · zobrazuje se Hetero</string>
+    <string name="segment_missing">Tato část webu takovou stránku nemá · zobrazuje se Hetero</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">Všichni</string>
+    <string name="performers_pornstars">Pornohvězdy</string>
+    <string name="performers_amateurs">Amatéři</string>
+    <string name="gender_any">Všechna pohlaví</string>
+    <string name="gender_women">Ženy</string>
+    <string name="gender_men">Muži</string>
+    <string name="gender_trans_women">Trans ženy</string>
+    <string name="gender_trans_men">Trans muži</string>
+    <string name="subscriptions_users">Uživatelé</string>
+    <string name="subscriptions_pornstars">Pornohvězdy</string>
+    <string name="subscriptions_channels">Kanály</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_per_second">%1$s/s</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">Web omezuje počet požadavků. Počkej minutu a zkus to znovu.</string>
+    <string name="error_session_expired">Přihlášení vypršelo. Přihlas se znovu.</string>
+    <string name="error_not_signed_in">Nejdřív se přihlas.</string>
+    <string name="error_private_mode">Je zapnutý soukromý režim, takže se ve tvém účtu nic nemění. Pro tuto akci ho vypni.</string>
+    <string name="error_region">Ve tvé oblasti nedostupné</string>
+    <string name="error_region_video">Toto video není ve tvé zemi dostupné</string>
+    <string name="error_region_age_check">Tato oblast vyžaduje ověření věku přímo na webu</string>
+    <string name="error_not_found">Tato stránka už neexistuje.</string>
+    <string name="error_paid">Toto je placený obsah a v této aplikaci je skrytý.</string>
+    <string name="error_site_changed">Web se změnil (%1$s). Aplikace potřebuje aktualizaci.</string>
+    <string name="error_not_supported">Tohle zatím není podporované.</string>
+    <string name="error_refused">Web tuto akci odmítl.</string>
+    <string name="error_http">Web odpověděl HTTP %1$s.</string>
+    <string name="error_network_timeout">Chyba sítě (vypršel čas). Potáhni dolů nebo to zkus znovu.</string>
+    <string name="error_network_offline">Chyba sítě (bez DNS / offline). Potáhni dolů nebo to zkus znovu.</string>
+    <string name="error_network_refused">Chyba sítě (nepodařilo se připojit). Potáhni dolů nebo to zkus znovu.</string>
+    <string name="error_network_tls">Chyba sítě (TLS: %1$s). Potáhni dolů nebo to zkus znovu.</string>
+    <string name="error_network_other">Chyba sítě (%1$s). Potáhni dolů nebo to zkus znovu.</string>
+    <string name="error_rating">Hodnocení se nepodařilo</string>
+    <string name="error_favorite">Oblíbené se nepodařilo změnit</string>
+    <string name="error_watch_later_save">Nepodařilo se uložit do seznamu Přehrát později</string>
+    <string name="error_watch_later_remove">Nepodařilo se odebrat ze seznamu Přehrát později</string>
+    <string name="error_like_remove">Označení Líbí se mi se nepodařilo zrušit</string>
+    <string name="error_subscription">Odběr se nepodařilo změnit</string>
+    <string name="error_no_subscribe_button">Na stránce videa chybí tlačítko pro odběr</string>
+    <string name="error_comment">Komentář se nepodařilo odeslat</string>
+    <string name="error_comment_vote">Hodnocení komentáře se nepodařilo</string>
+    <string name="error_comment_delete">Komentář se nepodařilo smazat</string>
+    <string name="error_playlist_create">Playlist se nepodařilo vytvořit</string>
+    <string name="error_playlist_rename">Přejmenování se nepodařilo</string>
+    <string name="error_playlist_delete">Playlist se nepodařilo smazat</string>
+    <string name="error_playlist_remove">Nepodařilo se odebrat z playlistu</string>
+    <string name="error_playlist_not_yours">Upravovat můžeš jen svoje vlastní playlisty</string>
+    <string name="error_title_short">Název musí mít alespoň 3 znaky</string>
+    <string name="error_title_characters">Název nesmí obsahovat &lt; ani ></string>
+    <string name="error_tags">Alespoň 2 tagy, každý má mít 3–20 znaků</string>
+    <string name="error_cannot_write">Tomuto členovi psát nemůžeš.</string>
+    <string name="error_banned_words">Text obsahuje slova, která web nepovoluje.</string>
+    <string name="error_bad_characters">Text obsahuje znaky, které web nepovoluje.</string>
+    <string name="error_text_long">Text je příliš dlouhý.</string>
+    <string name="error_clip_exists">Klip z této části už existuje: %1$s</string>
+    <string name="error_account_setting">Web toto nastavení neuložil.</string>
+    <string name="error_message_request">Web tuto odpověď nepřijal.</string>
+    <string name="error_mute">Zprávy o nových videích se nepodařilo přepnout.</string>
+    <string name="error_not_interested">Web to nepřijal.</string>
+    <string name="error_download_link_expired">Platnost odkazu ke stažení vypršela (HTTP %1$s). Otevři video a stáhni ho znovu.</string>
+    <string name="error_download_no_link">Chybí adresa streamu (platnost podepsaného odkazu možná vypršela)</string>
+    <string name="error_download_resume">Nešlo pokračovat, začíná se znovu</string>
+    <string name="error_download_cut_off">Spojení se předčasně ukončilo</string>
+    <string name="error_download_folder">Složka pro stahování už není dostupná</string>
+    <string name="error_download_create">Ve složce pro stahování se nepodařilo vytvořit soubor</string>
+    <string name="error_download_write">Do složky pro stahování se nepodařilo zapisovat</string>
+    <string name="error_backup_write">Soubor se zálohou se nepodařilo zapsat</string>
+    <string name="error_backup_read">Soubor se nepodařilo přečíst</string>
+    <string name="error_backup_not_ours">Tohle není záloha z této aplikace</string>
+    <string name="error_backup_password">Nesprávné heslo k účtům v této záloze</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">Uložit do seznamu Přehrát později</string>
+    <string name="card_watch_later_saved">Uloženo do seznamu Přehrát později</string>
+    <string name="card_watch_later_remove">Odebrat ze seznamu Přehrát později</string>
+    <string name="card_watch_later_removed">Odebráno ze seznamu Přehrát později</string>
+    <string name="card_favorites_add">Přidat do oblíbených</string>
+    <string name="card_favorites_added">Přidáno do oblíbených</string>
+    <string name="card_favorites_remove">Odebrat z oblíbených</string>
+    <string name="card_favorites_removed">Odebráno z oblíbených</string>
+    <string name="card_liked_remove">Odebrat z videí, která se mi líbí</string>
+    <string name="card_liked_removed">Odebráno z videí, která se mi líbí</string>
+    <string name="card_save_to_playlist">Uložit do playlistu</string>
+    <string name="card_copy_link">Kopírovat odkaz</string>
+    <string name="card_link_copied">Odkaz zkopírován</string>
+    <string name="card_verified">Ověřený amatér</string>
+    <string name="card_professional">Kanál nebo pornohvězda</string>
+    <string name="card_share_video">Sdílet video</string>
+    <string name="card_added_in_app">Přidáno v aplikaci · synchronizuje se</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">Pokračovat ve sledování</string>
+    <string name="explore_performers">Pornohvězdy a amatéři</string>
+    <string name="explore_filter">Filtrovat videa podle kategorií</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">Videa</string>
+    <string name="profile_uploads">Nahrané</string>
+    <string name="profile_clips">Klipy</string>
+    <string name="profile_watched">Zhlédnuté</string>
+    <string name="profile_activity">Aktivita</string>
+    <string name="profile_achievements">Úspěchy</string>
+    <string name="profile_about">Informace</string>
+    <string name="profile_no_gifs">Žádné GIFy.</string>
+    <string name="profile_no_shorts">Žádné Shorts.</string>
+    <string name="profile_no_photos">Žádné fotky.</string>
+    <string name="profile_no_playlists">Žádné veřejné playlisty.</string>
+    <string name="profile_no_activity">Žádná aktivita.</string>
+    <string name="profile_no_achievements">Žádné úspěchy.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Hledat videa</string>
+    <string name="search_filters">Filtry</string>
+    <string name="search_filters_active">Filtry (aktivní)</string>
+    <string name="filters_count">Filtry (%1$d)</string>
+    <string name="filters_reset">Resetovat</string>
+    <string name="filters_apply">Použít</string>
+    <string name="search_use">Použít toto hledání</string>
+    <string name="search_recent">Nedávná hledání</string>
+    <string name="search_removed">Odebráno: „%1$s“</string>
+    <string name="search_filters_title">Filtry vyhledávání</string>
+    <string name="search_sort">Seřadit</string>
+    <string name="search_date">Datum</string>
+    <string name="search_production">Produkce</string>
+    <string name="search_production_all">Vše</string>
+    <string name="search_production_professional">Profesionální</string>
+    <string name="search_production_homemade">Domácí</string>
+    <string name="search_production_homemade_about">Bez videí od kanálů a pornohvězd.</string>
+    <string name="search_production_homemade_verified">Jen videa od ověřených amatérů.</string>
+    <string name="search_duration">Délka (minuty)</string>
+    <string name="search_duration_any">Libovolná</string>
+    <string name="search_quality">Kvalita</string>
+    <string name="search_quality_hd">Jen HD</string>
+    <string name="trending_searches">Co se právě hledá</string>
+    <string name="trending_people">Populární pornohvězdy</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Nejžhavější videa v zemi</string>
+    <string name="country_here">Kde právě jsem</string>
+    <string name="country_world">Celý svět</string>
+    <string name="country_find">Najít zemi</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">Pro tebe</string>
+    <string name="recommend_personal_about">Vybráno podle toho, co se sledovalo ve tvém účtu</string>
+    <string name="recommend_general">Pro všechny</string>
+    <string name="recommend_general_about">Nezávisí na tom, co sleduješ. Změní se tím nastavení tvého účtu</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Nemám zájem</string>
+    <string name="card_not_interested_done">Tohle video už ti web nebude doporučovat</string>
+    <string name="not_interested_empty">Tady najdeš videa, u kterých v nabídce ⋮ vybereš „Nemám zájem“, a můžeš to vrátit zpět.</string>
+    <string name="not_interested_about">Tato videa ti web nedoporučuje.</string>
+    <string name="not_interested_undo">Znovu zobrazovat</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">Další</string>
+    <string name="list_community_about">Příspěvky, členové, zprávy a soutěže</string>
+    <string name="list_clips_about">Krátké ukázky, které členové vystřihli z videí</string>
+    <string name="list_random">Náhodné video</string>
+    <string name="list_random_about">Otevře libovolné video z webu</string>
+    <string name="list_random_looking">Hledá se…</string>
+    <string name="list_women">Populární mezi ženami</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Virtuální realita</string>
+    <string name="list_interactive">Interaktivní</string>
+    <string name="list_described">Se zvukovým popisem</string>
+    <string name="list_sfw">Bez nahoty</string>
+    <string name="list_spoken">Podle mluveného jazyka</string>
+    <string name="list_spoken_in">Jazyk ve videu: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Typ</string>
+    <string name="performer_gender">Pohlaví</string>
+    <string name="performer_period">Nejsledovanější za období</string>
+    <string name="performer_ethnicity">Etnicita</string>
+    <string name="performer_hair">Vlasy</string>
+    <string name="performer_breasts">Prsa</string>
+    <string name="performer_natural">Přirozená</string>
+    <string name="performer_fake">Zvětšená</string>
+    <string name="performer_cup">Velikost košíčku</string>
+    <string name="performer_tattoos">Tetování</string>
+    <string name="performer_piercings">Piercing</string>
+    <string name="ethnicity_asian">Asijská</string>
+    <string name="ethnicity_black">Černošská</string>
+    <string name="ethnicity_indian">Indická</string>
+    <string name="ethnicity_latin">Latinskoamerická</string>
+    <string name="ethnicity_middle_eastern">Blízkovýchodní</string>
+    <string name="ethnicity_white">Bělošská</string>
+    <string name="ethnicity_mixed">Smíšená</string>
+    <string name="hair_blonde">Blond</string>
+    <string name="hair_brunette">Hnědé</string>
+    <string name="hair_black">Černé</string>
+    <string name="hair_red">Zrzavé</string>
+    <string name="hair_auburn">Kaštanové</string>
+    <string name="hair_grey">Šedé</string>
+    <string name="hair_bald">Bez vlasů</string>
+    <string name="hair_various">Různé</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">Prvním klepnutím kategorii zahrneš (nejvýš %1$d, platit musí všechny), druhým ji vyloučíš (nejvýš 10), třetím výběr zrušíš.</string>
+    <string name="filter_find">Najít kategorii</string>
+    <string name="filter_show">Zobrazit videa</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">Hledat GIFy</string>
+    <string name="gifs_empty">Nenašly se žádné GIFy.</string>
+    <string name="gifs_from_video">Z videa</string>
+    <string name="gifs_from_video_at">Z videa v čase %1$s</string>
+    <string name="gifs_related">Související GIFy</string>
+    <string name="gifs_favorite_added">Přidáno do oblíbených GIFů</string>
+    <string name="gifs_favorite_removed">Odebráno z oblíbených GIFů</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">Hledat fotky</string>
+    <string name="photos_no_albums">Nenašla se žádná alba.</string>
+    <string name="photos_album_empty">V tomto albu nejsou žádné fotky.</string>
+    <string name="photos_favorites_empty">Zatím nemáš žádné oblíbené fotky.</string>
+    <string name="photos_favorite_add">Přidat do oblíbených</string>
+    <string name="photos_favorite">V oblíbených</string>
+    <string name="photos_favorite_added">Přidáno do oblíbených fotek</string>
+    <string name="photos_favorite_removed">Odebráno z oblíbených fotek</string>
+    <string name="photos_favorite_remove">Odebrat z oblíbených</string>
+    <string name="photos_previous">Předchozí fotka</string>
+    <string name="photos_next">Další fotka</string>
+    <string name="photos_album">Album: %1$s</string>
+    <string name="photos_select_hint">Vybrat můžeš dlouhým stisknutím</string>
+    <string name="photos_select_clear">Zrušit výběr</string>
+    <plurals name="photos_selected">
+        <item quantity="one">Vybrána %1$d</item>
+        <item quantity="few">Vybrány %1$d</item>
+        <item quantity="many">Vybráno %1$d</item>
+        <item quantity="other">Vybráno %1$d</item>
+    </plurals>
+    <string name="photos_selected_mark">Vybraná</string>
+    <string name="photos_columns_list">Jedna v řádku (seznam)</string>
+    <plurals name="photos_columns">
+        <item quantity="one">%1$d v řádku</item>
+        <item quantity="few">%1$d v řádku</item>
+        <item quantity="many">%1$d v řádku</item>
+        <item quantity="other">%1$d v řádku</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="one">Přidáno do oblíbených: %1$d</item>
+        <item quantity="few">Přidáno do oblíbených: %1$d</item>
+        <item quantity="many">Přidáno do oblíbených: %1$d</item>
+        <item quantity="other">Přidáno do oblíbených: %1$d</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="one">Odebráno z oblíbených: %1$d</item>
+        <item quantity="few">Odebráno z oblíbených: %1$d</item>
+        <item quantity="many">Odebráno z oblíbených: %1$d</item>
+        <item quantity="other">Odebráno z oblíbených: %1$d</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="one">Přidáno do oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+        <item quantity="few">Přidáno do oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+        <item quantity="many">Přidáno do oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+        <item quantity="other">Přidáno do oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="one">Odebráno z oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+        <item quantity="few">Odebráno z oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+        <item quantity="many">Odebráno z oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+        <item quantity="other">Odebráno z oblíbených: %1$d; nepodařilo se: %2$d (%3$s)</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">Nejsou tu žádné Shorts.</string>
+    <string name="shorts_empty_tag">Žádné Shorts s tagem „%1$s“.</string>
+    <string name="shorts_paused">Pozastaveno</string>
+    <string name="shorts_find_tag">Hledat Shorts podle tagu</string>
+    <string name="shorts_search">Tag nebo kategorie, např. blonde</string>
+    <string name="shorts_search_close">Zavřít hledání</string>
+    <string name="shorts_all">Zpět na všechny Shorts</string>
+    <string name="shorts_favorite">Oblíbené</string>
+    <string name="shorts_open_video">Otevřít jako video</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">Video nemá stream, který by šel přehrát</string>
+    <string name="player_offline">Offline: zobrazuje se uložená stránka</string>
+    <string name="player_error">Chyba přehrávání: %1$s</string>
+    <string name="player_unplayable">Toto video teď nejde přehrát</string>
+    <string name="player_comment_posted">Komentář odeslán</string>
+    <string name="player_reply_posted">Odpověď odeslána</string>
+    <string name="player_comment_deleted">Komentář smazán</string>
+    <string name="player_playlist_saved">Uloženo do playlistu</string>
+    <string name="player_playlist_created">Playlist „%1$s“ s tímto videem vytvořen</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">Minimalizovat</string>
+    <string name="player_autoplay">Automatické přehrávání</string>
+    <string name="player_loop_video">Opakovat: toto video</string>
+    <string name="player_loop_playlist">Opakovat: playlist</string>
+    <string name="player_loop_off">Opakovat: vypnuto</string>
+    <string name="player_pip">Obraz v obraze</string>
+    <string name="player_previous">Předchozí</string>
+    <string name="player_next">Další</string>
+    <string name="player_back">Zpět o %1$d s</string>
+    <string name="player_fullscreen">Celá obrazovka</string>
+    <string name="player_fullscreen_exit">Ukončit celou obrazovku</string>
+    <string name="player_more_videos">Další videa</string>
+    <string name="player_speed">Rychlost přehrávání</string>
+    <string name="player_speed_normal">Normální</string>
+    <string name="player_auto">Automaticky</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekundy</item>
+        <item quantity="other">%1$d sekund</item>
+    </plurals>
+    <string name="player_up_next">Další za %1$d s</string>
+    <string name="player_play_now">Přehrát hned</string>
+
+    <!-- Video page -->
+    <string name="video_open">Otevřít video</string>
+    <string name="video_more">…více</string>
+    <string name="video_saved">Uloženo</string>
+    <string name="video_downloaded_copy">Stažená kopie</string>
+    <string name="video_description">Popis</string>
+    <string name="video_likes">Líbí se mi</string>
+    <string name="video_views">Zhlédnutí</string>
+    <string name="video_rating">%1$d %% hodnocení je Líbí se mi</string>
+    <string name="video_tags">Tagy</string>
+    <string name="video_collapse">Sbalit</string>
+    <string name="video_expand">Rozbalit</string>
+    <string name="video_queue">Playlist · %1$d / %2$d</string>
+    <string name="video_queue_next">Playlist · %1$d / %2$d · Další: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">Nejlepší</string>
+    <string name="comments_empty">Zatím žádné komentáře.</string>
+    <string name="comments_replying">Odpověď pro @%1$s</string>
+    <string name="comments_reply_hint">Přidej odpověď…</string>
+    <string name="comments_hint">Přidej komentář…</string>
+    <string name="comments_send">Odeslat</string>
+    <string name="comments_like">Komentář se mi líbí</string>
+    <string name="comments_dislike">Komentář se mi nelíbí</string>
+    <string name="comments_reply">Odpovědět</string>
+    <string name="comments_delete">Smazat komentář</string>
+    <string name="comments_you">Ty</string>
+    <string name="comments_now">teď</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">účet</string>
+    <string name="library_accounts">Účty</string>
+    <string name="library_account_active">Aktivní</string>
+    <string name="library_switch_account">Přepnout účet</string>
+    <string name="library_add_account">Přidat účet</string>
+    <plurals name="library_pending_paused">
+        <item quantity="one">Synchronizace pozastavena · v aplikaci je uložená %1$d změna</item>
+        <item quantity="few">Synchronizace pozastavena · v aplikaci jsou uložené %1$d změny</item>
+        <item quantity="many">Synchronizace pozastavena · v aplikaci je uloženo %1$d změny</item>
+        <item quantity="other">Synchronizace pozastavena · v aplikaci je uloženo %1$d změn</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="one">%1$d změna uložená jen v aplikaci</item>
+        <item quantity="few">%1$d změny uložené jen v aplikaci</item>
+        <item quantity="many">%1$d změny uložené jen v aplikaci</item>
+        <item quantity="other">%1$d změn uložených jen v aplikaci</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="one">%1$d změna čeká na synchronizaci</item>
+        <item quantity="few">%1$d změny čekají na synchronizaci</item>
+        <item quantity="many">%1$d změny čeká na synchronizaci</item>
+        <item quantity="other">%1$d změn čeká na synchronizaci</item>
+    </plurals>
+    <string name="library_pending_tap">Klepnutím je zobrazíš.</string>
+    <string name="library_view_all">Zobrazit vše</string>
+    <string name="library_history_empty">V tomto telefonu se zatím nic nesledovalo.</string>
+    <string name="library_downloads_count">Stažené · %1$d</string>
+    <string name="library_pending_count">Čekající změny · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">Soukromý</string>
+    <string name="playlist_private_playlist">Soukromý · Playlist</string>
+    <string name="playlist_public_playlist">Veřejný · Playlist</string>
+    <string name="playlist_view_full">Zobrazit celý playlist</string>
+    <plurals name="playlist_count">
+        <item quantity="one">Playlist · %1$s video</item>
+        <item quantity="few">Playlist · %1$s videa</item>
+        <item quantity="many">Playlist · %1$s videa</item>
+        <item quantity="other">Playlist · %1$s videí</item>
+    </plurals>
+    <string name="playlist_play_all">Přehrát vše</string>
+    <string name="playlist_shuffle">Přehrát náhodně</string>
+    <string name="playlist_rename">Přejmenovat</string>
+    <string name="playlist_rename_title">Přejmenovat playlist</string>
+    <string name="playlist_renamed">Playlist přejmenován</string>
+    <string name="playlist_title">Název</string>
+    <string name="playlist_delete">Smazat playlist</string>
+    <string name="playlist_delete_title">Smazat playlist?</string>
+    <string name="playlist_delete_text">„%1$s“ se smaže z tvého účtu.</string>
+    <string name="playlist_deleted">Playlist smazán</string>
+    <string name="playlist_remove">Odebrat z playlistu</string>
+    <string name="playlist_removed">Odebráno z playlistu</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">Nejsou tu žádné playlisty.</string>
+    <string name="playlists_favorites_empty">Zatím nemáš žádné oblíbené playlisty.</string>
+    <string name="playlists_favorites_none_saved">Na tomto zařízení zatím nejsou uložené žádné oblíbené playlisty.</string>
+    <string name="playlist_sent_later">Uloženo tady, na web se to odešle později (%1$s)</string>
+    <string name="playlist_like">Playlist se mi líbí</string>
+    <string name="playlist_dislike">Playlist se mi nelíbí</string>
+    <string name="playlist_favorite">Do oblíbených</string>
+    <string name="playlist_favorited">V oblíbených</string>
+    <string name="playlist_favorite_added">Přidáno do oblíbených playlistů</string>
+    <string name="playlist_favorite_removed">Odebráno z oblíbených playlistů</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">Nový playlist</string>
+    <string name="playlist_none">Zatím nemáš žádné playlisty.</string>
+    <string name="playlist_new_title">Název (alespoň 3 znaky)</string>
+    <string name="playlist_new_tags">Tagy oddělené čárkou (alespoň 2, každý 3–20 znaků)</string>
+    <string name="playlist_new_description">Popis</string>
+    <string name="playlist_new_private">Soukromý</string>
+    <string name="playlist_create">Vytvořit</string>
+    <string name="playlist_created">Playlist „%1$s“ vytvořen</string>
+
+    <!-- History page -->
+    <string name="history_device">Toto zařízení</string>
+    <string name="history_site">Na webu</string>
+    <string name="history_signed_out">Přihlas se a uvidíš videa, která máš zhlédnutá na webu.</string>
+    <string name="history_empty">Tady se zobrazí videa, která si pustíš.</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d video · uloženo v tomto zařízení</item>
+        <item quantity="few">%1$d videa · uloženo v tomto zařízení</item>
+        <item quantity="many">%1$d videa · uloženo v tomto zařízení</item>
+        <item quantity="other">%1$d videí · uloženo v tomto zařízení</item>
+    </plurals>
+    <string name="history_yesterday">Včera</string>
+    <string name="history_remove">Odebrat z historie</string>
+    <string name="history_removed">Odebráno z historie</string>
+    <string name="history_clear_all">Vymazat vše</string>
+    <string name="history_clear_title">Vymazat historii sledování?</string>
+    <string name="history_clear_text">Vymaže se historie uložená v aplikaci a místa, od kterých jde ve videích pokračovat.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">Začni odebírat amatéra, pornohvězdu nebo kanál a uvidíš je tady.</string>
+    <string name="subscriptions_count">Odebírané (%1$d)</string>
+    <string name="subscriptions_new">Nová videa</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">Synchronizace pozastavena</string>
+    <string name="sync_done">Vše je synchronizováno</string>
+    <string name="sync_nothing_to_send">Není co odeslat</string>
+    <plurals name="sync_about">
+        <item quantity="one">Změny se v aplikaci projeví hned a na web se odesílají na pozadí. Pokud web žádá počkat déle než %1$d minutu, synchronizace se pozastaví, dokud ji znovu nespustíš.</item>
+        <item quantity="few">Změny se v aplikaci projeví hned a na web se odesílají na pozadí. Pokud web žádá počkat déle než %1$d minuty, synchronizace se pozastaví, dokud ji znovu nespustíš.</item>
+        <item quantity="many">Změny se v aplikaci projeví hned a na web se odesílají na pozadí. Pokud web žádá počkat déle než %1$d minuty, synchronizace se pozastaví, dokud ji znovu nespustíš.</item>
+        <item quantity="other">Změny se v aplikaci projeví hned a na web se odesílají na pozadí. Pokud web žádá počkat déle než %1$d minut, synchronizace se pozastaví, dokud ji znovu nespustíš.</item>
+    </plurals>
+    <string name="sync_now">Synchronizovat teď</string>
+    <string name="sync_keep_all">Vše nechat v aplikaci</string>
+    <string name="sync_empty">Žádné změny nečekají. Označení Líbí se mi, oblíbené, Přehrát později, playlisty a odběry se tu zobrazují, dokud se nedostanou na web.</string>
+    <string name="sync_change_local">Uloženo jen v aplikaci, na web se neposílá</string>
+    <string name="sync_change_failed">Nepodařilo se %1$d× (%2$s), zkouší se znovu</string>
+    <string name="sync_change_paused">Čeká (synchronizace pozastavena)</string>
+    <string name="sync_change_waiting">Čeká na synchronizaci</string>
+    <string name="sync_change_send">Synchronizovat tuto změnu</string>
+    <string name="sync_change_again">Zkusit znovu</string>
+    <string name="sync_change_remove">Odebrat tuto změnu</string>
+    <string name="sync_change_removed">Změna odebrána</string>
+    <string name="sync_change_refused">Web to odmítl: %1$s</string>
+    <string name="sync_remove_all">Odebrat vše</string>
+    <string name="sync_remove_all_title">Odebrat všechny čekající změny?</string>
+    <string name="sync_remove_all_text">Na web se neodešlou a aplikace vrátí zpět i to, co změnily v tomto telefonu.</string>
+    <string name="sync_action_playlist_add_to">Přidat do „%1$s“</string>
+    <string name="sync_action_playlist_remove_from">Odebrat z „%1$s“</string>
+    <string name="sync_gone_playlist">Playlist pro „%1$s“ už na webu není, proto se čekající změna zahodila.</string>
+    <string name="sync_gone_playlist_named">Playlist „%1$s“ už na webu není, proto se čekající změna pro „%2$s“ zahodila.</string>
+    <string name="sync_gone_video">„%1$s“ už na webu není, proto se čekající změna zahodila.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="one">Zahodila se %1$d čekající změna: její playlist nebo video už na webu není.</item>
+        <item quantity="few">Zahodily se %1$d čekající změny: jejich playlisty nebo videa už na webu nejsou.</item>
+        <item quantity="many">Zahodilo se %1$d čekající změny: jejich playlisty nebo videa už na webu nejsou.</item>
+        <item quantity="other">Zahodilo se %1$d čekajících změn: jejich playlisty nebo videa už na webu nejsou.</item>
+    </plurals>
+    <string name="sync_change_keep">Nechat jen v aplikaci</string>
+    <string name="sync_action_favorite">Přidat do oblíbených</string>
+    <string name="sync_action_unlike">Zrušit označení Líbí se mi</string>
+    <string name="sync_action_playlist">Přidat do playlistu</string>
+    <string name="sync_action_subscribe">Začít odebírat: %1$s</string>
+    <string name="sync_action_subscribe_channel">Začít odebírat kanál</string>
+    <string name="sync_action_unsubscribe">Zrušit odběr: %1$s</string>
+    <string name="sync_action_unsubscribe_channel">Zrušit odběr kanálu</string>
+    <string name="sync_status_stay">Změny zůstanou v aplikaci, dokud neklepneš na „Synchronizovat teď“.</string>
+    <string name="sync_status_paused">Synchronizace je pozastavená. Změny zůstanou v aplikaci, dokud neklepneš na „Synchronizovat teď“.</string>
+    <string name="sync_status_paused_by_you">Synchronizace je pozastavená na tvůj pokyn. Změny zůstanou v aplikaci, dokud neklepneš na „Synchronizovat teď“.</string>
+    <string name="sync_status_paused_by_site">Synchronizace je pozastavená, web žádá počkat %1$d min. Změny zůstanou v aplikaci, dokud neklepneš na „Synchronizovat teď“.</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="one">Synchronizuje se %1$d změna…</item>
+        <item quantity="few">Synchronizují se %1$d změny…</item>
+        <item quantity="many">Synchronizuje se %1$d změny…</item>
+        <item quantity="other">Synchronizuje se %1$d změn…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="one">Čeká se %1$d s (omezení webu), ve frontě je %2$d změna</item>
+        <item quantity="few">Čeká se %1$d s (omezení webu), ve frontě jsou %2$d změny</item>
+        <item quantity="many">Čeká se %1$d s (omezení webu), ve frontě je %2$d změny</item>
+        <item quantity="other">Čeká se %1$d s (omezení webu), ve frontě je %2$d změn</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="one">Offline, ve frontě je %1$d změna</item>
+        <item quantity="few">Offline, ve frontě jsou %1$d změny</item>
+        <item quantity="many">Offline, ve frontě je %1$d změny</item>
+        <item quantity="other">Offline, ve frontě je %1$d změn</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d změna čeká, až vypneš soukromý režim.</item>
+        <item quantity="few">%1$d změny čekají, až vypneš soukromý režim.</item>
+        <item quantity="many">%1$d změny čeká, až vypneš soukromý režim.</item>
+        <item quantity="other">%1$d změn čeká, až vypneš soukromý režim.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="one">Bez přihlášení, čeká %1$d změna</item>
+        <item quantity="few">Bez přihlášení, čekají %1$d změny</item>
+        <item quantity="many">Bez přihlášení, čeká %1$d změny</item>
+        <item quantity="other">Bez přihlášení, čeká %1$d změn</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="one">Přihlášení vypršelo, čeká %1$d změna</item>
+        <item quantity="few">Přihlášení vypršelo, čekají %1$d změny</item>
+        <item quantity="many">Přihlášení vypršelo, čeká %1$d změny</item>
+        <item quantity="other">Přihlášení vypršelo, čeká %1$d změn</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">ve tvé složce</string>
+    <string name="downloads_failed">Stahování selhalo</string>
+    <string name="downloads_failed_reason">Stahování selhalo: %1$s</string>
+    <string name="downloads_paused">Pozastaveno</string>
+    <string name="downloads_waiting">Čeká se…</string>
+    <string name="downloads_metadata">Zapisují se metadata…</string>
+    <string name="downloads_running">Stahuje se…</string>
+    <string name="downloads_running_percent">Stahuje se %1$d %%</string>
+    <string name="downloads_open_with">Otevřít v aplikaci…</string>
+    <string name="downloads_share_file">Sdílet soubor</string>
+    <string name="downloads_cancel">Zrušit stahování</string>
+    <string name="downloads_delete">Smazat ze stažených</string>
+    <string name="downloads_delete_title">Smazat stažený soubor?</string>
+    <string name="downloads_channel_running">Probíhající stahování</string>
+    <string name="downloads_channel_done">Dokončená stahování</string>
+    <string name="downloads_notification_video">Video</string>
+    <string name="downloads_notification_public">Stahování</string>
+    <string name="downloads_notification_starting">Začíná se…</string>
+    <string name="downloads_notification_progress">%1$d %% · %2$s z %3$s · %4$s</string>
+    <string name="downloads_notification_done">Staženo · klepnutím přehraješ</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">Toto video nemá soubor ke stažení.</string>
+    <string name="download_file_name">Název souboru</string>
+    <string name="download_metadata_about">V souboru MP4 bude název, kanál, tagy, pornohvězdy, datum nahrání, URL a ID videa.</string>
+    <string name="download_container">Formát: MP4 (původní soubor z webu, kopíruje se bez překódování).</string>
+    <string name="download_save_to">Uložit do</string>
+    <string name="download_choose">Vybrat…</string>
+    <string name="download_app_storage">Úložiště aplikace</string>
+    <string name="download_folder_app">Úložiště aplikace (smaže se s aplikací)</string>
+    <string name="download_folder_named">Složka: %1$s</string>
+    <string name="download_folder_chosen">Vybraná složka</string>
+    <string name="download_started">Stahuje se %1$s…</string>
+    <string name="download_started_quiet">Stahuje se %1$s… Průběh najdeš na stránce Stažené (oznámení jsou vypnutá).</string>
+
+    <!-- Colour editor (Settings, Appearance) -->
+    <string name="color_editor">Vlastní barva</string>
+    <string name="color_lightness">Světlost</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">Použít barvu</string>
+    <string name="color_wheel">Barevné kolo: odstín a sytost</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">Účty</string>
+    <string name="settings_accounts_summary">Přepnout, přidat nebo odhlásit</string>
+    <string name="settings_site_title">Účet na webu</string>
+    <string name="settings_site_summary">E-maily, kdo co vidí, přihlášení, zablokovaní členové</string>
+    <string name="settings_appearance_title">Vzhled</string>
+    <string name="settings_appearance_summary">Styl, motiv, barva zvýraznění</string>
+    <string name="settings_language_title">Jazyk</string>
+    <string name="settings_language_summary">Texty aplikace, názvy a kategorie z webu</string>
+    <string name="settings_privacy_title">Soukromí</string>
+    <string name="settings_privacy_summary">Zámek, název a ikona aplikace, odkazy na web</string>
+    <string name="settings_hidden_title">Skrytá videa</string>
+    <string name="settings_hidden_summary">Slova, tagy a autoři, které nechceš vidět</string>
+    <string name="settings_notices_title">Oznámení</string>
+    <string name="settings_notices_summary">Nová videa z tvých odběrů</string>
+    <string name="settings_bar_title">Spodní lišta</string>
+    <string name="settings_bar_summary">Vyber a seřaď nejvýš 5 tlačítek</string>
+    <string name="settings_quality_title">Kvalita videa</string>
+    <string name="settings_quality_summary">Wi-Fi a mobilní data</string>
+    <string name="settings_playback_title">Přehrávání</string>
+    <string name="settings_playback_summary">Pozadí, obraz v obraze, automatické přehrávání, rychlost</string>
+    <string name="settings_streaming_title">Streamovat do zařízení</string>
+    <string name="settings_streaming_summary">Přehrávání na televizi ve stejné síti</string>
+    <string name="settings_gestures_title">Gesta</string>
+    <string name="settings_gestures_summary">Dvojité klepnutí, přejetí, podržení pro zrychlení</string>
+    <string name="settings_layout_title">Rozvržení</string>
+    <string name="settings_layout_summary">Komentáře, související videa, miniatury při posouvání</string>
+    <string name="settings_previews_title">Ukázky v miniaturách</string>
+    <string name="settings_previews_summary">Ukázka podržením, automatické přehrávání při rolování</string>
+    <string name="settings_ads_title">Blokování reklam</string>
+    <string name="settings_ads_summary">Seznamy filtrů uBlock Origin</string>
+    <string name="settings_downloads_title">Stahování</string>
+    <string name="settings_downloads_summary">Složka, názvy souborů, metadata</string>
+    <string name="settings_history_title">Historie a data</string>
+    <string name="settings_history_summary">Historie sledování a hledání, resetování</string>
+    <string name="settings_backup_title">Záloha a obnovení</string>
+    <string name="settings_backup_summary">Export nebo import nastavení, historie a účtů</string>
+    <string name="settings_about_title">O aplikaci</string>
+    <string name="settings_about_summary">Verze, seznamy filtrů a licence</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">Aktivní</string>
+    <string name="settings_accounts_switch">Klepnutím přepneš</string>
+    <string name="settings_accounts_signed_out">Odhlášený – klepnutím se přihlásíš</string>
+    <string name="settings_accounts_forget_password">Zapomenout heslo</string>
+    <string name="settings_accounts_log_out">Odhlásit</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">Styl</string>
+    <string name="settings_style_default">Výchozí</string>
+    <string name="settings_style_material_about">Material 3: tónované plochy, spodní lišta s popisky, barvy podle tapety nebo barvy zvýraznění.</string>
+    <string name="settings_style_default_about">Vlastní vzhled aplikace. Material You přepne na design Material 3 z Androidu.</string>
+    <string name="settings_wallpaper">Použít barvy tapety</string>
+    <string name="settings_wallpaper_about">Vypnuto: barvy se odvodí z barvy zvýraznění níže.</string>
+    <string name="settings_theme">Motiv</string>
+    <string name="settings_theme_amoled">AMOLED černý</string>
+    <string name="settings_theme_dark">Tmavý</string>
+    <string name="settings_theme_dark_grey">Tmavě šedý</string>
+    <string name="settings_theme_light">Světlý</string>
+    <string name="settings_theme_system">Podle systému</string>
+    <string name="settings_accent">Barva zvýraznění</string>
+    <string name="settings_accent_wallpaper">Barva zvýraznění (použije se, když jsou barvy tapety vypnuté)</string>
+    <string name="color_orange">Oranžová</string>
+    <string name="color_red">Červená</string>
+    <string name="color_pink">Růžová</string>
+    <string name="color_purple">Fialová</string>
+    <string name="color_blue">Modrá</string>
+    <string name="color_teal">Modrozelená</string>
+    <string name="color_green">Zelená</string>
+    <string name="color_yellow">Žlutá</string>
+    <string name="color_custom">Vlastní</string>
+    <string name="color_selected">%1$s (vybraná)</string>
+    <string name="settings_outline">Obrys barevných prvků</string>
+    <string name="settings_outline_about">Tenký obrys kolem tlačítek, přepínačů a jezdce na liště přehrávání, aby byla vidět i velmi tmavá barva zvýraznění (černá, tmavě šedá).</string>
+    <string name="settings_colors">Vlastní barvy</string>
+    <string name="settings_colors_number">Vlastní barva %1$d</string>
+    <string name="settings_colors_edit">Upravit barvu</string>
+    <plurals name="settings_colors_about">
+        <item quantity="one">Každá nová barva se přidá k ostatním; uchová se %1$d poslední.</item>
+        <item quantity="few">Každá nová barva se přidá k ostatním; uchovají se %1$d poslední.</item>
+        <item quantity="many">Každá nová barva se přidá k ostatním; uchová se %1$d poslední.</item>
+        <item quantity="other">Každá nová barva se přidá k ostatním; uchová se %1$d posledních.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">Jazyk aplikace</string>
+    <string name="language_phone">Stejný jako v telefonu</string>
+    <string name="language_site">Názvy a kategorie z webu</string>
+    <string name="language_same">Stejně jako aplikace</string>
+    <string name="language_site_other">Web tento jazyk nemá. Zobrazí se v jazyce: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">Nejvýš 5 tlačítek v tomto pořadí. „Ty“ zůstává vždy (je tam tvůj účet a Nastavení).</string>
+    <string name="settings_bar_chosen">Na liště</string>
+    <string name="settings_bar_add">Přidat</string>
+    <string name="settings_bar_move_left">Posunout doleva: %1$s</string>
+    <string name="settings_bar_move_right">Posunout doprava: %1$s</string>
+    <string name="settings_bar_remove">Odebrat: %1$s</string>
+    <string name="settings_bar_full">Lišta je plná. Pokud chceš přidat další tlačítko, některé odeber.</string>
+    <string name="settings_bar_reset">Vrátit na Domů, Shorts, Prozkoumat, Ty</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">Přes Wi-Fi</string>
+    <string name="settings_quality_mobile">Přes mobilní data</string>
+    <string name="settings_quality_highest">Nejvyšší</string>
+    <string name="settings_quality_site">Podle webu</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">Přehrávání na pozadí</string>
+    <string name="settings_background_about">Video hraje dál i při vypnuté obrazovce nebo s aplikací na pozadí (ovládá se z oznámení).</string>
+    <string name="settings_pip">Obraz v obraze při odchodu</string>
+    <string name="settings_pip_about">Když z aplikace odejdeš, přehrávané video se zmenší do plovoucího okna.</string>
+    <string name="settings_autoplay">Automaticky přehrát další video</string>
+    <string name="settings_autoplay_about">Když video skončí, přehraje se první související.</string>
+    <string name="settings_mute">Přehrávat videa bez zvuku</string>
+    <string name="settings_mute_about">Každé video začne bez zvuku; zapneš ho klepnutím na reproduktor v přehrávači.</string>
+    <string name="settings_resume">Pokračovat od posledního místa</string>
+    <string name="settings_speed">Pamatovat si rychlost přehrávání</string>
+    <string name="settings_speed_about">Naposledy vybraná rychlost se použije pro každé video.</string>
+    <string name="settings_rotate">Celá obrazovka při otočení</string>
+    <string name="settings_rotate_about">Otočením telefonu na šířku se videa na šířku otevřou na celou obrazovku.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">Lišta přehrávání nad oblastí gest</string>
+    <string name="settings_raise_seek_about">Pro Shorts a videa na celé obrazovce: posune lištu přehrávání nad pruh, ve kterém telefon snímá gesta Domů a Zpět, pokud tam na klepnutí nereaguje.</string>
+    <string name="settings_double_tap">Posun dvojitým klepnutím</string>
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_swipe_brightness">Jas přejetím</string>
+    <string name="settings_swipe_brightness_about">Na celé obrazovce: svislé přejetí v levé třetině obrazovky.</string>
+    <string name="settings_swipe_volume">Hlasitost přejetím</string>
+    <string name="settings_swipe_volume_about">Na celé obrazovce: svislé přejetí v pravé třetině obrazovky.</string>
+    <string name="settings_hold_speed">Zrychlení podržením</string>
+    <string name="settings_hold_speed_about">Podrž prst na přehrávači a video půjde rychleji, dokud ho nepustíš.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">Úvodní animace</string>
+    <string name="settings_intro_about">Přehraje se při spuštění aplikace. Klepnutím ji přeskočíš.</string>
+    <string name="settings_seek_thumbnails">Miniatury na liště přehrávání</string>
+    <string name="settings_seek_thumbnails_about">Při posouvání ve videu se zobrazí náhled daného místa.</string>
+    <string name="settings_hide_comments">Skrýt komentáře</string>
+    <string name="settings_hide_related">Skrýt související videa</string>
+    <string name="settings_marks">Značky u autorů</string>
+    <string name="settings_marks_about">Odznak u ověřených amatérů, televize u kanálů a pornohvězd.</string>
+    <string name="settings_homemade">Domácí videa</string>
+    <string name="settings_homemade_about">Co zobrazí filtr „Domácí“ a hledání domácích videí.</string>
+    <string name="homemade_no_professionals">Bez kanálů a pornohvězd</string>
+    <string name="homemade_verified_only">Jen ověření amatéři</string>
+    <string name="homemade_as_listed">Vše, co web nabízí</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">Ukázka podržením</string>
+    <string name="settings_previews_scroll">Automatické přehrávání při rolování</string>
+    <string name="settings_previews_off">Vypnuto</string>
+    <string name="settings_previews_wifi">Ukázky jen přes Wi-Fi</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">Stránky se jen čtou, nezobrazují se, takže se reklamy z webu vůbec nenačtou. Reklamní místa, Premium a odkazy na cizí weby (kamery, partneři) se vynechávají. Přihlašovací stránka, jediné místo, kde se zobrazuje skutečný web, používá výchozí seznamy filtrů uBlock Origin.</string>
+    <string name="settings_ads_updating">Aktualizují se seznamy filtrů…</string>
+    <string name="settings_ads_missing">Seznamy filtrů ještě nejsou stažené</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="one">%1$s pravidlo, aktualizováno %2$s</item>
+        <item quantity="few">%1$s pravidla, aktualizováno %2$s</item>
+        <item quantity="many">%1$s pravidla, aktualizováno %2$s</item>
+        <item quantity="other">%1$s pravidel, aktualizováno %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="one">Nepodařilo se stáhnout %1$d z %2$d seznamů</item>
+        <item quantity="few">Nepodařilo se stáhnout %1$d z %2$d seznamů</item>
+        <item quantity="many">Nepodařilo se stáhnout %1$d z %2$d seznamů</item>
+        <item quantity="other">Nepodařilo se stáhnout %1$d z %2$d seznamů</item>
+    </plurals>
+    <string name="settings_ads_update">Aktualizovat seznamy filtrů</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">Složka pro stahování</string>
+    <string name="settings_folder_about">Vyber libovolnou složku (např. Download/Pornhub), aby videa viděly i jiné aplikace a správce souborů. Aplikace dostane přístup jen k této složce.</string>
+    <string name="settings_folder_choose">Vybrat složku…</string>
+    <string name="settings_folder_app">Použít úložiště aplikace</string>
+    <string name="settings_folder_find">Najít videa, která už ve složce jsou</string>
+    <string name="settings_folder_finding">Hledá se…</string>
+    <string name="settings_folder_find_about">Videa, která se tam stáhla dřív (i před přeinstalováním aplikace), se znovu přidají mezi Stažené.</string>
+    <string name="settings_folder_none_found">Ve složce se nenašla žádná nová videa</string>
+    <plurals name="settings_folder_found">
+        <item quantity="one">Mezi Stažené přibylo %1$d video ze složky</item>
+        <item quantity="few">Mezi Stažené přibyla %1$d videa ze složky</item>
+        <item quantity="many">Mezi Stažené přibylo %1$d videa ze složky</item>
+        <item quantity="other">Mezi Stažené přibylo %1$d videí ze složky</item>
+    </plurals>
+    <string name="settings_folder_app_about">Úložiště aplikace se při odinstalování smaže. Pokud nechceš o stažená videa přijít ani po přeinstalování, vyber složku.</string>
+    <string name="settings_notifications">Oznámení</string>
+    <string name="settings_notifications_on">Průběh stahování se zobrazuje v oznámení s tlačítky Pozastavit a Zrušit.</string>
+    <string name="settings_notifications_off">Oznámení jsou vypnutá, proto se průběh stahování zobrazuje jen na stránce Stažené.</string>
+    <string name="settings_notifications_open">Nastavení oznámení…</string>
+    <string name="settings_names">Názvy souborů</string>
+    <string name="settings_names_keep">Ponechat mezery</string>
+    <string name="settings_names_underscores">Mezery → _</string>
+    <string name="settings_names_dashes">Mezery → -</string>
+    <string name="settings_metadata">Zapisovat metadata</string>
+    <string name="settings_metadata_about">Název, kanál, tagy, pornohvězdy, datum nahrání, URL a ID videa se zapíšou do souboru MP4 (bez překódování).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">Ukládat historii sledování</string>
+    <string name="settings_history_clear">Vymazat historii sledování</string>
+    <string name="settings_searches_clear">Vymazat historii hledání</string>
+    <string name="settings_reset">Resetovat aplikaci</string>
+    <string name="settings_reset_about">Odstraní všechny účty, historii a nastavení včetně potvrzení věku 18+.</string>
+    <string name="settings_reset_title">Resetovat aplikaci?</string>
+    <string name="settings_reset_text">Smažou se všechny účty, uložená hesla, historie a nastavení.</string>
+    <string name="settings_reset_confirm">Resetovat</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">Export</string>
+    <string name="backup_export_about">Do souboru, který vybereš, uloží nastavení, historii sledování a hledání, seznamy v telefonu (oblíbené, Přehrát později, Líbí se mi), změny čekající na synchronizaci a zapamatované profilové obrázky.</string>
+    <string name="backup_accounts">Zahrnout účty</string>
+    <string name="backup_accounts_about">Přihlášení (a zapamatovaná hesla) zašifrovaná heslem níže. Kdo má soubor i heslo, může tyto účty používat.</string>
+    <string name="backup_password_new">Heslo k záloze (alespoň 8 znaků)</string>
+    <string name="backup_export_button">Exportovat…</string>
+    <string name="backup_saved">Záloha uložena</string>
+    <string name="backup_failed">Zálohování selhalo: %1$s</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_import_about">Sloučí zálohu s touto aplikací: nastavení se nahradí, historie a účty se přidají k těm současným.</string>
+    <string name="backup_import_button">Importovat…</string>
+    <string name="backup_unreadable">Soubor nejde přečíst: %1$s</string>
+    <string name="backup_restore_title">Obnovit účty?</string>
+    <string name="backup_restore_text">Tato záloha obsahuje účty. Pokud chceš obnovit i ty, zadej její heslo. Jinak je přeskoč.</string>
+    <string name="backup_password">Heslo k záloze</string>
+    <string name="backup_restore_all">Obnovit vše</string>
+    <string name="backup_restore_skip">Přeskočit účty</string>
+    <string name="backup_restored">Záloha obnovena</string>
+    <string name="backup_restore_failed">Obnovení selhalo: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">Neoficiální klient pro osobní použití. S webem není nijak spojený ani jím není schválený.</string>
+    <string name="about_filters">Seznamy filtrů pro blokování reklam (stahují se za běhu, nejsou součástí aplikace)</string>
+    <string name="about_filters_easylist">EasyList a EasyPrivacy – GPL-3.0 nebo CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">Seznam reklamních serverů od Petera Lowea – podmínky najdeš na pgl.yoyo.org</string>
+    <string name="about_diagnostics">Diagnostika</string>
+    <string name="about_log_about">Aplikace si vede malý záznam (bez tokenů, cookies, hesel a e-mailových adres), aby šlo najít zaseknutí a chyby.</string>
+    <string name="about_log_view">Zobrazit záznam</string>
+    <string name="about_log_share">Sdílet záznam</string>
+    <string name="about_log_title">Záznam aplikace</string>
+    <string name="about_log_empty">Prázdný.</string>
+    <string name="about_libraries">Knihovny</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">Soukromý režim</string>
+    <string name="private_on">Soukromý režim je zapnutý</string>
+    <string name="private_about">Web dostává požadavky bez tvého účtu, takže nemůže zaznamenat, co sleduješ nebo hledáš. Ani aplikace si neukládá historii, místa ve videích a hledání. Označení Líbí se mi, oblíbené, playlisty, odběry, komentáře a zprávy zůstanou beze změny, dokud ho nevypneš. Přihlášení trvá dál a svoje seznamy si můžeš otevírat.</string>
+    <string name="private_short_on">Nic se nezaznamenává, v účtu se nic nemění</string>
+    <string name="private_short_off">Sleduj tak, aby po tom nic nezůstalo</string>
+    <string name="private_stay">Nechat zapnutý</string>
+    <string name="private_turn_off">Vypnout</string>
+    <string name="privacy_lock">Zámek aplikace</string>
+    <string name="privacy_lock_off">Vypnutý. Zamkni aplikaci kódem PIN nebo heslem; k nim můžeš přidat odemykání otiskem prstu nebo obličejem.</string>
+    <string name="privacy_lock_on_pin">Zapnutý (PIN).</string>
+    <string name="privacy_lock_on_password">Zapnutý (heslo).</string>
+    <string name="privacy_set_pin">Nastavit PIN</string>
+    <string name="privacy_set_password">Nastavit heslo</string>
+    <string name="privacy_change">Změnit</string>
+    <string name="privacy_turn_off">Vypnout</string>
+    <string name="privacy_biometrics">Odemykání otiskem prstu nebo obličejem</string>
+    <string name="privacy_biometrics_pin">Nabídne se jako první; „Použít PIN“ přepne na zadání kódu PIN.</string>
+    <string name="privacy_biometrics_password">Nabídne se jako první; „Použít heslo“ přepne na zadání hesla.</string>
+    <string name="privacy_biometrics_missing">V tomto telefonu není nastavené (přidej otisk prstu nebo obličej v nastavení telefonu).</string>
+    <string name="privacy_lock_again">Znovu zamknout</string>
+    <string name="privacy_lock_leaving">Při odchodu z aplikace</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="one">Po %1$d minutě</item>
+        <item quantity="few">Po %1$d minutách</item>
+        <item quantity="many">Po %1$d minuty</item>
+        <item quantity="other">Po %1$d minutách</item>
+    </plurals>
+    <string name="privacy_lock_start">Jen při spuštění aplikace</string>
+    <string name="privacy_lock_about">Po zamknutí se video pozastaví a karta aplikace mezi posledními aplikacemi je prázdná. Dokud je zámek nastavený, oznámení o stahování neukazují názvy ani miniatury.</string>
+    <string name="privacy_screenshots">Blokovat snímky obrazovky</string>
+    <string name="privacy_screenshots_about">Aplikaci nejde zachytit na snímku ani nahrávce obrazovky a její karta mezi posledními aplikacemi je prázdná.</string>
+    <string name="privacy_links">Odkazy na web</string>
+    <string name="privacy_links_about">Odkazy na web z jiných aplikací se můžou otevírat tady. Android se zeptá, kterou aplikaci použít. Můžeš to zapnout i natrvalo: Otevírání ve výchozím nastavení → Přidat odkaz → vyber adresy webu.</string>
+    <string name="privacy_links_open">Otevírání ve výchozím nastavení…</string>
+    <string name="privacy_set_pin_title">Nastav si PIN</string>
+    <string name="privacy_set_password_title">Nastav si heslo</string>
+    <string name="privacy_pin_label">PIN (4–12 číslic)</string>
+    <string name="privacy_password_label">Heslo (alespoň 6 znaků)</string>
+    <string name="privacy_type_again">Zadej ho znovu</string>
+    <string name="privacy_forget_warning">Pokud ho zapomeneš, dostaneš se zpátky jedině vymazáním dat aplikace (Nastavení telefonu → Aplikace → tato aplikace → Úložiště). Tím se odstraní účty, historie, nastavení i seznam stažených. Pokud o ně nechceš přijít, nejdřív si vytvoř zálohu.</string>
+    <string name="privacy_lock_on">Zámek aplikace je zapnutý</string>
+    <string name="privacy_current_pin">Současný PIN</string>
+    <string name="privacy_current_password">Současné heslo</string>
+    <string name="privacy_wait">Příliš mnoho nesprávných pokusů. Chvíli počkej.</string>
+    <string name="privacy_continue">Pokračovat</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">Odemknout %1$s</string>
+    <string name="lock_use_pin">Použít PIN</string>
+    <string name="lock_use_password">Použít heslo</string>
+    <string name="lock_enter_pin">Zadej svůj PIN</string>
+    <string name="lock_enter_password">Zadej svoje heslo</string>
+    <string name="lock_wrong_pin">Nesprávný PIN</string>
+    <string name="lock_wrong_password">Nesprávné heslo</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="one">Nesprávný PIN · ještě %1$d pokus, pak je potřeba počkat</item>
+        <item quantity="few">Nesprávný PIN · ještě %1$d pokusy, pak je potřeba počkat</item>
+        <item quantity="many">Nesprávný PIN · ještě %1$d pokusu, pak je potřeba počkat</item>
+        <item quantity="other">Nesprávný PIN · ještě %1$d pokusů, pak je potřeba počkat</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="one">Nesprávné heslo · ještě %1$d pokus, pak je potřeba počkat</item>
+        <item quantity="few">Nesprávné heslo · ještě %1$d pokusy, pak je potřeba počkat</item>
+        <item quantity="many">Nesprávné heslo · ještě %1$d pokusu, pak je potřeba počkat</item>
+        <item quantity="other">Nesprávné heslo · ještě %1$d pokusů, pak je potřeba počkat</item>
+    </plurals>
+    <string name="lock_blocked">Příliš mnoho nesprávných pokusů</string>
+    <string name="lock_wait_seconds">Zkus to znovu za %1$d s</string>
+    <string name="lock_wait_minutes">Zkus to znovu za %1$d min %2$d s</string>
+    <string name="lock_checking">Ověřuje se…</string>
+    <string name="lock_unlock">Odemknout</string>
+    <string name="lock_use_biometrics">Použít otisk prstu nebo obličej</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">Název a ikona aplikace</string>
+    <string name="disguise_about">Aplikace může mít jiný název a ikonu. Klepni na vestavěnou ikonu nebo použij ikonu z balíčku ikon či vlastní obrázek a pak napiš libovolný název.</string>
+    <string name="disguise_name">Název aplikace</string>
+    <string name="disguise_icon">Ikona</string>
+    <string name="disguise_icon_pack">Balíček ikon</string>
+    <string name="disguise_icon_packs">Balíčky ikon</string>
+    <string name="disguise_icon_packs_none">Nejsou nainstalované žádné balíčky ikon.</string>
+    <string name="disguise_icon_pack_empty">Tento balíček neuvádí seznam svých ikon.</string>
+    <string name="disguise_icon_search">Hledat ikony</string>
+    <string name="disguise_image">Obrázek</string>
+    <string name="disguise_image_unreadable">Tento obrázek se nepodařilo otevřít.</string>
+    <string name="disguise_helper_about">Android neumí přejmenovat nainstalovanou aplikaci. Tvůj název a ikonu proto dostane malá pomocná aplikace, která otevírá tuto, a původní položka této aplikace zmizí ze seznamu aplikací. Android tě požádá o povolení instalace.</string>
+    <string name="disguise_name_missing">Nejdřív napiš název.</string>
+    <string name="disguise_apply">Použít</string>
+    <string name="disguise_done">Hotovo. Na některých plochách se změna ukáže až za chvíli. Ikona aplikace na ploše může zmizet; přidej ji znovu ze seznamu aplikací.</string>
+    <string name="disguise_done_confirm">Hotovo. Potvrď ještě odebrání staré položky.</string>
+    <string name="disguise_done_helper">Hotovo. V seznamu aplikací je „%1$s“ a otevírá tuto aplikaci; její původní položka zmizela. Pokud to chceš vrátit, vyber vestavěnou ikonu s jejím názvem nebo odinstaluj „%1$s“.</string>
+    <string name="disguise_done_removed">Hotovo. Stará položka je odebraná.</string>
+    <string name="disguise_working">Vytváří se položka aplikace…</string>
+    <string name="disguise_confirm">Potvrď to v okně Androidu. Pokud si to vyžádá, povol této aplikaci instalovat aplikace a pak se vrať.</string>
+    <string name="disguise_failed">Položku aplikace se nepodařilo vytvořit (%1$s).</string>
+    <string name="disguise_not_installed">Nic se nenainstalovalo, takže se nic nezměnilo.</string>
+    <string name="disguise_kept">Stará položka zůstala.</string>
+    <string name="disguise_refused">Android to odmítl.</string>
+    <string name="disguise_refused_reason">Android to odmítl: %1$s</string>
+    <string name="disguise_refused_question">Android to odmítl: jeho dotaz se nepodařilo zobrazit</string>
+    <string name="disguise_shortcut_removed">Odebráno. Odeber tuto zkratku z plochy.</string>
+    <string name="disguise_calculator">Kalkulačka</string>
+    <string name="disguise_camera">Fotoaparát</string>
+    <string name="disguise_gallery">Galerie</string>
+    <string name="disguise_notes">Poznámky</string>
+</resources>

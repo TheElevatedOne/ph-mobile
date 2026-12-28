@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">Odkazy</string>
+    <string name="links_no_browser">V tomto telefonu se nenašel žádný prohlížeč.</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">Změnit heslo</string>
+    <string name="site_form_email">Změnit e-mailovou adresu</string>
+    <string name="site_form_username">Změnit uživatelské jméno</string>
+    <string name="site_form_deactivate">Deaktivovat účet</string>
+    <string name="site_page_loading">Načítá se formulář webu…</string>
+    <string name="site_page_error">Stránku webu se nepodařilo načíst. Zkontroluj připojení a zkus to znovu.</string>
+    <string name="site_page_error_code">Web odpověděl chybou %1$d. Zkus to později.</string>
+    <string name="site_page_no_webview">Je potřeba Android System WebView, který je v tomto telefonu vypnutý nebo chybí.</string>
+    <string name="site_page_retry">Zkusit znovu</string>
+    <string name="site_page_elsewhere">Další stránka je na %1$s, mimo aplikaci.</string>
+    <string name="site_page_browser">Otevřít v prohlížeči</string>
+    <string name="site_page_stay">Zůstat tady</string>
+</resources>

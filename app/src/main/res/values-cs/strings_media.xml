@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Ženy</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbické</string>
+    <string name="photo_kind_male">Muži</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Trans</string>
+    <string name="photo_kind_misc">Různé</string>
+    <string name="photo_kind_uncategorized">Nezařazené</string>
+    <string name="photo_kinds_one">Alespoň jeden druh zůstává zapnutý.</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d z %2$d fotky</item>
+        <item quantity="few">%1$d ze %2$d fotek</item>
+        <item quantity="many">%1$d z %2$d fotky</item>
+        <item quantity="other">%1$d z %2$d fotek</item>
+    </plurals>
+    <string name="media_notification_done">Staženo · klepnutím otevřeš</string>
+    <string name="media_download_photo">Tato fotka</string>
+    <string name="media_download_album">Celé album</string>
+    <string name="media_download_gif">GIF (větší)</string>
+    <string name="media_download_clip">%1$s (menší)</string>
+    <string name="media_download_album_button">Stáhnout album</string>
+    <string name="media_download_there">Toto album už je mezi Staženými.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d stažená položka · %2$s v úložišti aplikace · nové se ukládají sem: %3$s</item>
+        <item quantity="few">%1$d stažené položky · %2$s v úložišti aplikace · nové se ukládají sem: %3$s</item>
+        <item quantity="many">%1$d stažené položky · %2$s v úložišti aplikace · nové se ukládají sem: %3$s</item>
+        <item quantity="other">%1$d stažených položek · %2$s v úložišti aplikace · nové se ukládají sem: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Klepni na „Stáhnout“ u videa, fotky, alba nebo GIFu a budeš je mít i offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d fotka</item>
+        <item quantity="few">%1$d fotky</item>
+        <item quantity="many">%1$d fotky</item>
+        <item quantity="other">%1$d fotek</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d už na webu není</item>
+        <item quantity="few">%1$d už na webu nejsou</item>
+        <item quantity="many">%1$d už na webu není</item>
+        <item quantity="other">%1$d už na webu není</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d z %2$d</string>
+    <string name="media_photo_number">Fotka %1$d z %2$d</string>
+    <string name="media_files_gone">Soubory tam už nejsou.</string>
+    <string name="media_cannot_show">Tento soubor nejde zobrazit.</string>
+    <string name="media_share_album">Sdílet fotky</string>
+</resources>
