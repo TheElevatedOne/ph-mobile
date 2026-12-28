@@ -848,7 +848,8 @@ private fun ShortOverlay(
                     red.elevated.phmobile.ui.components.InitialAvatar(n, 34.dp, s.uploaderAvatar)
                     Text(n, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(shadow = shadow), fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).padding(start = 10.dp))
-                    red.elevated.phmobile.ui.components.UploaderBadges(UploaderRef(n, s.uploaderPath, red.elevated.phmobile.extractor.parser.VideoItemParser.uploaderType(s.uploaderPath)), 16.dp)
+                    red.elevated.phmobile.ui.components.UploaderBadges(
+                        UploaderRef(n, s.uploaderPath, red.elevated.phmobile.extractor.parser.VideoItemParser.uploaderType(s.uploaderPath), s.uploaderVerified), 16.dp)
                     // YouTube's Subscribe pill beside the name (white = not subscribed).
                     if (s.uploaderId != null) Text(
                         stringResource(if (s.isSubscribed) R.string.common_subscribed else R.string.common_subscribe),
