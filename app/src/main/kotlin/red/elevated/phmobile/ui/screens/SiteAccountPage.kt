@@ -2,6 +2,7 @@ package red.elevated.phmobile.ui.screens
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -156,7 +157,7 @@ class SiteAccountViewModel(app: Application) : SiteViewModel(app) {
 }
 
 /** The groups of [AccountSettings.privacy]. What the site adds one day stands in the last one. */
-private enum class PrivacyGroup(val title: Int, val keys: Set<String>) {
+private enum class PrivacyGroup(@StringRes val title: Int, val keys: Set<String>) {
     PROFILE(R.string.site_account_group_profile, setOf("watched_videos", "favorites", "subscribers", "subscriptions", "online_status")),
     STREAM(R.string.site_account_group_stream, setOf("default_stream_filter", "stream_visibility", "everyone_can_write_posts", "everyone_can_reply", "everyone_can_post", "approve_all_posts")),
     OTHER(R.string.site_account_group_other, emptySet()),
@@ -181,6 +182,9 @@ internal fun SiteAccountPage(@Suppress("UNUSED_PARAMETER") settings: Settings) {
         return
     }
     Text(stringResource(if (private) R.string.site_account_private else R.string.site_account_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    // Read again after one of the site's forms, and that failed: what stands below may be out of date.
+    state.error?.let { ErrorBox(it) { vm.load(again = true) } }
 
     Label(stringResource(R.string.site_account_group_account))
     SiteValue(stringResource(R.string.site_account_username), s.username) { open("sitepage?form=${SiteForm.USERNAME.name}") }
