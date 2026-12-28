@@ -503,6 +503,13 @@ its header): **R** read, **W** changed and undone again, – only against captur
 | Lists of their own | `/popularwithwomen`, `/hd`, `/vr`, `/interactive`, `/described-video`, `/language/<slug>` ✔ |
 | HD only | `hd=1` on `/video/search` ✔ |
 | Pornstars | `/pornstars?performerType=&gender=&ethnicity=&hair=&breasttype=&cup=&tattoos=yes\|no&piercings=yes\|no&o=&t=`; `age=` is offered and changes nothing ✔ |
+| Look up a pornstar | `/pornstars/search?search=&o=mp\|mv\|nv&page=`; plain `li` with `a.title`, rank 0 = none ✔ |
+| Look up a channel | `/channels/search?channelSearch=&o=rk\|sub\|mv\|nv\|tr\|mru\|mrj&page=`; `#searchChannelsSection` ✔ |
+| Who made videos together | `/pornstar/<slug>/costars?page=`, 34 a page ✔ |
+| Suggested searches | on every search page, `a.gtm-event-related-searches` in both layouts ✔ |
+| Own favorites in order | `/users/<name>/videos/favorites?o=oldest\|mv\|tr\|lg`, `/users/<name>/playlists/favorites?o=tr\|playlistsByTitleAsc\|playlistsByTitleDesc` ◐ (the account has none) |
+| Shorts of a part | sapphic and trans have no feed of their own, only a category: `/shorties/tag/Lesbian?type=category`, `/shorties/tag/Transgender?type=category` |
+| Without nudity | `/sfw` ✔ |
 | Photos | `/albums/<segments>`: `female gay lesbian male misc straight transgender uncategorized`, joined with `-` in any combination ✔ |
 | GIF file | `data-gif` on the GIF's page, beside the MP4 and WebM ✔ |
 
@@ -515,6 +522,10 @@ its header): **R** read, **W** changed and undone again, – only against captur
   `thumbnail_offset`); `GET /compilations/<id>/complete`, then `?fields=status` until it is above 0. A refusal is a 4xx with
   `duplicate_compilation {title, url}` or `errors [..]`. At most 180 s; title 10 to 115 characters.
 * Delete: `POST /compilations/delete {id}` ◐.
+* Clips members made of a pornstar's videos: `/pornstar/<slug>/clips/by-community?page=` ✔.
+* GIF maker: `/gifgenerator?viewkey=` holds `GIF_GENERATE` with `uploadUrl`; `POST` there `id` (view key), `duration` (1 to 10 s),
+  `start`, `title` (5 to 75 characters), `tags` (at least two, joined with `|`) → `{status: "PASS", id, gif, gifMax, jpgMax,
+  deleteLink}`. The GIF is public at once ◐.
 
 ### Community
 
@@ -531,6 +542,11 @@ its header): **R** read, **W** changed and undone again, – only against captur
 | Notifications | `GET /api/v1/stream/notifications_mini?offset=` ✔, `POST /api/v1/stream/notifications_reset` ◐ |
 | Block | `GET /user/block?…` (XHR) ◐ |
 | Contests | `/contest_hub`, `/contest_hub/viewers_choice?date=`, `/contest_hub/hall-of-fame` ✔; voting only on the page |
+
+### What is gone
+
+* Adding to a playlist that was deleted: `400`. Its page, and taking something out of it: `404`. A deleted video: `404` ✔.
+* Uploading videos and photos is only for members of the site's model and partner programs.
 
 ### Account settings
 
