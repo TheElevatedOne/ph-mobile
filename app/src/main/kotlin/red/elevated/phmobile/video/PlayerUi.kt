@@ -647,9 +647,9 @@ private fun adjustDeviceVolume(player: Player, delta: Float): Int? {
     return now
 }
 
-/** Crops the right frame out of the storyboard sprite for [seconds]. */
+/** Crops the right frame out of the storyboard sprite for [seconds]; what doesn't fit into the room of [modifier] is cut off. */
 @Composable
-private fun SeekThumbnail(t: SeekThumbnails, seconds: Long, modifier: Modifier) {
+internal fun SeekThumbnail(t: SeekThumbnails, seconds: Long, modifier: Modifier) {
     val context = LocalContext.current
     val cache = remember(t) { mutableStateMapOf<Int, ImageBitmap>() }
     val perSprite = t.columns * t.rows
@@ -668,7 +668,10 @@ private fun SeekThumbnail(t: SeekThumbnails, seconds: Long, modifier: Modifier) 
     val col = (within % t.columns).coerceIn(0, t.columns - 1)
     val row = (within / t.columns).coerceIn(0, t.rows - 1)
     Canvas(modifier.background(Color.Black)) {
-        drawImage(img, srcOffset = IntOffset(col * tileW, row * tileH), srcSize = IntSize(tileW, tileH), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
+        val scale = maxOf(size.width / tileW, size.height / tileH)
+        val w = (size.width / scale).toInt().coerceIn(1, tileW)
+        val h = (size.height / scale).toInt().coerceIn(1, tileH)
+        drawImage(img, srcOffset = IntOffset(col * tileW + (tileW - w) / 2, row * tileH + (tileH - h) / 2), srcSize = IntSize(w, h), dstSize = IntSize(size.width.toInt(), size.height.toInt()))
     }
 }
 

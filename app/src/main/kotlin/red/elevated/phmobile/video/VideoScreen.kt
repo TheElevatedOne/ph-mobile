@@ -66,6 +66,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.outlined.Comment
@@ -187,8 +188,10 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val sheet by pb.sheet.collectAsState()
     var fullscreenToggle by rememberSaveable { mutableStateOf(false) }
+    val making by pb.clip.collectAsState()
     // The mini player stays small when the phone is turned: it must not cover the page the user went to.
-    val fullscreen = fullscreenToggle || (landscape && !vertical && settings.autoFullscreenOnRotate && sheet == red.elevated.phmobile.playback.SheetState.EXPANDED)
+    val fullscreen = making == null &&
+        (fullscreenToggle || (landscape && !vertical && settings.autoFullscreenOnRotate && sheet == red.elevated.phmobile.playback.SheetState.EXPANDED))
     // The video whose playlists or comments are open, so that they don't stay open for the next one.
     var playlistsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var commentsFor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -202,6 +205,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     val next by pb.next.collectAsState()
     // Asking first: in privacy mode there is no account whose playlists could be shown.
     val showPlaylists = { if (context.container.mayChange()) { playlistsFor = now.viewKey; pb.loadPlaylists() } }
+    // The editor may be turned as the user likes, whatever fullscreen has fixed.
+    val makeClip = { pb.startClip(); if (pb.clip.value != null) fullscreenToggle = false }
 
     LaunchedEffect(fullscreenToggle, vertical) {
         activity.requestedOrientation = when {
@@ -276,7 +281,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             thumbnail = now.viewKey?.let { red.elevated.phmobile.ui.components.thumbModel(it, now.thumbnailUrl) } ?: now.thumbnailUrl,
             uploader = detail?.uploader?.name,
             actions = if (detail != null && fullscreen) ({
-                FullscreenActions(now, settings, onComments = { commentsFor = now.viewKey }, onSave = showPlaylists, leave = leave)
+                FullscreenActions(now, settings, onComments = { commentsFor = now.viewKey }, onSave = showPlaylists, onClip = makeClip, leave = leave)
             }) else null,
             moreVideos = if (settings.hideRelated) emptyList() else suggestions,
             onOpenVideo = { pb.open(it) },
@@ -296,6 +301,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
         playerUi(Modifier.fillMaxSize())
         return
     }
+    making?.let { return ClipEditor(it, now) }
 
     // One sheet for the page and the mini player, driven by m.p (0 = page, 1 = mini player): the container shrinks
     // from the full screen into the mini player's card above the bottom bar, the video rectangle from its full-width
@@ -396,7 +402,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                     now.loading && detail == null -> item { red.elevated.phmobile.ui.components.VideoPageSkeleton(now.title) }
                     now.error != null && detail == null -> item { ErrorBox(now.error!!) { pb.retry() } }
                     detail != null -> {
-                        item { Details(now, onShowPlaylists = showPlaylists, nav = nav, leave = leave) }
+                        item { Details(now, onShowPlaylists = showPlaylists, onClip = makeClip, nav = nav, leave = leave) }
                         // Playlist panel while playing a playlist queue (YouTube shows it under the actions).
                         item { QueuePanel(now.viewKey) }
                         if (!settings.hideComments && ((detail.commentCount ?: 0) > 0 || detail.comments.isNotEmpty())) {
@@ -471,7 +477,7 @@ private fun AppNav.after(first: () -> Unit) = AppNav(
 
 /** Fullscreen action row: like · dislike · comments · save · share · ⋯ (YouTube's landscape controls). */
 @Composable
-private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: () -> Unit, onSave: () -> Unit, leave: (() -> Unit) -> Unit) {
+private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: () -> Unit, onSave: () -> Unit, onClip: () -> Unit, leave: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val pb = context.container.playback
     val d = now.detail ?: return
@@ -490,6 +496,7 @@ private fun FullscreenActions(now: NowPlaying, settings: Settings, onComments: (
         Action(Icons.Outlined.BookmarkBorder, stringResource(R.string.common_save), onClick = onSave)
     }
     Action(Icons.Filled.Share, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
+    if (d.clipSource != null) Action(Icons.Filled.ContentCut, stringResource(R.string.clip_make), onClick = onClip)
     Box {
         var menu by remember { mutableStateOf(false) }
         Action(Icons.Filled.MoreHoriz, stringResource(R.string.common_more)) { menu = true }
@@ -552,7 +559,7 @@ private fun UploaderCard(now: NowPlaying) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, nav: VideoNav, leave: (() -> Unit) -> Unit) {
+private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, onClip: () -> Unit, nav: VideoNav, leave: (() -> Unit) -> Unit) {
     val context = LocalContext.current
     val app = LocalAppNav.current
     val pb = context.container.playback
@@ -623,6 +630,7 @@ private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, nav: VideoNav,
                 stringResource(if (d.isFavourite) R.string.card_favorites_remove else R.string.card_favorites_add)) { pb.toggleFavourite() }
             Pill(Icons.Filled.Share, "", false, stringResource(R.string.common_share)) { shareVideo(context, d.viewKey, d.title) }
             if (d.progressiveSource != null) Pill(Icons.Filled.Download, "", false, stringResource(R.string.common_download)) { pb.download() }
+            if (d.clipSource != null) Pill(Icons.Filled.ContentCut, stringResource(R.string.clip_make), false, onClick = onClip)
         }
 
         if (expanded) DescriptionSheet(d, nav, onDismiss = { expanded = false }) { go -> expanded = false; leave(go) }
