@@ -260,6 +260,10 @@
     <string name="card_verified">Verified amateur</string>
     <string name="card_professional">Channel or pornstar</string>
     <!-- Title of Android's share sheet. -->
+    <string name="card_share_stream">Share to your stream</string>
+    <string name="card_share_stream_about">“%1$s” appears on your stream on the site. Others can see it there.</string>
+    <string name="card_share_stream_words">Your words (optional)</string>
+    <string name="card_share_stream_done">Shared to your stream</string>
     <string name="card_share_video">Share video</string>
     <!-- Above videos that were added in the app and are not on the site's list yet. -->
     <string name="card_added_in_app">Added in the app · syncing</string>
