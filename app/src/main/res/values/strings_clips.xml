@@ -7,7 +7,7 @@
     <string name="clips_mine_about">Open a video and tap the scissors to make a clip of it.</string>
     <string name="clips_signed_out">Sign in to see your clips.</string>
     <string name="clip_delete_title">Delete this clip?</string>
-    <!-- %1$s: the clip's title -->
+    <!-- %1$s: the title of the clip or GIF -->
     <string name="clip_delete_text">\"%1$s\" will be deleted from the site.</string>
     <string name="clip_deleted">Clip deleted</string>
 
@@ -22,7 +22,7 @@
     <string name="clip_publish">Publish</string>
     <!-- %1$s: how long the clip is, such as 30.5; s = seconds -->
     <string name="clip_length">%1$s s</string>
-    <!-- Beside each other, each above the time of it and buttons to change it by half a second -->
+    <!-- Beside each other, each above the time of it and two buttons that change it a little -->
     <string name="clip_start">Start</string>
     <string name="clip_end">End</string>
     <!-- What screen readers say for those buttons -->
@@ -62,7 +62,6 @@
     <string name="gif_new">New GIF</string>
     <string name="gif_about">1 to 10 seconds, without sound.</string>
     <string name="gif_details">Title and tags</string>
-    <string name="gif_tags">Tags</string>
     <!-- %1$d: how many tags the site wants at least; it is 2 -->
     <string name="gif_tags_about">At least %1$d. Choose from the tags of the video, or write your own.</string>
     <!-- Label of a text field; also what screen readers say for the button in it -->
