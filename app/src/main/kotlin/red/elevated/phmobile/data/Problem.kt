@@ -94,6 +94,8 @@ enum class Problem(@StringRes val text: Int) {
             "Comment failed" to COMMENT,
             "Comment vote failed" to COMMENT_VOTE,
             "Delete comment failed" to COMMENT_DELETE,
+            "Report failed" to REFUSED,
+            "Remove from history failed" to REFUSED,
             "Playlist could not be created" to PLAYLIST_CREATE,
             "Rename failed" to PLAYLIST_RENAME,
             "Delete playlist failed" to PLAYLIST_DELETE,
