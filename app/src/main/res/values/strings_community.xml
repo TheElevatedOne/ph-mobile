@@ -184,6 +184,14 @@
     <string name="members_all">All members</string>
     <string name="members_popular_verified">Popular verified members</string>
     <string name="members_most_viewed">Most viewed members</string>
+    <string name="members_most_subscribed_models">Models with the most subscribers</string>
+    <string name="members_most_subscribed">Members with the most subscribers</string>
+    <string name="members_best_videos">Members with the best rated videos</string>
+    <string name="members_best_albums">Members with the best photo albums</string>
+    <!-- The people who write the most comments that others like -->
+    <string name="members_top_commenters">Top commenters</string>
+    <!-- The people who write the most posts -->
+    <string name="members_active_posters">Most active posters</string>
     <string name="members_empty">No member fits.</string>
     <string name="members_gender">Gender</string>
     <string name="members_orientation">Orientation</string>

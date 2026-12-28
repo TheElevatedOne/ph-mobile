@@ -67,6 +67,12 @@ internal val MemberList.labelRes: Int
     get() = when (this) {
         MemberList.POPULAR_VERIFIED -> R.string.members_popular_verified
         MemberList.MOST_VIEWED -> R.string.members_most_viewed
+        MemberList.MOST_SUBSCRIBED_MODELS -> R.string.members_most_subscribed_models
+        MemberList.MOST_SUBSCRIBED_USERS -> R.string.members_most_subscribed
+        MemberList.HIGHEST_RATED_VIDEOS -> R.string.members_best_videos
+        MemberList.BEST_ALBUMS -> R.string.members_best_albums
+        MemberList.TOP_COMMENTERS -> R.string.members_top_commenters
+        MemberList.ACTIVE_POSTERS -> R.string.members_active_posters
     }
 
 @get:StringRes
