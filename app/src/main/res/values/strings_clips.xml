@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clips: short pieces that members cut out of videos and everybody can watch. The page with them, and making one. -->
+<resources>
+    <!-- Two lists to choose from -->
+    <string name="clips_all">All clips</string>
+    <string name="clips_mine">My clips</string>
+    <string name="clips_mine_about">Open a video and tap the scissors to make a clip of it.</string>
+    <string name="clips_signed_out">Sign in to see your clips.</string>
+    <string name="clip_delete_title">Delete this clip?</string>
+    <!-- %1$s: the clip's title -->
+    <string name="clip_delete_text">\"%1$s\" will be deleted from the site.</string>
+    <string name="clip_deleted">Clip deleted</string>
+
+    <!-- Button under a video: makes a clip of it. A noun or a verb, as short as possible. -->
+    <string name="clip_make">Clip</string>
+    <!-- Title of the clip maker, first page: choosing the part of the video -->
+    <string name="clip_new">New clip</string>
+    <!-- Title of its second page: cover picture and title -->
+    <string name="clip_details">Cover and title</string>
+    <!-- Button: goes on to the second page -->
+    <string name="clip_next">Next</string>
+    <string name="clip_publish">Publish</string>
+    <!-- %1$s: how long the clip is, such as 30.5; s = seconds -->
+    <string name="clip_length">%1$s s</string>
+    <!-- Beside each other, each above the time of it and buttons to change it by half a second -->
+    <string name="clip_start">Start</string>
+    <string name="clip_end">End</string>
+    <!-- What screen readers say for those buttons -->
+    <string name="clip_start_earlier">Start earlier</string>
+    <string name="clip_start_later">Start later</string>
+    <string name="clip_end_earlier">End earlier</string>
+    <string name="clip_end_later">End later</string>
+    <!-- The shape of the clip's picture: as wide as the video, or upright like a phone -->
+    <string name="clip_landscape">Landscape</string>
+    <string name="clip_portrait">Portrait</string>
+    <string name="clip_portrait_about">Drag the bright strip over the part of the picture that belongs in the clip.</string>
+    <!-- What screen readers say for that strip -->
+    <string name="clip_strip">Part of the picture</string>
+    <string name="clip_preview_failed">The preview can\'t be played.</string>
+    <!-- While the user waits for the site -->
+    <string name="clip_cutting">The site is cutting the clip…</string>
+    <string name="clip_publishing">The clip is being published. You can close this page meanwhile.</string>
+    <string name="clip_cover">Cover picture</string>
+    <string name="clip_cover_about">Drag to choose the picture that stands for the clip in lists. Otherwise the site takes one.</string>
+    <string name="clip_title">Title</string>
+    <!-- %1$d and %2$d: the fewest and the most characters the site takes -->
+    <string name="clip_title_length">%1$d to %2$d characters</string>
+    <string name="clip_public">Everybody can see the clip on your profile, with your name.</string>
+    <!-- Button: opens the clip of the same part of the video that is there already -->
+    <string name="clip_open_other">Open that clip</string>
+    <string name="clip_done">Your clip is public</string>
+    <string name="clip_done_about">It can take some minutes until the site shows it everywhere.</string>
+    <!-- When the page was closed before the clip was finished -->
+    <string name="clip_published">Your clip is published.</string>
+    <string name="clip_discard_title">Discard this clip?</string>
+    <string name="clip_discard_text">It is not published yet.</string>
+    <string name="clip_discard">Discard</string>
+    <!-- Button beside "Discard": go on with the clip -->
+    <string name="clip_keep">Keep editing</string>
+
+    <!-- The same for a GIF: a part of the video without sound that plays again and again. "GIF" itself is title_gif. -->
+    <string name="gif_new">New GIF</string>
+    <string name="gif_about">1 to 10 seconds, without sound.</string>
+    <string name="gif_details">Title and tags</string>
+    <string name="gif_tags">Tags</string>
+    <!-- %1$d: how many tags the site wants at least; it is 2 -->
+    <string name="gif_tags_about">At least %1$d. Choose from the tags of the video, or write your own.</string>
+    <!-- Label of a text field; also what screen readers say for the button in it -->
+    <string name="gif_tag_add">Add a tag</string>
+    <string name="gif_public">A GIF is public as soon as it is made. Everybody can see it on your profile, with your name.</string>
+    <!-- Button -->
+    <string name="gif_make">Make GIF</string>
+    <string name="gif_ask_title">Make this GIF?</string>
+    <string name="gif_ask_text">Everybody can see it at once, with your name. You can delete it again.</string>
+    <string name="gif_making">The site is making the GIF. This can take a minute.</string>
+    <string name="gif_done">Your GIF is public</string>
+    <string name="gif_done_about">It is on your profile. It can take some minutes until the site shows it everywhere.</string>
+    <string name="gif_delete_title">Delete this GIF?</string>
+    <string name="gif_deleted">GIF deleted</string>
+</resources>
