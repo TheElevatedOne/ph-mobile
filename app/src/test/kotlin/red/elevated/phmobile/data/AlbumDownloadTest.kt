@@ -72,7 +72,7 @@ class AlbumDownloadTest {
     }
 
     @Test fun onePageWithoutAPictureIsLeftOutButNotAllOfThem() = runBlocking {
-        broken += 3L
+        broken += 1L
         assertEquals(listOf(7, 1), download().run(entry).let { listOf(it.photosDone, it.photosMissing) })
         broken += 1L..7L
         assertEquals(Problem.DOWNLOAD_NO_LINK, (runCatching { download().run(entry) }.exceptionOrNull() as ProblemException).problem)
