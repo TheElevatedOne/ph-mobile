@@ -691,7 +691,7 @@ private fun MoreVideosPanel(
 ) {
     val context = LocalContext.current
     val now by context.container.playback.now.collectAsState()
-    androidx.activity.compose.BackHandler(onBack = onClose)
+    red.elevated.phmobile.ui.components.BackFirst(onBack = onClose)
     Column(
         Modifier.fillMaxSize().background(Color(0xD9000000))
             .pointerInput(Unit) { detectTapGestures { } }
