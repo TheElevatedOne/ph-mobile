@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +61,9 @@ import red.elevated.phmobile.data.errorText
 @Composable
 fun HistoryScreen(settings: Settings, onOpen: (VideoSummary) -> Unit) {
     var site by rememberSaveable { mutableStateOf(false) }
+    val account = LocalContext.current.container.accounts.active.collectAsState().value
+    /** What was removed from the site's history here: the pages loaded before still have it. */
+    val removed = rememberSaveable(account) { mutableStateOf(emptySet<String>()) }
     Column(Modifier.fillMaxSize()) {
         FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(false to stringResource(R.string.history_device), true to stringResource(R.string.history_site)).forEach { (s, label) ->
@@ -67,13 +71,13 @@ fun HistoryScreen(settings: Settings, onOpen: (VideoSummary) -> Unit) {
                     colors = red.elevated.phmobile.ui.theme.tabChipColors())
             }
         }
-        Box(Modifier.weight(1f)) { if (site) SiteHistory(settings, onOpen) else DeviceHistory(onOpen) }
+        Box(Modifier.weight(1f)) { if (site) SiteHistory(settings, removed, onOpen) else DeviceHistory(onOpen) }
     }
 }
 
 /** `/users/<me>/videos/recent`: everything watched with this account, in the browser too. */
 @Composable
-private fun SiteHistory(settings: Settings, onOpen: (VideoSummary) -> Unit) {
+private fun SiteHistory(settings: Settings, removed: MutableState<Set<String>>, onOpen: (VideoSummary) -> Unit) {
     val context = LocalContext.current
     val c = context.container
     val resources = LocalResources.current
@@ -81,7 +85,7 @@ private fun SiteHistory(settings: Settings, onOpen: (VideoSummary) -> Unit) {
     if (user == null) { EmptyBox(stringResource(R.string.history_signed_out)); return }
     var search by rememberSaveable(user) { mutableStateOf("") }
     val vm: VideoListViewModel = viewModel(key = "site_history:$user:$search")
-    var gone by remember(user) { mutableStateOf(setOf<String>()) }
+    var gone by removed
     /** The site has no way back, so it is only said once it is done. */
     fun forget(v: VideoSummary) {
         if (!c.mayChange()) return
