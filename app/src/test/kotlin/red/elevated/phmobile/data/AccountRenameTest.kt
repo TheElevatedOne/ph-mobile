@@ -4,9 +4,11 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.job
-import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -27,10 +29,13 @@ class AccountRenameTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, _ -> })
     private val site = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SiteApi::class.java)) { _, m, _ -> error(m.name) } as SiteApi
 
+    @After fun end() = scope.cancel()
+
     private fun written(store: (File) -> Unit): List<String> = runBlocking {
         val dir = temp.newFolder()
         store(dir)
-        scope.coroutineContext.job.children.toList().joinAll()
+        // Not until the store has finished: the one of the waiting changes never does.
+        withTimeoutOrNull(10_000) { while (accountFiles(dir, name).none { it.exists() }) delay(5) }
         accountFiles(dir, name).filter { it.exists() }.map { it.relativeTo(dir).path.substringBefore('/').substringBefore('_') }
     }
 
