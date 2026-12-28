@@ -1001,6 +1001,10 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Unofficial client for personal use. Not affiliated with or endorsed by the site.</string>
+    <string name="about_site">The site</string>
+    <string name="about_site_support">Contact support</string>
+    <string name="about_site_report">Report content</string>
+    <string name="about_site_terms">Terms and privacy</string>
     <string name="about_filters">Ad blocking filter lists (downloaded at runtime, not bundled)</string>
     <string name="about_filters_ublock" translatable="false">uBlock Origin filters, privacy, badware, quick fixes — GPL-3.0 (github.com/uBlockOrigin/uAssets)</string>
     <string name="about_filters_easylist">EasyList and EasyPrivacy — GPL-3.0 or CC BY-SA 3.0 (easylist.to)</string>

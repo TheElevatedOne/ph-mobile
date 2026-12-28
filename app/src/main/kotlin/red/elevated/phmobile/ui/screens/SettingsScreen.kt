@@ -352,6 +352,18 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 stringResource(R.string.about_unofficial),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Label(stringResource(R.string.about_site))
+            val nav = red.elevated.phmobile.ui.LocalAppNav.current
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    R.string.about_site_support to "/support",
+                    R.string.about_site_report to "/content-removal",
+                    R.string.about_site_terms to "/information",
+                ).forEach { (title, path) ->
+                    val name = stringResource(title)
+                    OutlinedButton(onClick = { nav.page("sitepage?url=${android.net.Uri.encode(path)}&title=${android.net.Uri.encode(name)}") }) { Text(name) }
+                }
+            }
             Label(stringResource(R.string.about_filters))
             listOf(
                 R.string.about_filters_ublock,

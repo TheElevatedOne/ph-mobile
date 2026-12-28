@@ -12,4 +12,6 @@ sealed interface PendingOpen {
     data class Downloads(val playId: String?) : PendingOpen
     /** From the notification about new videos of subscriptions. */
     data object Subscriptions : PendingOpen
+    /** Any page of the app, only from the test hooks of the debug build. */
+    data class Page(val route: String) : PendingOpen
 }

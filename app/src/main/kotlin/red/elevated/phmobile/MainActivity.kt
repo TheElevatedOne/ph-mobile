@@ -163,6 +163,7 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: android.content.Intent?) {
         intent ?: return
         val c = container
+        DebugHooks.page(intent)?.let { c.pendingOpen.value = red.elevated.phmobile.ui.PendingOpen.Page(it) }
         when (intent.action) {
             android.content.Intent.ACTION_VIEW -> {
                 val url = intent.dataString ?: return

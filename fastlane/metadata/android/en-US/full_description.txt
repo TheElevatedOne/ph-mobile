@@ -1,40 +1,58 @@
-PH Mobile is an unofficial client for Pornhub. The site has no public API, so the app reads the website itself. You need a Pornhub account to use it. It does not unlock Premium, paid or external content.
+PH Mobile is an unofficial client for Pornhub. The site has no public API, so the app reads the website itself. You need a Pornhub account to use it. It does not unlock Premium or paid content.
 
 <b>Adults only.</b> The app shows sexually explicit content from the site.
 
 <b>Browsing</b>
 <ul>
-<li>Home, Explore (categories, pornstars, models, channels), Shorts, GIFs, photos, playlists and search</li>
 <li>Straight, Gay, Sapphic and Trans sections</li>
-<li>Pornstar, model, channel and user profiles</li>
+<li>Home with trending, top rated and what is hottest in your country</li>
+<li>Explore: categories, pornstars with filters, models, channels, playlists, GIFs, photos by kind and tag, HD, VR, by spoken language</li>
+<li>Shorts, clips and profiles with everything the site has on them</li>
+<li>Search with filters, related searches and what is trending</li>
 </ul>
 
 <b>Player</b>
 <ul>
-<li>Quality per network, playback speed, loop and autoplay</li>
+<li>Quality per network, playback speed, loop, autoplay and a sleep timer</li>
 <li>Mini player, fullscreen gestures for seeking, volume and brightness</li>
+<li>A line in the seek bar that shows which parts are watched most</li>
 <li>Background playback with lock-screen controls, picture-in-picture</li>
-<li>Downloads with a chosen quality and folder</li>
+<li>Streaming to a Chromecast or DLNA TV</li>
+<li>A clip maker</li>
+</ul>
+
+<b>Community</b>
+<ul>
+<li>Your feed and everyone's, posts, comments and votes</li>
+<li>Members, messages, notifications and contests</li>
 </ul>
 
 <b>Your account</b>
 <ul>
-<li>Favourites, likes, Watch later, playlists, subscriptions and comments</li>
-<li>Watch history and Continue watching, kept on the phone and separately for each account</li>
+<li>Favorites, likes, Watch later, playlists, subscriptions and comments</li>
+<li>The site's own settings: e-mails, who sees what, devices, blocked members</li>
+<li>Several accounts, each with its own history, lists and picture</li>
 <li>Changes made offline are sent when the site is reachable again</li>
+</ul>
+
+<b>Downloads</b>
+<ul>
+<li>Videos with a chosen quality and folder, photos, whole albums, GIFs</li>
 </ul>
 
 <b>Privacy</b>
 <ul>
-<li>App lock with PIN, password or biometrics</li>
-<li>Custom app name and icon</li>
+<li>Privacy mode: nothing is written to your history, on the site or on the phone</li>
+<li>App lock with PIN, password or biometrics; custom app name and icon</li>
+<li>Hide videos by word, tag or uploader</li>
 <li>Ads and trackers are blocked with uBlock Origin's default filter lists</li>
 <li>No analytics and no accounts other than the site's own</li>
 </ul>
 
-<b>Appearance</b>
+<b>Look and language</b>
 <ul>
-<li>The default look or Material You, with AMOLED black, dark, light or system theme and a custom accent colour</li>
+<li>The app's own look or Material You, with AMOLED black, dark, light or system theme and a custom accent color</li>
+<li>16 languages</li>
 </ul>
 
 The app depends entirely on pornhub.com, a proprietary service that can change or block it at any time. Using an unofficial client may break the site's terms of service.

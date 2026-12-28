@@ -62,6 +62,9 @@ class AdbPipe:
         return self.process.stdout
 
     def close(self):
+        """Does nothing: http.client closes its connection before the answer has been read."""
+
+    def end(self):
         self.limit.cancel()
         self.process.kill()
         self.process.wait()
@@ -85,16 +88,20 @@ class Fetcher:
             u = urllib.parse.urlsplit(url)
             kind = http.client.HTTPSConnection if u.scheme == "https" else http.client.HTTPConnection
             connection = kind(u.hostname, u.port, timeout=20)
+            pipe = AdbPipe(self.adb, u.hostname, u.port or 80) if u.hostname in EMULATOR else None
             try:
-                if u.hostname in EMULATOR:
-                    connection.sock = AdbPipe(self.adb, u.hostname, u.port or 80)
+                if pipe:
+                    connection.sock = pipe
                 connection.request(method, u.path + (f"?{u.query}" if u.query else ""), headers=headers)
                 answer = connection.getresponse()
                 body = answer.read(count) if method == "GET" else b""
+                answer.close()
             except (OSError, http.client.HTTPException) as e:
                 raise Refused(f"{method} {short(url)}: {e!r}") from e
             finally:
                 connection.close()
+                if pipe:
+                    pipe.end()
             log(self.who, f"  {method} {short(url)}{f' from byte {start}' if start else ''} -> {answer.status} "
                           f"{answer.getheader('Content-Type', '?')} {answer.getheader('Content-Range') or answer.getheader('Content-Length', '')} ({len(body)} bytes read)")
             if answer.status in (301, 302, 303, 307, 308):
