@@ -45,10 +45,12 @@ object ChannelsDirectoryParser {
     fun parse(doc: Document, page: Int): Page<ChannelSummary> {
         // `/channels` (landing page): `#allChannelsSection li.mainChannels`; `/channels?o=…`: `li.wrap` in
         // `#filterChannelsSection`, or `#alphabeticChannelSection` for A–Z.
-        val list = doc.selectFirst("#filterChannelsSection, #alphabeticChannelSection, #allChannelsSection")
+        // `/channels/search`: `li.wrap` in `#searchChannelsSection`.
+        val list = doc.selectFirst("#filterChannelsSection, #alphabeticChannelSection, #allChannelsSection, #searchChannelsSection")
             ?: throw ExtractorException.ParseFailure("channels", "#filterChannelsSection")
         val items = list.select("li.mainChannels, li.wrap").mapNotNull { li ->
-            val a = li.selectFirst("a.usernameLink[href^=/channels/]") ?: return@mapNotNull null
+            // The picture is a link of the same class, without text.
+            val a = li.select("a.usernameLink[href^=/channels/]").firstOrNull { it.hasText() } ?: return@mapNotNull null
             ChannelSummary(
                 name = Text.clean(a.text()) ?: return@mapNotNull null,
                 path = a.attr("href"),

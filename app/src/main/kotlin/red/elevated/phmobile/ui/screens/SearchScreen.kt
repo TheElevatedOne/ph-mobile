@@ -1,5 +1,6 @@
 package red.elevated.phmobile.ui.screens
 
+import red.elevated.phmobile.extractor.model.HomemadeRule
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -118,6 +119,7 @@ fun SearchScreen(
 
         if (submitted != null) {
             val matched by vm.suggestions.collectAsState()
+            val related by vm.related.collectAsState()
             VideoGrid(vm.results.collectAsLazyPagingItems(), settings, onOpen, header = { androidx.compose.foundation.layout.Column {
                 // Matching pornstars/models first, like YouTube's channel card at the top of results.
                 matched?.models?.takeIf { it.isNotEmpty() }?.let { models ->
@@ -158,6 +160,7 @@ fun SearchScreen(
                         )
                     }
                 }
+                RelatedSearchChips(related) { vm.submit(it); focus.clearFocus() }
             } })
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
@@ -200,7 +203,7 @@ fun SearchScreen(
     if (showFilters) {
         // Opens in full: every filter is visible, and one "back" closes it.
         ModalBottomSheet(onDismissRequest = { showFilters = false }, sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-            FiltersSheet(filters) { vm.applyFilters(it) }
+            FiltersSheet(filters, settings.homemade) { vm.applyFilters(it) }
         }
     }
 }
@@ -213,9 +216,19 @@ private fun SuggestionRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
     }
 }
 
+/** One line of searches the site suggests beside this one. */
+@Composable
+private fun RelatedSearchChips(searches: List<String>, onSearch: (String) -> Unit) {
+    if (searches.isEmpty()) return
+    Text(stringResource(R.string.search_related), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+    androidx.compose.foundation.lazy.LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(searches, key = { it }) { q -> androidx.compose.material3.SuggestionChip(onClick = { onSearch(q) }, label = { Text(q) }) }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
+private fun FiltersSheet(f: SearchFilters, rule: HomemadeRule, onChange: (SearchFilters) -> Unit) {
     Column(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.search_filters_title), style = MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         Text(stringResource(R.string.search_sort), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
@@ -241,8 +254,8 @@ private fun FiltersSheet(f: SearchFilters, onChange: (SearchFilters) -> Unit) {
                 FilterChip(selected = f.production == p, onClick = { onChange(f.copy(production = p)) }, label = { Text(stringResource(l)) })
             }
         }
-        if (f.production == Production.HOMEMADE) {
-            Text(stringResource(R.string.search_production_homemade_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (f.production == Production.HOMEMADE && rule != HomemadeRule.AS_LISTED) {
+            Text(stringResource(if (rule == HomemadeRule.VERIFIED_ONLY) R.string.search_production_homemade_verified else R.string.search_production_homemade_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(stringResource(R.string.search_duration), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

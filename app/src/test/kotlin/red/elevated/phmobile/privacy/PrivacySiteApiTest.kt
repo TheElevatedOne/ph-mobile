@@ -67,7 +67,8 @@ class PrivacySiteApiTest {
             "performerVideos", "performer", "channel", "video", "progressiveStreams", "comments", "shortComments", "favorites", "favouritePlaylists", "favouritePhotos",
             "recentlyWatched", "userPlaylists", "userSubscriptions", "playlists", "playlistVideos", "playlistQueue", "profileGifs", "profileUploads", "profileStream",
             "profileAchievements", "profileClips", "profileAlbums", "uploaderShorts", "gifs", "searchGifs", "gif", "albums", "albumTags", "album", "photo", "shorts",
-            "shortsByTag", "short", "clips", "community", "memberFeed", "searchMembers", "memberList", "contests", "contestEntries", "hallOfFame", "hottest", "trending", "randomVideo")
+            "shortsByTag", "short", "clips", "community", "memberFeed", "searchMembers", "memberList", "contests", "contestEntries", "hallOfFame", "hottest", "trending", "randomVideo",
+            "searchPerformers", "searchChannels", "coStars", "communityClips")
         val wrong = calls.map { it.name to answer(it) }.distinct().filter { (name, who) ->
             who != when (name) { in account -> "account"; in signedOut -> "signed out"; else -> "blocked" }
         }

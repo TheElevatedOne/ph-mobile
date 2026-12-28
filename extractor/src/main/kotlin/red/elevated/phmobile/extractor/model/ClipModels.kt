@@ -30,6 +30,19 @@ data class ClipSource(
 /** Portrait cuts a tall strip out of a wide video, landscape keeps the whole picture. */
 enum class ClipShape { PORTRAIT, LANDSCAPE }
 
+/** What the site's GIF maker needs to know about a video. [uploadUrl] holds a token. Secret. */
+class GifSource(val viewKey: String, val durationSeconds: Int, internal val uploadUrl: String) {
+    companion object {
+        /** How long a GIF can be, in seconds. */
+        val SECONDS = 1..10
+        val TITLE_LENGTH = 5..75
+        const val MIN_TAGS = 2
+    }
+}
+
+/** A GIF the site has just made. [deleteUrl] takes it off the site again. */
+class MadeGif(val id: Long, val gifUrl: String?, val imageUrl: String?, val deleteUrl: String?)
+
 /** A clip the site has cut but not published yet. */
 data class ClipDraft(val id: String, val clipId: String, val suggestedTitle: String?)
 

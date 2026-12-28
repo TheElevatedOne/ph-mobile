@@ -20,8 +20,11 @@ import red.elevated.phmobile.extractor.model.PerformerFilters
 import red.elevated.phmobile.extractor.model.PerformerSort
 import red.elevated.phmobile.extractor.model.ChannelSummary
 import red.elevated.phmobile.extractor.model.ChannelListSort
+import red.elevated.phmobile.extractor.model.ChannelSearchSort
 import red.elevated.phmobile.extractor.model.ChannelSort
+import red.elevated.phmobile.extractor.model.FavouriteSort
 import red.elevated.phmobile.extractor.model.Performer
+import red.elevated.phmobile.extractor.model.PerformerSearchSort
 import red.elevated.phmobile.extractor.model.SearchFilters
 import red.elevated.phmobile.extractor.model.Suggestions
 import red.elevated.phmobile.extractor.model.VideoSummary
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -127,16 +131,21 @@ class VideoListViewModel(app: Application) : SiteViewModel(app) {
     fun performerVideos(path: String) = flow ?: savedVideos("perf_$path") { c.api.performerVideos(path, it) }.also { flow = it }
     // Favourites and Watch later keep a local mirror: it backs the list up and is shown when the site
     // can't be reached (rate limit, offline), instead of an error.
-    fun favorites(username: String) = flow ?: videos(own = true) { page ->
+    val favouriteSort = MutableStateFlow(FavouriteSort.NEWEST)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun favorites(username: String) = flow ?: favouriteSort.flatMapLatest { sort -> sitePager(c::report) { page -> favorites(username, sort, page) } }
+        .cachedIn(viewModelScope).also { flow = it }
+
+    private suspend fun favorites(username: String, sort: FavouriteSort, page: Int): red.elevated.phmobile.extractor.model.Page<VideoSummary> =
         try {
-            c.api.favorites(username, page).also { c.sync.mirrorFavourites(page, it.items) }
+            // Only the site's own order says which ones are the newest, which the copy on the phone goes by.
+            c.api.favorites(username, page, sort).also { if (sort == FavouriteSort.NEWEST) c.sync.mirrorFavourites(page, it.items) }
         } catch (e: red.elevated.phmobile.extractor.ExtractorException) {
             val local = c.sync.state.value.favourites
             if (page != 1 || local.isEmpty() || e is red.elevated.phmobile.extractor.ExtractorException.NotLoggedIn) throw e
             red.elevated.phmobile.data.AppLog.w("favorites", "site unavailable, showing local copy", e)
             red.elevated.phmobile.extractor.model.Page(local, 1, null)
         }
-    }.also { flow = it }
     fun liked() = flow ?: videos(own = true) { page ->
         try {
             c.api.likedVideos(page).also { c.sync.mirrorLiked(page, it.items) }
@@ -169,6 +178,19 @@ class BrowseViewModel(app: Application) : SiteViewModel(app) {
     val categories: StateFlow<LoadState<List<Category>>> = _categories.asStateFlow()
     // Directories change rarely: served from the on-device copy (DirectoryCache) while it is less than a day old.
     val performerFilters = MutableStateFlow(PerformerFilters())
+    /** A name to look for in the pornstar directory; blank = the whole directory. */
+    val performerSearch = MutableStateFlow("" to PerformerSearchSort.RELEVANCE)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val foundPerformers: Flow<PagingData<Performer>> = performerSearch.flatMapLatest { (q, sort) ->
+        if (q.isBlank()) flowOf(PagingData.empty())
+        else sitePager(c::report) { p -> c.api.searchPerformers(q, sort, p).also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) } }
+    }.cachedIn(viewModelScope)
+    val channelSearch = MutableStateFlow("" to ChannelSearchSort.RELEVANCE)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val foundChannels: Flow<PagingData<ChannelSummary>> = channelSearch.flatMapLatest { (q, sort) ->
+        if (q.isBlank()) flowOf(PagingData.empty())
+        else sitePager(c::report) { p -> c.api.searchChannels(q, sort, p).also { r -> c.avatars.putAll(r.items.map { it.path to it.imageUrl }) } }
+    }.cachedIn(viewModelScope)
     @OptIn(ExperimentalCoroutinesApi::class)
     val performers: Flow<PagingData<Performer>> = performerFilters.flatMapLatest { f ->
         // Kept for a day: the whole list in one of its orders. Filtered ones and "random" are asked for every time.
@@ -286,9 +308,16 @@ class SearchViewModel(app: Application) : SiteViewModel(app) {
         if (q.trim().length < 2) null else runCatching { c.api.suggestions(q.trim()) }.getOrNull()
     }.stateIn(viewModelScope, SharingStarted.Lazily, null)
 
+    /** What the site suggests beside the search that is shown. */
+    private val _related = MutableStateFlow(emptyList<String>())
+    val related: StateFlow<List<String>> = _related.asStateFlow()
+
     val results: Flow<PagingData<VideoSummary>> = _submitted.flatMapLatest { s ->
-        if (s == null) kotlinx.coroutines.flow.flowOf(PagingData.empty())
-        else sitePager(c::report) { page -> c.api.search(s.first, s.second, page) }
+        _related.value = emptyList()
+        if (s == null) flowOf(PagingData.empty())
+        else sitePager(c::report) { page ->
+            c.api.search(s.first, s.second, page).also { r -> if (page == 1) _related.value = r.related.filterNot { it.equals(s.first, ignoreCase = true) } }
+        }
     }.cachedIn(viewModelScope).withoutHidden()
 
     fun submit(q: String = query.value) {

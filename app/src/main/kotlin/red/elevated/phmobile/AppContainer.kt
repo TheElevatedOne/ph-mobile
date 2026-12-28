@@ -1,5 +1,7 @@
 package red.elevated.phmobile
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import android.content.Context
 import android.webkit.CookieManager
 import androidx.media3.database.StandaloneDatabaseProvider
@@ -177,8 +179,16 @@ class AppContainer(private val context: Context) {
         appScope.launch { settings.migrateSearches(red.elevated.phmobile.data.AccountKey.of(accounts.active.value)) }
         // Straight / Gay / Sapphic / Trans (Settings.segment) decides which part of the site lists come from.
         appScope.launch {
-            kotlinx.coroutines.flow.combine(settings.settings, AppLanguages.shown) { s, l -> s.siteSegment to siteLanguage(s, l) }
-                .collect { (segment, language) -> setSegment(segment); setSiteLanguage(language) }
+            kotlinx.coroutines.flow.combine(settings.settings, AppLanguages.shown) { s, l -> Triple(s.siteSegment, siteLanguage(s, l), s.homemade) }
+                .collect { (segment, language, homemade) -> setSegment(segment); setSiteLanguage(language); allApis().forEach { it.homemade = homemade } }
+        }
+        // More waiting changes than before: they reach the site even if the app is closed now.
+        appScope.launch {
+            var before = 0
+            sync.state.map { s -> s.pending.count { it.waits } }.distinctUntilChanged().collect { n ->
+                if (n > before && demoApi == null) red.elevated.phmobile.data.SyncWorker.schedule(context)
+                before = n
+            }
         }
         // Avatars for uploaders seen on cards: from their channel / performer page.
         avatars.setFetcher { path ->

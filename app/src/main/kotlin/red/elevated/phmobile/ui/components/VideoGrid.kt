@@ -59,8 +59,8 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.input.pointer.pointerInput
@@ -365,13 +365,19 @@ fun VideoRow(video: VideoSummary, onOpen: (VideoSummary) -> Unit, modifier: Modi
     }
 }
 
-/** Blue check for verified uploaders; a small camera for professional ones (channels and pornstars, not amateur models). */
+/** Whether the marks of [UploaderBadges] are wanted (Settings). */
+val LocalUploaderMarks = androidx.compose.runtime.compositionLocalOf { true }
+
+/** Who made a video: a badge for amateurs the site has verified, a TV for channels and pornstars, nothing for everybody else. */
 @Composable
 fun UploaderBadges(u: red.elevated.phmobile.extractor.model.UploaderRef, size: androidx.compose.ui.unit.Dp = 14.dp) {
-    if (u.verified) Icon(Icons.Default.Verified, stringResource(R.string.card_verified), Modifier.padding(start = 3.dp).size(size), tint = Color(0xFF3EA6FF))
-    if (u.type == red.elevated.phmobile.extractor.model.UploaderType.CHANNEL || u.type == red.elevated.phmobile.extractor.model.UploaderType.PORNSTAR) {
-        Icon(Icons.Default.Videocam, stringResource(R.string.card_professional), Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (!LocalUploaderMarks.current) return
+    val (icon, about) = when {
+        u.type.isProfessional -> Icons.Default.LiveTv to R.string.card_professional
+        u.isVerifiedAmateur -> Icons.Default.Verified to R.string.card_verified
+        else -> return
     }
+    Icon(icon, stringResource(about), Modifier.padding(start = 3.dp).size(size), tint = MaterialTheme.colorScheme.primary)
 }
 
 /** Round avatar with the first letter, for list items (the site gives no avatar there). */

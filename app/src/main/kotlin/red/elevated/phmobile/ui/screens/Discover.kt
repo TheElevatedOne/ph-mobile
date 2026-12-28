@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.HighQuality
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -202,6 +203,7 @@ private val SpecialList.label: Int
         SpecialList.VR -> R.string.list_vr
         SpecialList.INTERACTIVE -> R.string.list_interactive
         SpecialList.DESCRIBED -> R.string.list_described
+        SpecialList.SFW -> R.string.list_sfw
     }
 
 private val SpecialList.icon: ImageVector
@@ -211,6 +213,7 @@ private val SpecialList.icon: ImageVector
         SpecialList.VR -> Icons.Default.ViewInAr
         SpecialList.INTERACTIVE -> Icons.Default.TouchApp
         SpecialList.DESCRIBED -> Icons.Default.Subtitles
+        SpecialList.SFW -> Icons.Default.Checkroom
     }
 
 @OptIn(ExperimentalLayoutApi::class)
