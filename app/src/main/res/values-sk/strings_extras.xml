@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep timer: pauses the video after a while (playback/SleepTimer.kt). -->
+    <string name="sleep_title">Časovač spánku</string>
+    <string name="sleep_off">Vypnutý</string>
+    <plurals name="sleep_minutes">
+        <item quantity="one">%1$d minúta</item>
+        <item quantity="few">%1$d minúty</item>
+        <item quantity="many">%1$d minúty</item>
+        <item quantity="other">%1$d minút</item>
+    </plurals>
+    <string name="sleep_end">Koniec tohto videa</string>
+    <string name="sleep_left">Zostáva %1$s</string>
+    <plurals name="sleep_extend">
+        <item quantity="one">Pridať %1$d minútu</item>
+        <item quantity="few">Pridať %1$d minúty</item>
+        <item quantity="many">Pridať %1$d minúty</item>
+        <item quantity="other">Pridať %1$d minút</item>
+    </plurals>
+    <string name="sleep_stopped">Časovač spánku pozastavil video.</string>
+
+    <!-- Settings page: videos the user does not want to see in lists (ui/screens/HideRulesPage.kt). -->
+    <string name="hide_intro">Videá, ktoré tomu zodpovedajú, sa vynechajú zo všetkých zoznamov. Ostáva to v tvojom telefóne, web sa to nedozvie.</string>
+    <string name="hide_switch">Skrývať tieto videá</string>
+    <string name="hide_kind_word">Slovo</string>
+    <string name="hide_kind_tag">Tag</string>
+    <string name="hide_kind_uploader">Autor</string>
+    <string name="hide_words">Slová v názve</string>
+    <string name="hide_tags">Tagy</string>
+    <string name="hide_uploaders">Autori</string>
+    <string name="hide_field_word">Slovo alebo slová v názve</string>
+    <string name="hide_field_tag">Tag</string>
+    <string name="hide_field_uploader">Názov kanála alebo meno amatéra či používateľa</string>
+    <string name="hide_hint_word">Počítajú sa len celé slová. S * na konci aj dlhšie slová: sneh* skryje aj „snehuliak“.</string>
+    <string name="hide_hint_tag">Zoznamy neuvádzajú, aké tagy video má. Odteraz si aplikácia pamätá tagy videí, ktoré otvoríš. Pri všetkých ostatných hľadá tag v názve.</string>
+    <string name="hide_hint_uploader">Celé meno tak, ako je pod videom.</string>
+    <string name="hide_add">Skryť</string>
+    <string name="hide_empty">Zatiaľ nie je nič skryté.</string>
+    <string name="hide_menu_uploader">Skryť videá od %1$s</string>
+    <string name="hide_remove">Znova zobrazovať „%1$s“</string>
+    <string name="hide_added">Skryté: %1$s</string>
+    <string name="hide_removed">Už nie je skryté: %1$s</string>
+
+    <!-- Notification about new videos from the channels and models the user follows (data/NewVideosWorker.kt). -->
+    <string name="new_videos_title">Nové videá</string>
+    <string name="new_videos_switch">Upozorňovať na nové videá</string>
+    <string name="new_videos_switch_hint">Príde upozornenie, keď kanály alebo amatéri, ktorých odoberáš, pridajú nové videá. Aplikácia sa webu pýta každých niekoľko hodín, keď je telefón online.</string>
+    <string name="new_videos_names">Zobrazovať mená</string>
+    <string name="new_videos_names_hint">Vypnuté: upozornenie uvedie len počet.</string>
+    <string name="new_videos_names_locked">Pri zapnutej zámke aplikácie sa v upozornení mená nikdy nezobrazia.</string>
+    <string name="new_videos_every">Ako často</string>
+    <plurals name="new_videos_hours">
+        <item quantity="one">Každú %1$d hodinu</item>
+        <item quantity="few">Každé %1$d hodiny</item>
+        <item quantity="many">Každých %1$d hodiny</item>
+        <item quantity="other">Každých %1$d hodín</item>
+    </plurals>
+    <string name="new_videos_off">Upozornenia tejto aplikácie sú vypnuté.</string>
+    <string name="new_videos_settings">Nastavenia upozornení</string>
+    <string name="new_videos_channel">Nové videá</string>
+    <plurals name="new_videos_count">
+        <item quantity="one">%1$d nové video</item>
+        <item quantity="few">%1$d nové videá</item>
+        <item quantity="many">%1$d nového videa</item>
+        <item quantity="other">%1$d nových videí</item>
+    </plurals>
+    <plurals name="new_videos_count_more">
+        <item quantity="one">%1$d alebo viac nových videí</item>
+        <item quantity="few">%1$d alebo viac nových videí</item>
+        <item quantity="many">%1$d alebo viac nových videí</item>
+        <item quantity="other">%1$d alebo viac nových videí</item>
+    </plurals>
+    <string name="new_videos_from">Od: %1$s</string>
+    <plurals name="new_videos_from_more">
+        <item quantity="one">Od: %1$s a %2$d ďalšieho</item>
+        <item quantity="few">Od: %1$s a %2$d ďalších</item>
+        <item quantity="many">Od: %1$s a %2$d ďalšieho</item>
+        <item quantity="other">Od: %1$s a %2$d ďalších</item>
+    </plurals>
+</resources>
