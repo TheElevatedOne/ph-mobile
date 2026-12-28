@@ -62,7 +62,7 @@
     <string name="new_videos_names">إظهار الأسماء</string>
     <string name="new_videos_names_hint">متوقّف: يذكر الإشعار العدد فقط.</string>
     <string name="new_videos_names_locked">عند تفعيل قفل التطبيق، لا يعرض الإشعار الأسماء أبدًا.</string>
-    <string name="new_videos_every">عدد المرات</string>
+    <string name="new_videos_every">عدد مرات التحقّق</string>
     <plurals name="new_videos_hours">
         <item quantity="zero">كل %1$d ساعة</item>
         <item quantity="one">كل ساعة</item>

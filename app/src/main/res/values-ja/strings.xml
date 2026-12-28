@@ -709,7 +709,7 @@
     <string name="settings_accounts_active">使用中</string>
     <string name="settings_accounts_switch">タップして切り替え</string>
     <string name="settings_accounts_signed_out">ログアウト中 · タップしてログイン</string>
-    <string name="settings_accounts_forget_password">パスワードの記憶を消去</string>
+    <string name="settings_accounts_forget_password">パスワードを消去</string>
     <string name="settings_accounts_log_out">ログアウト</string>
 
     <!-- Settings: Appearance -->

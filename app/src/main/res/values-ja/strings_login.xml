@@ -2,7 +2,7 @@
 <resources>
     <string name="login_title">ログイン</string>
     <string name="login_reason_expired">セッションの有効期限が切れました。続けるには、もう一度ログインしてください。</string>
-    <string name="login_reason_signed_out">ログアウトしています。</string>
+    <string name="login_reason_signed_out">ログインしていません。</string>
     <string name="login_reason_add">別のアカウントを追加します。</string>
     <string name="login_reason_first">アプリを使うにはアカウントが必要です。</string>
 

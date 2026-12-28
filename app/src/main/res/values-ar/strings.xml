@@ -675,7 +675,7 @@
     <string name="sync_gone_video">لم يعد «%1$s» موجودًا على الموقع، لذا أُلغي التغيير المنتظِر.</string>
     <plurals name="sync_gone_several">
         <item quantity="zero">لم يُلغَ أي تغيير منتظِر.</item>
-        <item quantity="one">أُلغي تغيير واحد منتظِر: لم تعد قائمة تشغيله أو فيديوه على الموقع.</item>
+        <item quantity="one">أُلغي تغيير واحد منتظِر: لم تعد قائمة التشغيل أو الفيديو على الموقع.</item>
         <item quantity="two">أُلغي تغييران منتظِران: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
         <item quantity="few">أُلغيت %1$d تغييرات منتظِرة: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
         <item quantity="many">أُلغي %1$d تغييرًا منتظِرًا: لم تعد قوائم التشغيل أو الفيديوهات على الموقع.</item>
@@ -829,7 +829,7 @@
     <string name="settings_accounts_active">نشط</string>
     <string name="settings_accounts_switch">انقر للتبديل</string>
     <string name="settings_accounts_signed_out">تم تسجيل الخروج – انقر لتسجيل الدخول</string>
-    <string name="settings_accounts_forget_password">محو كلمة المرور المحفوظة</string>
+    <string name="settings_accounts_forget_password">محو كلمة المرور</string>
     <string name="settings_accounts_log_out">تسجيل الخروج</string>
 
     <!-- Settings: Appearance -->

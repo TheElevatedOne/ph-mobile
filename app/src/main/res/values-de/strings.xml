@@ -733,7 +733,7 @@
     <string name="settings_accounts_active">Aktiv</string>
     <string name="settings_accounts_switch">Zum Wechseln tippen</string>
     <string name="settings_accounts_signed_out">Abgemeldet – zum Anmelden tippen</string>
-    <string name="settings_accounts_forget_password">Passwort vergessen lassen</string>
+    <string name="settings_accounts_forget_password">Passwort löschen</string>
     <string name="settings_accounts_log_out">Abmelden</string>
 
     <!-- Settings: Appearance -->

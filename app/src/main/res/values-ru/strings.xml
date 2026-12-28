@@ -994,7 +994,7 @@
     <string name="private_stay">Оставить включённым</string>
     <string name="private_turn_off">Выключить</string>
     <string name="privacy_lock">Блокировка приложения</string>
-    <string name="privacy_lock_off">Выключена. Заблокируй приложение PIN-кодом или паролем; к ним можно добавить отпечаток пальца или лицо.</string>
+    <string name="privacy_lock_off">Выключена. Заблокируйте приложение PIN-кодом или паролем; к ним можно добавить отпечаток пальца или лицо.</string>
     <string name="privacy_lock_on_pin">Включена (PIN-код).</string>
     <string name="privacy_lock_on_password">Включена (пароль).</string>
     <string name="privacy_set_pin">Задать PIN-код</string>

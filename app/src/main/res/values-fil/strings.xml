@@ -733,7 +733,7 @@
     <string name="settings_accounts_active">Aktibo</string>
     <string name="settings_accounts_switch">I-tap para lumipat</string>
     <string name="settings_accounts_signed_out">Naka-sign out — i-tap para mag-sign in</string>
-    <string name="settings_accounts_forget_password">Kalimutan ang password</string>
+    <string name="settings_accounts_forget_password">Alisin ang password</string>
     <string name="settings_accounts_log_out">Mag-sign out</string>
 
     <!-- Settings: Appearance -->

@@ -709,7 +709,7 @@
     <string name="settings_accounts_active">使用中</string>
     <string name="settings_accounts_switch">点按切换</string>
     <string name="settings_accounts_signed_out">已退出登录 — 点按登录</string>
-    <string name="settings_accounts_forget_password">清除已记住的密码</string>
+    <string name="settings_accounts_forget_password">清除密码</string>
     <string name="settings_accounts_log_out">退出登录</string>
 
     <!-- Settings: Appearance -->
@@ -818,7 +818,7 @@
     <string name="settings_previews_wifi">仅在使用 Wi-Fi 时预览</string>
 
     <!-- Settings: Ad blocking -->
-    <string name="settings_ads_about">应用只读取网站的页面而不显示它们，因此页面中的广告根本不会加载。广告位、Premium 和指向外部的链接（直播、联盟推广）都会被去除。少数页面直接来自网站，例如登录、账号表单、比赛和帮助。在这些页面上，uBlock Origin 的默认过滤列表会拦截广告。</string>
+    <string name="settings_ads_about">应用只读取网站的页面而不显示它们，因此页面中的广告根本不会加载。广告位、Premium 和指向外部的链接（直播、联盟推广）都会被去除。少数页面直接来自网站，例如登录、账号表单、竞赛和帮助。在这些页面上，uBlock Origin 的默认过滤列表会拦截广告。</string>
     <string name="settings_ads_updating">正在更新过滤列表…</string>
     <string name="settings_ads_missing">过滤列表尚未下载</string>
     <plurals name="settings_ads_rules">
