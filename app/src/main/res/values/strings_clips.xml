@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Clips: short pieces that members cut out of videos and everybody can watch. The page with them, and making one. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Two lists to choose from -->
     <string name="clips_all">All clips</string>
     <string name="clips_mine">My clips</string>
@@ -43,8 +43,8 @@
     <string name="clip_cover">Cover picture</string>
     <string name="clip_cover_about">Drag to choose the picture that stands for the clip in lists. Otherwise the site takes one.</string>
     <string name="clip_title">Title</string>
-    <!-- %1$d and %2$d: the fewest and the most characters the site takes -->
-    <string name="clip_title_length">%1$d to %2$d characters</string>
+    <!-- %1$d and %2$d: the fewest and the most characters the site takes; always more than one -->
+    <string name="clip_title_length" tools:ignore="PluralsCandidate">%1$d to %2$d characters</string>
     <string name="clip_public">Everybody can see the clip on your profile, with your name.</string>
     <!-- Button: opens the clip of the same part of the video that is there already -->
     <string name="clip_open_other">Open that clip</string>
