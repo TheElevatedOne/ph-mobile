@@ -60,6 +60,8 @@ class AppContainer(private val context: Context) {
     val pendingOpen = MutableStateFlow<red.elevated.phmobile.ui.PendingOpen?>(null)
     private val cipher = KeystoreCipher()
     val accounts = AccountStore(context.filesDir, cipher)
+    /** The name of the account in use. Demo mode counts as one. */
+    val user: String? get() = accounts.active.value ?: demoApi?.let { "demo" }
     /** Watch history / Continue watching, kept separately for each account. */
     val library = LocalLibrary(context.filesDir, appScope, accounts.active.value).also { lib ->
         appScope.launch { accounts.active.collect { lib.onAccount(it) } }
@@ -69,8 +71,7 @@ class AppContainer(private val context: Context) {
     val backup by lazy { red.elevated.phmobile.data.BackupManager(context, this) }
     /** Offline-first favourites / Watch later / likes / playlists / subscriptions with a background sync queue. */
     val sync by lazy {
-        // Demo mode counts as an account so the queue can be exercised against the demo API.
-        red.elevated.phmobile.data.SyncQueue(context.filesDir, appScope, { api }, { accounts.active.value ?: demoApi?.let { "demo" } }, { privateMode.on.value }).also { q ->
+        red.elevated.phmobile.data.SyncQueue(context.filesDir, appScope, { api }, { user }, { privateMode.on.value }).also { q ->
             appScope.launch { accounts.active.collect { q.load() } }
         }
     }

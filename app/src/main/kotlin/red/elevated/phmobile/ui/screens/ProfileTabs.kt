@@ -55,6 +55,7 @@ import red.elevated.phmobile.extractor.model.Performer
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.SubscriptionKind
+import red.elevated.phmobile.extractor.model.SubscriptionSort
 import red.elevated.phmobile.extractor.model.UploaderRef
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.extractor.parser.VideoItemParser
@@ -168,23 +169,7 @@ internal fun ProfileExtraTab(
                 }
             }
         }
-        ProfileTab.SUBSCRIPTIONS -> {
-            var kind by rememberSaveable { mutableStateOf(SubscriptionKind.USERS) }
-            val (state, retry) = rememberLoad(path, kind) { api.userSubscriptions(path, kind) }
-            TabList(header = {
-                Column {
-                    header()
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SubscriptionKind.entries.forEach { k ->
-                            FilterChip(selected = kind == k, onClick = { kind = k }, label = { Text(stringResource(k.labelRes)) }, shape = CircleShape, border = null,
-                                colors = red.elevated.phmobile.ui.theme.tabChipColors())
-                        }
-                    }
-                }
-            }, state, retry, R.string.common_nothing_here) { list ->
-                items(list, key = { it.path }) { p -> PersonRow(p) { nav.onProfile(p.path, p.name) } }
-            }
-        }
+        ProfileTab.SUBSCRIPTIONS -> SubscriptionList(path, nav.onProfile, header)
         ProfileTab.ACTIVITY -> MemberFeedPane(path, header = header)
         ProfileTab.CLIPS -> ClipsTab(path, profile?.name, header, onOpen)
         ProfileTab.ACHIEVEMENTS -> {
@@ -203,6 +188,30 @@ internal fun ProfileExtraTab(
             }
         }
         else -> Unit
+    }
+}
+
+/** Whom somebody follows: users and models, pornstars or channels, in the orders the site has for each. */
+@Composable
+internal fun SubscriptionList(path: String, onProfile: (path: String, name: String) -> Unit, header: @Composable () -> Unit = {}) {
+    val api = androidx.compose.ui.platform.LocalContext.current.container.api
+    var kind by rememberSaveable { mutableStateOf(SubscriptionKind.USERS) }
+    var sort by rememberSaveable { mutableStateOf<SubscriptionSort?>(null) }
+    val sorts = SubscriptionSort.of(kind)
+    val (state, retry) = rememberLoad(path, kind, sort) { api.userSubscriptions(path, kind, sort) }
+    TabList(header = {
+        Column {
+            header()
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(sorts, sort ?: sorts.first(), sorts.first(), { stringResource(it.labelRes) }) { sort = it }
+                SubscriptionKind.entries.forEach { k ->
+                    FilterChip(selected = kind == k, onClick = { kind = k; sort = null }, label = { Text(stringResource(k.labelRes)) }, shape = CircleShape, border = null,
+                        colors = red.elevated.phmobile.ui.theme.tabChipColors())
+                }
+            }
+        }
+    }, state, retry, R.string.common_nothing_here) { list ->
+        items(list, key = { it.path }) { p -> PersonRow(p) { onProfile(p.path, p.name) } }
     }
 }
 

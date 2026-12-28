@@ -172,7 +172,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
     override suspend fun playlistQueue(playlistId: Long) = (0 until 33).map { video(it, 30 + playlistId.toInt()) }
     override suspend fun shortComments(short: red.elevated.phmobile.extractor.model.Short, popular: Boolean) = comments(video("demo1"), popular)
     override suspend fun short(viewKey: String) = slow().let { shortItem(viewKey.removePrefix("short").toIntOrNull() ?: 0) }
-    override suspend fun userSubscriptions(profilePath: String, kind: red.elevated.phmobile.extractor.model.SubscriptionKind) =
+    override suspend fun userSubscriptions(profilePath: String, kind: red.elevated.phmobile.extractor.model.SubscriptionKind, sort: red.elevated.phmobile.extractor.model.SubscriptionSort?) =
         (1..6).map { red.elevated.phmobile.extractor.model.ProfileCard("${kind.label} $it", if (kind == red.elevated.phmobile.extractor.model.SubscriptionKind.CHANNELS) "/channels/demo-$it" else "/model/demo-$it", thumb(it)) }
     override suspend fun postComment(video: VideoDetail, text: String, replyTo: red.elevated.phmobile.extractor.model.Comment?) =
         red.elevated.phmobile.extractor.model.Comment("You", null, "now", text, 0, id = "demo-${System.nanoTime()}", rateUrl = "/x?token=t", deleteUrl = "/d?token=t")

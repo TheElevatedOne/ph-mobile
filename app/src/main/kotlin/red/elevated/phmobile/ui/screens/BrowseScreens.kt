@@ -364,7 +364,7 @@ private fun DirectorySearch(query: String, @StringRes hint: Int, onSearch: (Stri
 
 /** A chip that opens a menu to pick one of [options]; it looks selected when the choice isn't the [default] one. */
 @Composable
-private fun <T> ChoiceChip(options: List<T>, value: T, default: T?, label: @Composable (T) -> String, onPick: (T) -> Unit) {
+internal fun <T> ChoiceChip(options: List<T>, value: T, default: T?, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     var open by androidx.compose.runtime.remember { mutableStateOf(false) }
     Box {
         FilterChip(selected = value != default, onClick = { open = true }, label = { Text(label(value)) }, shape = CircleShape,

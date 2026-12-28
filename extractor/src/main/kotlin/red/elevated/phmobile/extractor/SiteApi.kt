@@ -1,6 +1,9 @@
 package red.elevated.phmobile.extractor
 
 import red.elevated.phmobile.extractor.http.HttpEngine
+import red.elevated.phmobile.extractor.model.SubscriptionSort
+import red.elevated.phmobile.extractor.model.SubscriptionKind
+import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.Achievement
 import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
@@ -173,7 +176,8 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     suspend fun uploaderShorts(userId: Long, channel: Boolean = false): List<VideoSummary> = unsupported("Shorts")
     /** A user's or pornstar's public playlists (`<root>/playlists`). */
     suspend fun userPlaylists(profilePath: String): List<red.elevated.phmobile.extractor.model.Playlist>
-    suspend fun userSubscriptions(profilePath: String, kind: red.elevated.phmobile.extractor.model.SubscriptionKind): List<red.elevated.phmobile.extractor.model.ProfileCard>
+    /** Whom somebody follows; the site shows at most 100. [sort] is one of [kind]'s, null is the site's own order (newest first). */
+    suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind, sort: SubscriptionSort? = null): List<ProfileCard>
 
     /** Removes a video from the liked list (`GET /likedvideos/delete?id=&type=video`, XHR → `{"success":true}`). */
     suspend fun removeLike(videoId: Long)
@@ -598,8 +602,8 @@ class PornhubApi private constructor(
     override suspend fun userPlaylists(profilePath: String) =
         PlaylistsParser.parse(fetchDoc(profileRoot(profilePath) + "/playlists", "playlists").first)
 
-    override suspend fun userSubscriptions(profilePath: String, kind: red.elevated.phmobile.extractor.model.SubscriptionKind) =
-        red.elevated.phmobile.extractor.parser.ProfileParsers.subscriptions(fetchDoc(profileRoot(profilePath) + kind.pathSuffix, "subscriptions").first)
+    override suspend fun userSubscriptions(profilePath: String, kind: SubscriptionKind, sort: SubscriptionSort?): List<ProfileCard> =
+        ProfileParsers.subscriptions(fetchDoc(profileRoot(profilePath) + kind.pathSuffix + Query().add("orderby", sort?.param), "subscriptions").first)
 
     override suspend fun postComment(video: VideoDetail, text: String, replyTo: Comment?): Comment {
         val url = (if (replyTo != null) replyTo.replyUrl else video.commentAddUrl)
