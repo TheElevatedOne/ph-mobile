@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">Ženy</string>
+    <string name="photo_kind_straight">Hetero</string>
+    <string name="photo_kind_lesbian">Lesbické</string>
+    <string name="photo_kind_male">Muži</string>
+    <string name="photo_kind_gay">Gay</string>
+    <string name="photo_kind_transgender">Trans</string>
+    <string name="photo_kind_misc">Rôzne</string>
+    <string name="photo_kind_uncategorized">Nezaradené</string>
+    <string name="photo_kinds_one">Aspoň jeden druh ostáva zapnutý.</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">Spoluúčinkujúci</string>
+    <string name="profile_no_co_stars">Žiadni spoluúčinkujúci nie sú známi.</string>
+    <string name="profile_clips_by">Od: %1$s</string>
+    <string name="profile_clips_others">Od iných členov</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="one">%1$d z %2$d fotky</item>
+        <item quantity="few">%1$d z %2$d fotiek</item>
+        <item quantity="many">%1$d z %2$d fotky</item>
+        <item quantity="other">%1$d z %2$d fotiek</item>
+    </plurals>
+    <string name="media_notification_done">Stiahnuté · klepnutím otvoríš</string>
+    <string name="media_download_photo">Táto fotka</string>
+    <string name="media_download_album">Celý album</string>
+    <string name="media_download_gif">GIF (väčší)</string>
+    <string name="media_download_clip">%1$s (menší)</string>
+    <string name="media_download_album_button">Stiahnuť album</string>
+    <string name="media_download_there">Tento album už je medzi Stiahnutými.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="one">%1$d stiahnutá položka · %2$s v úložisku aplikácie · nové sa ukladajú sem: %3$s</item>
+        <item quantity="few">%1$d stiahnuté položky · %2$s v úložisku aplikácie · nové sa ukladajú sem: %3$s</item>
+        <item quantity="many">%1$d stiahnutej položky · %2$s v úložisku aplikácie · nové sa ukladajú sem: %3$s</item>
+        <item quantity="other">%1$d stiahnutých položiek · %2$s v úložisku aplikácie · nové sa ukladajú sem: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">Klepni na „Stiahnuť“ pri videu, fotke, albume alebo GIFe a budeš ich mať aj offline.</string>
+    <plurals name="media_photos">
+        <item quantity="one">%1$d fotka</item>
+        <item quantity="few">%1$d fotky</item>
+        <item quantity="many">%1$d fotky</item>
+        <item quantity="other">%1$d fotiek</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="one">%1$d už na webe nie je</item>
+        <item quantity="few">%1$d už na webe nie sú</item>
+        <item quantity="many">%1$d už na webe nie je</item>
+        <item quantity="other">%1$d už na webe nie je</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d z %2$d</string>
+    <string name="media_photo_number">Fotka %1$d z %2$d</string>
+    <string name="media_files_gone">Súbory tam už nie sú.</string>
+    <string name="media_cannot_show">Tento súbor sa nedá zobraziť.</string>
+    <string name="media_share_album">Zdieľať fotky</string>
+    <string name="media_hand_over_failed">Telefónu sa nepodarilo odovzdať to inej aplikácii.</string>
+</resources>

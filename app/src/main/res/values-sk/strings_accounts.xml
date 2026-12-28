@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">Obrázok pre %1$s</string>
+    <string name="account_picture_hint">Pomôže ti rozlíšiť svoje účty. Ostáva v tomto telefóne: web ani ostatní ľudia ho neuvidia.</string>
+    <string name="account_picture_choose">Vybrať obrázok</string>
+    <string name="account_picture_replace">Vybrať iný obrázok</string>
+    <string name="account_picture_remove">Odstrániť obrázok</string>
+    <string name="account_picture_color">Alebo farba s iniciálami</string>
+    <string name="account_picture_color_n">Farba %1$d</string>
+    <string name="account_picture_color_own">Vlastná farba</string>
+    <string name="account_picture_color_reset">Späť na pôvodnú farbu</string>
+    <string name="account_picture_done">Hotovo</string>
+    <string name="account_picture_crop">Posunúť a priblížiť</string>
+    <string name="account_picture_crop_hint">Obrázok posuň ťahaním, priblíž ho dvoma prstami. Ostane časť v kruhu.</string>
+    <string name="account_picture_zoom">Priblíženie</string>
+    <string name="account_picture_use">Použiť obrázok</string>
+    <string name="account_picture_cancel">Zrušiť</string>
+    <string name="account_picture_error">Tento obrázok sa nepodarilo otvoriť.</string>
+    <string name="account_picture_change">Zmeniť obrázok</string>
+    <string name="account_profile">Tvoj profil</string>
+    <string name="account_comments">Tvoje komentáre</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">Tieto nastavenia patria k tvojmu účtu na webe a platia všade, kde máš účet prihlásený.</string>
+    <string name="site_account_private">Súkromný režim je zapnutý: nastavenia účtu si môžeš pozrieť, ale nie meniť.</string>
+    <string name="site_account_group_account">Účet</string>
+    <string name="site_account_username">Používateľské meno</string>
+    <string name="site_account_email">E-mailová adresa</string>
+    <string name="site_account_password">Heslo</string>
+    <string name="site_account_preference">Preferovaný obsah</string>
+    <string name="site_account_change">Zmeniť na webe</string>
+    <string name="site_account_group_emails">E-maily z webu</string>
+    <string name="site_account_group_profile">Čo vidia ostatní na tvojom profile</string>
+    <string name="site_account_group_stream">Príspevky na profile</string>
+    <string name="site_account_group_other">Ďalšie</string>
+    <string name="site_account_not_changed">Nastavenie „%1$s“ sa nezmenilo. %2$s</string>
+    <string name="site_account_renamed">Aj v aplikácii sa už tento účet volá %1$s.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">Prihlásené zariadenia</string>
+    <string name="site_account_session_here">Toto zariadenie</string>
+    <string name="site_account_session_since">od %1$s</string>
+    <string name="site_account_session_unknown">Neznáma krajina</string>
+    <string name="site_account_session_end">Odhlásiť</string>
+    <string name="site_account_sessions_end_all">Odhlásiť všetky ostatné zariadenia</string>
+    <string name="site_account_session_question">Odhlásiť toto zariadenie?</string>
+    <string name="site_account_sessions_question">Odhlásiť všetky ostatné zariadenia?</string>
+    <string name="site_account_session_next">Ak tam niekto bude chcieť používať tvoj účet, musí sa prihlásiť znova.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">%1$d zariadenie bolo odhlásené.</item>
+        <item quantity="few">%1$d zariadenia boli odhlásené.</item>
+        <item quantity="many">%1$d zariadenia bolo odhláseného.</item>
+        <item quantity="other">%1$d zariadení bolo odhlásených.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">Zablokovaní členovia</string>
+    <string name="site_account_blocked_none">Nikoho nemáš zablokovaného.</string>
+    <string name="site_account_unblock">Odblokovať</string>
+    <string name="site_account_unblocked">Blokovanie zrušené: %1$s</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">Zobraziť ešte %1$d</item>
+        <item quantity="few">Zobraziť ešte %1$d</item>
+        <item quantity="many">Zobraziť ešte %1$d</item>
+        <item quantity="other">Zobraziť ešte %1$d</item>
+    </plurals>
+    <string name="site_account_deactivate">Deaktivovať účet</string>
+    <string name="site_account_deactivate_about">Len ak chceš z webu odísť. Odhlásenie alebo odstránenie účtu z aplikácie sa samotného účtu nedotkne.</string>
+    <string name="site_account_deactivate_button">Deaktivovať…</string>
+    <string name="site_account_deactivate_question">Deaktivovať tvoj účet?</string>
+    <string name="site_account_deactivate_next">Ďalšia stránka patrí webu. Dozvieš sa na nej, čo sa stane s tvojím profilom, a nič sa nezmení, kým to tam nepotvrdíš.</string>
+    <string name="site_account_continue">Pokračovať</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A small button that lists somebody's own pages, for example their Instagram. -->
+    <string name="links_button">リンク</string>
+    <string name="links_no_browser">このスマートフォンにはブラウザがありません。</string>
+
+    <!-- Titles of the site's own forms. -->
+    <string name="site_form_password">パスワードを変更</string>
+    <string name="site_form_email">メールアドレスを変更</string>
+    <string name="site_form_username">ユーザー名を変更</string>
+    <string name="site_form_deactivate">アカウントを無効にする</string>
+    <string name="site_page_loading">サイトのフォームを読み込んでいます…</string>
+    <string name="site_page_error">サイトのページを読み込めませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="site_page_error_code">サイトからエラー %1$d が返されました。後でもう一度お試しください。</string>
+    <string name="site_page_no_webview">Android System WebView が必要ですが、このスマートフォンでは無効になっているか、見つかりません。</string>
+    <string name="site_page_retry">再試行</string>
+    <string name="site_page_elsewhere">次のページは、アプリの外の %1$s にあります。</string>
+    <string name="site_page_browser">ブラウザで開く</string>
+    <string name="site_page_stay">ここに残る</string>
+</resources>

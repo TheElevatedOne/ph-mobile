@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">女性</string>
+    <string name="photo_kind_straight">ストレート</string>
+    <string name="photo_kind_lesbian">レズビアン</string>
+    <string name="photo_kind_male">男性</string>
+    <string name="photo_kind_gay">ゲイ</string>
+    <string name="photo_kind_transgender">トランスジェンダー</string>
+    <string name="photo_kind_misc">その他</string>
+    <string name="photo_kind_uncategorized">未分類</string>
+    <string name="photo_kinds_one">少なくとも 1 種類はオンのままになります。</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">共演者</string>
+    <string name="profile_no_co_stars">共演者の情報はありません。</string>
+    <string name="profile_clips_by">%1$s の投稿</string>
+    <string name="profile_clips_others">他のメンバーの投稿</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="other">写真 %2$d 枚中 %1$d 枚</item>
+    </plurals>
+    <string name="media_notification_done">ダウンロード完了 · タップして開く</string>
+    <string name="media_download_photo">この写真</string>
+    <string name="media_download_album">アルバム全体</string>
+    <string name="media_download_gif">GIF（大）</string>
+    <string name="media_download_clip">%1$s（小）</string>
+    <string name="media_download_album_button">アルバムをダウンロード</string>
+    <string name="media_download_there">このアルバムはすでに「ダウンロード」にあります。</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="other">ダウンロード %1$d 件 · アプリのストレージ %2$s · 新しい保存先: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">動画、写真、アルバム、GIF の「ダウンロード」をタップすると、オフラインで見られるようになります。</string>
+    <plurals name="media_photos">
+        <item quantity="other">写真 %1$d 枚</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="other">%1$d 枚はサイトから削除されています</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d / %2$d</string>
+    <string name="media_photo_number">写真 %1$d / %2$d</string>
+    <string name="media_files_gone">ファイルはもうそこにありません。</string>
+    <string name="media_cannot_show">このファイルは表示できません。</string>
+    <string name="media_share_album">写真を共有</string>
+    <string name="media_hand_over_failed">別のアプリに渡すことができませんでした。</string>
+</resources>

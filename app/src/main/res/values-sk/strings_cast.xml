@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">Streamovať do zariadenia</string>
+    <string name="cast_setting_text">Video sa prehrá na Chromecaste alebo televízore v tvojej sieti Wi-Fi. V prehrávači pribudne tlačidlo.</string>
+    <string name="cast_confirm_title">Naozaj to chceš?</string>
+    <string name="cast_confirm_text">Video sa potom prehrá na obrazovke, ktorú môžu vidieť a počuť aj iní ľudia. V zozname sú všetky zariadenia v sieti, takže sa dá ľahko vybrať nesprávne: v inej izbe alebo susedov televízor v spoločnej sieti.\n\nOstatné telefóny v sieti si môžu všimnúť, že zariadenie niečo prehráva. Názov videa sa doň neposiela, len slovo „%1$s“, pokiaľ to tu nepovolíš.\n\nFunguje to s Chromecastom, Google TV a televízormi s DLNA. Kým video hrá, telefón musí ostať pripojený k Wi-Fi.</string>
+    <string name="cast_confirm_yes">Zapnúť</string>
+    <string name="cast_cancel">Zrušiť</string>
+    <string name="cast_send_title">Zobraziť názov v zariadení</string>
+    <string name="cast_send_title_text">Vypnuté: zariadenie zobrazí len „%1$s“.</string>
+    <string name="cast_neutral_title">Video</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">Zariadenia v tvojej sieti</string>
+    <string name="cast_devices_text">Toto ti ponúkne prehrávač. Ak sa chceš pripojiť, otvor video a v prehrávači klepni na tlačidlo streamovania.</string>
+    <string name="cast_search">Hľadať</string>
+    <string name="cast_search_stop">Ukončiť hľadanie</string>
+    <string name="cast_last">Naposledy použité</string>
+    <string name="cast_forget">Zabudnúť</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">Chýba tvoje zariadenie?</string>
+    <string name="cast_help_wifi">Telefón a zariadenie musia byť v tej istej sieti Wi-Fi. Sieť pre hostí ich od seba oddeľuje.</string>
+    <string name="cast_help_restart">Zapni zariadenie. Ak už je zapnuté, reštartuj ho.</string>
+    <string name="cast_help_dlna">Ak televízor nemá Chromecast, nájdi v jeho nastaveniach siete DLNA alebo zdieľanie médií a zapni to.</string>
+    <string name="cast_help_vpn">Ak máš v telefóne zapnutú VPN, skús to bez nej.</string>
+    <string name="cast_help_address">Ak nič z toho nepomôže, klepni v zozname v prehrávači na „Zadať adresu“ a napíš adresu zariadenia.</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">Hľadajú sa zariadenia…</string>
+    <string name="cast_none">Zatiaľ sa nenašlo žiadne zariadenie. Musí byť zapnuté a v tej istej sieti Wi-Fi ako telefón.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">Televízor s DLNA</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">Pripája sa…</string>
+    <string name="cast_connecting_again">Spojenie sa prerušilo, pripája sa znova…</string>
+    <string name="cast_allow_there">Pozri sa na televízor: možno sa pýta, či má telefón povoliť.</string>
+    <string name="cast_connected">Pripojené</string>
+    <string name="cast_playing_on">Prehráva sa na zariadení %1$s</string>
+    <string name="cast_stop">Zastaviť streamovanie</string>
+    <string name="cast_volume">Hlasitosť zariadenia</string>
+    <string name="cast_mute">Stlmiť zariadenie</string>
+    <string name="cast_unmute">Zapnúť zvuk zariadenia</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">Zadať adresu</string>
+    <string name="cast_address">Adresa zariadenia</string>
+    <string name="cast_address_help">Napríklad 192.168.1.20. Zariadenie ju ukazuje vo svojich nastaveniach siete.</string>
+    <string name="cast_connect">Pripojiť</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">Aby aplikácia našla televízor a mohla doň poslať video, potrebuje prístup k zariadeniam v tvojej sieti. Android sa naň opýta ako na „Zariadenia v okolí“. Použije sa len počas streamovania.</string>
+    <string name="cast_permission_allow">Povoliť prístup</string>
+    <string name="cast_permission_denied">Bez tohto prístupu aplikácia nemôže sama hľadať zariadenia. Môžeš ho povoliť v nastaveniach Androidu pre túto aplikáciu alebo vybrať Chromecast z vlastného zoznamu Androidu.</string>
+    <string name="cast_permission_settings">Otvoriť nastavenia</string>
+    <string name="cast_permission_pick">Vybrať zo zoznamu Androidu</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s neodpovedá. Je zariadenie zapnuté a v tej istej sieti Wi-Fi?</string>
+    <string name="cast_problem_no_receiver">%1$s odpovedá, ale nespúšťa prehrávač videa. Skús to znova alebo zariadenie reštartuj.</string>
+    <string name="cast_problem_not_allowed">%1$s nepovoľuje pripojenie.</string>
+    <string name="cast_problem_no_picture">%1$s prehráva len zvuk.</string>
+    <string name="cast_problem_cannot_play">%1$s nedokáže toto video prehrať.</string>
+    <string name="cast_problem_no_file">%1$s prehráva len súbory MP4 a web pre toto video žiadny nemá.</string>
+    <string name="cast_problem_no_access">%1$s si toto video musí vziať z telefónu. Povoľ na to aplikácii prístup k zariadeniam v tvojej sieti.</string>
+    <string name="cast_problem_lost">%1$s: spojenie sa prerušilo.</string>
+    <string name="cast_problem_stopped_there">%1$s: streamovanie bolo zastavené na zariadení.</string>
+    <string name="cast_problem_taken_over">%1$s teraz prehráva niečo z iného telefónu.</string>
+    <string name="cast_problem_bad_address">„%1$s“ nie je adresa. Má vyzerať takto: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">Na adrese %1$s nie je Chromecast ani televízor s DLNA.</string>
+    <string name="cast_the_device">Zariadenie</string>
+</resources>

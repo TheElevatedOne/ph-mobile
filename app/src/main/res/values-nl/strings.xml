@@ -1,0 +1,1032 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language of this file: "de" in values-de, "zh-CN" in values-zh-rCN. The app reads it, nobody sees it. -->
+    <string name="language_shown">nl</string>
+
+    <!-- First start: 18+ confirmation, and the opening animation -->
+    <string name="age_title">Alleen voor volwassenen</string>
+    <string name="age_text">Deze app toont seksueel expliciet materiaal. Ga alleen door als je minstens 18 jaar bent (of meerderjarig volgens de wet van je land) en dit legaal mag bekijken.</string>
+    <string name="age_once">Dit wordt op dit apparaat maar één keer gevraagd.</string>
+    <string name="age_confirm">Ik ben 18 of ouder – doorgaan</string>
+    <string name="age_leave">Verlaten</string>
+    <string name="intro_skip">Intro overslaan</string>
+
+    <!-- Bottom bar buttons, and the titles of the same pages -->
+    <string name="nav_home">Home</string>
+    <string name="nav_shorts">Shorts</string>
+    <string name="nav_explore">Ontdekken</string>
+    <string name="nav_categories">Categorieën</string>
+    <string name="nav_pornstars">Pornosterren</string>
+    <string name="nav_channels">Kanalen</string>
+    <string name="nav_gifs">GIF\'s</string>
+    <string name="nav_photos">Foto\'s</string>
+    <string name="nav_clips">Clips</string>
+    <string name="nav_community">Community</string>
+    <string name="nav_downloads">Downloads</string>
+    <string name="nav_history">Geschiedenis</string>
+    <string name="nav_playlists">Afspeellijsten</string>
+    <string name="nav_settings">Instellingen</string>
+    <string name="nav_you">Jij</string>
+
+    <!-- Titles of other pages -->
+    <string name="title_album">Album</string>
+    <string name="title_favorite_photos">Favoriete foto\'s</string>
+    <string name="title_favorite_playlists">Favoriete afspeellijsten</string>
+    <string name="title_favorites">Favorieten</string>
+    <string name="title_filter_videos">Video\'s filteren</string>
+    <string name="title_gif">GIF</string>
+    <string name="title_liked">Leuk gevonden video\'s</string>
+    <string name="title_pending">Wachtende wijzigingen</string>
+    <string name="title_photo">Foto</string>
+    <string name="title_playlist">Afspeellijst</string>
+    <string name="title_subscriptions">Abonnementen</string>
+    <string name="title_watch_later">Later bekijken</string>
+
+    <!-- Top bar and messages at the bottom -->
+    <string name="main_filter_by_category">Filteren op categorie</string>
+    <string name="main_link_unsupported">Deze link kan niet in de app worden getoond</string>
+    <string name="main_link_browser">Browser</string>
+    <string name="main_segment">Getoond: %1$s. Wijzigen</string>
+
+    <!-- Buttons and words used on many screens -->
+    <string name="common_back">Terug</string>
+    <string name="common_cancel">Annuleren</string>
+    <string name="common_clear">Wissen</string>
+    <string name="common_close">Sluiten</string>
+    <string name="common_comments">Reacties</string>
+    <string name="common_delete">Verwijderen</string>
+    <string name="common_download">Downloaden</string>
+    <string name="common_more">Meer</string>
+    <string name="common_dislike">Niet leuk</string>
+    <string name="common_full_video">Hele video</string>
+    <string name="common_like">Leuk</string>
+    <string name="common_mute">Geluid uitzetten</string>
+    <string name="common_nothing_here">Hier is niets.</string>
+    <string name="common_pause">Pauzeren</string>
+    <string name="common_play">Afspelen</string>
+    <string name="common_quality">Kwaliteit</string>
+    <string name="common_remove">Verwijderen</string>
+    <string name="common_resume">Hervatten</string>
+    <string name="common_retry">Opnieuw proberen</string>
+    <string name="common_save">Opslaan</string>
+    <string name="common_search">Zoeken</string>
+    <string name="common_settings">Instellingen</string>
+    <string name="common_share">Delen</string>
+    <string name="common_subscribe">Abonneren</string>
+    <string name="common_subscribed">Geabonneerd</string>
+    <string name="common_undo">Ongedaan maken</string>
+    <string name="common_yes">Ja</string>
+    <string name="common_no">Nee</string>
+    <string name="common_other">Anders</string>
+    <string name="common_selected">Geselecteerd</string>
+    <string name="common_unmute">Geluid aanzetten</string>
+    <string name="common_unsubscribed">Abonnement opgezegd</string>
+    <string name="common_liked_done">Leuk gevonden</string>
+    <string name="common_disliked_done">Niet leuk gevonden</string>
+    <plurals name="common_views">
+        <item quantity="one">%1$s weergave</item>
+        <item quantity="other">%1$s weergaven</item>
+    </plurals>
+    <plurals name="common_videos">
+        <item quantity="one">%1$s video</item>
+        <item quantity="other">%1$s video\'s</item>
+    </plurals>
+    <plurals name="common_subscribers">
+        <item quantity="one">%1$s abonnee</item>
+        <item quantity="other">%1$s abonnees</item>
+    </plurals>
+    <plurals name="common_favorites">
+        <item quantity="one">%1$s keer favoriet</item>
+        <item quantity="other">%1$s keer favoriet</item>
+    </plurals>
+    <string name="common_liked">%1$d%% vindt dit leuk</string>
+
+    <!-- Orders and periods, on buttons above lists -->
+    <string name="sort_all">Alles</string>
+    <string name="sort_featured">Uitgelicht</string>
+    <string name="sort_last_online">Laatst online</string>
+    <string name="sort_last_subscribed">Laatst geabonneerd</string>
+    <string name="sort_latest">Nieuwste</string>
+    <string name="sort_longest">Langste</string>
+    <string name="sort_most_popular">Populairste</string>
+    <string name="sort_most_recent">Recentste</string>
+    <string name="sort_most_relevant">Relevantste</string>
+    <string name="sort_hottest">Heetste</string>
+    <string name="sort_most_subscribed">Meeste abonnees</string>
+    <string name="sort_most_videos">Meeste video\'s</string>
+    <string name="sort_most_viewed">Meest bekeken</string>
+    <string name="sort_name">A–Z</string>
+    <string name="sort_name_down">Z–A</string>
+    <string name="sort_oldest">Oudste</string>
+    <string name="sort_recently_updated">Onlangs bijgewerkt</string>
+    <string name="search_pornstars">Pornosterren zoeken</string>
+    <string name="search_channels">Kanalen zoeken</string>
+    <string name="search_directory_none">Niemand gevonden voor “%1$s”.</string>
+    <string name="search_channels_none">Geen kanaal gevonden voor “%1$s”.</string>
+    <string name="search_related">Verwante zoekopdrachten</string>
+    <string name="sort_random">Willekeurig</string>
+    <string name="sort_new_members">Nieuwste leden</string>
+    <string name="sort_rank">Kanaalrang</string>
+    <string name="sort_newest">Nieuwste</string>
+    <string name="sort_popular">Populair</string>
+    <string name="sort_relevance">Relevantie</string>
+    <string name="sort_top_rated">Best beoordeeld</string>
+    <string name="sort_trending">Trending</string>
+    <string name="period_all">Altijd</string>
+    <string name="period_today">Vandaag</string>
+    <string name="period_week">Deze week</string>
+    <string name="period_month">Deze maand</string>
+    <string name="period_year">Dit jaar</string>
+
+    <!-- The four parts of the site, and what is shown instead of a page a part does not have -->
+    <string name="segment_straight">Hetero</string>
+    <string name="segment_gay">Gay</string>
+    <string name="segment_sapphic">Lesbisch</string>
+    <string name="segment_trans">Trans</string>
+    <string name="segment_missing_trans_videos">Geen transvideo\'s op de site · Hetero wordt getoond</string>
+    <string name="segment_missing_trans_categories">Geen transcategorieën op de site · Hetero wordt getoond</string>
+    <string name="segment_missing_trans_pornstars">Geen trans pornosterren op de site · Hetero wordt getoond</string>
+    <string name="segment_missing_trans_channels">Geen transkanalen op de site · Hetero wordt getoond</string>
+    <string name="segment_missing">De site heeft voor dit deel geen pagina als deze · Hetero wordt getoond</string>
+
+    <!-- Kinds of performers, channels and people -->
+    <string name="performers_everyone">Iedereen</string>
+    <string name="performers_pornstars">Pornosterren</string>
+    <string name="performers_amateurs">Amateurs</string>
+    <string name="gender_any">Elk geslacht</string>
+    <string name="gender_women">Vrouwen</string>
+    <string name="gender_men">Mannen</string>
+    <string name="gender_trans_women">Transvrouwen</string>
+    <string name="gender_trans_men">Transmannen</string>
+    <string name="subscriptions_users">Gebruikers</string>
+    <string name="subscriptions_pornstars">Pornosterren</string>
+    <string name="subscriptions_channels">Kanalen</string>
+
+    <!-- Sizes and speeds. %1$s: a number. -->
+    <string name="size_kb">%1$s kB</string>
+    <string name="size_mb">%1$s MB</string>
+    <string name="size_gb">%1$s GB</string>
+    <string name="size_per_second">%1$s/s</string>
+
+    <!-- Errors. What the site itself answers is shown in its own words. -->
+    <string name="error_rate_limited">De site beperkt het aantal aanvragen. Wacht een minuut en probeer het opnieuw.</string>
+    <string name="error_session_expired">Je sessie is verlopen. Log opnieuw in.</string>
+    <string name="error_not_signed_in">Log eerst in.</string>
+    <string name="error_private_mode">De privémodus staat aan, dus in je account verandert er niets. Zet hem hiervoor uit.</string>
+    <string name="error_region">Niet beschikbaar in jouw regio</string>
+    <string name="error_region_video">Deze video is niet beschikbaar in jouw land</string>
+    <string name="error_region_age_check">In deze regio controleert de site zelf je leeftijd</string>
+    <string name="error_not_found">Deze pagina bestaat niet meer.</string>
+    <string name="error_paid">Dit is betaalde content; die is verborgen in deze app.</string>
+    <string name="error_site_changed">De site is veranderd (%1$s). De app heeft een update nodig.</string>
+    <string name="error_not_supported">Dit wordt nog niet ondersteund.</string>
+    <string name="error_refused">De site heeft de actie geweigerd.</string>
+    <string name="error_http">De site antwoordde met HTTP %1$s.</string>
+    <string name="error_network_timeout">Netwerkfout (te lang geen antwoord). Trek omlaag of probeer het opnieuw.</string>
+    <string name="error_network_offline">Netwerkfout (geen DNS / offline). Trek omlaag of probeer het opnieuw.</string>
+    <string name="error_network_refused">Netwerkfout (kon geen verbinding maken). Trek omlaag of probeer het opnieuw.</string>
+    <string name="error_network_tls">Netwerkfout (TLS: %1$s). Trek omlaag of probeer het opnieuw.</string>
+    <string name="error_network_other">Netwerkfout (%1$s). Trek omlaag of probeer het opnieuw.</string>
+    <string name="error_rating">Beoordelen mislukt</string>
+    <string name="error_favorite">Favoriet wijzigen mislukt</string>
+    <string name="error_watch_later_save">Opslaan in Later bekijken mislukt</string>
+    <string name="error_watch_later_remove">Verwijderen uit Later bekijken mislukt</string>
+    <string name="error_like_remove">“Leuk” verwijderen mislukt</string>
+    <string name="error_subscription">Abonnement wijzigen mislukt</string>
+    <string name="error_no_subscribe_button">Geen abonneerknop op de videopagina</string>
+    <string name="error_comment">Reactie plaatsen mislukt</string>
+    <string name="error_comment_vote">Reactie beoordelen mislukt</string>
+    <string name="error_comment_delete">Reactie verwijderen mislukt</string>
+    <string name="error_playlist_create">De afspeellijst kon niet worden gemaakt</string>
+    <string name="error_playlist_rename">Naam wijzigen mislukt</string>
+    <string name="error_playlist_delete">Afspeellijst verwijderen mislukt</string>
+    <string name="error_playlist_remove">Verwijderen uit afspeellijst mislukt</string>
+    <string name="error_playlist_not_yours">Je kunt alleen je eigen afspeellijsten bewerken</string>
+    <string name="error_title_short">De titel moet minstens 3 tekens hebben</string>
+    <string name="error_title_characters">De titel mag geen &lt; of > bevatten</string>
+    <string name="error_tags">Minstens 2 tags van 3–20 tekens</string>
+    <string name="error_cannot_write">Je kunt dit lid niet schrijven.</string>
+    <string name="error_banned_words">De tekst bevat woorden die de site niet toestaat.</string>
+    <string name="error_bad_characters">De tekst bevat tekens die de site niet toestaat.</string>
+    <string name="error_text_long">De tekst is te lang.</string>
+    <string name="error_clip_exists">Er is al een clip van dit stuk: %1$s</string>
+    <string name="error_account_setting">De site heeft deze instelling niet opgeslagen.</string>
+    <string name="error_message_request">De site heeft dit antwoord niet aangenomen.</string>
+    <string name="error_mute">De instelling voor berichten over nieuwe video\'s kon niet worden gewijzigd.</string>
+    <string name="error_not_interested">De site heeft dit niet aangenomen.</string>
+    <string name="error_download_link_expired">De downloadlink is verlopen (HTTP %1$s). Open de video en download die opnieuw.</string>
+    <string name="error_download_no_link">Geen adres voor deze video (de ondertekende link is misschien verlopen)</string>
+    <string name="error_download_resume">Hervatten mislukt; de download begint opnieuw</string>
+    <string name="error_download_cut_off">Verbinding te vroeg verbroken</string>
+    <string name="error_download_folder">De downloadmap is niet meer toegankelijk</string>
+    <string name="error_download_create">Het bestand kon niet in de downloadmap worden gemaakt</string>
+    <string name="error_download_write">Schrijven naar de downloadmap mislukt</string>
+    <string name="error_backup_write">Het back-upbestand kon niet worden geschreven</string>
+    <string name="error_backup_read">Het bestand kon niet worden gelezen</string>
+    <string name="error_backup_not_ours">Dit is geen back-up van deze app</string>
+    <string name="error_backup_password">Verkeerd wachtwoord voor de accounts in deze back-up</string>
+
+    <!-- Video cards: menu, badges, messages -->
+    <string name="card_watch_later_save">Opslaan in Later bekijken</string>
+    <string name="card_watch_later_saved">Opgeslagen in Later bekijken</string>
+    <string name="card_watch_later_remove">Verwijderen uit Later bekijken</string>
+    <string name="card_watch_later_removed">Verwijderd uit Later bekijken</string>
+    <string name="card_favorites_add">Toevoegen aan favorieten</string>
+    <string name="card_favorites_added">Toegevoegd aan favorieten</string>
+    <string name="card_favorites_remove">Verwijderen uit favorieten</string>
+    <string name="card_favorites_removed">Verwijderd uit favorieten</string>
+    <string name="card_liked_remove">Verwijderen uit leuk gevonden video\'s</string>
+    <string name="card_liked_removed">Verwijderd uit leuk gevonden video\'s</string>
+    <string name="card_save_to_playlist">Opslaan in afspeellijst</string>
+    <string name="card_copy_link">Link kopiëren</string>
+    <string name="card_link_copied">Link gekopieerd</string>
+    <string name="card_verified">Geverifieerde amateur</string>
+    <string name="card_professional">Kanaal of pornoster</string>
+    <string name="card_share_stream">Delen op je profiel</string>
+    <string name="card_share_stream_about">“%1$s” verschijnt op je profiel op de site. Anderen kunnen het daar zien.</string>
+    <string name="card_share_stream_words">Je eigen tekst (optioneel)</string>
+    <string name="card_share_stream_done">Gedeeld op je profiel</string>
+    <string name="card_share_video">Video delen</string>
+    <string name="card_added_in_app">Toegevoegd in de app · wordt gesynchroniseerd</string>
+
+    <!-- Home and Explore -->
+    <string name="home_continue">Verder kijken</string>
+    <string name="explore_performers">Pornosterren en modellen</string>
+    <string name="explore_filter">Video\'s filteren op categorie</string>
+
+    <!-- Page of a channel, performer or user: tabs, and what an empty tab says -->
+    <string name="profile_videos">Video\'s</string>
+    <string name="profile_uploads">Uploads</string>
+    <string name="profile_clips">Clips</string>
+    <string name="profile_watched">Bekeken</string>
+    <string name="profile_activity">Activiteit</string>
+    <string name="profile_achievements">Prestaties</string>
+    <string name="profile_about">Over</string>
+    <string name="profile_no_gifs">Geen GIF\'s.</string>
+    <string name="profile_no_shorts">Geen Shorts.</string>
+    <string name="profile_no_photos">Geen foto\'s.</string>
+    <string name="profile_no_playlists">Geen openbare afspeellijsten.</string>
+    <string name="profile_no_achievements">Geen prestaties.</string>
+
+    <!-- Search -->
+    <string name="search_hint">Video\'s zoeken</string>
+    <string name="search_filters">Filters</string>
+    <string name="search_filters_active">Filters (actief)</string>
+    <string name="filters_count">Filters (%1$d)</string>
+    <string name="filters_reset">Resetten</string>
+    <string name="filters_apply">Toepassen</string>
+    <string name="search_use">Deze zoekopdracht gebruiken</string>
+    <string name="search_recent">Recente zoekopdrachten</string>
+    <string name="search_removed">“%1$s” verwijderd</string>
+    <string name="search_filters_title">Zoekfilters</string>
+    <string name="search_sort">Sorteren</string>
+    <string name="search_date">Datum</string>
+    <string name="search_production">Productie</string>
+    <string name="search_production_all">Alles</string>
+    <string name="search_production_professional">Professioneel</string>
+    <string name="search_production_homemade">Zelfgemaakt</string>
+    <string name="search_production_homemade_about">Zonder video\'s van kanalen en pornosterren.</string>
+    <string name="search_production_homemade_verified">Alleen video\'s van geverifieerde amateurs.</string>
+    <string name="search_duration">Duur (minuten)</string>
+    <string name="search_duration_any">Alles</string>
+    <string name="search_quality">Kwaliteit</string>
+    <string name="search_quality_hd">Alleen HD</string>
+    <string name="trending_searches">Populaire zoekopdrachten</string>
+    <string name="trending_people">Pornosterren van het moment</string>
+
+    <!-- Hottest videos of a country -->
+    <string name="country_title">Heetste video\'s per land</string>
+    <string name="country_here">Waar ik ben</string>
+    <string name="country_world">Wereldwijd</string>
+    <string name="country_find">Een land zoeken</string>
+
+    <!-- Recommendations -->
+    <string name="recommend_personal">Voor jou</string>
+    <string name="recommend_personal_about">Gekozen op basis van wat er met je account is bekeken</string>
+    <string name="recommend_general">Voor iedereen</string>
+    <string name="recommend_general_about">Niet gebaseerd op wat je bekijkt. Verandert de instelling van je account</string>
+
+    <!-- Not interested -->
+    <string name="card_not_interested">Geen interesse</string>
+    <string name="card_not_interested_done">Deze video wordt je niet meer aanbevolen</string>
+    <string name="not_interested_empty">Video\'s waarbij je in het menu ⋮ “Geen interesse” kiest, staan hier, zodat je dat kunt terugdraaien.</string>
+    <string name="not_interested_about">De site beveelt je deze video\'s niet aan.</string>
+    <string name="not_interested_undo">Weer tonen</string>
+
+    <!-- Explore: lists that are neither a category nor a search -->
+    <string name="explore_more">Meer</string>
+    <string name="list_community_about">Posts, leden, berichten en wedstrijden</string>
+    <string name="list_clips_about">Korte fragmenten die leden uit video\'s hebben geknipt</string>
+    <string name="list_random">Willekeurige video</string>
+    <string name="list_random_about">Opent een willekeurige video van de site</string>
+    <string name="list_random_looking">Zoeken…</string>
+    <string name="list_women">Populair bij vrouwen</string>
+    <string name="list_hd">HD</string>
+    <string name="list_vr">Virtual reality</string>
+    <string name="list_interactive">Interactief</string>
+    <string name="list_described">Met audiodescriptie</string>
+    <string name="list_sfw">Zonder naakt</string>
+    <string name="list_spoken">Op gesproken taal</string>
+    <string name="list_spoken_in">Gesproken taal: %1$s</string>
+
+    <!-- Pornstar filters -->
+    <string name="performer_type">Type</string>
+    <string name="performer_gender">Geslacht</string>
+    <string name="performer_period">Periode</string>
+    <string name="performer_ethnicity">Etniciteit</string>
+    <string name="performer_hair">Haar</string>
+    <string name="performer_breasts">Borsten</string>
+    <string name="performer_natural">Natuurlijk</string>
+    <string name="performer_fake">Vergroot</string>
+    <string name="performer_cup">Cupmaat</string>
+    <string name="performer_tattoos">Tatoeages</string>
+    <string name="performer_piercings">Piercings</string>
+    <string name="ethnicity_asian">Aziatisch</string>
+    <string name="ethnicity_black">Zwart</string>
+    <string name="ethnicity_indian">Indiaas</string>
+    <string name="ethnicity_latin">Latijns-Amerikaans</string>
+    <string name="ethnicity_middle_eastern">Midden-Oosters</string>
+    <string name="ethnicity_white">Wit</string>
+    <string name="ethnicity_mixed">Gemengd</string>
+    <string name="hair_blonde">Blond</string>
+    <string name="hair_brunette">Bruin</string>
+    <string name="hair_black">Zwart</string>
+    <string name="hair_red">Rood</string>
+    <string name="hair_auburn">Roodbruin</string>
+    <string name="hair_grey">Grijs</string>
+    <string name="hair_bald">Kaal</string>
+    <string name="hair_various">Verschillend</string>
+
+    <!-- Filter videos by category -->
+    <string name="filter_about">Tik één keer om op te nemen (maximaal %1$d, alle moeten kloppen), nog eens om uit te sluiten (maximaal 10) en een derde keer om te wissen.</string>
+    <string name="filter_find">Een categorie zoeken</string>
+    <string name="filter_show">Video\'s tonen</string>
+
+    <!-- GIFs -->
+    <string name="gifs_search">GIF\'s zoeken</string>
+    <string name="gifs_empty">Geen GIF\'s gevonden.</string>
+    <string name="gifs_from_video">Uit de video</string>
+    <string name="gifs_from_video_at">Uit de video, op %1$s</string>
+    <string name="gifs_related">Vergelijkbare GIF\'s</string>
+    <string name="gifs_favorite_added">Toegevoegd aan favoriete GIF\'s</string>
+    <string name="gifs_favorite_removed">Verwijderd uit favoriete GIF\'s</string>
+
+    <!-- Photos and albums -->
+    <string name="photos_search">Foto\'s zoeken</string>
+    <string name="photos_no_albums">Geen albums gevonden.</string>
+    <string name="photos_album_empty">Dit album heeft geen foto\'s.</string>
+    <string name="photos_favorites_empty">Nog geen favoriete foto\'s.</string>
+    <string name="photos_favorite_add">Toevoegen aan favorieten</string>
+    <string name="photos_favorite">In favorieten</string>
+    <string name="photos_favorite_added">Toegevoegd aan favoriete foto\'s</string>
+    <string name="photos_favorite_removed">Verwijderd uit favoriete foto\'s</string>
+    <string name="photos_favorite_remove">Verwijderen uit favorieten</string>
+    <string name="photos_previous">Vorige foto</string>
+    <string name="photos_next">Volgende foto</string>
+    <string name="photos_album">Album: %1$s</string>
+    <string name="photos_select_hint">Houd ingedrukt om te selecteren</string>
+    <string name="photos_select_clear">Selectie wissen</string>
+    <plurals name="photos_selected">
+        <item quantity="one">%1$d geselecteerd</item>
+        <item quantity="other">%1$d geselecteerd</item>
+    </plurals>
+    <string name="photos_selected_mark">Geselecteerd</string>
+    <string name="photos_columns_list">Eén per rij (lijst)</string>
+    <plurals name="photos_columns">
+        <item quantity="one">%1$d per rij</item>
+        <item quantity="other">%1$d per rij</item>
+    </plurals>
+    <plurals name="photos_bulk_added">
+        <item quantity="one">%1$d toegevoegd aan favorieten</item>
+        <item quantity="other">%1$d toegevoegd aan favorieten</item>
+    </plurals>
+    <plurals name="photos_bulk_removed">
+        <item quantity="one">%1$d verwijderd uit favorieten</item>
+        <item quantity="other">%1$d verwijderd uit favorieten</item>
+    </plurals>
+    <plurals name="photos_bulk_added_failed">
+        <item quantity="one">%1$d toegevoegd aan favorieten; %2$d mislukt: %3$s</item>
+        <item quantity="other">%1$d toegevoegd aan favorieten; %2$d mislukt: %3$s</item>
+    </plurals>
+    <plurals name="photos_bulk_removed_failed">
+        <item quantity="one">%1$d verwijderd uit favorieten; %2$d mislukt: %3$s</item>
+        <item quantity="other">%1$d verwijderd uit favorieten; %2$d mislukt: %3$s</item>
+    </plurals>
+
+    <!-- Shorts -->
+    <string name="shorts_empty">Hier zijn geen Shorts.</string>
+    <string name="shorts_empty_tag">Geen Shorts met de tag “%1$s”.</string>
+    <string name="shorts_paused">Gepauzeerd</string>
+    <string name="shorts_find_tag">Shorts zoeken op tag</string>
+    <string name="shorts_search">Tag of categorie, bijv. blonde</string>
+    <string name="shorts_search_close">Zoeken sluiten</string>
+    <string name="shorts_all">Terug naar alle Shorts</string>
+    <string name="shorts_favorite">Favoriet</string>
+    <string name="shorts_open_video">Openen als video</string>
+
+    <!-- Messages of the player and after actions on a video's page -->
+    <string name="player_no_stream">Geen video die kan worden afgespeeld</string>
+    <string name="player_offline">Offline: de opgeslagen pagina wordt getoond</string>
+    <string name="player_error">Afspeelfout: %1$s</string>
+    <string name="player_unplayable">Deze video kan nu niet worden afgespeeld</string>
+    <string name="player_comment_posted">Reactie geplaatst</string>
+    <string name="player_reply_posted">Antwoord geplaatst</string>
+    <string name="player_comment_deleted">Reactie verwijderd</string>
+    <string name="player_playlist_saved">Opgeslagen in afspeellijst</string>
+    <string name="player_playlist_created">Afspeellijst “%1$s” met deze video gemaakt</string>
+
+    <!-- Player controls. Most of these are read aloud for buttons that only show an icon. -->
+    <string name="player_minimize">Minimaliseren</string>
+    <string name="player_autoplay">Autoplay</string>
+    <string name="player_loop_video">Herhalen: deze video</string>
+    <string name="player_loop_playlist">Herhalen: afspeellijst</string>
+    <string name="player_loop_off">Herhalen: uit</string>
+    <string name="player_pip">Scherm-in-scherm</string>
+    <string name="player_previous">Vorige</string>
+    <string name="player_next">Volgende</string>
+    <string name="player_back">%1$d s terug</string>
+    <string name="player_fullscreen">Volledig scherm</string>
+    <string name="player_fullscreen_exit">Volledig scherm sluiten</string>
+    <string name="player_more_videos">Meer video\'s</string>
+    <string name="player_speed">Afspeelsnelheid</string>
+    <string name="player_speed_normal">Normaal</string>
+    <string name="player_auto">Auto</string>
+    <plurals name="player_seconds">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="other">%1$d seconden</item>
+    </plurals>
+    <string name="player_up_next">Volgende over %1$d</string>
+    <string name="player_play_now">Nu afspelen</string>
+
+    <!-- Video page -->
+    <string name="video_open">De video openen</string>
+    <string name="video_more">…meer</string>
+    <string name="video_saved">Opgeslagen</string>
+    <string name="video_downloaded_copy">Gedownloade kopie</string>
+    <string name="video_description">Beschrijving</string>
+    <string name="video_likes">Likes</string>
+    <string name="video_views">Weergaven</string>
+    <string name="video_rating">%1$d%% van de beoordelingen is “Leuk”</string>
+    <string name="video_tags">Tags</string>
+    <string name="video_collapse">Inklappen</string>
+    <string name="video_expand">Uitklappen</string>
+    <string name="video_queue">Afspeellijst · %1$d / %2$d</string>
+    <string name="video_queue_next">Afspeellijst · %1$d / %2$d · Volgende: %3$s</string>
+
+    <!-- Comments -->
+    <string name="comments_top">Beste</string>
+    <string name="comments_empty">Nog geen reacties.</string>
+    <string name="comments_replying">Antwoord aan @%1$s</string>
+    <string name="comments_reply_hint">Antwoord toevoegen…</string>
+    <string name="comments_hint">Reactie toevoegen…</string>
+    <string name="comments_send">Verzenden</string>
+    <string name="comments_like">Reactie leuk vinden</string>
+    <string name="comments_dislike">Reactie niet leuk vinden</string>
+    <string name="comments_reply">Beantwoorden</string>
+    <string name="comments_delete">Reactie verwijderen</string>
+    <string name="comments_you">Jij</string>
+    <string name="comments_now">nu</string>
+
+    <!-- You page: account, changes that wait for the site, history, lists -->
+    <string name="library_account">account</string>
+    <string name="library_accounts">Accounts</string>
+    <string name="library_account_active">Actief</string>
+    <string name="library_switch_account">Van account wisselen</string>
+    <string name="library_add_account">Account toevoegen</string>
+    <plurals name="library_pending_paused">
+        <item quantity="one">Synchronisatie gepauzeerd · %1$d wijziging in de app bewaard</item>
+        <item quantity="other">Synchronisatie gepauzeerd · %1$d wijzigingen in de app bewaard</item>
+    </plurals>
+    <plurals name="library_pending_local">
+        <item quantity="one">%1$d wijziging alleen in de app bewaard</item>
+        <item quantity="other">%1$d wijzigingen alleen in de app bewaard</item>
+    </plurals>
+    <plurals name="library_pending_waiting">
+        <item quantity="one">%1$d wijziging wacht op synchronisatie</item>
+        <item quantity="other">%1$d wijzigingen wachten op synchronisatie</item>
+    </plurals>
+    <string name="library_pending_tap">Tik om ze te bekijken.</string>
+    <string name="library_view_all">Alles bekijken</string>
+    <string name="library_history_empty">Op deze telefoon is nog niets bekeken.</string>
+    <string name="library_downloads_count">Downloads · %1$d</string>
+    <string name="library_pending_count">Wachtende wijzigingen · %1$d</string>
+
+    <!-- Playlists: lists of them, one playlist, saving a video to one -->
+    <string name="playlist_private">Privé</string>
+    <string name="playlist_private_playlist">Privé · Afspeellijst</string>
+    <string name="playlist_public_playlist">Openbaar · Afspeellijst</string>
+    <string name="playlist_view_full">Hele afspeellijst bekijken</string>
+    <plurals name="playlist_count">
+        <item quantity="one">Afspeellijst · %1$s video</item>
+        <item quantity="other">Afspeellijst · %1$s video\'s</item>
+    </plurals>
+    <string name="playlist_play_all">Alles afspelen</string>
+    <string name="playlist_shuffle">Shuffle</string>
+    <string name="playlist_rename">Naam wijzigen</string>
+    <string name="playlist_rename_title">Naam van afspeellijst wijzigen</string>
+    <string name="playlist_renamed">Naam van afspeellijst gewijzigd</string>
+    <string name="playlist_title">Titel</string>
+    <string name="playlist_delete">Afspeellijst verwijderen</string>
+    <string name="playlist_delete_title">Afspeellijst verwijderen?</string>
+    <string name="playlist_delete_text">“%1$s” wordt uit je account verwijderd.</string>
+    <string name="playlist_deleted">Afspeellijst verwijderd</string>
+    <string name="playlist_remove">Verwijderen uit afspeellijst</string>
+    <string name="playlist_removed">Verwijderd uit afspeellijst</string>
+
+    <!-- Playlists of other people, favorite playlists -->
+    <string name="playlists_empty">Hier zijn geen afspeellijsten.</string>
+    <string name="playlists_favorites_empty">Nog geen favoriete afspeellijsten.</string>
+    <string name="playlists_favorites_none_saved">Op dit apparaat zijn nog geen favoriete afspeellijsten opgeslagen.</string>
+    <string name="playlist_sent_later">Hier opgeslagen; het wordt later naar de site gestuurd (%1$s)</string>
+    <string name="playlist_like">Afspeellijst leuk vinden</string>
+    <string name="playlist_dislike">Afspeellijst niet leuk vinden</string>
+    <string name="playlist_favorite">Favoriet</string>
+    <string name="playlist_favorited">In favorieten</string>
+    <string name="playlist_favorite_added">Toegevoegd aan favoriete afspeellijsten</string>
+    <string name="playlist_favorite_removed">Verwijderd uit favoriete afspeellijsten</string>
+
+    <!-- Dialog "Save to playlist" -->
+    <string name="playlist_new">Nieuwe afspeellijst</string>
+    <string name="playlist_none">Nog geen afspeellijsten.</string>
+    <string name="playlist_new_title">Titel (minstens 3 tekens)</string>
+    <string name="playlist_new_tags">Tags met komma\'s ertussen (minstens 2 van 3–20 tekens)</string>
+    <string name="playlist_new_description">Beschrijving</string>
+    <string name="playlist_new_private">Privé</string>
+    <string name="playlist_create">Maken</string>
+    <string name="playlist_created">Afspeellijst “%1$s” gemaakt</string>
+
+    <!-- History page -->
+    <string name="history_device">Dit apparaat</string>
+    <string name="history_site">Op de site</string>
+    <string name="history_signed_out">Log in om de video\'s te zien die je op de site hebt bekeken.</string>
+    <string name="history_empty">Video\'s die je bekijkt, verschijnen hier.</string>
+    <plurals name="history_count">
+        <item quantity="one">%1$d video · opgeslagen op dit apparaat</item>
+        <item quantity="other">%1$d video\'s · opgeslagen op dit apparaat</item>
+    </plurals>
+    <string name="history_yesterday">Gisteren</string>
+    <string name="history_remove">Verwijderen uit geschiedenis</string>
+    <string name="history_removed">Verwijderd uit geschiedenis</string>
+    <string name="history_clear_all">Alles wissen</string>
+    <string name="history_clear_title">Kijkgeschiedenis wissen?</string>
+    <string name="history_clear_text">Dit wist de geschiedenis die in de app is opgeslagen en de punten waar je verder kunt kijken.</string>
+
+    <!-- Subscriptions page -->
+    <string name="subscriptions_empty">Abonneer je op een model, pornoster of kanaal om ze hier te zien.</string>
+    <string name="subscriptions_count">Geabonneerd (%1$d)</string>
+    <string name="subscriptions_new">Nieuwe video\'s</string>
+    <string name="subscriptions_all">Alles tonen</string>
+
+    <!-- Pending changes page: what was changed in the app and the site does not know yet -->
+    <string name="sync_paused">Synchronisatie gepauzeerd</string>
+    <string name="sync_done">Alles is gesynchroniseerd</string>
+    <string name="sync_nothing_to_send">Niets te verzenden</string>
+    <plurals name="sync_about">
+        <item quantity="one">Wijzigingen gelden in de app meteen en worden op de achtergrond naar de site gestuurd. Als de site vraagt om langer dan %1$d minuut te wachten, pauzeert de synchronisatie tot je die hervat.</item>
+        <item quantity="other">Wijzigingen gelden in de app meteen en worden op de achtergrond naar de site gestuurd. Als de site vraagt om langer dan %1$d minuten te wachten, pauzeert de synchronisatie tot je die hervat.</item>
+    </plurals>
+    <string name="sync_now">Nu synchroniseren</string>
+    <string name="sync_keep_all">Alles in de app houden</string>
+    <string name="sync_empty">Er wachten geen wijzigingen. Likes, favorieten, Later bekijken en wijzigingen van afspeellijsten en abonnementen staan hier tot de site ze heeft.</string>
+    <string name="sync_change_local">Alleen in de app bewaard, niet naar de site gestuurd</string>
+    <string name="sync_change_failed">%1$d× mislukt (%2$s), er volgt een nieuwe poging</string>
+    <string name="sync_change_paused">Wacht (synchronisatie gepauzeerd)</string>
+    <string name="sync_change_waiting">Wacht op synchronisatie</string>
+    <string name="sync_change_send">Deze wijziging synchroniseren</string>
+    <string name="sync_change_again">Opnieuw proberen</string>
+    <string name="sync_change_remove">Deze wijziging verwijderen</string>
+    <string name="sync_change_removed">Wijziging verwijderd</string>
+    <string name="sync_change_refused">De site heeft het geweigerd: %1$s</string>
+    <string name="sync_remove_all">Alles verwijderen</string>
+    <string name="sync_remove_all_title">Alle wachtende wijzigingen verwijderen?</string>
+    <string name="sync_remove_all_text">Ze worden niet naar de site gestuurd en de app draait terug wat ze op deze telefoon hebben veranderd.</string>
+    <string name="sync_action_playlist_add_to">Toevoegen aan “%1$s”</string>
+    <string name="sync_action_playlist_remove_from">Verwijderen uit “%1$s”</string>
+    <string name="sync_gone_playlist">De afspeellijst voor “%1$s” staat niet meer op de site, dus de wachtende wijziging is vervallen.</string>
+    <string name="sync_gone_playlist_named">De afspeellijst “%1$s” staat niet meer op de site, dus de wachtende wijziging voor “%2$s” is vervallen.</string>
+    <string name="sync_gone_video">“%1$s” staat niet meer op de site, dus de wachtende wijziging is vervallen.</string>
+    <plurals name="sync_gone_several">
+        <item quantity="one">%1$d wachtende wijziging is vervallen: de afspeellijst of video staat niet meer op de site.</item>
+        <item quantity="other">%1$d wachtende wijzigingen zijn vervallen: de afspeellijsten of video\'s staan niet meer op de site.</item>
+    </plurals>
+    <string name="sync_change_keep">Alleen in de app houden</string>
+    <string name="sync_action_favorite">Toevoegen aan favorieten</string>
+    <string name="sync_action_unlike">“Leuk” verwijderen</string>
+    <string name="sync_action_playlist">Toevoegen aan afspeellijst</string>
+    <string name="sync_action_subscribe">Abonneren op %1$s</string>
+    <string name="sync_action_subscribe_channel">Abonneren op kanaal</string>
+    <string name="sync_action_unsubscribe">Abonnement op %1$s opzeggen</string>
+    <string name="sync_action_unsubscribe_channel">Abonnement op kanaal opzeggen</string>
+    <string name="sync_status_stay">Wijzigingen blijven in de app tot je op “Nu synchroniseren” tikt.</string>
+    <string name="sync_status_paused">Synchronisatie gepauzeerd. Wijzigingen blijven in de app tot je op “Nu synchroniseren” tikt.</string>
+    <string name="sync_status_paused_by_you">Je hebt de synchronisatie gepauzeerd. Wijzigingen blijven in de app tot je op “Nu synchroniseren” tikt.</string>
+    <string name="sync_status_paused_by_site">Synchronisatie gepauzeerd: de site vroeg om %1$d min te wachten. Wijzigingen blijven in de app tot je op “Nu synchroniseren” tikt.</string>
+    <plurals name="sync_status_syncing">
+        <item quantity="one">%1$d wijziging wordt gesynchroniseerd…</item>
+        <item quantity="other">%1$d wijzigingen worden gesynchroniseerd…</item>
+    </plurals>
+    <plurals name="sync_status_waiting">
+        <item quantity="one">%1$d s wachten (limiet van de site), %2$d wijziging in de wachtrij</item>
+        <item quantity="other">%1$d s wachten (limiet van de site), %2$d wijzigingen in de wachtrij</item>
+    </plurals>
+    <plurals name="sync_status_offline">
+        <item quantity="one">Offline, %1$d wijziging in de wachtrij</item>
+        <item quantity="other">Offline, %1$d wijzigingen in de wachtrij</item>
+    </plurals>
+    <plurals name="sync_status_private">
+        <item quantity="one">%1$d wijziging wacht tot de privémodus uit staat.</item>
+        <item quantity="other">%1$d wijzigingen wachten tot de privémodus uit staat.</item>
+    </plurals>
+    <plurals name="sync_status_signed_out">
+        <item quantity="one">Uitgelogd, %1$d wijziging wacht</item>
+        <item quantity="other">Uitgelogd, %1$d wijzigingen wachten</item>
+    </plurals>
+    <plurals name="sync_status_expired">
+        <item quantity="one">Sessie verlopen, %1$d wijziging wacht</item>
+        <item quantity="other">Sessie verlopen, %1$d wijzigingen wachten</item>
+    </plurals>
+
+    <!-- Downloads: the page, the notifications -->
+    <string name="downloads_in_your_folder">in je map</string>
+    <string name="downloads_failed">Download mislukt</string>
+    <string name="downloads_failed_reason">Download mislukt: %1$s</string>
+    <string name="downloads_paused">Gepauzeerd</string>
+    <string name="downloads_waiting">Wachten…</string>
+    <string name="downloads_metadata">Metadata schrijven…</string>
+    <string name="downloads_running">Downloaden…</string>
+    <string name="downloads_running_percent">Downloaden: %1$d%%</string>
+    <string name="downloads_open_with">Openen met…</string>
+    <string name="downloads_share_file">Bestand delen</string>
+    <string name="downloads_cancel">Download annuleren</string>
+    <string name="downloads_delete">Verwijderen uit downloads</string>
+    <string name="downloads_delete_title">Download verwijderen?</string>
+    <string name="downloads_channel_running">Lopende downloads</string>
+    <string name="downloads_channel_done">Voltooide downloads</string>
+    <string name="downloads_notification_video">Video</string>
+    <string name="downloads_notification_public">Download</string>
+    <string name="downloads_notification_starting">Starten…</string>
+    <string name="downloads_notification_progress">%1$d%% · %2$s van %3$s · %4$s</string>
+    <string name="downloads_notification_done">Gedownload · tik om af te spelen</string>
+
+    <!-- Download options over a video -->
+    <string name="download_no_file">Deze video heeft geen bestand om te downloaden.</string>
+    <string name="download_file_name">Bestandsnaam</string>
+    <string name="download_metadata_about">Titel, kanaal, tags, pornosterren, uploaddatum, URL en ID van de video, in het MP4-bestand.</string>
+    <string name="download_container">Formaat: MP4 (het eigen bestand van de site, gekopieerd zonder opnieuw te coderen).</string>
+    <string name="download_save_to">Opslaan in</string>
+    <string name="download_choose">Kiezen…</string>
+    <string name="download_app_storage">App-opslag</string>
+    <string name="download_folder_app">App-opslag (wordt met de app verwijderd)</string>
+    <string name="download_folder_named">Map: %1$s</string>
+    <string name="download_folder_chosen">Gekozen map</string>
+    <string name="download_started">%1$s wordt gedownload…</string>
+    <string name="download_started_quiet">%1$s wordt gedownload… De voortgang staat op de pagina Downloads (meldingen staan uit).</string>
+
+    <!-- Color editor (Settings, Appearance) -->
+    <string name="color_editor">Eigen kleur</string>
+    <string name="color_lightness">Lichtheid</string>
+    <string name="color_hex">Hex</string>
+    <string name="color_use">Kleur gebruiken</string>
+    <string name="color_wheel">Kleurenwiel: tint en verzadiging</string>
+
+    <!-- Settings: the list of pages (title, what the page holds) -->
+    <string name="settings_accounts_title">Accounts</string>
+    <string name="settings_accounts_summary">Wisselen, toevoegen of uitloggen</string>
+    <string name="settings_site_title">Account op de site</string>
+    <string name="settings_site_summary">E-mails, wie wat ziet, aanmeldingen, geblokkeerde leden</string>
+    <string name="settings_appearance_title">Uiterlijk</string>
+    <string name="settings_appearance_summary">Stijl, thema, accentkleur</string>
+    <string name="settings_language_title">Taal</string>
+    <string name="settings_language_summary">Teksten van de app, titels en categorieën van de site</string>
+    <string name="settings_privacy_title">Privacy</string>
+    <string name="settings_privacy_summary">Appvergrendeling, naam en icoon van de app, links naar de site</string>
+    <string name="settings_hidden_title">Verborgen video\'s</string>
+    <string name="settings_hidden_summary">Woorden, tags en uploaders die je niet wilt zien</string>
+    <string name="settings_notices_title">Meldingen</string>
+    <string name="settings_notices_summary">Nieuwe video\'s van je abonnementen</string>
+    <string name="settings_bar_title">Onderste balk</string>
+    <string name="settings_bar_summary">Kies en sorteer maximaal 5 knoppen</string>
+    <string name="settings_quality_title">Videokwaliteit</string>
+    <string name="settings_quality_summary">Wifi en mobiele data</string>
+    <string name="settings_playback_title">Afspelen</string>
+    <string name="settings_playback_summary">Achtergrond, scherm-in-scherm, autoplay, snelheid</string>
+    <string name="settings_streaming_title">Streamen naar een apparaat</string>
+    <string name="settings_streaming_summary">Afspelen op een tv in hetzelfde netwerk</string>
+    <string name="settings_gestures_title">Gebaren</string>
+    <string name="settings_gestures_summary">Dubbeltikken, vegen, vasthouden voor snelheid</string>
+    <string name="settings_layout_title">Indeling</string>
+    <string name="settings_layout_summary">Reacties, gerelateerde video\'s, miniaturen bij het spoelen</string>
+    <string name="settings_previews_title">Voorbeelden op miniaturen</string>
+    <string name="settings_previews_summary">Voorbeeld bij vasthouden, autoplay bij scrollen</string>
+    <string name="settings_ads_title">Advertenties blokkeren</string>
+    <string name="settings_ads_summary">Filterlijsten van uBlock Origin</string>
+    <string name="settings_downloads_title">Downloads</string>
+    <string name="settings_downloads_summary">Map, bestandsnamen, metadata</string>
+    <string name="settings_history_title">Geschiedenis en gegevens</string>
+    <string name="settings_history_summary">Kijk- en zoekgeschiedenis, resetten</string>
+    <string name="settings_backup_title">Back-up en herstel</string>
+    <string name="settings_backup_summary">Instellingen, geschiedenis en accounts exporteren of importeren</string>
+    <string name="settings_about_title">Over</string>
+    <string name="settings_about_summary">Versie, filterlijsten en licenties</string>
+
+    <!-- Settings: Accounts -->
+    <string name="settings_accounts_active">Actief</string>
+    <string name="settings_accounts_switch">Tik om te wisselen</string>
+    <string name="settings_accounts_signed_out">Uitgelogd – tik om in te loggen</string>
+    <string name="settings_accounts_forget_password">Wachtwoord wissen</string>
+    <string name="settings_accounts_log_out">Uitloggen</string>
+
+    <!-- Settings: Appearance -->
+    <string name="settings_style">Stijl</string>
+    <string name="settings_style_default">Standaard</string>
+    <string name="settings_style_material_about">Material 3: getinte vlakken, een onderste balk met labels, kleuren die je achtergrond of accentkleur volgen.</string>
+    <string name="settings_style_default_about">De eigen stijl van de app. Material You schakelt over naar het Material 3-ontwerp van Android.</string>
+    <string name="settings_wallpaper">Kleuren van de achtergrond gebruiken</string>
+    <string name="settings_wallpaper_about">Uit: de kleuren worden afgeleid van de accentkleur hieronder.</string>
+    <string name="settings_theme">Thema</string>
+    <string name="settings_theme_amoled">AMOLED-zwart</string>
+    <string name="settings_theme_dark">Donker</string>
+    <string name="settings_theme_dark_grey">Donkergrijs</string>
+    <string name="settings_theme_light">Licht</string>
+    <string name="settings_theme_system">Systeem</string>
+    <string name="settings_accent">Accentkleur</string>
+    <string name="settings_accent_wallpaper">Accentkleur (gebruikt als de achtergrondkleuren uit staan)</string>
+    <string name="color_orange">Oranje</string>
+    <string name="color_red">Rood</string>
+    <string name="color_pink">Roze</string>
+    <string name="color_purple">Paars</string>
+    <string name="color_blue">Blauw</string>
+    <string name="color_teal">Blauwgroen</string>
+    <string name="color_green">Groen</string>
+    <string name="color_yellow">Geel</string>
+    <string name="color_custom">Eigen</string>
+    <string name="color_selected">%1$s (geselecteerd)</string>
+    <string name="settings_outline">Rand om gekleurde knoppen</string>
+    <string name="settings_outline_about">Een dunne rand om knoppen, schakelaars en de greep van de voortgangsbalk, zodat ook een heel donkere accentkleur (zwart, donkergrijs) zichtbaar blijft.</string>
+    <string name="settings_colors">Eigen kleuren</string>
+    <string name="settings_colors_number">Eigen kleur %1$d</string>
+    <string name="settings_colors_edit">Kleur bewerken</string>
+    <plurals name="settings_colors_about">
+        <item quantity="one">Elke nieuwe kleur komt naast de andere; de laatste %1$d blijft bewaard.</item>
+        <item quantity="other">Elke nieuwe kleur komt naast de andere; de laatste %1$d blijven bewaard.</item>
+    </plurals>
+
+    <!-- Settings: Language -->
+    <string name="language_app">Taal van de app</string>
+    <string name="language_phone">Dezelfde als de telefoon</string>
+    <string name="language_site">Titels en categorieën van de site</string>
+    <string name="language_same">Dezelfde als de app</string>
+    <string name="language_site_other">De site heeft deze taal niet. Je ziet in plaats daarvan: %1$s</string>
+
+    <!-- Settings: Bottom bar -->
+    <string name="settings_bar_about">Maximaal 5 knoppen, in deze volgorde. “Jij” blijft altijd staan (daar vind je je account en de instellingen).</string>
+    <string name="settings_bar_chosen">Op de balk</string>
+    <string name="settings_bar_add">Toevoegen</string>
+    <string name="settings_bar_move_left">%1$s naar links</string>
+    <string name="settings_bar_move_right">%1$s naar rechts</string>
+    <string name="settings_bar_remove">%1$s verwijderen</string>
+    <string name="settings_bar_full">De balk is vol. Verwijder een knop om een andere toe te voegen.</string>
+    <string name="settings_bar_reset">Terugzetten op Home, Shorts, Ontdekken, Jij</string>
+
+    <!-- Settings: Video quality -->
+    <string name="settings_quality_wifi">Via wifi</string>
+    <string name="settings_quality_mobile">Via mobiele data</string>
+    <string name="settings_quality_highest">Hoogste</string>
+    <string name="settings_quality_site">Standaard van de site</string>
+
+    <!-- Settings: Playback -->
+    <string name="settings_background">Afspelen op de achtergrond</string>
+    <string name="settings_background_about">Speelt door met het scherm uit of de app op de achtergrond (bediening in een melding).</string>
+    <string name="settings_pip">Scherm-in-scherm bij verlaten</string>
+    <string name="settings_pip_about">Als je de app verlaat, wordt een spelende video een zwevend venster.</string>
+    <string name="settings_autoplay">Volgende video automatisch afspelen</string>
+    <string name="settings_autoplay_about">Speelt de eerste gerelateerde video als er een is afgelopen.</string>
+    <string name="settings_mute">Video\'s standaard zonder geluid</string>
+    <string name="settings_mute_about">Elke video begint zonder geluid; tik op de luidspreker in de speler om het aan te zetten.</string>
+    <string name="settings_resume">Verdergaan waar je was gebleven</string>
+    <string name="settings_speed">Afspeelsnelheid onthouden</string>
+    <string name="settings_speed_about">De laatst gekozen snelheid geldt voor elke video.</string>
+    <string name="settings_rotate">Volledig scherm bij draaien</string>
+    <string name="settings_rotate_about">Als je de telefoon op zijn kant houdt, openen liggende video\'s op volledig scherm.</string>
+
+    <!-- Settings: Gestures -->
+    <string name="settings_raise_seek">Voortgangsbalk boven het gebarengebied</string>
+    <string name="settings_raise_seek_about">Voor Shorts en video\'s op volledig scherm: tilt de voortgangsbalk uit de strook waar de telefoon de veegbewegingen voor Home en Terug opvangt, als tikken daar niet werkt.</string>
+    <string name="settings_double_tap">Dubbeltikken om te spoelen</string>
+    <string name="settings_seconds">%1$d s</string>
+    <string name="settings_swipe_brightness">Vegen voor helderheid</string>
+    <string name="settings_swipe_brightness_about">Op volledig scherm: verticaal vegen op het linker derde deel van het scherm.</string>
+    <string name="settings_swipe_volume">Vegen voor volume</string>
+    <string name="settings_swipe_volume_about">Op volledig scherm: verticaal vegen op het rechter derde deel van het scherm.</string>
+    <string name="settings_hold_speed">Vasthouden voor snel afspelen</string>
+    <string name="settings_hold_speed_about">Houd je vinger op de speler om sneller af te spelen tot je loslaat.</string>
+
+    <!-- Settings: Layout -->
+    <string name="settings_intro">Introanimatie</string>
+    <string name="settings_intro_about">Speelt de openingsanimatie als de app start. Tik erop om die over te slaan.</string>
+    <string name="settings_seek_thumbnails">Miniaturen op de voortgangsbalk</string>
+    <string name="settings_seek_thumbnails_about">Toont een beeld van die plek terwijl je de voortgangsbalk versleept.</string>
+    <string name="settings_hide_comments">Reacties verbergen</string>
+    <string name="settings_hide_related">Gerelateerde video\'s verbergen</string>
+    <string name="settings_marks">Tekens naast uploaders</string>
+    <string name="settings_marks_about">Een badge voor geverifieerde amateurs, een tv voor kanalen en pornosterren.</string>
+    <string name="settings_homemade">Zelfgemaakte video\'s</string>
+    <string name="settings_homemade_about">Wat het filter “Zelfgemaakt” en zoekopdrachten naar zelfgemaakte video\'s tonen.</string>
+    <string name="homemade_no_professionals">Geen kanalen of pornosterren</string>
+    <string name="homemade_verified_only">Alleen geverifieerde amateurs</string>
+    <string name="homemade_as_listed">Alles wat de site toont</string>
+
+    <!-- Settings: Thumbnail previews -->
+    <string name="settings_previews_hold">Voorbeeld bij vasthouden</string>
+    <string name="settings_previews_scroll">Automatisch afspelen bij scrollen</string>
+    <string name="settings_previews_off">Uit</string>
+    <string name="settings_previews_wifi">Voorbeelden alleen via wifi</string>
+
+    <!-- Settings: Ad blocking -->
+    <string name="settings_ads_about">De app leest de pagina\'s van de site zonder ze te tonen, dus hun advertenties worden nooit geladen. Advertentieplekken, Premium en links naar andere sites (webcams, partners) vallen weg. Een paar pagina\'s komen van de site zelf, zoals het inloggen, de formulieren voor je account, wedstrijden en hulp. Daar blokkeren de standaardfilterlijsten van uBlock Origin de advertenties.</string>
+    <string name="settings_ads_updating">Filterlijsten worden bijgewerkt…</string>
+    <string name="settings_ads_missing">Filterlijsten nog niet gedownload</string>
+    <plurals name="settings_ads_rules">
+        <item quantity="one">%1$s regel, bijgewerkt op %2$s</item>
+        <item quantity="other">%1$s regels, bijgewerkt op %2$s</item>
+    </plurals>
+    <plurals name="settings_ads_failed">
+        <item quantity="one">%1$d van %2$d lijsten kon niet worden gedownload</item>
+        <item quantity="other">%1$d van %2$d lijsten konden niet worden gedownload</item>
+    </plurals>
+    <string name="settings_ads_update">Filterlijsten bijwerken</string>
+
+    <!-- Settings: Downloads -->
+    <string name="settings_folder">Downloadmap</string>
+    <string name="settings_folder_about">Kies een map (bijv. Download/Pornhub), zodat andere apps en je bestandsbeheerder de video\'s kunnen zien. De app krijgt alleen toegang tot die map.</string>
+    <string name="settings_folder_choose">Map kiezen…</string>
+    <string name="settings_folder_app">App-opslag gebruiken</string>
+    <string name="settings_folder_find">Video\'s zoeken die al in de map staan</string>
+    <string name="settings_folder_finding">Zoeken…</string>
+    <string name="settings_folder_find_about">Video\'s die daar eerder zijn gedownload (ook door een eerdere installatie van de app), komen terug bij Downloads.</string>
+    <string name="settings_folder_none_found">Geen nieuwe video\'s gevonden in de map</string>
+    <plurals name="settings_folder_found">
+        <item quantity="one">%1$d video uit de map toegevoegd aan Downloads</item>
+        <item quantity="other">%1$d video\'s uit de map toegevoegd aan Downloads</item>
+    </plurals>
+    <string name="settings_folder_app_about">De app-opslag wordt gewist als je de app verwijdert. Kies een map om je downloads ook na opnieuw installeren te houden.</string>
+    <string name="settings_notifications">Meldingen</string>
+    <string name="settings_notifications_on">De voortgang van downloads staat in een melding met Pauzeren en Annuleren.</string>
+    <string name="settings_notifications_off">Meldingen staan uit, dus de voortgang van downloads zie je alleen op de pagina Downloads.</string>
+    <string name="settings_notifications_open">Instellingen voor meldingen…</string>
+    <string name="settings_names">Bestandsnamen</string>
+    <string name="settings_names_keep">Spaties behouden</string>
+    <string name="settings_names_underscores">Spaties → _</string>
+    <string name="settings_names_dashes">Spaties → -</string>
+    <string name="settings_metadata">Metadata schrijven</string>
+    <string name="settings_metadata_about">Titel, kanaal, tags, pornosterren, uploaddatum, URL en video-ID in het MP4-bestand (zonder opnieuw te coderen).</string>
+
+    <!-- Settings: History & data -->
+    <string name="settings_history_keep">Kijkgeschiedenis bewaren</string>
+    <string name="settings_history_clear">Kijkgeschiedenis wissen</string>
+    <string name="settings_searches_clear">Zoekgeschiedenis wissen</string>
+    <string name="settings_reset">App resetten</string>
+    <string name="settings_reset_about">Verwijdert alle accounts en hun afbeeldingen, opgeslagen wachtwoorden, geschiedenis, lijsten, wijzigingen die nog op synchronisatie wachten en alle instellingen, ook wat je hebt verborgen, de appvergrendeling en de bevestiging van 18+. Gedownloade bestanden blijven staan.</string>
+    <string name="settings_reset_title">App resetten?</string>
+    <string name="settings_reset_text">Alle accounts, opgeslagen wachtwoorden, geschiedenis, lijsten en instellingen in de app worden verwijderd. Wijzigingen die nog op synchronisatie wachten, gaan verloren.</string>
+    <string name="settings_reset_confirm">Resetten</string>
+
+    <!-- Settings: Backup & restore -->
+    <string name="backup_export">Exporteren</string>
+    <string name="backup_export_about">Slaat op in een bestand dat je kiest: instellingen, kijk- en zoekgeschiedenis, de lijsten in de app (favorieten, Later bekijken, likes), wijzigingen die nog op synchronisatie wachten, de afbeeldingen van je accounts, wat je hebt verborgen en onthouden profielfoto\'s.</string>
+    <string name="backup_accounts">Accounts meenemen</string>
+    <string name="backup_accounts_about">Aanmeldingen (en onthouden wachtwoorden), versleuteld met het wachtwoord hieronder. Iedereen met het bestand en het wachtwoord kan de accounts gebruiken.</string>
+    <string name="backup_password_new">Wachtwoord voor de back-up (minstens 8 tekens)</string>
+    <string name="backup_export_button">Exporteren…</string>
+    <string name="backup_saved">Back-up opgeslagen</string>
+    <string name="backup_failed">Back-up mislukt: %1$s</string>
+    <string name="backup_import">Importeren</string>
+    <string name="backup_import_about">Voegt een back-up samen met deze app: instellingen worden vervangen, geschiedenis en accounts worden toegevoegd.</string>
+    <string name="backup_import_button">Importeren…</string>
+    <string name="backup_unreadable">Dat bestand kan niet worden gelezen: %1$s</string>
+    <string name="backup_restore_title">Accounts herstellen?</string>
+    <string name="backup_restore_text">Deze back-up bevat accounts. Vul het wachtwoord in om die ook te herstellen, of sla ze over.</string>
+    <string name="backup_password">Wachtwoord van de back-up</string>
+    <string name="backup_restore_all">Alles herstellen</string>
+    <string name="backup_restore_skip">Accounts overslaan</string>
+    <string name="backup_restored">Back-up hersteld</string>
+    <string name="backup_restore_failed">Herstellen mislukt: %1$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_unofficial">Onofficiële app voor persoonlijk gebruik. Niet verbonden met of goedgekeurd door de site.</string>
+    <string name="about_site">De site</string>
+    <string name="about_site_support">Contact met support</string>
+    <string name="about_site_report">Content melden</string>
+    <string name="about_site_terms">Voorwaarden en privacy</string>
+    <string name="about_filters">Filterlijsten tegen advertenties (worden tijdens het gebruik gedownload, niet meegeleverd)</string>
+    <string name="about_filters_easylist">EasyList en EasyPrivacy – GPL-3.0 of CC BY-SA 3.0 (easylist.to)</string>
+    <string name="about_filters_lowe">Lijst met advertentieservers van Peter Lowe – zie pgl.yoyo.org voor de voorwaarden</string>
+    <string name="about_diagnostics">Diagnose</string>
+    <string name="about_log_about">De app houdt een klein logboek bij (zonder tokens, cookies, wachtwoorden of e-mailadressen) om vastlopers en fouten te vinden.</string>
+    <string name="about_log_view">Logboek bekijken</string>
+    <string name="about_log_share">Logboek delen</string>
+    <string name="about_log_title">Logboek van de app</string>
+    <string name="about_log_empty">Leeg.</string>
+    <string name="about_libraries">Bibliotheken</string>
+
+    <!-- Settings: Privacy -->
+    <string name="private_title">Privémodus</string>
+    <string name="private_on">Privémodus staat aan</string>
+    <string name="private_about">De site krijgt aanvragen zonder je account en kan dus niet vastleggen wat je bekijkt of zoekt. Ook de app bewaart geen geschiedenis, posities of zoekopdrachten. Likes, favorieten, afspeellijsten, abonnementen, reacties en berichten blijven zoals ze zijn tot je de modus uitzet. Je blijft ingelogd en kunt je eigen lijsten nog openen.</string>
+    <string name="private_short_on">Er wordt niets vastgelegd, in je account verandert niets</string>
+    <string name="private_short_off">Kijk zonder iets achter te laten</string>
+    <string name="private_stay">Aan laten</string>
+    <string name="private_turn_off">Uitzetten</string>
+    <string name="privacy_lock">Appvergrendeling</string>
+    <string name="privacy_lock_off">Uit. Vergrendel de app met een pincode of wachtwoord; daarbovenop kun je ontgrendelen met je vingerafdruk of gezicht.</string>
+    <string name="privacy_lock_on_pin">Aan (pincode).</string>
+    <string name="privacy_lock_on_password">Aan (wachtwoord).</string>
+    <string name="privacy_set_pin">Pincode instellen</string>
+    <string name="privacy_set_password">Wachtwoord instellen</string>
+    <string name="privacy_change">Wijzigen</string>
+    <string name="privacy_turn_off">Uitzetten</string>
+    <string name="privacy_biometrics">Ontgrendelen met vingerafdruk of gezicht</string>
+    <string name="privacy_biometrics_pin">Komt eerst; met “Pincode gebruiken” ga je terug naar de pincode.</string>
+    <string name="privacy_biometrics_password">Komt eerst; met “Wachtwoord gebruiken” ga je terug naar het wachtwoord.</string>
+    <string name="privacy_biometrics_missing">Niet ingesteld op deze telefoon (voeg een vingerafdruk of gezicht toe in de instellingen van de telefoon).</string>
+    <string name="privacy_lock_again">Opnieuw vergrendelen</string>
+    <string name="privacy_lock_leaving">Bij het verlaten van de app</string>
+    <plurals name="privacy_lock_minutes">
+        <item quantity="one">Na %1$d minuut</item>
+        <item quantity="other">Na %1$d minuten</item>
+    </plurals>
+    <string name="privacy_lock_start">Alleen als de app start</string>
+    <string name="privacy_lock_about">Als de app vergrendelt, pauzeert een video op de telefoon en is de kaart van de app bij recente apps leeg. Een tv waarnaar je streamt, speelt gewoon door. Zolang er een vergrendeling is ingesteld, tonen downloadmeldingen geen titels of miniaturen.</string>
+    <string name="privacy_screenshots">Screenshots blokkeren</string>
+    <string name="privacy_screenshots_about">Geen screenshots of schermopnamen van de app, en een lege kaart bij recente apps.</string>
+    <string name="privacy_links">Links naar de site</string>
+    <string name="privacy_links_about">Links naar de site uit andere apps kunnen hier worden geopend. Android vraagt welke app je wilt gebruiken. Je kunt het ook voorgoed aanzetten: Standaard openen → Link toevoegen → selecteer de adressen van de site.</string>
+    <string name="privacy_links_open">Standaard openen…</string>
+    <string name="privacy_set_pin_title">Stel een pincode in</string>
+    <string name="privacy_set_password_title">Stel een wachtwoord in</string>
+    <string name="privacy_pin_label">Pincode (4–12 cijfers)</string>
+    <string name="privacy_password_label">Wachtwoord (minstens 6 tekens)</string>
+    <string name="privacy_type_again">Typ het nog een keer</string>
+    <string name="privacy_forget_warning">Als je het vergeet, kom je er alleen weer in door de gegevens van de app te wissen (Instellingen van de telefoon → Apps → deze app → Opslag). Daarmee verdwijnen accounts, geschiedenis, instellingen en de lijst met downloads. Maak eerst een back-up als je die wilt houden.</string>
+    <string name="privacy_lock_on">Appvergrendeling staat aan</string>
+    <string name="privacy_current_pin">Huidige pincode</string>
+    <string name="privacy_current_password">Huidig wachtwoord</string>
+    <string name="privacy_wait">Te veel verkeerde pogingen. Wacht even.</string>
+    <string name="privacy_continue">Doorgaan</string>
+
+    <!-- Lock screen -->
+    <string name="lock_title">%1$s ontgrendelen</string>
+    <string name="lock_use_pin">Pincode gebruiken</string>
+    <string name="lock_use_password">Wachtwoord gebruiken</string>
+    <string name="lock_enter_pin">Voer je pincode in</string>
+    <string name="lock_enter_password">Voer je wachtwoord in</string>
+    <string name="lock_wrong_pin">Verkeerde pincode</string>
+    <string name="lock_wrong_password">Verkeerd wachtwoord</string>
+    <plurals name="lock_wrong_pin_tries">
+        <item quantity="one">Verkeerde pincode · nog %1$d poging, daarna moet je wachten</item>
+        <item quantity="other">Verkeerde pincode · nog %1$d pogingen, daarna moet je wachten</item>
+    </plurals>
+    <plurals name="lock_wrong_password_tries">
+        <item quantity="one">Verkeerd wachtwoord · nog %1$d poging, daarna moet je wachten</item>
+        <item quantity="other">Verkeerd wachtwoord · nog %1$d pogingen, daarna moet je wachten</item>
+    </plurals>
+    <string name="lock_blocked">Te veel verkeerde pogingen</string>
+    <string name="lock_wait_seconds">Probeer het opnieuw over %1$d s</string>
+    <string name="lock_wait_minutes">Probeer het opnieuw over %1$d min %2$d s</string>
+    <string name="lock_checking">Controleren…</string>
+    <string name="lock_unlock">Ontgrendelen</string>
+    <string name="lock_use_biometrics">Vingerafdruk of gezicht gebruiken</string>
+
+    <!-- Settings: Privacy, App name and icon -->
+    <string name="disguise_title">Naam en icoon van de app</string>
+    <string name="disguise_about">Toon de app met een andere naam en een ander icoon. Tik op een ingebouwd icoon of gebruik er een uit een iconenpakket of je eigen afbeelding, en typ dan een naam naar keuze.</string>
+    <string name="disguise_name">Naam van de app</string>
+    <string name="disguise_icon">Icoon</string>
+    <string name="disguise_icon_pack">Iconenpakket</string>
+    <string name="disguise_icon_packs">Iconenpakketten</string>
+    <string name="disguise_icon_packs_none">Geen iconenpakketten geïnstalleerd.</string>
+    <string name="disguise_icon_pack_empty">Dit pakket geeft geen lijst van zijn iconen.</string>
+    <string name="disguise_icon_search">Iconen zoeken</string>
+    <string name="disguise_image">Afbeelding</string>
+    <string name="disguise_image_unreadable">Die afbeelding kon niet worden geopend.</string>
+    <string name="disguise_helper_about">Android kan een geïnstalleerde app geen andere naam geven. Daarom krijgt een kleine hulpapp, die deze app opent, jouw naam en icoon, en verdwijnt het eigen item van deze app uit de lijst met apps. Android vraagt je de installatie toe te staan.</string>
+    <string name="disguise_name_missing">Typ eerst een naam.</string>
+    <string name="disguise_apply">Toepassen</string>
+    <string name="disguise_done">Klaar. Op sommige startschermen duurt het even voor je het ziet. Een icoon van de app op het startscherm kan verdwijnen; voeg het opnieuw toe vanuit de lijst met apps.</string>
+    <string name="disguise_done_confirm">Klaar. Bevestig nog dat het oude item wordt verwijderd.</string>
+    <string name="disguise_done_helper">Klaar. “%1$s” staat in de lijst met apps en opent deze app; het eigen item van deze app is weg. Wil je terug, kies dan een ingebouwd icoon met zijn eigen naam of verwijder “%1$s”.</string>
+    <string name="disguise_done_removed">Klaar. Het oude item is verwijderd.</string>
+    <string name="disguise_working">Het item voor de app wordt gemaakt…</string>
+    <string name="disguise_confirm">Bevestig het in het venster van Android. Als Android het vraagt, sta dan toe dat deze app apps installeert, en ga terug.</string>
+    <string name="disguise_failed">Het item voor de app kon niet worden gemaakt (%1$s).</string>
+    <string name="disguise_not_installed">Niet geïnstalleerd, dus er is niets veranderd.</string>
+    <string name="disguise_kept">Het oude item is gebleven.</string>
+    <string name="disguise_refused">Android heeft geweigerd.</string>
+    <string name="disguise_refused_reason">Android heeft geweigerd: %1$s</string>
+    <string name="disguise_refused_question">Android heeft geweigerd: de vraag kon niet worden getoond</string>
+    <string name="disguise_shortcut_removed">Verwijderd. Haal deze snelkoppeling van het startscherm.</string>
+    <string name="disguise_calculator">Rekenmachine</string>
+    <string name="disguise_camera">Camera</string>
+    <string name="disguise_gallery">Galerij</string>
+    <string name="disguise_notes">Notities</string>
+</resources>

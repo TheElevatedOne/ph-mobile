@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Kinds of photo albums, as the site sorts them: who is in the pictures. Several can be chosen at once. -->
+    <string name="photo_kind_female">نساء</string>
+    <string name="photo_kind_straight">مغاير</string>
+    <string name="photo_kind_lesbian">مثليات</string>
+    <string name="photo_kind_male">رجال</string>
+    <string name="photo_kind_gay">مثليون</string>
+    <string name="photo_kind_transgender">عابرون</string>
+    <string name="photo_kind_misc">متنوّع</string>
+    <string name="photo_kind_uncategorized">غير مصنَّف</string>
+    <string name="photo_kinds_one">يبقى نوع واحد على الأقل مفعّلاً.</string>
+
+    <!-- Tabs of a pornstar's page -->
+    <string name="profile_co_stars">شركاء التمثيل</string>
+    <string name="profile_no_co_stars">لا يوجد شركاء تمثيل معروفون.</string>
+    <string name="profile_clips_by">من %1$s</string>
+    <string name="profile_clips_others">من أعضاء آخرين</string>
+
+    <!-- Downloads of photos, GIFs and albums -->
+    <plurals name="media_album_progress">
+        <item quantity="zero">الصور: %1$d من %2$d</item>
+        <item quantity="one">الصور: %1$d من %2$d</item>
+        <item quantity="two">الصور: %1$d من %2$d</item>
+        <item quantity="few">الصور: %1$d من %2$d</item>
+        <item quantity="many">الصور: %1$d من %2$d</item>
+        <item quantity="other">الصور: %1$d من %2$d</item>
+    </plurals>
+    <string name="media_notification_done">تم التنزيل · انقر للفتح</string>
+    <string name="media_download_photo">هذه الصورة</string>
+    <string name="media_download_album">الألبوم كاملاً</string>
+    <string name="media_download_gif">GIF (كبير)</string>
+    <string name="media_download_clip">%1$s (أصغر)</string>
+    <string name="media_download_album_button">تنزيل الألبوم</string>
+    <string name="media_download_there">هذا الألبوم موجود بالفعل في التنزيلات.</string>
+
+    <!-- Downloads page -->
+    <plurals name="media_downloads_summary">
+        <item quantity="zero">لا تنزيلات · %2$s في مساحة تخزين التطبيق · تُحفظ التنزيلات الجديدة في: %3$s</item>
+        <item quantity="one">تنزيل واحد · %2$s في مساحة تخزين التطبيق · تُحفظ التنزيلات الجديدة في: %3$s</item>
+        <item quantity="two">تنزيلان · %2$s في مساحة تخزين التطبيق · تُحفظ التنزيلات الجديدة في: %3$s</item>
+        <item quantity="few">%1$d تنزيلات · %2$s في مساحة تخزين التطبيق · تُحفظ التنزيلات الجديدة في: %3$s</item>
+        <item quantity="many">%1$d تنزيلاً · %2$s في مساحة تخزين التطبيق · تُحفظ التنزيلات الجديدة في: %3$s</item>
+        <item quantity="other">%1$d تنزيل · %2$s في مساحة تخزين التطبيق · تُحفظ التنزيلات الجديدة في: %3$s</item>
+    </plurals>
+    <string name="media_downloads_empty">انقر على «تنزيل» عند فيديو أو صورة أو ألبوم أو GIF للاحتفاظ به بلا إنترنت.</string>
+    <plurals name="media_photos">
+        <item quantity="zero">لا صور</item>
+        <item quantity="one">صورة واحدة</item>
+        <item quantity="two">صورتان</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <plurals name="media_photos_missing">
+        <item quantity="zero">كل الصور ما زالت على الموقع</item>
+        <item quantity="one">صورة واحدة لم تعد على الموقع</item>
+        <item quantity="two">صورتان لم تعودا على الموقع</item>
+        <item quantity="few">%1$d صور لم تعد على الموقع</item>
+        <item quantity="many">%1$d صورة لم تعد على الموقع</item>
+        <item quantity="other">%1$d صورة لم تعد على الموقع</item>
+    </plurals>
+
+    <!-- A downloaded photo, GIF or album -->
+    <string name="media_position">%1$d من %2$d</string>
+    <string name="media_photo_number">الصورة %1$d من %2$d</string>
+    <string name="media_files_gone">لم تعد الملفات موجودة هناك.</string>
+    <string name="media_cannot_show">لا يمكن عرض هذا الملف.</string>
+    <string name="media_share_album">مشاركة الصور</string>
+    <string name="media_hand_over_failed">تعذّر على الهاتف تمرير هذا إلى تطبيق آخر.</string>
+</resources>

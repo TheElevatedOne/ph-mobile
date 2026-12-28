@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings, "Stream to a device" -->
+    <string name="cast_title">Streamen naar een apparaat</string>
+    <string name="cast_setting_text">Toont de video op een Chromecast of tv in je wifinetwerk. De speler krijgt er een knop voor.</string>
+    <string name="cast_confirm_title">Weet je het zeker?</string>
+    <string name="cast_confirm_text">De video speelt dan op een scherm dat anderen ook kunnen zien en horen. De lijst toont elk apparaat in het netwerk, dus het verkeerde is snel gekozen: in een andere kamer, of de tv van de buren in een gedeeld netwerk.\n\nAndere telefoons in het netwerk kunnen merken dat het apparaat iets afspeelt. Het apparaat krijgt de titel niet te horen, alleen het woord “%1$s”, tenzij je dat hier toestaat.\n\nHet werkt met Chromecast, Google TV en tv\'s met DLNA. Zolang de video speelt, moet de telefoon met wifi verbonden blijven.</string>
+    <string name="cast_confirm_yes">Aanzetten</string>
+    <string name="cast_cancel">Annuleren</string>
+    <string name="cast_send_title">De titel op het apparaat tonen</string>
+    <string name="cast_send_title_text">Uit: het apparaat toont alleen “%1$s”.</string>
+    <string name="cast_neutral_title">Video</string>
+
+    <!-- Settings page: the search as a test. The devices are only listed there. -->
+    <string name="cast_devices">Apparaten in je netwerk</string>
+    <string name="cast_devices_text">Wat de speler je aanbiedt. Om te verbinden open je een video en tik je in de speler op de streamingknop.</string>
+    <string name="cast_search">Zoeken</string>
+    <string name="cast_search_stop">Zoeken stoppen</string>
+    <string name="cast_last">Laatst gebruikt</string>
+    <string name="cast_forget">Vergeten</string>
+
+    <!-- What to look at when no device is found -->
+    <string name="cast_help_title">Ontbreekt je apparaat?</string>
+    <string name="cast_help_wifi">De telefoon en het apparaat moeten in hetzelfde wifinetwerk zitten. Een gastnetwerk houdt ze gescheiden.</string>
+    <string name="cast_help_restart">Zet het apparaat aan. Staat het al aan, start het dan opnieuw.</string>
+    <string name="cast_help_dlna">Heeft de tv geen Chromecast, zoek dan in de netwerkinstellingen naar DLNA of media delen en zet dat aan.</string>
+    <string name="cast_help_vpn">Draait er een VPN op de telefoon, probeer het dan zonder.</string>
+    <string name="cast_help_address">Helpt dit allemaal niet, tik dan in de lijst van de speler op “Een adres invoeren” en typ het adres van het apparaat.</string>
+
+    <!-- The list of devices, opened with the button in the player -->
+    <string name="cast_searching">Apparaten zoeken…</string>
+    <string name="cast_none">Nog geen apparaat gevonden. Het moet aanstaan en in hetzelfde wifinetwerk zitten als de telefoon.</string>
+    <string name="cast_kind_chromecast">Chromecast</string>
+    <string name="cast_kind_dlna">DLNA-tv</string>
+    <string name="cast_kind_and_model">%1$s · %2$s</string>
+    <string name="cast_connecting">Verbinden…</string>
+    <string name="cast_connecting_again">Verbinding verbroken, opnieuw verbinden…</string>
+    <string name="cast_allow_there">Kijk op de tv: misschien vraagt die of de telefoon mag verbinden.</string>
+    <string name="cast_connected">Verbonden</string>
+    <string name="cast_playing_on">Speelt af op %1$s</string>
+    <string name="cast_stop">Stoppen met streamen</string>
+    <string name="cast_volume">Volume van het apparaat</string>
+    <string name="cast_mute">Geluid van het apparaat uitzetten</string>
+    <string name="cast_unmute">Geluid van het apparaat aanzetten</string>
+
+    <!-- Typing in an address -->
+    <string name="cast_enter_address">Een adres invoeren</string>
+    <string name="cast_address">Adres van het apparaat</string>
+    <string name="cast_address_help">Bijvoorbeeld 192.168.1.20. Het apparaat toont het in zijn netwerkinstellingen.</string>
+    <string name="cast_connect">Verbinden</string>
+
+    <!-- Android 17: access to the home network -->
+    <string name="cast_permission_text">Om een tv te vinden en de video ernaartoe te sturen, heeft de app toegang nodig tot apparaten in je netwerk. Android vraagt daarom onder “Apparaten in de buurt”. De app gebruikt die toegang alleen tijdens het streamen.</string>
+    <string name="cast_permission_allow">Toegang toestaan</string>
+    <string name="cast_permission_denied">Zonder deze toegang kan de app niet zelf naar apparaten zoeken. Je kunt die toestaan in de Android-instellingen voor deze app, of een Chromecast kiezen uit de lijst van Android zelf.</string>
+    <string name="cast_permission_settings">Instellingen openen</string>
+    <string name="cast_permission_pick">Kiezen uit de lijst van Android</string>
+
+    <!-- Problems. %1$s = name of the device -->
+    <string name="cast_problem_unreachable">%1$s antwoordt niet. Staat het apparaat aan en zit het in hetzelfde wifinetwerk?</string>
+    <string name="cast_problem_no_receiver">%1$s antwoordde, maar startte geen videospeler. Probeer het opnieuw of start het apparaat opnieuw.</string>
+    <string name="cast_problem_not_allowed">%1$s stond de verbinding niet toe.</string>
+    <string name="cast_problem_no_picture">%1$s speelt alleen geluid af.</string>
+    <string name="cast_problem_cannot_play">%1$s kon deze video niet afspelen.</string>
+    <string name="cast_problem_no_file">%1$s speelt alleen MP4-bestanden af, en de site heeft er geen voor deze video.</string>
+    <string name="cast_problem_no_access">%1$s moet deze video van de telefoon halen. Geef de app daarvoor toegang tot apparaten in je netwerk.</string>
+    <string name="cast_problem_lost">%1$s: de verbinding is verbroken.</string>
+    <string name="cast_problem_stopped_there">%1$s: het streamen is op het apparaat gestopt.</string>
+    <string name="cast_problem_taken_over">%1$s speelt nu iets af van een andere telefoon.</string>
+    <string name="cast_problem_bad_address">“%1$s” is geen adres. Het ziet er zo uit: 192.168.1.20</string>
+    <string name="cast_problem_nobody_there">Op %1$s is geen Chromecast of DLNA-tv.</string>
+    <string name="cast_the_device">Het apparaat</string>
+</resources>

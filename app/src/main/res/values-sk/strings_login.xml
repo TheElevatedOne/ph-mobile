@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Prihlásenie</string>
+    <string name="login_reason_expired">Prihlásenie vypršalo. Ak chceš pokračovať, prihlás sa znova.</string>
+    <string name="login_reason_signed_out">Účet je odhlásený.</string>
+    <string name="login_reason_add">Pridaj ďalší účet.</string>
+    <string name="login_reason_first">Na používanie aplikácie je potrebný účet.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Uložené účty</string>
+    <string name="login_account_ready">Prihlásený. Pokračuj klepnutím.</string>
+    <string name="login_account_ended">Prihlásenie vypršalo. Prihlás sa klepnutím.</string>
+    <string name="login_user">Používateľské meno alebo e-mail</string>
+    <string name="login_password">Heslo</string>
+    <string name="login_password_show">Zobraziť heslo</string>
+    <string name="login_password_hide">Skryť heslo</string>
+    <string name="login_remember">Zapamätať heslo (zašifrované v tomto zariadení)</string>
+    <string name="login_submit">Prihlásiť sa</string>
+    <string name="login_cancel">Zrušiť</string>
+    <string name="login_forgot">Zabudnuté heslo?</string>
+    <string name="login_or">alebo</string>
+    <string name="login_with">Pokračovať cez %1$s</string>
+    <string name="login_create">Vytvoriť účet</string>
+    <string name="login_create_hint">Stránka webu sa otvorí v karte prehliadača. Keď bude účet hotový, vráť sa a prihlás sa tu.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Prihlasuje sa…</string>
+    <string name="login_step_account">Načítava sa tvoj účet…</string>
+    <string name="login_error_wrong">Nesprávne používateľské meno alebo heslo.</string>
+    <string name="login_error_too_many">Príliš veľa pokusov. Skús to neskôr.</string>
+    <string name="login_error_account">Prihlásenie prebehlo, ale stránku tvojho účtu na webe sa nepodarilo prečítať. Skús to znova.</string>
+    <string name="login_error_other">Prihlásenie sa nepodarilo. Skús to znova.</string>
+    <string name="login_error_load">Prihlasovaciu stránku webu sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.</string>
+    <string name="login_error_no_webview">Potrebný je Android System WebView, ktorý je v tomto telefóne vypnutý alebo chýba.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Dokonči prihlásenie</string>
+    <string name="login_web_form_changed">Prihlasovací formulár sa zmenil. Dokonči prihlásenie nižšie.</string>
+    <string name="login_web_captcha">Web chce overiť, že nie si robot. Vyrieš captchu nižšie; prihlásenie potom pokračuje samo.</string>
+    <string name="login_web_code">Nižšie zadaj overovací kód; prihlásenie potom pokračuje samo.</string>
+    <string name="login_web_unfinished">Prihlásenie sa samo nedokončilo. Dokonči ho nižšie.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">Otvára sa %1$s…</string>
+    <string name="login_provider_page">Toto je stránka služby %1$s. Čo sem napíšeš, dostane %1$s, nie aplikácia.</string>
+    <string name="login_provider_press">Stlač nižšie tlačidlo %1$s.</string>
+    <string name="login_provider_waiting">Čaká sa na web…</string>
+    <string name="login_provider_more">Web od teba potrebuje ešte jednu vec. Dokonči ju nižšie.</string>
+    <string name="login_refused_google">Google nedovoľuje prihlásenie vnútri aplikácie</string>
+    <string name="login_refused">Prihlásenie cez %1$s sa nepodarilo</string>
+    <string name="login_refused_answer">Web hovorí: %1$s</string>
+    <string name="login_refused_help">Takto to pôjde: cez „Zabudnuté heslo“ dostane ten istý účet heslo. Zadaj tam e-mailovú adresu svojho účtu %1$s. Keď si heslo nastavíš, prihlás sa tu s tou adresou a novým heslom.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Zabudnuté heslo</string>
+    <string name="forgot_text">Zadaj e-mailovú adresu svojho účtu. Web ti na ňu pošle odkaz na nastavenie nového hesla.</string>
+    <string name="forgot_email">E-mailová adresa</string>
+    <string name="forgot_continue">Pokračovať</string>
+    <string name="forgot_loading">Načítava sa formulár webu…</string>
+    <string name="forgot_form">Tento formulár patrí webu. Vyrieš captchu a odošli ho.</string>
+    <string name="forgot_sending">Čaká sa na odpoveď webu…</string>
+    <string name="forgot_error_load">Formulár webu sa nepodarilo načítať. Skontroluj pripojenie a skús to znova.</string>
+    <string name="forgot_retry">Skúsiť znova</string>
+    <string name="forgot_browser">Otvoriť v prehliadači</string>
+    <string name="forgot_answer">Odpoveď webu</string>
+    <string name="forgot_answer_none">Web neodpovedal nič, čo by aplikácia vedela prečítať. Ak táto adresa patrí k nejakému účtu, e-mail príde o niekoľko minút. Pozri sa aj do spamu.</string>
+    <string name="forgot_next">Otvor odkaz v e-maile a nastav si nové heslo. Potom sa vráť a prihlás sa tu e-mailovou adresou.</string>
+    <string name="forgot_done">Hotovo</string>
+</resources>

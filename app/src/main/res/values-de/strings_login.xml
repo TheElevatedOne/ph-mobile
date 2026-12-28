@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Anmelden</string>
+    <string name="login_reason_expired">Deine Sitzung ist abgelaufen. Melde dich erneut an, um weiterzumachen.</string>
+    <string name="login_reason_signed_out">Du bist abgemeldet.</string>
+    <string name="login_reason_add">Füge ein weiteres Konto hinzu.</string>
+    <string name="login_reason_first">Für die App brauchst du ein Konto.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Gespeicherte Konten</string>
+    <string name="login_account_ready">Angemeldet. Zum Fortfahren tippen.</string>
+    <string name="login_account_ended">Sitzung beendet. Zum Anmelden tippen.</string>
+    <string name="login_user">Benutzername oder E-Mail</string>
+    <string name="login_password">Passwort</string>
+    <string name="login_password_show">Passwort anzeigen</string>
+    <string name="login_password_hide">Passwort verbergen</string>
+    <string name="login_remember">Passwort merken (verschlüsselt auf diesem Gerät)</string>
+    <string name="login_submit">Anmelden</string>
+    <string name="login_cancel">Abbrechen</string>
+    <string name="login_forgot">Passwort vergessen?</string>
+    <string name="login_or">oder</string>
+    <string name="login_with">Weiter mit %1$s</string>
+    <string name="login_create">Konto erstellen</string>
+    <string name="login_create_hint">Die Seite der Website öffnet sich in einem Browser-Tab. Wenn dein Konto fertig ist, komm zurück und melde dich hier an.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Anmeldung läuft…</string>
+    <string name="login_step_account">Dein Konto wird geladen…</string>
+    <string name="login_error_wrong">Falscher Benutzername oder falsches Passwort.</string>
+    <string name="login_error_too_many">Zu viele Versuche. Probier es später noch einmal.</string>
+    <string name="login_error_account">Du bist angemeldet, aber die Kontoseite der Website konnte nicht gelesen werden. Versuch es erneut.</string>
+    <string name="login_error_other">Anmeldung fehlgeschlagen. Versuch es erneut.</string>
+    <string name="login_error_load">Die Anmeldeseite der Website konnte nicht geladen werden. Prüfe die Verbindung und versuch es erneut.</string>
+    <string name="login_error_no_webview">Dafür wird Android System WebView gebraucht, das auf diesem Handy ausgeschaltet ist oder fehlt.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Anmeldung abschließen</string>
+    <string name="login_web_form_changed">Das Anmeldeformular hat sich geändert. Schließe die Anmeldung unten ab.</string>
+    <string name="login_web_captcha">Die Website verlangt ein Captcha. Löse es unten; die Anmeldung geht dann von selbst weiter.</string>
+    <string name="login_web_code">Gib unten den Bestätigungscode ein; die Anmeldung geht dann von selbst weiter.</string>
+    <string name="login_web_unfinished">Die Anmeldung wurde nicht von selbst fertig. Schließe sie unten ab.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">%1$s wird geöffnet…</string>
+    <string name="login_provider_page">Das ist die Seite von %1$s. Was du hier eingibst, geht an %1$s, nicht an die App.</string>
+    <string name="login_provider_press">Drücke unten auf die Schaltfläche %1$s.</string>
+    <string name="login_provider_waiting">Warten auf die Website…</string>
+    <string name="login_provider_more">Die Website braucht noch etwas von dir. Erledige es unten.</string>
+    <string name="login_refused_google">Google erlaubt die Anmeldung in einer App nicht</string>
+    <string name="login_refused">Die Anmeldung mit %1$s hat nicht geklappt</string>
+    <string name="login_refused_answer">Die Website sagt: %1$s</string>
+    <string name="login_refused_help">So geht es stattdessen: „Passwort vergessen“ gibt demselben Konto ein Passwort. Gib dort die E-Mail-Adresse deines %1$s-Kontos ein. Wenn du ein Passwort festgelegt hast, melde dich hier mit dieser Adresse und dem neuen Passwort an.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Passwort vergessen</string>
+    <string name="forgot_text">Gib die E-Mail-Adresse deines Kontos ein. Die Website schickt dorthin einen Link, mit dem du ein neues Passwort festlegst.</string>
+    <string name="forgot_email">E-Mail-Adresse</string>
+    <string name="forgot_continue">Weiter</string>
+    <string name="forgot_loading">Das Formular der Website wird geladen…</string>
+    <string name="forgot_form">Dieses Formular gehört der Website. Löse das Captcha und sende es ab.</string>
+    <string name="forgot_sending">Warten auf die Antwort der Website…</string>
+    <string name="forgot_error_load">Das Formular der Website konnte nicht geladen werden. Prüfe die Verbindung und versuch es erneut.</string>
+    <string name="forgot_retry">Erneut versuchen</string>
+    <string name="forgot_browser">Im Browser öffnen</string>
+    <string name="forgot_answer">Antwort der Website</string>
+    <string name="forgot_answer_none">Die Website hat nichts geantwortet, was die App lesen konnte. Wenn die Adresse zu einem Konto gehört, kommt die E-Mail in ein paar Minuten an. Sieh auch im Spam-Ordner nach.</string>
+    <string name="forgot_next">Öffne den Link in der E-Mail und lege ein neues Passwort fest. Komm dann zurück und melde dich hier mit deiner E-Mail-Adresse an.</string>
+    <string name="forgot_done">Fertig</string>
+</resources>

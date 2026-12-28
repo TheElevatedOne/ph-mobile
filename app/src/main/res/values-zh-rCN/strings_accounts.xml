@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">“%1$s”的头像</string>
+    <string name="account_picture_hint">帮助你区分自己的账号。头像只保存在这部手机上：网站和其他人永远看不到。</string>
+    <string name="account_picture_choose">选择图片</string>
+    <string name="account_picture_replace">选择其他图片</string>
+    <string name="account_picture_remove">移除图片</string>
+    <string name="account_picture_color">或使用带首字母的颜色</string>
+    <string name="account_picture_color_n">颜色 %1$d</string>
+    <string name="account_picture_color_own">自选颜色</string>
+    <string name="account_picture_color_reset">恢复最初的颜色</string>
+    <string name="account_picture_done">完成</string>
+    <string name="account_picture_crop">移动和缩放</string>
+    <string name="account_picture_crop_hint">拖动图片，双指缩放。圆圈内的部分会保留。</string>
+    <string name="account_picture_zoom">缩放</string>
+    <string name="account_picture_use">使用图片</string>
+    <string name="account_picture_cancel">取消</string>
+    <string name="account_picture_error">无法打开此图片。</string>
+    <string name="account_picture_change">更换图片</string>
+    <string name="account_profile">你的个人主页</string>
+    <string name="account_comments">你的评论</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">这些设置属于你在网站上的账号，在你登录的所有地方都生效。</string>
+    <string name="site_account_private">隐私模式已开启：你可以查看账号设置，但不能更改。</string>
+    <string name="site_account_group_account">账号</string>
+    <string name="site_account_username">用户名</string>
+    <string name="site_account_email">电子邮件地址</string>
+    <string name="site_account_password">密码</string>
+    <string name="site_account_preference">内容偏好</string>
+    <string name="site_account_change">在网站上更改</string>
+    <string name="site_account_group_emails">网站发来的电子邮件</string>
+    <string name="site_account_group_profile">其他人在你的个人主页上能看到什么</string>
+    <string name="site_account_group_stream">个人主页上的帖子</string>
+    <string name="site_account_group_other">更多</string>
+    <string name="site_account_not_changed">“%1$s”未更改。%2$s</string>
+    <string name="site_account_renamed">应用中此账号的名称现在也是 %1$s。</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">已登录的设备</string>
+    <string name="site_account_session_here">此设备</string>
+    <string name="site_account_session_since">自 %1$s 起</string>
+    <string name="site_account_session_unknown">未知国家/地区</string>
+    <string name="site_account_session_end">退出登录</string>
+    <string name="site_account_sessions_end_all">让所有其他设备退出登录</string>
+    <string name="site_account_session_question">要让此设备退出登录吗？</string>
+    <string name="site_account_sessions_question">要让所有其他设备退出登录吗？</string>
+    <string name="site_account_session_next">要在那里使用你的账号，必须重新登录。</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="other">%1$d 台设备已退出登录。</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">已屏蔽的成员</string>
+    <string name="site_account_blocked_none">你没有屏蔽任何人。</string>
+    <string name="site_account_unblock">取消屏蔽</string>
+    <string name="site_account_unblocked">已取消屏蔽 %1$s。</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="other">再显示 %1$d 个</item>
+    </plurals>
+    <string name="site_account_deactivate">停用账号</string>
+    <string name="site_account_deactivate_about">仅在你要离开该网站时使用。退出登录或从应用中移除账号不会影响账号本身。</string>
+    <string name="site_account_deactivate_button">停用…</string>
+    <string name="site_account_deactivate_question">要停用你的账号吗？</string>
+    <string name="site_account_deactivate_next">下一页是网站自己的页面，上面会说明你的个人主页将如何处理。在你于该页面确认之前，不会有任何变化。</string>
+    <string name="site_account_continue">继续</string>
+</resources>

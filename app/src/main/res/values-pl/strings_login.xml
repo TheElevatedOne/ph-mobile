@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Logowanie</string>
+    <string name="login_reason_expired">Sesja wygasła. Zaloguj się ponownie, aby kontynuować.</string>
+    <string name="login_reason_signed_out">Konto jest wylogowane.</string>
+    <string name="login_reason_add">Dodaj kolejne konto.</string>
+    <string name="login_reason_first">Aplikacja wymaga konta.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Zapisane konta</string>
+    <string name="login_account_ready">Zalogowane. Dotknij, aby kontynuować.</string>
+    <string name="login_account_ended">Sesja się skończyła. Dotknij, aby się zalogować.</string>
+    <string name="login_user">Nazwa użytkownika lub e-mail</string>
+    <string name="login_password">Hasło</string>
+    <string name="login_password_show">Pokaż hasło</string>
+    <string name="login_password_hide">Ukryj hasło</string>
+    <string name="login_remember">Zapamiętaj hasło (zaszyfrowane na tym urządzeniu)</string>
+    <string name="login_submit">Zaloguj się</string>
+    <string name="login_cancel">Anuluj</string>
+    <string name="login_forgot">Nie pamiętasz hasła?</string>
+    <string name="login_or">lub</string>
+    <string name="login_with">Kontynuuj przez %1$s</string>
+    <string name="login_create">Utwórz konto</string>
+    <string name="login_create_hint">Strona serwisu otworzy się w karcie przeglądarki. Gdy konto będzie gotowe, wróć i zaloguj się tutaj.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Logowanie…</string>
+    <string name="login_step_account">Wczytywanie konta…</string>
+    <string name="login_error_wrong">Nieprawidłowa nazwa użytkownika lub hasło.</string>
+    <string name="login_error_too_many">Za dużo prób. Spróbuj później.</string>
+    <string name="login_error_account">Logowanie się udało, ale nie można odczytać strony konta w serwisie. Spróbuj ponownie.</string>
+    <string name="login_error_other">Nie udało się zalogować. Spróbuj ponownie.</string>
+    <string name="login_error_load">Nie udało się wczytać strony logowania serwisu. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="login_error_no_webview">Potrzebny jest Android System WebView, który na tym telefonie jest wyłączony lub go brakuje.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Dokończ logowanie</string>
+    <string name="login_web_form_changed">Formularz logowania się zmienił. Dokończ logowanie poniżej.</string>
+    <string name="login_web_captcha">Serwis chce sprawdzić, czy nie jesteś robotem. Rozwiąż captchę poniżej; logowanie potoczy się dalej samo.</string>
+    <string name="login_web_code">Wpisz poniżej kod weryfikacyjny; logowanie potoczy się dalej samo.</string>
+    <string name="login_web_unfinished">Logowanie nie dokończyło się samo. Dokończ je poniżej.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">Otwieranie %1$s…</string>
+    <string name="login_provider_page">To jest strona %1$s. To, co tu wpiszesz, trafi do %1$s, a nie do aplikacji.</string>
+    <string name="login_provider_press">Naciśnij poniżej przycisk %1$s.</string>
+    <string name="login_provider_waiting">Oczekiwanie na serwis…</string>
+    <string name="login_provider_more">Serwis potrzebuje od ciebie jeszcze jednej rzeczy. Dokończ to poniżej.</string>
+    <string name="login_refused_google">Google nie pozwala logować się wewnątrz aplikacji</string>
+    <string name="login_refused">Logowanie przez %1$s się nie udało</string>
+    <string name="login_refused_answer">Serwis mówi: %1$s</string>
+    <string name="login_refused_help">Zamiast tego zadziała to: „Nie pamiętasz hasła?” nadaje temu samemu kontu hasło. Wpisz tam adres e-mail swojego konta %1$s. Gdy ustawisz hasło, zaloguj się tutaj tym adresem i nowym hasłem.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Nie pamiętasz hasła?</string>
+    <string name="forgot_text">Wpisz adres e-mail swojego konta. Serwis wyśle na niego link do ustawienia nowego hasła.</string>
+    <string name="forgot_email">Adres e-mail</string>
+    <string name="forgot_continue">Dalej</string>
+    <string name="forgot_loading">Wczytywanie formularza serwisu…</string>
+    <string name="forgot_form">Ten formularz należy do serwisu. Rozwiąż captchę i go wyślij.</string>
+    <string name="forgot_sending">Oczekiwanie na odpowiedź serwisu…</string>
+    <string name="forgot_error_load">Nie udało się wczytać formularza serwisu. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="forgot_retry">Spróbuj ponownie</string>
+    <string name="forgot_browser">Otwórz w przeglądarce</string>
+    <string name="forgot_answer">Odpowiedź serwisu</string>
+    <string name="forgot_answer_none">Serwis nie dał odpowiedzi, którą aplikacja umie odczytać. Jeśli ten adres należy do jakiegoś konta, e-mail przyjdzie za kilka minut. Zajrzyj też do spamu.</string>
+    <string name="forgot_next">Otwórz link z e-maila i ustaw nowe hasło. Potem wróć i zaloguj się tutaj swoim adresem e-mail.</string>
+    <string name="forgot_done">Gotowe</string>
+</resources>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- %1$s is the account's name. -->
+    <string name="account_picture_title">Bild für %1$s</string>
+    <string name="account_picture_hint">Damit du deine Konten auseinanderhältst. Es bleibt auf diesem Handy: Weder die Website noch andere Leute sehen es.</string>
+    <string name="account_picture_choose">Bild wählen</string>
+    <string name="account_picture_replace">Anderes Bild wählen</string>
+    <string name="account_picture_remove">Bild entfernen</string>
+    <string name="account_picture_color">Oder eine Farbe mit Initialen</string>
+    <string name="account_picture_color_n">Farbe %1$d</string>
+    <string name="account_picture_color_own">Eigene Farbe</string>
+    <string name="account_picture_color_reset">Zurück zur ersten Farbe</string>
+    <string name="account_picture_done">Fertig</string>
+    <string name="account_picture_crop">Verschieben und zoomen</string>
+    <string name="account_picture_crop_hint">Zieh das Bild, zoome mit zwei Fingern. Der Teil im Kreis bleibt.</string>
+    <string name="account_picture_zoom">Zoom</string>
+    <string name="account_picture_use">Bild verwenden</string>
+    <string name="account_picture_cancel">Abbrechen</string>
+    <string name="account_picture_error">Dieses Bild konnte nicht geöffnet werden.</string>
+    <string name="account_picture_change">Bild ändern</string>
+    <string name="account_profile">Dein Profil</string>
+    <string name="account_comments">Deine Kommentare</string>
+
+    <!-- Settings page: settings the site keeps for the account (ui/screens/SiteAccountPage.kt). The names of the single
+         settings come from the site and are not in here. -->
+    <string name="site_account_about">Diese Einstellungen gehören zu deinem Konto auf der Website und gelten überall, wo du angemeldet bist.</string>
+    <string name="site_account_private">Der private Modus ist an: Du kannst die Einstellungen deines Kontos ansehen, aber nicht ändern.</string>
+    <string name="site_account_group_account">Konto</string>
+    <string name="site_account_username">Benutzername</string>
+    <string name="site_account_email">E-Mail-Adresse</string>
+    <string name="site_account_password">Passwort</string>
+    <string name="site_account_preference">Bevorzugte Inhalte</string>
+    <string name="site_account_change">Auf der Website ändern</string>
+    <string name="site_account_group_emails">E-Mails der Website</string>
+    <string name="site_account_group_profile">Was andere auf deinem Profil sehen</string>
+    <string name="site_account_group_stream">Beiträge auf deinem Profil</string>
+    <string name="site_account_group_other">Weitere</string>
+    <string name="site_account_not_changed">„%1$s“ wurde nicht geändert. %2$s</string>
+    <string name="site_account_renamed">Auch in der App heißt dieses Konto jetzt %1$s.</string>
+
+    <!-- Devices that are signed in to the account -->
+    <string name="site_account_group_sessions">Angemeldete Geräte</string>
+    <string name="site_account_session_here">Dieses Gerät</string>
+    <string name="site_account_session_since">seit %1$s</string>
+    <string name="site_account_session_unknown">Unbekanntes Land</string>
+    <string name="site_account_session_end">Abmelden</string>
+    <string name="site_account_sessions_end_all">Alle anderen Geräte abmelden</string>
+    <string name="site_account_session_question">Dieses Gerät abmelden?</string>
+    <string name="site_account_sessions_question">Alle anderen Geräte abmelden?</string>
+    <string name="site_account_session_next">Um dein Konto dort zu benutzen, muss sich jemand neu anmelden.</string>
+    <plurals name="site_account_sessions_ended">
+        <item quantity="one">%1$d Gerät wurde abgemeldet.</item>
+        <item quantity="other">%1$d Geräte wurden abgemeldet.</item>
+    </plurals>
+
+    <!-- Members the user has blocked -->
+    <string name="site_account_group_blocked">Blockierte Mitglieder</string>
+    <string name="site_account_blocked_none">Du hast niemanden blockiert.</string>
+    <string name="site_account_unblock">Freigeben</string>
+    <string name="site_account_unblocked">%1$s ist nicht mehr blockiert.</string>
+    <plurals name="site_account_blocked_more">
+        <item quantity="one">%1$d weiteres anzeigen</item>
+        <item quantity="other">%1$d weitere anzeigen</item>
+    </plurals>
+    <string name="site_account_deactivate">Konto deaktivieren</string>
+    <string name="site_account_deactivate_about">Nur, wenn du die Website verlassen willst. Abmelden oder das Konto aus der App entfernen ändert am Konto selbst nichts.</string>
+    <string name="site_account_deactivate_button">Deaktivieren…</string>
+    <string name="site_account_deactivate_question">Dein Konto deaktivieren?</string>
+    <string name="site_account_deactivate_next">Die nächste Seite gehört der Website. Dort steht, was mit deinem Profil passiert, und es ändert sich nichts, bis du es dort bestätigst.</string>
+    <string name="site_account_continue">Weiter</string>
+</resources>

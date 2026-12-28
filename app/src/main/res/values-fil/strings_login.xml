@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title">Mag-sign in</string>
+    <string name="login_reason_expired">Nag-expire na ang session mo. Mag-sign in ulit para magpatuloy.</string>
+    <string name="login_reason_signed_out">Naka-sign out ka.</string>
+    <string name="login_reason_add">Magdagdag ng isa pang account.</string>
+    <string name="login_reason_first">Kailangan ng account para magamit ang app.</string>
+
+    <!-- List of the accounts that were used in the app before. -->
+    <string name="login_saved_accounts">Mga naka-save na account</string>
+    <string name="login_account_ready">Naka-sign in. I-tap para magpatuloy.</string>
+    <string name="login_account_ended">Natapos ang session. I-tap para mag-sign in.</string>
+    <string name="login_user">Username o e-mail</string>
+    <string name="login_password">Password</string>
+    <string name="login_password_show">Ipakita ang password</string>
+    <string name="login_password_hide">Itago ang password</string>
+    <string name="login_remember">Tandaan ang password (naka-encrypt sa device na ito)</string>
+    <string name="login_submit">Mag-sign in</string>
+    <string name="login_cancel">Kanselahin</string>
+    <string name="login_forgot">Nakalimutan ang password?</string>
+    <string name="login_or">o</string>
+    <string name="login_with">Magpatuloy gamit ang %1$s</string>
+    <string name="login_create">Gumawa ng account</string>
+    <string name="login_create_hint">Bubukas ang page ng site sa isang tab ng browser. Kapag handa na ang account mo, bumalik at mag-sign in dito.</string>
+
+    <!-- What is happening while the app signs in. -->
+    <string name="login_step_signing_in">Nagsa-sign in…</string>
+    <string name="login_step_account">Nilo-load ang account mo…</string>
+    <string name="login_error_wrong">Maling username o password.</string>
+    <string name="login_error_too_many">Masyadong maraming pagsubok. Subukan ulit mamaya.</string>
+    <string name="login_error_account">Naka-sign in ka, pero hindi mabasa ang page ng account sa site. Subukan ulit.</string>
+    <string name="login_error_other">Hindi nakapag-sign in. Subukan ulit.</string>
+    <string name="login_error_load">Hindi ma-load ang page sa pag-sign in ng site. Tingnan ang koneksyon at subukan ulit.</string>
+    <string name="login_error_no_webview">Kailangan nito ang Android System WebView, na naka-off o wala sa teleponong ito.</string>
+
+    <!-- Shown above the site's own sign-in page when the user has to do something there. -->
+    <string name="login_web_title">Tapusin ang pag-sign in</string>
+    <string name="login_web_form_changed">Nagbago ang form sa pag-sign in. Tapusin ang pag-sign in sa ibaba.</string>
+    <string name="login_web_captcha">Humihingi ng captcha ang site. Sagutan ito sa ibaba; kusang magpapatuloy ang pag-sign in.</string>
+    <string name="login_web_code">Ilagay sa ibaba ang verification code; kusang magpapatuloy ang pag-sign in.</string>
+    <string name="login_web_unfinished">Hindi kusang natapos ang pag-sign in. Kumpletuhin ito sa ibaba.</string>
+
+    <!-- Signing in with Google, X or Discord. %1$s is always one of these three names. -->
+    <string name="login_provider_opening">Binubuksan ang %1$s…</string>
+    <string name="login_provider_page">Page ito ng %1$s. Sa %1$s mapupunta ang ita-type mo rito, hindi sa app.</string>
+    <string name="login_provider_press">Pindutin ang button na %1$s sa ibaba.</string>
+    <string name="login_provider_waiting">Hinihintay ang site…</string>
+    <string name="login_provider_more">May isa pang kailangan ang site mula sa iyo. Tapusin ito sa ibaba.</string>
+    <string name="login_refused_google">Hindi pinapayagan ng Google ang pag-sign in sa loob ng app</string>
+    <string name="login_refused">Hindi ka na-sign in ng %1$s</string>
+    <string name="login_refused_answer">Sabi ng site: %1$s</string>
+    <string name="login_refused_help">Ito ang gagana: sa “Nakalimutan ang password?”, magkakaroon ng password ang parehong account. Ilagay doon ang e-mail address ng %1$s account mo. Kapag nakapagtakda ka na ng password, mag-sign in dito gamit ang address na iyon at ang bagong password.</string>
+
+    <!-- The "Forgot password" dialog. -->
+    <string name="forgot_title">Nakalimutan ang password?</string>
+    <string name="forgot_text">Ilagay ang e-mail address ng account mo. Magpapadala roon ang site ng link para magtakda ng bagong password.</string>
+    <string name="forgot_email">E-mail address</string>
+    <string name="forgot_continue">Magpatuloy</string>
+    <string name="forgot_loading">Nilo-load ang form ng site…</string>
+    <string name="forgot_form">Sa site ang form na ito. Sagutan ang captcha at ipadala ito.</string>
+    <string name="forgot_sending">Hinihintay ang sagot ng site…</string>
+    <string name="forgot_error_load">Hindi ma-load ang form ng site. Tingnan ang koneksyon at subukan ulit.</string>
+    <string name="forgot_retry">Subukan ulit</string>
+    <string name="forgot_browser">Buksan sa browser</string>
+    <string name="forgot_answer">Ang sagot ng site</string>
+    <string name="forgot_answer_none">Walang ibinigay na sagot ang site na mababasa ng app. Kung kabilang sa isang account ang address na ito, darating ang e-mail sa loob ng ilang minuto. Tingnan din ang folder ng spam.</string>
+    <string name="forgot_next">Buksan ang link sa e-mail at magtakda ng bagong password. Pagkatapos ay bumalik at mag-sign in dito gamit ang e-mail address mo.</string>
+    <string name="forgot_done">Tapos na</string>
+</resources>
