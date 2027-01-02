@@ -18,8 +18,8 @@ android {
         applicationId = "red.elevated.phmobile"
         minSdk = 29 // Android 10
         targetSdk = sdk
-        versionCode = 20100 // major * 10000 + minor * 100 + patch
-        versionName = "2.1.0"
+        versionCode = 20200 // major * 10000 + minor * 100 + patch
+        versionName = "2.2.0"
         // Tor and WireGuard come for every kind of processor. No phone with Android 10 has a 32-bit x86 one.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
     }

@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.2.0
+
+- **Back returns to where you were.** A list no longer jumps to the top when you come back from a video or another page.
+- **Hide by kind of uploader** (**Settings → Hidden**): everything from verified amateurs, unverified amateurs, pornstars
+  or channels, at most three of the four. It counts in lists, search, Shorts and the community feed.
+- **Closed captions** on the videos that have them: the CC button over the picture, or **Captions** in the ⚙ menu.
+- **Chapters**: the chip above the seek bar names the chapter that plays. A tap opens the list with a still, the name and
+  the time of each.
+- **Below a video**: the other pornstars and models in it, and a switch between **Related** and, signed in,
+  **Recommended**.
+- **Home**: a **Random video** chip, and the tags that are trending on the site's front page.
+- **Settings → Playback → Play a video when you open it**: switched off, a video waits until you press play.
+- More links of the site open in the app: homemade, professional, being watched now and other lists.
+- **Settings → About** has buttons for GitHub and the F-Droid repository.
+- The setting that raised the seek bar above the gesture area is gone. The bar no longer lies in that area.
+- A vertical video shrinks to 16:9 while you scroll under it.
+- A search in Shorts stays in the chosen part of the site and shows how many Shorts the tag has.
+- Photos start with the site's kinds for each part of the site.
+
 ## 2.1.0
 
 - **VPN in the app** (**Settings → VPN**, also on the sign-in page; off until you switch it on). It hides your address from
