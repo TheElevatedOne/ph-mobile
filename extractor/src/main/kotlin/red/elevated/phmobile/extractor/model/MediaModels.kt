@@ -87,12 +87,15 @@ enum class PhotoSegment(internal val slug: String) {
     SOLO_FEMALE("female"), STRAIGHT("straight"), SAPPHIC("lesbian"), SOLO_MALE("male"), GAY("gay"), TRANS("transgender"), MISC("misc"), UNCATEGORIZED("uncategorized");
 
     companion object {
-        /** What a part of the site starts with, as its own menu links it. */
+        /**
+         * What a part of the site starts with: the albums of that part and of the people in them alone. The site's own
+         * menus link less for gay (`/albums/gay`) and more for trans (`/albums/female-straight-transgender`).
+         */
         fun defaults(segment: Segment): Set<PhotoSegment> = when (segment) {
             Segment.STRAIGHT -> setOf(SOLO_FEMALE, STRAIGHT)
-            Segment.GAY -> setOf(GAY)
+            Segment.GAY -> setOf(SOLO_MALE, GAY)
             Segment.SAPPHIC -> setOf(SOLO_FEMALE, SAPPHIC)
-            Segment.TRANS -> setOf(SOLO_FEMALE, STRAIGHT, TRANS)
+            Segment.TRANS -> setOf(TRANS)
         }
     }
 }
@@ -147,6 +150,27 @@ data class PhotoDetail(
 @Serializable
 data class ShortTag(val name: String, val slug: String, val type: String)
 
+/**
+ * What a typed word can mean among the Shorts of a part of the site, most likely first. The site has no text search
+ * for Shorts, only feeds by category and by tag (live 2027-01-02). Straight: the category, then the tag. Gay: the
+ * gay category (`massage-gay`; plain `massage` is the straight one), then the tag. Transgender and Sapphic are
+ * categories themselves, and a feed takes one category or tag, so only the combined tags stay inside them
+ * (`trans-feet`, `lesbian-massage`).
+ */
+fun shortSearchTags(segment: Segment, text: String): List<ShortTag> {
+    val name = text.trim()
+    val slug = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+    if (slug.isEmpty()) return emptyList()
+    fun tag(s: String) = ShortTag(name, s, "tag")
+    fun category(s: String) = ShortTag(name, s, "category")
+    return when (segment) {
+        Segment.STRAIGHT -> listOf(category(slug), tag(slug))
+        Segment.GAY -> listOf(category(if (slug == "gay" || slug.endsWith("-gay")) slug else "$slug-gay"), tag(slug))
+        Segment.TRANS -> listOf(tag(if (slug.startsWith("trans")) slug else "trans-$slug"))
+        Segment.SAPPHIC -> listOf(tag(if (slug.startsWith("lesbian")) slug else "lesbian-$slug"))
+    }
+}
+
 @Serializable
 data class Short(
     val videoId: Long,
@@ -180,4 +204,8 @@ data class Short(
 
 /** One batch of the Shorts feed. Pass [offset] and [seed] back to get the next batch. */
 @Serializable
-data class ShortsPage(val items: List<Short>, val offset: Int?, val seed: Long?)
+/**
+ * [total]: how many Shorts the site counts for a tag or category feed (`totalCount`). 0 means the site does not know
+ * the tag: it still sends a full batch of other Shorts then, and it pads small feeds the same way.
+ */
+data class ShortsPage(val items: List<Short>, val offset: Int?, val seed: Long?, val total: Int? = null)

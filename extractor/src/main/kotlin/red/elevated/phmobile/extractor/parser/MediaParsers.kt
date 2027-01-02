@@ -299,7 +299,7 @@ object ShortsParser {
             ?: throw ExtractorException.ParseFailure("shorts", "JSON")
         val list = (o["shortiesWatchPageData"] ?: o["videos"]) as? JsonArray ?: JsonArray(emptyList())
         val items = list.mapNotNull { (it as? JsonObject)?.let(::item) }
-        return ShortsPage(items, o["offset"].int() ?: fallbackOffset, o["seed"].long() ?: fallbackSeed)
+        return ShortsPage(items, o["offset"].int() ?: fallbackOffset, o["seed"].long() ?: fallbackSeed, o["totalCount"].int())
     }
 
     fun item(o: JsonObject): Short? {

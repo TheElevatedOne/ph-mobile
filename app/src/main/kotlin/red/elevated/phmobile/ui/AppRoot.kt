@@ -59,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -398,7 +399,11 @@ private fun MainNavContent(settings: Settings) {
     val noBottomBar = (alone || route == "sitepage") && sheet != SheetState.MINIMIZED
     // Top-level pages hide the top bar while scrolling down and bring it back on the way up (YouTube).
     val topScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    LaunchedEffect(route) { topScroll.state.heightOffset = 0f }
+    // A page that comes back (Back) gets the bar as it was left there, so its list stands where it stood; a new page shows it.
+    val barLeft = remember { HashMap<String, Float>() }
+    val entryId = entry?.id
+    DisposableEffect(entryId) { onDispose { if (entryId != null) barLeft[entryId] = topScroll.state.heightOffset } }
+    LaunchedEffect(entryId) { topScroll.state.heightOffset = entryId?.let { barLeft[it] } ?: 0f }
     // Tapping the avatar or name under any video card opens the uploader (minimizing the video page first).
     val cardUploader: (red.elevated.phmobile.extractor.model.UploaderRef) -> Unit = remember(nav) { { u -> pb.minimize(); openUploader(u) } }
     androidx.compose.runtime.CompositionLocalProvider(red.elevated.phmobile.ui.components.LocalOpenUploader provides cardUploader, LocalAppNav provides appNav,

@@ -102,6 +102,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toAndroidRect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
@@ -408,17 +412,39 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             val miniW = with(density) { MINI_THUMB_WIDTH.toPx() }
             val miniH = with(density) { MINI_THUMB_HEIGHT.toPx() }
             val maxPlayerH = fullH * 0.6f
+            // A tall video gives way to its page: scrolling down first shrinks the player to 16:9, and back at the top
+            // of the page it grows again. `shrink` is what is taken off its height, `room` how much can be taken.
+            var shrink by rememberSaveable(now.viewKey) { mutableFloatStateOf(0f) }
+            val room = remember { floatArrayOf(0f) }
+            val giveWay = remember(now.viewKey) {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                        val take = minOf(-available.y, room[0] - shrink)
+                        if (take <= 0f) return Offset.Zero
+                        shrink += take
+                        return Offset(0f, -take)
+                    }
+                    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                        val give = minOf(available.y, shrink)
+                        if (give <= 0f) return Offset.Zero
+                        shrink -= give
+                        return Offset(0f, give)
+                    }
+                }
+            }
             // Vertical videos would fill the screen: cap the player at 60% of the screen height (letterboxed).
             playerUi(Modifier.layout { measurable, c ->
                 val full = c.maxWidth.toFloat()
                 val w = lerpF(full, miniW, m.p).toInt().coerceAtLeast(1)
-                val h = lerpF(minOf(full / ratio, maxPlayerH), miniH, m.p).toInt().coerceAtLeast(1)
+                val tall = minOf(full / ratio, maxPlayerH)
+                room[0] = (tall - full * 9f / 16f).coerceAtLeast(0f)
+                val h = lerpF(tall - shrink.coerceIn(0f, room[0]), miniH, m.p).toInt().coerceAtLeast(1)
                 val placeable = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
                 layout(c.maxWidth, h) { placeable.placeRelative(0, 0) }
             })
 
             // Every video begins at the top of its page, also one whose page is there at once.
-            LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
+            LazyColumn(Modifier.fillMaxSize().nestedScroll(giveWay).graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
                 state = rememberSaveable(now.viewKey, saver = LazyListState.Saver) { LazyListState() }, userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
                 when {
                     // A download without a saved page (older versions): just the title.

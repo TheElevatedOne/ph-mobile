@@ -477,6 +477,7 @@ class PornhubApiTest {
         val t = api.shortsByTag(red.elevated.phmobile.extractor.model.ShortTag("Orgasm", "orgasm", "tag"), 0, p.seed)
         assertTrue(t.items.isNotEmpty())
         assertEquals("/shorties/tag/orgasm?orientation=straight&offset=0&type=tag&token=REDACTED_TOKEN&seed=4221175786", server.takeRequest().target)
+        assertEquals(128454, t.total)
         server.enqueue(MockResponse.Builder().code(200).body("{}").build())
         api.setShortFavourite(t.items.first(), true)
         val fav = server.takeRequest()

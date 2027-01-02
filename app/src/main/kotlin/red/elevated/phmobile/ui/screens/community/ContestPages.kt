@@ -118,7 +118,7 @@ internal class ContestViewModel(app: Application) : SiteViewModel(app) {
     }.cachedIn(viewModelScope), context.hideRules.matcher, c.notInterested) { all, rules, notInterested ->
         val hidden = Hidden(rules, notInterested)
         if (hidden.nothing) all else all.filter { !hidden.hides(it.video) }
-    }.also { flow = it }
+    }.cachedIn(viewModelScope).also { flow = it } // cached once more: coming back to the page keeps its place
 }
 
 private fun LazyGridScope.headline(key: String, text: @Composable () -> String) = item(key = key, span = { GridItemSpan(maxLineSpan) }) {

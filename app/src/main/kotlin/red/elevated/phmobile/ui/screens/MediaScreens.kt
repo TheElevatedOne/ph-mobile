@@ -860,7 +860,7 @@ fun ShortsScreen(
             // already carries the title and the site search).
             Row(Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 val t = state.tag
-                if (t != null) AssistChip(onClick = { vm.showTag(null) }, label = { Text(t.name) },
+                if (t != null) AssistChip(onClick = { vm.showTag(null) }, label = { Text(listOfNotNull(t.name, state.total?.let { formatCount(it.toLong()) }).joinToString(" · "), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     trailingIcon = { Icon(Icons.Default.Close, stringResource(R.string.shorts_all), Modifier.size(16.dp)) },
                     colors = AssistChipDefaults.assistChipColors(containerColor = Color(0x99303030), labelColor = Color.White, trailingIconContentColor = Color.White),
                     border = null)

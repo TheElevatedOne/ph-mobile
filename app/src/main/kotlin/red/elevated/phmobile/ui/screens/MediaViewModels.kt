@@ -20,6 +20,7 @@ import red.elevated.phmobile.extractor.model.PhotoSegment
 import red.elevated.phmobile.extractor.model.PhotoSummary
 import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.ShortTag
+import red.elevated.phmobile.extractor.model.shortSearchTags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -146,6 +147,8 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         val loading: Boolean = false,
         val error: Throwable? = null,
         val end: Boolean = false,
+        /** How many Shorts the site counts for [tag]. */
+        val total: Int? = null,
     )
 
     private val _state = MutableStateFlow(State())
@@ -170,23 +173,25 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
     }
 
     /**
-     * The Shorts API has no text search, only tag feeds: the text becomes a slug ("Big Dick" → big-dick), tried as a
-     * tag first and, when that feed is empty, as a category.
+     * The Shorts API has no text search, only feeds by category and by tag: what the text can mean in this part of
+     * the site ([shortSearchTags]) is tried in turn until the site knows one.
      */
     fun search(text: String) {
-        val slug = text.trim().lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
-        if (slug.isEmpty()) { showTag(null); return }
-        triedCategory = false
-        showTag(ShortTag(text.trim(), slug, "tag"))
+        val tags = shortSearchTags(c.api.segment, text)
+        if (tags.isEmpty()) showTag(null) else showTag(tags.first(), tags.drop(1))
     }
 
-    private var triedCategory = true
+    /** Other meanings of the searched text, for when the site does not know the one being loaded. */
+    private var others: List<ShortTag> = emptyList()
 
-    fun showTag(tag: ShortTag?) {
+    fun showTag(tag: ShortTag?, otherwise: List<ShortTag> = emptyList()) {
         job?.cancel()
         queue.clear()
         thenFeed = true
         emptyBatches = 0
+        others = otherwise
+        // Every feed has a seed of its own.
+        seed = null
         offset = if (tag == null) null else 0
         _state.value = State(tag = tag)
         loadMore()
@@ -203,21 +208,24 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
                     if (s.tag == null) c.api.shorts(offset, seed) else c.api.shortsByTag(s.tag, offset ?: 0, seed)
                 }
             }.onSuccess { p ->
-                if (p.items.isEmpty() && _state.value.items.isEmpty() && s.tag?.type == "tag" && !triedCategory) {
-                    triedCategory = true
-                    _state.value = _state.value.copy(loading = false)
-                    showTag(s.tag.copy(type = "category"))
+                // A tag the site does not know answers 404, or "totalCount": 0 with a batch of unrelated Shorts.
+                if (s.tag != null && _state.value.items.isEmpty() && (p.items.isEmpty() || p.total == 0)) {
+                    val next = others.firstOrNull()
+                    _state.value = _state.value.copy(loading = false, end = next == null)
+                    if (next != null) showTag(next, others.drop(1))
                     return@onSuccess
                 }
                 val known = _state.value.items.map { it.viewKey }.toHashSet()
-                val fresh = p.items.filter { it.viewKey !in known && it.streams.isNotEmpty() }
+                // A small feed is padded with other Shorts as well: never more than the site counts for it.
+                val room = p.total?.let { (it - known.size).coerceAtLeast(0) }
+                val fresh = p.items.filter { it.viewKey !in known && it.streams.isNotEmpty() }.let { if (room != null) it.take(room) else it }
                 // The site moves the offset on only with every second batch, so a repeated offset is normal; the feed
                 // ends when batches stop bringing anything new.
                 emptyBatches = if (fresh.isEmpty()) emptyBatches + 1 else 0
-                val end = p.items.isEmpty() || p.offset == null || emptyBatches >= 3
+                val end = p.items.isEmpty() || p.offset == null || emptyBatches >= 3 || (room != null && fresh.size >= room)
                 offset = p.offset
                 seed = p.seed ?: seed
-                _state.value = _state.value.copy(items = _state.value.items + fresh, loading = false, end = end)
+                _state.value = _state.value.copy(items = _state.value.items + fresh, loading = false, end = end, total = p.total)
                 if (fresh.isEmpty() && !end) loadMore()
             }.onFailure {
                 // Another tag was picked meanwhile: its own load is running already.

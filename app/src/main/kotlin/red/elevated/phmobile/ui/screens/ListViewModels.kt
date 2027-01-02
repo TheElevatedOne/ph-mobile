@@ -59,9 +59,13 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
         return if (own) all else all.withoutHidden()
     }
 
-    /** Without the videos the user hides by word, tag or uploader, and those just marked "Not interested". Behind `cachedIn`. */
+    /**
+     * Without the videos the user hides by word, tag or uploader, and those just marked "Not interested". Behind `cachedIn`,
+     * and cached once more: a page that is shown again (Back) gets its list at once and keeps its place only then.
+     */
     protected fun Flow<PagingData<VideoSummary>>.withoutHidden() = hiding(context.hideRules)
         .combine(c.notInterested) { data, hidden -> if (hidden.isEmpty()) data else data.filter { it.viewKey !in hidden } }
+        .cachedIn(viewModelScope)
 
     /**
      * A list that is kept on the device once loaded (first pages): shown again when the site can't be reached.

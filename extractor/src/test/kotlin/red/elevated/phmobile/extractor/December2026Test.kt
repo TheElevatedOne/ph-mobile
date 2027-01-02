@@ -224,10 +224,10 @@ class December2026Test {
         suspend fun asked(body: String, call: suspend () -> Unit): String { reply(body); call(); return server.takeRequest().target }
         val expected = mapOf(
             Segment.STRAIGHT to listOf("/gifs?o=tr&t=a&page=2", "/gifs/search?search=dance", "/albums/female-straight?o=tr", "/albums/female-straight-uncategorized?search=beach"),
-            Segment.GAY to listOf("/gay/gifs?o=tr&t=a&page=2", "/gay/gifs/search?search=dance", "/albums/gay?o=tr", "/albums/gay?search=beach"),
+            Segment.GAY to listOf("/gay/gifs?o=tr&t=a&page=2", "/gay/gifs/search?search=dance", "/albums/gay-male?o=tr", "/albums/gay-male?search=beach"),
             Segment.SAPPHIC to listOf("/lesbian/gifs?o=tr&t=a&page=2", "/lesbian/gifs/search?search=dance", "/albums/female-lesbian?o=tr", "/albums/female-lesbian?search=beach"),
             // Trans GIFs can't be sorted.
-            Segment.TRANS to listOf("/transgender/gifs?page=2", "/transgender/gifs/search?search=dance", "/albums/female-straight-transgender?o=tr", "/albums/female-straight-transgender?search=beach"),
+            Segment.TRANS to listOf("/transgender/gifs?page=2", "/transgender/gifs/search?search=dance", "/albums/transgender?o=tr", "/albums/transgender?search=beach"),
         )
         for ((segment, paths) in expected) {
             api.segment = segment
@@ -279,5 +279,17 @@ class December2026Test {
         reply(page("""<ul id="filterChannelsSection"></ul>"""))
         api.channels(3)
         assertEquals("/channels?o=rk&page=3", server.takeRequest().target)
+    }
+
+    /** What a word typed into the Shorts search asks the site for, per part of the site (live 2027-01-02). */
+    @Test fun `a Shorts search stays in its part of the site`() {
+        fun asked(segment: Segment, text: String) = red.elevated.phmobile.extractor.model.shortSearchTags(segment, text).map { "${it.type}:${it.slug}" }
+        assertEquals(listOf("category:big-dick", "tag:big-dick"), asked(Segment.STRAIGHT, " Big Dick "))
+        assertEquals(listOf("category:massage-gay", "tag:massage"), asked(Segment.GAY, "massage"))
+        assertEquals(listOf("tag:trans-feet"), asked(Segment.TRANS, "Feet"))
+        assertEquals(listOf("tag:transgender"), asked(Segment.TRANS, "transgender"))
+        assertEquals(listOf("tag:lesbian-massage"), asked(Segment.SAPPHIC, "massage"))
+        assertEquals(emptyList<String>(), asked(Segment.STRAIGHT, " ?! "))
+        assertEquals("Feet", red.elevated.phmobile.extractor.model.shortSearchTags(Segment.TRANS, " Feet ").first().name)
     }
 }

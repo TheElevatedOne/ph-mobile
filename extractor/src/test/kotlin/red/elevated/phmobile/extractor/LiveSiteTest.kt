@@ -278,6 +278,41 @@ class LiveSiteTest {
         println("requests: $requests, failed: $problems")
     }
 
+    /**
+     * Shorts tag feeds without a login: `-PliveExtra=segment:slug:type,…` (STRAIGHT:big-dick:tag). Prints how many Shorts
+     * came, how many of them carry that pill, and the pills seen most. No titles.
+     */
+    @Test fun tags() {
+        assumeTrue(step == "tags")
+        val ua = System.getProperty("liveUserAgent").orEmpty().ifEmpty { HttpConfig.DEFAULT_USER_AGENT }
+        val base = OkHttpClient.Builder().addInterceptor { chain ->
+            val r = chain.proceed(chain.request())
+            requests++
+            dump?.let { d -> d.mkdirs(); File(d, "%03d-%s-%d.body".format(requests, label.replace(Regex("[^A-Za-z0-9]+"), "_"), r.code)).writeText(r.peekBody(20_000_000).string()) }
+            r
+        }.build()
+        api = PornhubApi(HttpEngine(InMemoryCookieJar(), HttpConfig(userAgent = ua, maxRetries = 0), base), SiteConfig(requireLogin = false))
+        for (probe in System.getProperty("liveExtra").orEmpty().split(',').filter { it.isNotBlank() }) {
+            val (seg, slug, type) = probe.split(':').let { Triple(it[0], it.getOrElse(1) { "" }, it.getOrElse(2) { "tag" }) }
+            api.segment = Segment.valueOf(seg)
+            check<ShortsPage>(probe, { p ->
+                val pills = p.items.flatMap { it.tags }.groupingBy { "${it.slug}/${it.type.take(1)}" }.eachCount().entries.sortedByDescending { it.value }.take(8)
+                "${p.items.size} Shorts, with the pill ${p.items.count { i -> i.tags.any { it.slug.equals(slug, true) } }}, offset=${p.offset}; $pills"
+            }) { if (slug.isEmpty()) api.shorts() else api.shortsByTag(ShortTag(slug, slug, type)) }
+                ?.also { first ->
+                    // A fourth field asks for more pages: the feed goes on from the offset and seed of the page before.
+                    var page = first
+                    repeat((probe.split(':').getOrNull(3)?.toIntOrNull() ?: 1) - 1) { n ->
+                        val o = page.offset ?: return@repeat
+                        page = check<ShortsPage>("$probe: page ${n + 2}", { "${it.items.size} Shorts, offset=${it.offset}" }) { api.shortsByTag(ShortTag(slug, slug, type), o, page.seed) } ?: return@repeat
+                    }
+                }
+                ?.items?.firstOrNull()?.takeIf { slug.isEmpty() }?.let { first ->
+                    check<red.elevated.phmobile.extractor.model.Short>("$probe: the first one alone", { "pills ${it.tags.map { t -> "${t.slug}/${t.type.take(1)}" }}" }) { api.short(first.viewKey) }
+                }
+        }
+    }
+
     /** What the site answers when something the app still wanted to change is gone. Makes a private playlist and deletes it. */
     @Test fun gone() {
         assumeTrue(step == "gone")

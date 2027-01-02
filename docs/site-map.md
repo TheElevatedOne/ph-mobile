@@ -446,7 +446,7 @@ Checked live on 2026-12-23. The app loads the straight section where a part has 
 | Playlists | `/playlists` | `/gay/playlists` | `/lesbian/playlists` | `/transgender/playlists` |
 | GIFs | `/gifs` | `/gay/gifs` | `/lesbian/gifs` | `/transgender/gifs?page=N` (no sorting; its own "next" link wrongly leads to `/gifs`) |
 | GIF search | `/gifs/search` | `/gay/gifs/search` | `/lesbian/gifs/search` | `/transgender/gifs/search` |
-| Photos (browse, `?o=`, `?search=`) | `/albums/female-straight…` | `/albums/gay` (`/gay/albums` is a 404) | `/albums/female-lesbian` | `/albums/female-straight-transgender` |
+| Photos (browse, `?o=`, `?search=`) | `/albums/female-straight…` | `/albums/gay` (`/gay/albums` is a 404; the app starts with `/albums/gay-male`) | `/albums/female-lesbian` | `/albums/female-straight-transgender` (the app starts with `/albums/transgender`) |
 | Shorts | `/shorties` | `/gay/shorties` | a category: feed `/shorties/tag/Lesbian?type=category` | a category: `/shorties/incategories/Transgender` (linked from the home page), feed `/shorties/tag/Transgender?type=category` |
 
 ## 12. GIFs, photos and Shorts
@@ -490,9 +490,21 @@ header `X-Phm-Platform`, rewritten in the Cookie header and never sent; `X-Phm-C
 `isFavorite` of a Short are right for visitors too. The desktop page of a photo has no `ALBUM_SHOW_IMAGE` but `$ratingUp`,
 `$ratingDown`, `currentUp` and `currentDown`.
 
-**Shorts search.** The Shorts script has no text search; the only lookups are tag feeds. The app turns typed text
-into a slug and asks `/shorties/tag/<slug>?type=tag`, then `type=category` if that is empty (a 404 there is an
-empty feed, as in the site's `request()` helper).
+**Shorts search.** The Shorts script has no text search; the only lookups are feeds by category and by tag. Seen on
+the live site, signed out, on 2027-01-02:
+
+* `pillsData` is gone: no Short comes with tags any more, in feeds, tag feeds or `getVideo`, so the app shows no pills.
+* `totalCount` says how many Shorts a feed has, `tagName` repeats the name. A tag the site does not know answers 404,
+  or `totalCount: 0` together with 24 unrelated Shorts. A small feed (`totalCount` below a batch) is padded the same
+  way, and its `offset` stops moving. The app shows nothing for 0 and never more Shorts than `totalCount`.
+* Category and tag are different feeds: `big-dick` is 24,531 Shorts as a category and 318,655 as a tag.
+* Gay categories have their own slug, `<slug>-gay` (`massage-gay`: 9); a plain slug is the straight category even with
+  `orientation=gay`. Tags are shared by both orientations.
+* Transgender and Sapphic are categories (`Transgender`, `Lesbian`) and a feed takes one slug, but combined tags
+  exist: `trans-feet` (117), `lesbian-massage` (475).
+
+So the app asks, in this order, until one exists (`shortSearchTags`): Straight: category `<slug>`, tag `<slug>`. Gay:
+category `<slug>-gay`, tag `<slug>`. Transgender: tag `trans-<slug>`. Sapphic: tag `lesbian-<slug>`.
 
 **More than two included categories.** The site's sidebar stops at two, but `/video/incategories/<a>/<b>/<c>…`
 accepts more (found by hand on the site); the app allows up to `MAX_INCLUDE` = 6. `exclude_category` is the
