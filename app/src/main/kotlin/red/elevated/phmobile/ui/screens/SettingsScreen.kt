@@ -358,6 +358,15 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
                 stringResource(R.string.about_unofficial),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // Where the app comes from: its source and the repository that updates it.
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(
+                    R.string.about_app_github to "https://github.com/TheElevatedOne/ph-mobile",
+                    R.string.about_app_fdroid to "https://droid.elevated.red",
+                ).forEach { (title, url) ->
+                    OutlinedButton(onClick = { red.elevated.phmobile.ui.Links.browser(context, url) }) { Text(stringResource(title)) }
+                }
+            }
             Label(stringResource(R.string.about_site))
             val nav = red.elevated.phmobile.ui.LocalAppNav.current
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

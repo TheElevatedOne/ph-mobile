@@ -1020,6 +1020,8 @@
 
     <!-- Settings: About -->
     <string name="about_unofficial">Unofficial client for personal use. Not affiliated with or endorsed by the site.</string>
+    <string name="about_app_github" translatable="false">GitHub</string>
+    <string name="about_app_fdroid" translatable="false">F-Droid</string>
     <string name="about_site">The site</string>
     <string name="about_site_support">Contact support</string>
     <string name="about_site_report">Report content</string>
