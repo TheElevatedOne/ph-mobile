@@ -1,12 +1,16 @@
 package red.elevated.phmobile.ui.screens
 
 import android.app.Application
+import android.content.Context
+import android.content.res.Resources
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -31,14 +36,20 @@ import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Checkroom
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.ViewInAr
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,6 +61,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -66,13 +78,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,9 +99,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import red.elevated.phmobile.R
 import red.elevated.phmobile.container
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.data.AppLanguages
+import red.elevated.phmobile.data.AppLog
 import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.extractor.model.Countries
+import red.elevated.phmobile.extractor.model.HomeTag
 import red.elevated.phmobile.extractor.model.NotInterestedVideo
 import red.elevated.phmobile.extractor.model.PerformerBreasts
 import red.elevated.phmobile.extractor.model.PerformerCup
@@ -93,11 +115,14 @@ import red.elevated.phmobile.extractor.model.PerformerHair
 import red.elevated.phmobile.extractor.model.PerformerPeriod
 import red.elevated.phmobile.extractor.model.PerformerSort
 import red.elevated.phmobile.extractor.model.PerformerType
+import red.elevated.phmobile.extractor.model.Segment
+import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.SpecialList
 import red.elevated.phmobile.extractor.model.SpokenLanguage
 import red.elevated.phmobile.extractor.model.Trending
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.ui.LocalAppNav
+import red.elevated.phmobile.ui.PendingOpen
 import red.elevated.phmobile.ui.components.ErrorBox
 import red.elevated.phmobile.ui.components.InitialAvatar
 import red.elevated.phmobile.ui.components.LoadingBox
@@ -153,6 +178,85 @@ private fun CountryRow(name: String, selected: Boolean, onClick: () -> Unit) = L
     colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
     modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp),
 )
+
+// ---- Home: any video, and the tags of the front page ----
+
+/** Opens any video of the site. One search at a time, whoever asked for it: Home, Explore or a link. */
+object RandomVideo {
+    private const val RANDOM_TRIES = 5
+
+    var looking by mutableStateOf(false)
+        private set
+
+    fun open(context: Context) {
+        if (looking) return
+        looking = true
+        val c = context.container
+        c.userAction {
+            // With a kind of uploader hidden, the video's page has to say whose it is: a few tries, then it gives up in words.
+            val rules = context.hideRules.matcher.value
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    repeat(if (rules.hidesAnyKind) RANDOM_TRIES else 1) {
+                        val key = c.api.randomVideo()
+                        if (!rules.hidesAnyKind || !rules.hidesKind(c.api.video(key).uploader)) return@withContext key
+                    }
+                    null
+                }
+            }
+                .onSuccess { if (it == null) c.playback.message(context.getString(R.string.list_random_hidden)) else c.playback.open(it, VideoSummary(null, it, "", null, null, null, null, null)) }
+                .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
+            looking = false
+        }
+    }
+}
+
+@Composable
+fun RandomVideoChip() {
+    val context = LocalContext.current
+    val looking = stringResource(R.string.list_random_looking)
+    AssistChip(
+        onClick = { RandomVideo.open(context) }, border = null,
+        label = { Text(stringResource(R.string.list_random)) },
+        leadingIcon = {
+            if (RandomVideo.looking) CircularProgressIndicator(Modifier.size(AssistChipDefaults.IconSize), strokeWidth = 2.dp)
+            else Icon(Icons.Default.Shuffle, null, Modifier.size(AssistChipDefaults.IconSize))
+        },
+        colors = AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, leadingIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        modifier = Modifier.semantics { if (RandomVideo.looking) { stateDescription = looking; liveRegion = LiveRegionMode.Polite } },
+    )
+}
+
+class HomeTagsViewModel(app: Application) : SiteViewModel(app) {
+    private val _tags = MutableStateFlow<List<HomeTag>?>(null)
+    /** Null until the site answered; empty where the chosen part of the site has no such strip. */
+    val tags: StateFlow<List<HomeTag>?> = _tags.asStateFlow()
+    private var loading: Job? = null
+
+    /** Once; again only when the site didn't answer: Home works without the tags. */
+    fun load() {
+        if (_tags.value != null || loading?.isActive == true) return
+        loading = viewModelScope.launch {
+            runCatching { withContext(Dispatchers.IO) { c.api.homeTags() } }
+                .onSuccess { _tags.value = it }
+                .onFailure { if (it is CancellationException) throw it else AppLog.w("home", "tags", it) }
+        }
+    }
+}
+
+/** The strip of tags the site has above the videos of its front page. Each opens what it opens there, mostly a search. */
+@Composable
+fun ColumnScope.HomeTags(tags: List<HomeTag>?) {
+    val c = LocalContext.current.container
+    val about = stringResource(R.string.home_tags)
+    AnimatedVisibility(!tags.isNullOrEmpty()) {
+        LazyRow(Modifier.fillMaxWidth().semantics { contentDescription = about }, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(tags.orEmpty(), key = { it.name }) { t ->
+                SuggestionChip(onClick = { c.pendingOpen.value = PendingOpen.Link(t.link) }, label = { Text(t.name) })
+            }
+        }
+    }
+}
 
 // ---- Recommendations ----
 
@@ -216,25 +320,38 @@ private val SpecialList.icon: ImageVector
         SpecialList.SFW -> Icons.Default.Checkroom
     }
 
+/** What `/video` shows with [query], for the kinds the site's menus link that are not an order on Home. */
+private enum class VideoList(val query: String, @get:StringRes val label: Int, val icon: ImageVector, val everyPart: Boolean = true) {
+    BEING_WATCHED("o=bw", R.string.list_being_watched, Icons.Default.Visibility, everyPart = false),
+    HOMEMADE("p=homemade", R.string.search_production_homemade, Icons.Default.Videocam),
+    PROFESSIONAL("p=professional", R.string.search_production_professional, Icons.Default.Movie),
+}
+
+/** The title for a list of videos that a link leads to, see [red.elevated.phmobile.extractor.SiteLink.Videos]. */
+fun listTitle(path: String, text: Resources): String {
+    val list = path.substringBefore('?')
+    SpecialList.entries.firstOrNull { it.path == list }?.let { return text.getString(it.label) }
+    SpokenLanguage.entries.firstOrNull { it.path == list }?.let { return text.getString(R.string.list_spoken_in, languageName(it)) }
+    val query = path.substringAfter('?', "").split('&')
+    return text.getString(VideoList.entries.firstOrNull { it.query in query }?.label
+        ?: HOME_TABS.firstOrNull { (sort, _) -> sort?.param != null && "o=${sort.param}" in query }?.second
+        ?: if ("hd=1" in query) SpecialList.HD.label else R.string.profile_videos)
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MoreListsPane(onList: (path: String, title: String) -> Unit) {
     val context = LocalContext.current
-    val c = context.container
     val nav = LocalAppNav.current
-    var looking by remember { mutableStateOf(false) }
+    // Trans has no lists of its own and shows those of the straight part, like everywhere.
+    val part = context.container.api.segment.effective(SiteSection.VIDEOS)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
         ListRow(Icons.Default.Forum, stringResource(R.string.nav_community), stringResource(R.string.list_community_about)) { nav.page("community") }
         ListRow(Icons.Default.ContentCut, stringResource(R.string.nav_clips), stringResource(R.string.list_clips_about)) { nav.page("clips") }
-        ListRow(Icons.Default.Shuffle, stringResource(R.string.list_random), if (looking) stringResource(R.string.list_random_looking) else stringResource(R.string.list_random_about)) {
-            if (looking) return@ListRow
-            looking = true
-            c.userAction {
-                runCatching { withContext(Dispatchers.IO) { c.api.randomVideo() } }
-                    .onSuccess { nav.videoKey(it, "") }
-                    .onFailure { c.report(it); c.playback.message(context.errorText(it)) }
-                looking = false
-            }
+        ListRow(Icons.Default.Shuffle, stringResource(R.string.list_random), stringResource(if (RandomVideo.looking) R.string.list_random_looking else R.string.list_random_about)) { RandomVideo.open(context) }
+        VideoList.entries.filter { part == Segment.STRAIGHT || it.everyPart }.forEach { l ->
+            val title = stringResource(l.label)
+            ListRow(l.icon, title, null) { onList("${part.prefix}/video?${l.query}", title) }
         }
         SpecialList.entries.forEach { l -> val title = stringResource(l.label); ListRow(l.icon, title, null) { onList(l.path, title) } }
         Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {

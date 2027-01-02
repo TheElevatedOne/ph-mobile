@@ -2,11 +2,13 @@ package red.elevated.phmobile.extractor
 
 import kotlinx.serialization.json.JsonArray
 import org.jsoup.nodes.Document
+import red.elevated.phmobile.extractor.model.HomeTag
 import red.elevated.phmobile.extractor.model.HottestList
 import red.elevated.phmobile.extractor.model.NotInterestedVideo
 import red.elevated.phmobile.extractor.model.ProfileCard
 import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.Trending
+import red.elevated.phmobile.extractor.parser.HomeTagsParser
 import red.elevated.phmobile.extractor.parser.InlineJson
 import red.elevated.phmobile.extractor.parser.MobileVideoListParser
 import red.elevated.phmobile.extractor.parser.VideoListParser
@@ -25,6 +27,9 @@ interface DiscoverApi {
     suspend fun hottest(country: String? = null, page: Int = 1): HottestList = unsupported("Hottest videos")
 
     suspend fun trending(): Trending = unsupported("Trending searches")
+
+    /** The strip of tags above the videos of the front page; empty where the chosen part of the site has none. */
+    suspend fun homeTags(): List<HomeTag> = unsupported("Tags")
 
     /** Any video: its view key. */
     suspend fun randomVideo(): String = unsupported("Random video")
@@ -63,6 +68,8 @@ internal class SiteDiscover(private val core: SiteCore) : DiscoverApi {
         }
         return Trending(searches, people)
     }
+
+    override suspend fun homeTags(): List<HomeTag> = HomeTagsParser.parse(core.fetchDoc(core.segment.homePath, "home", mobile = true).first)
 
     private fun values(doc: Document, type: String) = doc.selectFirst("search-list[type=$type]")?.attr("search-list")
         ?.let { runCatching { InlineJson.json.parseToJsonElement(it) as? JsonArray }.getOrNull() }.orEmpty().mapNotNull { it.obj() }

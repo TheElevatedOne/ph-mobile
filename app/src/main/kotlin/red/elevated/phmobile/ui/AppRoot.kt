@@ -133,6 +133,8 @@ import red.elevated.phmobile.video.VideoNav
 import red.elevated.phmobile.video.VideoPage
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.extractor.SiteLink
+import red.elevated.phmobile.extractor.SitePlace
+import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.ui.screens.SettingsPage
 import kotlinx.coroutines.launch
 
@@ -376,19 +378,32 @@ private fun MainNavContent(settings: Settings) {
                     val r = snackbar.showSnackbar(resources.getString(R.string.main_link_unsupported), actionLabel = resources.getString(R.string.main_link_browser), duration = androidx.compose.material3.SnackbarDuration.Long)
                     if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) Links.browser(context, p.url)
                 }
-                is PendingOpen.Link -> when (val l = p.link) {
-                    is SiteLink.Video -> pb.open(l.viewKey, VideoSummary(null, l.viewKey, "", null, null, null, null, null), l.startSeconds)
-                    is SiteLink.Short -> openShorts(listOf(l.viewKey), true)
-                    is SiteLink.Gif -> openGif(l.id, "")
-                    is SiteLink.Album -> openAlbum(l.id, "")
-                    is SiteLink.Photo -> openPhoto(l.id)
-                    is SiteLink.Uploader -> openUploaderPath(l.path, l.name)
-                    is SiteLink.Playlist -> nav.navigate("playlist?id=${l.id}&pub=true")
-                    is SiteLink.Category -> openCategory(l.path, l.name)
-                    is SiteLink.Search -> openSearch(l.query)
-                    is SiteLink.GifSearch -> nav.navigate("gifs?q=${enc(l.query)}&title=${enc(l.query)}")
-                    is SiteLink.PhotoSearch -> nav.navigate("albums?q=${enc(l.query)}&title=${enc(l.query)}")
-                    SiteLink.Home -> nav.navigateTop("home")
+                is PendingOpen.Link -> {
+                    // A link into another part of the site changes to that part, as it does on the site.
+                    p.link.segment?.let { s -> if (s != c.api.segment) { c.setSegment(s); c.settings.setSegment(s.name) } }
+                    when (val l = p.link) {
+                        is SiteLink.Video -> pb.open(l.viewKey, VideoSummary(null, l.viewKey, "", null, null, null, null, null), l.startSeconds)
+                        is SiteLink.Short -> openShorts(listOf(l.viewKey), true)
+                        is SiteLink.Gif -> openGif(l.id, "")
+                        is SiteLink.Album -> openAlbum(l.id, "")
+                        is SiteLink.Photo -> openPhoto(l.id)
+                        is SiteLink.Uploader -> openUploaderPath(l.path, l.name)
+                        is SiteLink.Playlist -> nav.navigate("playlist?id=${l.id}&pub=true")
+                        is SiteLink.Category -> openCategory(l.path, l.name)
+                        is SiteLink.Search -> openSearch(l.query)
+                        is SiteLink.GifSearch -> nav.navigate("gifs?q=${enc(l.query)}&title=${enc(l.query)}")
+                        is SiteLink.PhotoSearch -> nav.navigate("albums?q=${enc(l.query)}&title=${enc(l.query)}")
+                        is SiteLink.Videos -> openCategory(l.path, red.elevated.phmobile.ui.screens.listTitle(l.path, resources))
+                        is SiteLink.Section -> if (l.section == SiteSection.HOME) nav.navigateTop("home") else nav.navigate(l.section.route) { launchSingleTop = true }
+                        is SiteLink.Place -> when (l.place) {
+                            SitePlace.RANDOM_VIDEO -> red.elevated.phmobile.ui.screens.RandomVideo.open(context)
+                            SitePlace.CLIPS -> nav.navigate("clips") { launchSingleTop = true }
+                            SitePlace.COMMUNITY -> nav.navigate("community") { launchSingleTop = true }
+                            SitePlace.CONTESTS -> nav.navigate("community_contests") { launchSingleTop = true }
+                            SitePlace.HALL_OF_FAME -> nav.navigate("community_fame") { launchSingleTop = true }
+                        }
+                        SiteLink.Home -> nav.navigateTop("home")
+                    }
                 }
             }
         }
@@ -735,6 +750,19 @@ internal fun Wordmark(tile: androidx.compose.ui.unit.Dp = 30.dp) {
         }
     }
 }
+
+/** The page of its own that a directory of the site has. */
+private val SiteSection.route: String
+    get() = when (this) {
+        SiteSection.HOME, SiteSection.VIDEOS -> "home"
+        SiteSection.CATEGORIES -> "t_categories"
+        SiteSection.PORNSTARS -> "t_pornstars"
+        SiteSection.CHANNELS -> "t_channels"
+        SiteSection.PLAYLISTS -> "t_playlists"
+        SiteSection.GIFS -> "t_gifs"
+        SiteSection.PHOTOS -> "t_photos"
+        SiteSection.SHORTS -> "shorts"
+    }
 
 /**
  * The bottom bar holds actions, not tabs: each button always lands on that section's root page,

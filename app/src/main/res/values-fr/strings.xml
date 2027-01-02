@@ -288,6 +288,7 @@
     <string name="list_clips_about">De courts extraits que des membres tirent des vidéos</string>
     <string name="list_random">Vidéo au hasard</string>
     <string name="list_random_about">Ouvre n\'importe quelle vidéo du site</string>
+    <string name="list_random_hidden">Toutes les vidéos trouvées étaient d\'un type que vous masquez. Réessayez.</string>
     <string name="list_random_looking">Recherche en cours…</string>
     <string name="list_women">Populaires chez les femmes</string>
     <string name="list_hd">HD</string>
@@ -428,6 +429,7 @@
     <string name="video_likes">J\'aime</string>
     <string name="video_views">Vues</string>
     <string name="video_rating">%1$d %% des avis sont des J\'aime</string>
+    <string name="video_with">Avec</string>
     <string name="video_tags">Tags</string>
     <string name="video_collapse">Réduire</string>
     <string name="video_expand">Développer</string>
@@ -751,6 +753,8 @@
     <string name="settings_background_about">Continue la lecture quand l\'écran est éteint ou l\'appli en arrière-plan (notification multimédia).</string>
     <string name="settings_pip">Image dans l\'image en quittant</string>
     <string name="settings_pip_about">Réduit la vidéo en fenêtre flottante quand vous quittez l\'appli.</string>
+    <string name="settings_play_on_open">Lire une vidéo à l’ouverture</string>
+    <string name="settings_play_on_open_about">Désactivé : une vidéo ouverte attend que vous appuyiez sur lecture.</string>
     <string name="settings_autoplay">Lecture automatique de la vidéo suivante</string>
     <string name="settings_autoplay_about">Lit la première vidéo similaire quand une vidéo se termine.</string>
     <string name="settings_mute">Vidéos sans son par défaut</string>
@@ -760,8 +764,6 @@
     <string name="settings_speed_about">Utilise pour toutes les vidéos la dernière vitesse choisie.</string>
     <string name="settings_rotate">Plein écran quand le téléphone est tourné</string>
     <string name="settings_rotate_about">Quand vous tournez le téléphone sur le côté, les vidéos horizontales s\'ouvrent en plein écran.</string>
-    <string name="settings_raise_seek">Relever la barre de lecture au-dessus de la zone des gestes</string>
-    <string name="settings_raise_seek_about">Pour les Shorts et les vidéos en plein écran : sort la barre de la bande réservée aux gestes Accueil et Retour du téléphone, si les appuis ne l\'atteignent pas.</string>
     <string name="settings_double_tap">Double appui pour avancer ou reculer</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Balayer pour la luminosité</string>

@@ -1,5 +1,6 @@
 package red.elevated.phmobile.data
 
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -10,6 +11,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import red.elevated.phmobile.data.HideRule.Kind
 import red.elevated.phmobile.extractor.model.Page
+import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.UploaderRef
 import red.elevated.phmobile.extractor.model.UploaderType
 import red.elevated.phmobile.extractor.model.VideoSummary
@@ -136,6 +138,124 @@ class HideRulesTest {
         val to = HideRules(folder.newFolder("b")).apply { add(Kind.WORD, "SNOW"); add(Kind.UPLOADER, "Fox") }
         to.importJson(from.exportJson())
         assertEquals(listOf("Fox", "SNOW", "rain"), to.state.value.rules.map { it.text })
+    }
+
+    // ---- Kinds of uploaders ----
+
+    private fun by(type: UploaderType, verified: Boolean = false) = hiker.copy(uploader = UploaderRef("Fox", "/x/fox", type, verified))
+    private val verified = by(UploaderType.MODEL, verified = true)
+    private val unverified = by(UploaderType.MODEL)
+    private val pornstar = by(UploaderType.PORNSTAR, verified = true)
+    private val channel = by(UploaderType.CHANNEL)
+
+    @Test fun everyKindOfUploaderIsHiddenByItself() {
+        val videos = mapOf(
+            UploaderKind.VERIFIED_AMATEUR to listOf(verified, by(UploaderType.USER, verified = true)),
+            UploaderKind.AMATEUR to listOf(unverified, by(UploaderType.USER)),
+            UploaderKind.PORNSTAR to listOf(pornstar, by(UploaderType.PORNSTAR)),
+            UploaderKind.CHANNEL to listOf(channel, by(UploaderType.CHANNEL, verified = true)),
+        )
+        assertEquals(UploaderKind.entries.toSet(), videos.keys)
+        for (kind in UploaderKind.entries) {
+            val m = HideMatcher(HideState(on = false, kinds = setOf(kind))) // the switch of the rules is another one
+            assertFalse(m.isEmpty)
+            for ((k, list) in videos) for (v in list) assertEquals("$kind hidden, video by $k", k == kind, m.hides(v))
+        }
+    }
+
+    @Test fun anUploaderOfUnknownKindStays() {
+        for (kind in UploaderKind.entries) {
+            val m = HideMatcher(HideState(kinds = setOf(kind)))
+            assertFalse(m.hides(hiker))
+            assertFalse(m.hides(by(UploaderType.UNKNOWN)))
+            assertFalse(m.hides(by(UploaderType.UNKNOWN, verified = true)))
+        }
+    }
+
+    @Test fun atMostThreeKindsAreHidden() {
+        val rules = HideRules(folder.newFolder("a"))
+        rules.setKind(UploaderKind.CHANNEL, true)
+        rules.setKind(UploaderKind.PORNSTAR, true)
+        assertTrue(rules.state.value.mayHideMoreKinds)
+        rules.setKind(UploaderKind.VERIFIED_AMATEUR, true)
+        assertFalse(rules.state.value.mayHideMoreKinds)
+        val three = setOf(UploaderKind.CHANNEL, UploaderKind.PORNSTAR, UploaderKind.VERIFIED_AMATEUR)
+        rules.setKind(UploaderKind.AMATEUR, true)
+        assertEquals(three, rules.state.value.kinds)
+        assertFalse(rules.hides(unverified))
+        rules.setKind(UploaderKind.CHANNEL, false)
+        assertFalse(rules.hides(channel))
+        rules.setKind(UploaderKind.AMATEUR, true)
+        assertTrue(rules.hides(unverified))
+
+        // A file or a backup that names all four hides three as well.
+        val all = UploaderKind.entries.joinToString(",", """{"kinds":[""", "]}") { "\"$it\"" }
+        val dir = folder.newFolder("b")
+        File(dir, "hide-rules").mkdirs()
+        File(dir, "hide-rules/rules.json").writeText(all)
+        assertEquals(3, HideRules(dir).state.value.kinds.size)
+        assertEquals(3, rules.apply { importJson(all) }.state.value.kinds.size)
+        val m = HideMatcher(HideState(kinds = UploaderKind.entries.toSet()))
+        assertEquals(3, listOf(verified, unverified, pornstar, channel).count(m::hides))
+    }
+
+    @Test fun kindsAreKept() {
+        val rules = HideRules(folder.root)
+        rules.setKind(UploaderKind.CHANNEL, true)
+        rules.add(Kind.WORD, "snow")
+        rules.setOn(false)
+        rules.setWatched(true)
+        rules.flush()
+        val again = HideRules(folder.root)
+        assertEquals(setOf(UploaderKind.CHANNEL), again.state.value.kinds)
+        assertTrue(again.hides(channel))
+        assertFalse(again.hides(pornstar))
+    }
+
+    @Test fun filesAndBackupsFromBeforeTheKinds() {
+        val old = """{"on":true,"rules":[{"kind":"WORD","text":"snow"}],"watched":true}"""
+        File(folder.root, "hide-rules").mkdirs()
+        File(folder.root, "hide-rules/rules.json").writeText(old)
+        val rules = HideRules(folder.root)
+        assertEquals(listOf("snow"), rules.state.value.rules.map { it.text })
+        assertTrue(rules.state.value.watched)
+        assertEquals(emptySet<UploaderKind>(), rules.state.value.kinds)
+        rules.setKind(UploaderKind.PORNSTAR, true)
+        rules.importJson(old)
+        assertEquals("An old backup says nothing about them.", setOf(UploaderKind.PORNSTAR), rules.state.value.kinds)
+    }
+
+    @Test fun membersOfTheCommunityAreNoAmateurs() {
+        val m = HideMatcher(HideState(rules = listOf(HideRule(Kind.UPLOADER, "Bob", "/users/bob")), kinds = setOf(UploaderKind.AMATEUR, UploaderKind.CHANNEL)))
+        fun who(name: String, type: UploaderType) = UploaderRef(name, "/users/$name", type)
+        assertFalse(m.hidesPerson(who("ann", UploaderType.USER)))
+        assertTrue(m.hidesPerson(who("bob", UploaderType.USER)))
+        assertTrue(m.hidesPerson(who("cid", UploaderType.MODEL)))
+        assertTrue(m.hidesPerson(who("dan", UploaderType.CHANNEL)))
+    }
+
+    @Test fun shortsSayWhoMadeThem() {
+        fun short(path: String?, verified: Boolean) = Short(1, "k", "A walk", null, emptyList(), null, null, null, false, -1, "Fox", path, null, emptyList(), uploaderVerified = verified)
+        assertEquals(UploaderKind.VERIFIED_AMATEUR, UploaderKind.of(short("/model/fox", true).uploader()))
+        assertEquals(UploaderKind.AMATEUR, UploaderKind.of(short("/model/fox", false).uploader()))
+        assertEquals(UploaderKind.PORNSTAR, UploaderKind.of(short("/pornstar/fox", true).uploader()))
+        assertEquals(UploaderKind.CHANNEL, UploaderKind.of(short("/channels/fox", false).uploader()))
+        assertNull(UploaderKind.of(short(null, true).uploader()))
+    }
+
+    @Test fun aListThatIsHiddenAsAWholeEnds() = runBlocking {
+        val rules = HideRules(folder.root).apply { setKind(UploaderKind.CHANNEL, true) }
+        val last = HideRules.MAX_HIDDEN_PAGES
+        val all = rules.patient { Page(listOf(channel, channel), it, it + 1) }
+        for (page in 1 until last) assertEquals(page + 1, all(page).nextPage)
+        assertNull(all(last).nextPage)
+        assertEquals("Loaded again from the start.", 2, all(1).nextPage)
+        // One video in between, and the list goes on.
+        val some = rules.patient { Page(if (it == 5) listOf(channel, pornstar) else listOf(channel), it, it + 1) }
+        for (page in 1..last + 4) assertEquals(page + 1, some(page).nextPage)
+        assertNull(some(last + 5).nextPage)
+        rules.setKind(UploaderKind.CHANNEL, false)
+        for (page in 1..last + 5) assertEquals(page + 1, all(page).nextPage)
     }
 
     @Test fun manyRulesStayFast() {

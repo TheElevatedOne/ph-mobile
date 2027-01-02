@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings → Hidden videos: leaves out everything from a kind of uploader. -->
+<resources>
+    <string name="sources_title">By kind of uploader</string>
+    <string name="sources_about">What they upload no longer appears in feeds, search, related videos and Shorts. Their own pages and your own lists stay complete.</string>
+    <string name="sources_verified">Hide verified amateurs</string>
+    <string name="sources_unverified">Hide unverified amateurs</string>
+    <string name="sources_pornstars">Hide pornstars</string>
+    <string name="sources_channels">Hide channels</string>
+    <!-- Below the fourth switch, which cannot be used while the other three are on. -->
+    <string name="sources_limit">At most three at a time: with all four, nothing would be left.</string>
+    <!-- While the other three are hidden. -->
+    <string name="sources_unverified_left">Only unverified amateurs are left. The site lists very few of their videos, so many lists stay empty.</string>
+</resources>

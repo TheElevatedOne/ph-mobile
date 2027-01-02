@@ -85,12 +85,11 @@ private fun plainWords(text: String): String? = text.lowercase().filter { it.isL
 internal fun FeedItem.videosByRemark(): List<Pair<String?, List<VideoSummary>>> =
     videos.groupBy { v -> remarks[v.viewKey]?.let(::plainWords) }.values.map { l -> remarks[l.first().viewKey] to l }
 
-/** What lists leave out: what the user hides by word, tag or uploader, and videos just marked "Not interested". */
+/** What lists leave out: what the user hides by word, tag, uploader or kind of uploader, and videos just marked "Not interested". */
 internal class Hidden(private val rules: HideMatcher, private val notInterested: Set<String>) {
     val nothing: Boolean get() = rules.isEmpty && notInterested.isEmpty()
     fun hides(video: VideoSummary): Boolean = video.viewKey in notInterested || rules.hides(video)
-    /** The rules know videos only: one without a title stands for the person. */
-    fun hides(who: ProfileCard): Boolean = rules.hides(VideoSummary(null, "", "", null, null, null, null, who.uploader()))
+    fun hides(who: ProfileCard): Boolean = rules.hidesPerson(who.uploader())
 }
 
 /**

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">按上传者类型</string>
+    <string name="sources_about">他们上传的内容不会再出现在推荐内容、搜索结果、相关视频和 Shorts 中。他们自己的页面和你自己的列表仍保持完整。</string>
+    <string name="sources_verified">隐藏认证素人</string>
+    <string name="sources_unverified">隐藏未认证素人</string>
+    <string name="sources_pornstars">隐藏色情明星</string>
+    <string name="sources_channels">隐藏频道</string>
+    <string name="sources_limit">最多同时隐藏三类：四类全部隐藏就什么都不剩了。</string>
+    <string name="sources_unverified_left">只剩下未认证素人。网站列表中他们的视频很少，所以很多列表会是空的。</string>
+</resources>

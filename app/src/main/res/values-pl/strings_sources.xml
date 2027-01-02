@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Według rodzaju autora</string>
+    <string name="sources_about">To, co dodają, nie pojawi się już w propozycjach, wynikach wyszukiwania, podobnych filmach ani w Shorts. Ich własne strony i twoje własne listy pozostaną pełne.</string>
+    <string name="sources_verified">Ukrywaj zweryfikowanych amatorów</string>
+    <string name="sources_unverified">Ukrywaj niezweryfikowanych amatorów</string>
+    <string name="sources_pornstars">Ukrywaj gwiazdy porno</string>
+    <string name="sources_channels">Ukrywaj kanały</string>
+    <string name="sources_limit">Najwyżej trzy naraz: przy wszystkich czterech nic by nie zostało.</string>
+    <string name="sources_unverified_left">Zostają tylko niezweryfikowani amatorzy. Serwis ma na listach bardzo mało ich filmów, więc wiele list będzie pustych.</string>
+</resources>

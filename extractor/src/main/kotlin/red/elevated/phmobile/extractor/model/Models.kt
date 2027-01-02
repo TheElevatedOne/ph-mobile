@@ -146,6 +146,13 @@ data class Comment(
 @Serializable
 data class ActionMark(val name: String, val atSeconds: Int)
 
+/** The site's closed captions of a video: the file's address on the site, and whether a machine wrote them. Few videos have some. */
+@Serializable
+data class CaptionTrack(val path: String, val auto: Boolean = false)
+
+/** One caption, shown from [startMs] until [endMs]; more than one line has line breaks. */
+data class CaptionCue(val startMs: Long, val endMs: Long, val text: String)
+
 /** How a VR video was filmed: how far around it goes and where in the picture the two eyes are. */
 @Serializable
 data class VrFormat(val degrees: Int, val eyes: Eyes) {
@@ -203,6 +210,8 @@ data class VideoDetail(
     val marks: List<ActionMark> = emptyList(),
     /** Set for a VR video. */
     val vr: VrFormat? = null,
+    /** Set where the site has closed captions for the video. */
+    val captions: CaptionTrack? = null,
 ) {
     /** A clip plays like a video, but the site's like, favourite, playlist and comment calls don't take it. */
     val isClip: Boolean get() = isClipKey(viewKey)

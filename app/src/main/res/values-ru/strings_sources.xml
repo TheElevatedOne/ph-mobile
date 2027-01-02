@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">По типу автора</string>
+    <string name="sources_about">То, что они загружают, больше не появляется в лентах, поиске, похожих видео и Shorts. Их собственные страницы и ваши списки остаются полными.</string>
+    <string name="sources_verified">Скрывать проверенных любителей</string>
+    <string name="sources_unverified">Скрывать непроверенных любителей</string>
+    <string name="sources_pornstars">Скрывать порнозвёзд</string>
+    <string name="sources_channels">Скрывать каналы</string>
+    <string name="sources_limit">Не больше трёх сразу: если скрыть все четыре, ничего не останется.</string>
+    <string name="sources_unverified_left">Остаются только непроверенные любители. На сайте в списках очень мало их видео, поэтому многие списки будут пустыми.</string>
+</resources>

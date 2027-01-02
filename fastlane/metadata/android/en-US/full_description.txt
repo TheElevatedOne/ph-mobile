@@ -5,7 +5,7 @@ PH Mobile is an unofficial client for Pornhub. The site has no public API, so th
 <b>Browsing</b>
 <ul>
 <li>Straight, Gay, Sapphic and Trans sections</li>
-<li>Home with what is hottest in your country or another one, most viewed, top rated and newest</li>
+<li>Home with what is hottest in your country or another one, most viewed, top rated and newest, a random video and the tags trending on the site</li>
 <li>Explore: categories, pornstars with filters, models, channels, playlists, GIFs, photos by kind and tag, HD, VR, by spoken language</li>
 <li>Shorts, clips and profiles with everything the site has on them</li>
 <li>Search with filters, related searches and what others search for</li>
@@ -22,7 +22,8 @@ PH Mobile is an unofficial client for Pornhub. The site has no public API, so th
 <ul>
 <li>Quality per network, playback speed, loop, autoplay and a sleep timer</li>
 <li>Mini player, fullscreen gestures for seeking, volume and brightness</li>
-<li>A line in the seek bar that shows which parts are watched most, and marks to jump to</li>
+<li>A line in the seek bar that shows which parts are watched most, and chapters to jump to</li>
+<li>Closed captions on the videos that have them</li>
 <li>VR videos to look around in, also with a VR headset</li>
 <li>Background playback with lock-screen controls, picture-in-picture</li>
 <li>Streaming to a Chromecast or DLNA TV</li>
@@ -54,6 +55,7 @@ PH Mobile is an unofficial client for Pornhub. The site has no public API, so th
 <li>Privacy mode: nothing is written to your history, on the site or on the phone</li>
 <li>App lock with PIN, password or biometrics; custom app name and icon</li>
 <li>Hide videos by word, tag or uploader, or all you have watched</li>
+<li>Hide everything from verified or unverified amateurs, pornstars or channels, up to three of them</li>
 <li>Ads and trackers are blocked with uBlock Origin's default filter lists</li>
 <li>No analytics and no accounts other than the site's own</li>
 </ul>

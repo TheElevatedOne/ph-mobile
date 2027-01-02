@@ -288,6 +288,7 @@
     <string name="list_clips_about">Trechos curtos que membros fizeram a partir de vídeos</string>
     <string name="list_random">Vídeo aleatório</string>
     <string name="list_random_about">Abre qualquer vídeo do site</string>
+    <string name="list_random_hidden">Todos os vídeos encontrados eram de um tipo que você oculta. Tente de novo.</string>
     <string name="list_random_looking">Procurando um…</string>
     <string name="list_women">Populares entre mulheres</string>
     <string name="list_hd">HD</string>
@@ -428,6 +429,7 @@
     <string name="video_likes">Gostei</string>
     <string name="video_views">Visualizações</string>
     <string name="video_rating">%1$d%% das avaliações são Gostei</string>
+    <string name="video_with">Com</string>
     <string name="video_tags">Tags</string>
     <string name="video_collapse">Recolher</string>
     <string name="video_expand">Expandir</string>
@@ -751,6 +753,8 @@
     <string name="settings_background_about">Continua reproduzindo com a tela desligada ou o app em segundo plano (notificação de mídia).</string>
     <string name="settings_pip">Picture-in-picture ao sair</string>
     <string name="settings_pip_about">Reduz o vídeo a uma janela flutuante quando você sai do app.</string>
+    <string name="settings_play_on_open">Reproduzir um vídeo ao abrir</string>
+    <string name="settings_play_on_open_about">Desativado: o vídeo aberto espera até você tocar em reproduzir.</string>
     <string name="settings_autoplay">Reproduzir o próximo automaticamente</string>
     <string name="settings_autoplay_about">Reproduz o primeiro vídeo relacionado quando um termina.</string>
     <string name="settings_mute">Vídeos sem som por padrão</string>
@@ -760,8 +764,6 @@
     <string name="settings_speed_about">Usa em todos os vídeos a última velocidade que você escolheu.</string>
     <string name="settings_rotate">Tela cheia ao girar</string>
     <string name="settings_rotate_about">Ao virar o celular de lado, vídeos horizontais abrem em tela cheia.</string>
-    <string name="settings_raise_seek">Subir a barra de progresso acima da área de gestos</string>
-    <string name="settings_raise_seek_about">Para Shorts e vídeos em tela cheia: tira a barra da faixa onde ficam os gestos de início e voltar do celular, se os toques não chegarem até ela.</string>
     <string name="settings_double_tap">Toque duplo para avançar ou voltar</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Deslizar para o brilho</string>

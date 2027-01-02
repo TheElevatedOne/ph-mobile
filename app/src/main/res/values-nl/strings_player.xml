@@ -6,9 +6,12 @@
     <string name="player_related">Gerelateerd</string>
 
     <!-- The site's marks in a video: what happens from which second on -->
-    <string name="player_marks">Ga naar</string>
 
     <!-- In the player's menu: shares a link that starts the video at the present place, "Share from 2:10" -->
+    <string name="player_recommended">Aanbevolen</string>
+    <string name="player_chapters">Hoofdstukken</string>
+    <string name="player_captions">Ondertiteling</string>
+    <string name="player_captions_failed">De ondertiteling kon niet worden geladen</string>
     <string name="player_share_at">Delen vanaf %1$s</string>
 
     <!-- VR videos -->

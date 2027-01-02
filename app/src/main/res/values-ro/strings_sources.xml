@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">După tipul autorului</string>
+    <string name="sources_about">Ce încarcă nu mai apare în recomandări, în căutare, la videoclipurile similare și în Shorts. Paginile lor și propriile tale liste rămân complete.</string>
+    <string name="sources_verified">Ascunde amatorii verificați</string>
+    <string name="sources_unverified">Ascunde amatorii neverificați</string>
+    <string name="sources_pornstars">Ascunde starurile porno</string>
+    <string name="sources_channels">Ascunde canalele</string>
+    <string name="sources_limit">Cel mult trei deodată: cu toate patru nu ar mai rămâne nimic.</string>
+    <string name="sources_unverified_left">Rămân doar amatorii neverificați. Site-ul afișează foarte puține videoclipuri ale lor, așa că multe liste rămân goale.</string>
+</resources>

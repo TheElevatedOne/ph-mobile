@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Par type d\'auteur</string>
+    <string name="sources_about">Ce qu\'ils mettent en ligne n\'apparaît plus dans les flux, la recherche, les vidéos similaires ni les Shorts. Leurs propres pages et vos propres listes restent complètes.</string>
+    <string name="sources_verified">Masquer les amateurs vérifiés</string>
+    <string name="sources_unverified">Masquer les amateurs non vérifiés</string>
+    <string name="sources_pornstars">Masquer les pornstars</string>
+    <string name="sources_channels">Masquer les chaînes</string>
+    <string name="sources_limit">Trois au maximum à la fois : avec les quatre, il ne resterait rien.</string>
+    <string name="sources_unverified_left">Il ne reste que les amateurs non vérifiés. Le site affiche très peu de leurs vidéos, beaucoup de listes restent donc vides.</string>
+</resources>

@@ -131,6 +131,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import java.text.NumberFormat
 import red.elevated.phmobile.extractor.model.ActionMark
+import red.elevated.phmobile.extractor.model.CaptionCue
+import red.elevated.phmobile.extractor.parser.at
+import androidx.compose.material.icons.filled.ClosedCaption
+import androidx.compose.material.icons.filled.ClosedCaptionOff
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 
 
 /**
@@ -148,6 +153,13 @@ fun VideoPlayer(
     hotspots: List<Int>,
     /** The site's marks to jump to, in the order of the video. */
     marks: List<ActionMark>,
+    /** Opens the list of them. */
+    onChapters: () -> Unit,
+    /** Whether the video has closed captions, and whether they are switched on: null without them. */
+    captionsOn: Boolean?,
+    /** The captions to show, once they are there and switched on. */
+    captions: List<CaptionCue>?,
+    onCaptions: (Boolean) -> Unit,
     /** Set for a VR video: where one looks in it. */
     look: VrLook?,
     fullscreen: Boolean,
@@ -208,6 +220,8 @@ fun VideoPlayer(
         val l = object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
                 playing = !Util.shouldShowPlayButton(player)
+                // A video that waits for its play button shows that button.
+                if (events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION) && !playing) controls = true
                 buffering = player.playbackState == Player.STATE_BUFFERING
             }
         }
@@ -247,6 +261,18 @@ fun VideoPlayer(
         // Behind the controls it is only the picture; they say where the video plays themselves.
         if (remote) CastOverlay(pb.cast, thumbnail, sign = compact || inPip || !controls, words = !compact && (inPip || !controls))
         if (inPip || compact) return@Box
+
+        // Closed captions: what is said now, above the place of the time and the seek bar. On a TV the picture is not here.
+        if (captions != null && !remote) captions.at(scrubbing?.let { (it * duration).toLong() } ?: position)?.let { cue ->
+            Text(
+                cue.text, color = Color.White, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .then(if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)) else Modifier)
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = if (controls) (if (fullscreen) 150.dp else 60.dp) else if (fullscreen) 24.dp else 10.dp)
+                    .clip(RoundedCornerShape(6.dp)).background(Color(0xB3000000)).padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+        }
 
         // Gestures
         Box(
@@ -388,7 +414,6 @@ fun VideoPlayer(
 
         val seekLine = Modifier.align(Alignment.BottomStart).then(
             if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                .then(if (settings.raiseSeekBar) Modifier.windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)) else Modifier)
                 .padding(start = 16.dp, end = 16.dp, bottom = if (actions != null) 60.dp else 40.dp)
             else Modifier,
         )
@@ -441,6 +466,10 @@ fun VideoPlayer(
                         Icon(if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                             stringResource(if (muted) R.string.common_unmute else R.string.common_mute), tint = Color.White)
                     }
+                    // Only the few videos with closed captions have the button; the ⚙ menu has the same switch.
+                    if (captionsOn != null && !tiny) androidx.compose.material3.IconToggleButton(checked = captionsOn, onCheckedChange = { interaction = System.currentTimeMillis(); onCaptions(it) }) {
+                        Icon(if (captionsOn) Icons.Default.ClosedCaption else Icons.Default.ClosedCaptionOff, stringResource(R.string.player_captions), tint = Color.White)
+                    }
                     // Small screens have no room for all of them; leaving the app opens the small window as well.
                     if (!remote && !(settings.streaming && tiny)) IconButton(onClick = onPip) {
                         Icon(Icons.Default.PictureInPictureAlt, stringResource(R.string.player_pip), tint = Color.White)
@@ -477,7 +506,6 @@ fun VideoPlayer(
                 // Time, sleep timer, TV and fullscreen button, above the seek line.
                 Row(Modifier.align(Alignment.BottomStart).fillMaxWidth()
                     .then(if (fullscreen) Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)) else Modifier)
-                    .then(if (fullscreen && settings.raiseSeekBar) Modifier.windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)) else Modifier)
                     .padding(start = 12.dp, end = 12.dp, bottom = if (fullscreen) (if (actions != null) 104.dp else 76.dp) else if (hasHeat) 30.dp else 14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${formatDuration((scrubbing?.let { (it * duration).toLong() } ?: position) / 1000)} / ${formatDuration(duration / 1000)}" +
@@ -492,9 +520,9 @@ fun VideoPlayer(
                     ) { onMenu(PlayerMenuPage.SLEEP) }
                     Row(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (marks.isNotEmpty()) {
-                            val heading = stringResource(R.string.player_marks)
+                            val heading = stringResource(R.string.player_chapters)
                             val now = marks.at((scrubbing?.let { (it * duration).toLong() } ?: position) / 1000)?.name
-                            PlayerChip(Icons.AutoMirrored.Default.FormatListBulleted, now ?: heading, heading.takeIf { now != null }, Modifier.weight(1f, fill = false)) { onMenu(PlayerMenuPage.MARKS) }
+                            PlayerChip(Icons.AutoMirrored.Default.FormatListBulleted, now ?: heading, heading.takeIf { now != null }, Modifier.weight(1f, fill = false), opens = true, onClick = onChapters)
                         }
                         if (place != null) PlayerChip(Icons.Default.CastConnected, place, null, Modifier.weight(1f, fill = false)) { pb.showCastSheet(true) }
                     }
@@ -505,7 +533,6 @@ fun VideoPlayer(
                 if (fullscreen && actions != null) Row(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth()
                         .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-                        .then(if (settings.raiseSeekBar) Modifier.windowInsetsPadding(WindowInsets.systemGestures.only(WindowInsetsSides.Bottom)) else Modifier)
                         .padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -547,13 +574,15 @@ fun VideoPlayer(
 
 /** A small dark label with an [icon] in the player's row of times; [about] says what it is when [text] doesn't. */
 @Composable
-private fun PlayerChip(icon: ImageVector, text: String?, about: String?, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun PlayerChip(icon: ImageVector, text: String?, about: String?, modifier: Modifier = Modifier, opens: Boolean = false, onClick: () -> Unit) {
     Row(
         modifier.clip(CircleShape).background(Color(0x99000000)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, about, tint = Color.White, modifier = Modifier.size(16.dp))
-        if (text != null) Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp))
+        if (text != null) Text(text, color = Color.White, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 6.dp).weight(1f, fill = false))
+        // It opens a list.
+        if (opens) Icon(Icons.AutoMirrored.Default.KeyboardArrowRight, null, tint = Color.White, modifier = Modifier.size(16.dp))
     }
 }
 

@@ -6,9 +6,12 @@
     <string name="player_related">相关视频</string>
 
     <!-- The site's marks in a video: what happens from which second on -->
-    <string name="player_marks">跳转到</string>
 
     <!-- In the player's menu: shares a link that starts the video at the present place, "Share from 2:10" -->
+    <string name="player_recommended">推荐</string>
+    <string name="player_chapters">章节</string>
+    <string name="player_captions">字幕</string>
+    <string name="player_captions_failed">无法加载字幕</string>
     <string name="player_share_at">从 %1$s 处分享</string>
 
     <!-- VR videos -->

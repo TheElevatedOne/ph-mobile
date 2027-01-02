@@ -15,7 +15,7 @@ import java.io.File
 /**
  * Checks against the real site with a real account. Never runs by itself or in CI: it needs
  * `-PliveCookies=<file>` (tab-separated name, value, domain, path, expiry, secure, httpOnly) and
- * `-PliveStep=session|read|new|out|write`. `new` reads the community, settings and clips, `out` goes without the login (privacy mode). `write` changes the account, one thing at a time, and takes each change back at
+ * `-PliveStep=session|read|new|out|write|pages`. `pages` only loads the addresses of `-PliveExtra`, without the login. `new` reads the community, settings and clips, `out` goes without the login (privacy mode). `write` changes the account, one thing at a time, and takes each change back at
  * once (it only touches things that are not liked, saved or subscribed to yet, and posts nothing public).
  * Requests go one at a time with the app's own spacing. It prints counts and which fields
  * were found, never titles, names or cookie values. `-PliveDump=<dir>` keeps the pages for a closer look
@@ -310,6 +310,23 @@ class LiveSiteTest {
                 ?.items?.firstOrNull()?.takeIf { slug.isEmpty() }?.let { first ->
                     check<red.elevated.phmobile.extractor.model.Short>("$probe: the first one alone", { "pills ${it.tags.map { t -> "${t.slug}/${t.type.take(1)}" }}" }) { api.short(first.viewKey) }
                 }
+        }
+    }
+
+    /**
+     * Pages as they come without the login, three seconds apart, for a closer look with `-PliveDump`: `-PliveExtra` is a
+     * list such as `/,/@mobile,/sitemap`. Stops at the first page the site refuses.
+     */
+    @Test fun pages() {
+        assumeTrue(step == "pages")
+        val ua = System.getProperty("liveUserAgent").orEmpty().ifEmpty { HttpConfig.DEFAULT_USER_AGENT }
+        val core = SiteCore(HttpEngine(InMemoryCookieJar(), HttpConfig(userAgent = ua, maxRetries = 0, minRequestIntervalMs = 3_000)), SiteConfig(requireLogin = false))
+        for (probe in System.getProperty("liveExtra").orEmpty().split(',').filter { it.isNotBlank() }) {
+            val path = probe.substringBefore('@')
+            check<Pair<org.jsoup.nodes.Document, String>>(probe, { (doc, body) ->
+                dump?.let { d -> d.mkdirs(); File(d, probe.replace(Regex("[^A-Za-z0-9]+"), "_").trim('_').ifEmpty { "front" } + ".html").writeText(body) }
+                "${body.length} characters, ended at ${doc.location().substringAfter(".com").substringBefore('?').take(40)}, ${doc.select("a[href]").size} links"
+            }) { core.fetchDoc(path, probe, mobile = probe.endsWith("@mobile")) } ?: break
         }
     }
 

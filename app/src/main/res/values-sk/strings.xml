@@ -329,6 +329,7 @@
     <string name="list_clips_about">Krátke ukážky, ktoré členovia vystrihli z videí</string>
     <string name="list_random">Náhodné video</string>
     <string name="list_random_about">Otvorí ľubovoľné video z webu</string>
+    <string name="list_random_hidden">Každé nájdené video bolo druhu, ktorý skrývaš. Skús to znova.</string>
     <string name="list_random_looking">Hľadá sa…</string>
     <string name="list_women">Populárne medzi ženami</string>
     <string name="list_hd">HD</string>
@@ -492,6 +493,7 @@
     <string name="video_likes">Páči sa mi to</string>
     <string name="video_views">Zhliadnutia</string>
     <string name="video_rating">%1$d\u00A0%% hodnotení je Páči sa mi to</string>
+    <string name="video_with">Účinkujú</string>
     <string name="video_tags">Tagy</string>
     <string name="video_collapse">Zbaliť</string>
     <string name="video_expand">Rozbaliť</string>
@@ -865,6 +867,8 @@
     <string name="settings_background_about">Video hrá ďalej aj pri vypnutej obrazovke alebo s aplikáciou na pozadí (ovláda sa z upozornenia).</string>
     <string name="settings_pip">Obraz v obraze pri odchode</string>
     <string name="settings_pip_about">Keď z aplikácie odídeš, prehrávané video sa zmenší do plávajúceho okna.</string>
+    <string name="settings_play_on_open">Prehrať video po otvorení</string>
+    <string name="settings_play_on_open_about">Vypnuté: otvorené video čaká, kým nestlačíte prehrať.</string>
     <string name="settings_autoplay">Automaticky prehrať ďalšie video</string>
     <string name="settings_autoplay_about">Keď video skončí, prehrá sa prvé súvisiace.</string>
     <string name="settings_mute">Prehrávať videá bez zvuku</string>
@@ -876,8 +880,6 @@
     <string name="settings_rotate_about">Otočením telefónu naležato sa videá na šírku otvoria na celú obrazovku.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Lišta prehrávania nad oblasťou gest</string>
-    <string name="settings_raise_seek_about">Pre Shorts a videá na celej obrazovke: posunie lištu prehrávania nad pás, v ktorom telefón sníma gestá Domov a Späť, ak tam na klepnutie nereaguje.</string>
     <string name="settings_double_tap">Posun dvojitým klepnutím</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Jas potiahnutím</string>

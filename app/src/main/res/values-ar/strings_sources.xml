@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">حسب نوع الناشر</string>
+    <string name="sources_about">ما ينشرونه لن يظهر بعد الآن في الخلاصات والبحث والفيديوهات ذات الصلة وShorts. وتبقى صفحاتهم وقوائمك الخاصة كاملة.</string>
+    <string name="sources_verified">إخفاء الهواة الموثَّقين</string>
+    <string name="sources_unverified">إخفاء الهواة غير الموثَّقين</string>
+    <string name="sources_pornstars">إخفاء نجوم البورن</string>
+    <string name="sources_channels">إخفاء القنوات</string>
+    <string name="sources_limit">ثلاثة على الأكثر في الوقت نفسه: لو أُخفيت الأربعة كلها لما بقي شيء.</string>
+    <string name="sources_unverified_left">لم يبقَ سوى الهواة غير الموثَّقين. لا يعرض الموقع في قوائمه إلا القليل جدًا من فيديوهاتهم، لذلك تبقى قوائم كثيرة فارغة.</string>
+</resources>

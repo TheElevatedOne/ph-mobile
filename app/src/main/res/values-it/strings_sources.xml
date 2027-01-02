@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Per tipo di autore</string>
+    <string name="sources_about">Ciò che caricano non compare più nei feed, nella ricerca, nei video correlati e negli Shorts. Le loro pagine e i tuoi elenchi restano completi.</string>
+    <string name="sources_verified">Nascondi gli amatori verificati</string>
+    <string name="sources_unverified">Nascondi gli amatori non verificati</string>
+    <string name="sources_pornstars">Nascondi le pornostar</string>
+    <string name="sources_channels">Nascondi i canali</string>
+    <string name="sources_limit">Al massimo tre alla volta: con tutti e quattro non resterebbe niente.</string>
+    <string name="sources_unverified_left">Restano solo gli amatori non verificati. Il sito elenca pochissimi loro video, quindi molti elenchi restano vuoti.</string>
+</resources>

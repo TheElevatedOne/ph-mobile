@@ -288,6 +288,7 @@
     <string name="list_clips_about">Fragmentos cortos que los miembros sacan de los videos</string>
     <string name="list_random">Video al azar</string>
     <string name="list_random_about">Abre cualquier video del sitio</string>
+    <string name="list_random_hidden">Todos los vídeos encontrados eran de un tipo que ocultas. Inténtalo de nuevo.</string>
     <string name="list_random_looking">Buscando uno…</string>
     <string name="list_women">Populares entre las mujeres</string>
     <string name="list_hd">HD</string>
@@ -428,6 +429,7 @@
     <string name="video_likes">Me gusta</string>
     <string name="video_views">Visualizaciones</string>
     <string name="video_rating">El %1$d %% de las valoraciones son Me gusta</string>
+    <string name="video_with">Con</string>
     <string name="video_tags">Etiquetas</string>
     <string name="video_collapse">Contraer</string>
     <string name="video_expand">Desplegar</string>
@@ -751,6 +753,8 @@
     <string name="settings_background_about">Sigue reproduciendo con la pantalla apagada o la app en segundo plano (notificación multimedia).</string>
     <string name="settings_pip">Imagen en imagen al salir</string>
     <string name="settings_pip_about">Reduce el video a una ventana flotante cuando sales de la app.</string>
+    <string name="settings_play_on_open">Reproducir un video al abrirlo</string>
+    <string name="settings_play_on_open_about">Desactivado: el video que abres espera hasta que pulses reproducir.</string>
     <string name="settings_autoplay">Reproducir el siguiente automáticamente</string>
     <string name="settings_autoplay_about">Reproduce el primer video relacionado cuando termina uno.</string>
     <string name="settings_mute">Silenciar los videos al empezar</string>
@@ -760,8 +764,6 @@
     <string name="settings_speed_about">Usa en todos los videos la última velocidad que elegiste.</string>
     <string name="settings_rotate">Pantalla completa al girar</string>
     <string name="settings_rotate_about">Al poner el teléfono de lado, los videos horizontales se abren a pantalla completa.</string>
-    <string name="settings_raise_seek">Subir la barra de progreso sobre la zona de gestos</string>
-    <string name="settings_raise_seek_about">Para Shorts y videos a pantalla completa: saca la barra de la franja donde se deslizan los gestos de inicio y atrás del teléfono, si los toques no llegan a ella.</string>
     <string name="settings_double_tap">Doble toque para saltar</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Deslizar para el brillo</string>

@@ -32,6 +32,9 @@ class OpenVideoTest {
         val page = page(related = listOf(video("ph1"), video("ph2", "Snow and ice"), video("ph3")), recommended = listOf(video("ph3"), video("ph4"), video("ph5")))
         assertEquals(listOf("ph3", "ph5"), suggestions(page, rules, setOf("ph4")).map { it.viewKey })
         assertEquals(emptyList<VideoSummary>(), suggestions(null, rules, emptySet()))
+        // Each of the site's two lists on its own, for the switch under the video.
+        assertEquals(listOf("ph3"), suggestions(page, rules, setOf("ph4")) { it.related }.map { it.viewKey })
+        assertEquals(listOf("ph3", "ph5"), suggestions(page, rules, setOf("ph4")) { it.recommended }.map { it.viewKey })
     }
 
     @Test fun thePlaylistGoesBeforeTheSuggestions() {

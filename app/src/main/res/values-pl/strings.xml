@@ -329,6 +329,7 @@
     <string name="list_clips_about">Krótkie fragmenty, które użytkownicy wycięli z filmów</string>
     <string name="list_random">Losowy film</string>
     <string name="list_random_about">Otwiera dowolny film z serwisu</string>
+    <string name="list_random_hidden">Każdy znaleziony film był rodzaju, który ukrywasz. Spróbuj ponownie.</string>
     <string name="list_random_looking">Szukanie…</string>
     <string name="list_women">Popularne wśród kobiet</string>
     <string name="list_hd">HD</string>
@@ -492,6 +493,7 @@
     <string name="video_likes">Podoba mi się</string>
     <string name="video_views">Wyświetlenia</string>
     <string name="video_rating">%1$d%% ocen to Podoba mi się</string>
+    <string name="video_with">Występują</string>
     <string name="video_tags">Tagi</string>
     <string name="video_collapse">Zwiń</string>
     <string name="video_expand">Rozwiń</string>
@@ -865,6 +867,8 @@
     <string name="settings_background_about">Film gra dalej przy wygaszonym ekranie lub z aplikacją w tle (sterujesz nim z powiadomienia).</string>
     <string name="settings_pip">Obraz w obrazie przy wyjściu</string>
     <string name="settings_pip_about">Gdy wyjdziesz z aplikacji, odtwarzany film zmniejszy się do pływającego okna.</string>
+    <string name="settings_play_on_open">Odtwarzaj film po otwarciu</string>
+    <string name="settings_play_on_open_about">Wyłączone: otwarty film czeka, aż naciśniesz odtwarzanie.</string>
     <string name="settings_autoplay">Automatycznie odtwarzaj następny film</string>
     <string name="settings_autoplay_about">Gdy film się skończy, włączy się pierwszy z podobnych.</string>
     <string name="settings_mute">Domyślnie wyciszaj filmy</string>
@@ -876,8 +880,6 @@
     <string name="settings_rotate_about">Obrócenie telefonu na bok otwiera poziome filmy na pełnym ekranie.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Pasek postępu nad obszarem gestów</string>
-    <string name="settings_raise_seek_about">Dla Shorts i filmów na pełnym ekranie: przesuwa pasek postępu ponad miejsce, w którym telefon wykrywa gesty ekranu głównego i powrotu, jeśli dotknięcia tam nie działają.</string>
     <string name="settings_double_tap">Przewijanie dwukrotnym dotknięciem</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Jasność przesunięciem</string>

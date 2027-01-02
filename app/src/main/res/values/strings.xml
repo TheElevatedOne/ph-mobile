@@ -348,6 +348,7 @@
     <string name="list_clips_about">Short cuts that members made from videos</string>
     <string name="list_random">Random video</string>
     <string name="list_random_about">Opens any video of the site</string>
+    <string name="list_random_hidden">Every video found was of a kind you hide. Try again.</string>
     <string name="list_random_looking">Looking for one…</string>
     <string name="list_women">Popular with women</string>
     <string name="list_hd">HD</string>
@@ -518,6 +519,8 @@
     <string name="video_likes">Likes</string>
     <string name="video_views">Views</string>
     <string name="video_rating">%1$d%% of ratings are likes</string>
+    <!-- Under a video, before the names of the other people in it: "With  Name  Name" -->
+    <string name="video_with">With</string>
     <string name="video_tags">Tags</string>
     <string name="video_collapse">Collapse</string>
     <string name="video_expand">Expand</string>
@@ -902,6 +905,8 @@
     <string name="settings_background_about">Keep playing with the screen off or the app in the background (media notification).</string>
     <string name="settings_pip">Picture-in-picture on leave</string>
     <string name="settings_pip_about">Shrink a playing video into a floating window when you leave the app.</string>
+    <string name="settings_play_on_open">Play a video when you open it</string>
+    <string name="settings_play_on_open_about">Off: a video you open waits until you press play.</string>
     <string name="settings_autoplay">Autoplay next video</string>
     <string name="settings_autoplay_about">Play the first related video when one ends.</string>
     <string name="settings_mute">Mute videos by default</string>
@@ -913,8 +918,6 @@
     <string name="settings_rotate_about">Turning the phone sideways opens horizontal videos fullscreen.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Raise seek bar above gesture area</string>
-    <string name="settings_raise_seek_about">For Shorts and fullscreen videos: lifts the seek bar out of the strip where the phone\'s home / back swipes run, if taps there don\'t reach it.</string>
     <string name="settings_double_tap">Double-tap to seek</string>
     <!-- A number of seconds, short. -->
     <string name="settings_seconds">%1$d s</string>

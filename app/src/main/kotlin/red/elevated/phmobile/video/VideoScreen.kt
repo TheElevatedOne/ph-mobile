@@ -50,6 +50,7 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ThumbDown
@@ -217,15 +218,31 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     // The video whose playlists or comments are open, so that they don't stay open for the next one.
     var playlistsFor by rememberSaveable { mutableStateOf<String?>(null) }
     var commentsFor by rememberSaveable { mutableStateOf<String?>(null) }
+    // The list of chapters is open for this video. Unlike a playlist it leaves no bar behind when it closes.
+    var chaptersFor by rememberSaveable { mutableStateOf<String?>(null) }
+    val chapters = detail?.marks?.takeIf { it.isNotEmpty() && chaptersFor != null && chaptersFor == now.viewKey }
+    val openChapters = { chaptersFor = now.viewKey }
+    LaunchedEffect(sheet) { if (sheet != red.elevated.phmobile.playback.SheetState.EXPANDED) chaptersFor = null }
     var menu by rememberSaveable { mutableStateOf<PlayerMenuPage?>(null) }
     // Every VR video starts straight ahead.
     val look = remember(now.viewKey, detail?.vr) { detail?.vr?.let(::VrLook) }
     // As the mini player it leaves the screen to the page behind it.
     LaunchedEffect(sheet) { if (sheet != red.elevated.phmobile.playback.SheetState.EXPANDED) { playlistsFor = null; commentsFor = null; menu = null } }
-    val suggestions by pb.suggestions.collectAsState()
+    val allSuggestions by pb.suggestions.collectAsState()
+    val related by pb.related.collectAsState()
+    val recommended by pb.recommended.collectAsState()
     val inPlaylists = detail?.inPlaylists.orEmpty()
-    var moreTab by rememberSaveable(now.viewKey) { mutableStateOf(MoreTab.RELATED) }
-    val morePlaylists = moreTab == MoreTab.PLAYLISTS && inPlaylists.isNotEmpty()
+    // The site has two lists under a video, and the second one only for an account. With one of them it is just the list.
+    val twoLists = related.isNotEmpty() && recommended.isNotEmpty()
+    val moreTabs = listOfNotNull(MoreTab.RELATED, MoreTab.RECOMMENDED.takeIf { twoLists }, MoreTab.PLAYLISTS.takeIf { inPlaylists.isNotEmpty() })
+    var chosenTab by rememberSaveable(now.viewKey) { mutableStateOf(MoreTab.RELATED) }
+    val moreTab = chosenTab.takeIf { it in moreTabs } ?: MoreTab.RELATED
+    val morePlaylists = moreTab == MoreTab.PLAYLISTS
+    val suggestions = when {
+        !twoLists -> allSuggestions
+        moreTab == MoreTab.RECOMMENDED -> recommended
+        else -> related
+    }
     val next by pb.next.collectAsState()
     // Asking first: in privacy mode there is no account whose playlists could be shown.
     val showPlaylists = { if (context.container.mayChange()) { playlistsFor = now.viewKey; pb.loadPlaylists() } }
@@ -260,6 +277,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
     BackFirst(enabled = fullscreen || sheet == red.elevated.phmobile.playback.SheetState.EXPANDED) {
         if (fullscreen) leaveFullscreen() else pb.minimize()
     }
+    // Over the fullscreen player the list is a sheet that closes by itself.
+    BackFirst(enabled = chapters != null && !fullscreen) { chaptersFor = null }
     // Leave fullscreen when the video ends and nothing plays next (autoplay off), like Morphe's option.
     val currentSettings by androidx.compose.runtime.rememberUpdatedState(settings)
     DisposableEffect(pb.player) {
@@ -292,6 +311,10 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             seekThumbs = detail?.seekThumbnails,
             hotspots = detail?.hotspots.orEmpty(),
             marks = detail?.marks.orEmpty(),
+            onChapters = openChapters,
+            captionsOn = settings.captions.takeIf { detail?.captions != null && !now.isLocal },
+            captions = now.captions.takeIf { settings.captions },
+            onCaptions = pb::setCaptions,
             look = look,
             fullscreen = fullscreen,
             inPip = inPip,
@@ -310,7 +333,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             actions = if (detail != null && fullscreen) ({
                 FullscreenActions(now, settings, onComments = { commentsFor = now.viewKey }, onSave = showPlaylists, onClip = makeClip, leave = leave)
             }) else null,
-            moreVideos = if (settings.hideRelated) emptyList() else suggestions,
+            moreVideos = if (settings.hideRelated) emptyList() else allSuggestions,
             onOpenVideo = { pb.open(it) },
             uploaderCard = if (detail?.uploader != null) ({ UploaderCard(now) }) else null,
         ) } }
@@ -322,7 +345,8 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             now, showPlaylists = playlistsFor != null && playlistsFor == now.viewKey, closePlaylists = { playlistsFor = null },
             showComments = commentsFor != null && commentsFor == now.viewKey, closeComments = { commentsFor = null }, leave = leave,
         )
-        menu?.let { page -> PlayerMenu(now, page, look, onPage = { menu = it }, onClose = { menu = null }) }
+        menu?.let { page -> PlayerMenu(now, page, look, captionsOn = settings.captions, onPage = { menu = it }, onChapters = openChapters, onClose = { menu = null }) }
+        if (chapters != null && fullscreen) ChapterSheet(chapters, detail?.seekThumbnails, pb.player) { chaptersFor = null }
     }
     if (fullscreen || inPip) {
         playerUi(Modifier.fillMaxSize())
@@ -444,6 +468,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
             })
 
             // Every video begins at the top of its page, also one whose page is there at once.
+            Box(Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize().nestedScroll(giveWay).graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
                 state = rememberSaveable(now.viewKey, saver = LazyListState.Saver) { LazyListState() }, userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
                 when {
@@ -459,7 +484,7 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                             item { CommentsPreview(detail.commentCount ?: detail.comments.size, detail.comments.firstOrNull()) { commentsFor = now.viewKey } }
                         }
                         if (!settings.hideRelated && !wide) {
-                            if (inPlaylists.isNotEmpty()) item { MoreTabs(moreTab) { moreTab = it } }
+                            if (moreTabs.size > 1) item { MoreTabs(moreTabs, moreTab) { chosenTab = it } }
                             if (morePlaylists) items(inPlaylists, key = { "list:" + it.id }) { PlaylistRow(it, leave) }
                             else items(suggestions, key = { "rel:" + it.viewKey }) { v ->
                                 VideoCard(v, settings, onOpen = { pb.open(it) }, modifier = Modifier.padding(bottom = 16.dp))
@@ -468,11 +493,24 @@ fun VideoPage(settings: Settings, nav: VideoNav, motion: SheetMotion? = null) {
                     }
                 }
             }
+            // The chapters come up over the page below the video, and Back or the X takes them away again.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = chapters != null && !compact, modifier = Modifier.fillMaxSize(),
+                enter = androidx.compose.animation.slideInVertically { it } + androidx.compose.animation.fadeIn(),
+                exit = androidx.compose.animation.slideOutVertically { it } + androidx.compose.animation.fadeOut(),
+            ) {
+                // While it slides out the video may already be another one: it keeps what it showed.
+                val shown = remember { mutableStateOf(chapters) }.also { if (chapters != null) it.value = chapters }.value
+                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainer) {
+                    if (shown != null) ChapterList(shown, detail?.seekThumbnails, pb.player, onClose = { chaptersFor = null }, contentPadding = WindowInsets.navigationBars.asPaddingValues())
+                }
+            }
+            }
         }
         if (wide && detail != null && !settings.hideRelated) {
             LazyColumn(Modifier.weight(0.36f).fillMaxHeight().graphicsLayer { alpha = (1f - m.p / 0.35f).coerceIn(0f, 1f) },
                 state = rememberSaveable(now.viewKey, saver = LazyListState.Saver) { LazyListState() }, userScrollEnabled = !compact, contentPadding = WindowInsets.navigationBars.asPaddingValues()) {
-                if (inPlaylists.isNotEmpty()) item { MoreTabs(moreTab) { moreTab = it } }
+                if (moreTabs.size > 1) item { MoreTabs(moreTabs, moreTab) { chosenTab = it } }
                 if (morePlaylists) items(inPlaylists, key = { "listw:" + it.id }) { PlaylistRow(it, leave) }
                 else items(suggestions, key = { "relw:" + it.viewKey }) { v -> VideoRow(v, onOpen = { pb.open(it) }) }
             }
@@ -656,6 +694,19 @@ private fun Details(now: NowPlaying, onShowPlaylists: () -> Unit, onClip: () -> 
                 var menu by remember { mutableStateOf(false) }
                 IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, stringResource(R.string.common_more)) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) { RareActions(d, close = { menu = false }, leave) }
+            }
+        }
+
+        // Who else is in the video: the page's pornstars and models, without the one whose video it is (named above).
+        val others = d.pornstars.filter { it.path != d.uploader?.path && !it.name.equals(d.uploader?.name, ignoreCase = true) }
+        if (others.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.video_with), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            others.forEach { p ->
+                AssistChip(
+                    onClick = { leave { nav.onPerformer(p.path, p.name) } },
+                    label = { Text(p.name, maxLines = 1) },
+                    leadingIcon = { Icon(androidx.compose.material.icons.Icons.Filled.Person, null, Modifier.size(androidx.compose.material3.AssistChipDefaults.IconSize)) },
+                )
             }
         }
 

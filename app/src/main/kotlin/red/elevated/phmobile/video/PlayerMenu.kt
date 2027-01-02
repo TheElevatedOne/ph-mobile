@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
@@ -59,18 +60,15 @@ internal fun fmtSpeed(s: Float) = NumberFormat.getInstance(AppLanguages.locale).
 
 /** The pages of the ⚙ menu; the first one leads to the others. */
 enum class PlayerMenuPage(@StringRes val title: Int) {
-    MAIN(R.string.common_settings), QUALITY(R.string.common_quality), SPEED(R.string.player_speed), SLEEP(R.string.sleep_title), MARKS(R.string.player_marks),
+    MAIN(R.string.common_settings), QUALITY(R.string.common_quality), SPEED(R.string.player_speed), SLEEP(R.string.sleep_title),
 }
 
-/** The player's ⚙ menu: quality, speed, sleep timer, marks to jump to and, in a VR video, how it is shown. Loop lives only on the button over the picture. */
+/** The player's ⚙ menu: quality, speed, sleep timer, captions, the way to the chapters and, in a VR video, how it is shown. Loop lives only on the button over the picture. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PlayerMenu(now: NowPlaying, page: PlayerMenuPage, look: VrLook?, onPage: (PlayerMenuPage) -> Unit, onClose: () -> Unit) {
+fun PlayerMenu(now: NowPlaying, page: PlayerMenuPage, look: VrLook?, captionsOn: Boolean, onPage: (PlayerMenuPage) -> Unit, onChapters: () -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val pb = context.container.playback
-    val marks = now.detail?.marks.orEmpty()
-    // The next video may have started meanwhile, one without marks.
-    @Suppress("NAME_SHADOWING") val page = if (page == PlayerMenuPage.MARKS && marks.isEmpty()) PlayerMenuPage.MAIN else page
     val sleep by pb.sleep.state.collectAsState()
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
@@ -84,10 +82,6 @@ fun PlayerMenu(now: NowPlaying, page: PlayerMenuPage, look: VrLook?, onPage: (Pl
                 }
                 PlayerMenuPage.SPEED -> SPEEDS.forEach { s -> Item(null, speedText(s), checked = s == pb.player.playbackParameters.speed) { onClose(); pb.setSpeed(s) } }
                 PlayerMenuPage.SLEEP -> SleepTimerMenu(pb.sleep, onClose)
-                PlayerMenuPage.MARKS -> {
-                    val present = remember(marks) { marks.at(pb.player.currentPosition / 1000) }
-                    marks.forEach { m -> Item(null, m.name, formatDuration(m.atSeconds.toLong()), checked = m == present, leads = false) { onClose(); pb.player.seekTo(m.atSeconds * 1000L) } }
-                }
                 PlayerMenuPage.MAIN -> {
                     if (now.streams.isNotEmpty()) Item(Icons.Default.Tune, stringResource(PlayerMenuPage.QUALITY.title), now.quality?.let { "${it.height}p" } ?: stringResource(R.string.player_auto)) { onPage(PlayerMenuPage.QUALITY) }
                     // Not every TV can change the speed.
@@ -95,7 +89,8 @@ fun PlayerMenu(now: NowPlaying, page: PlayerMenuPage, look: VrLook?, onPage: (Pl
                         Item(Icons.Default.Speed, stringResource(PlayerMenuPage.SPEED.title), speedText(pb.player.playbackParameters.speed)) { onPage(PlayerMenuPage.SPEED) }
                     }
                     Item(Icons.Default.Bedtime, stringResource(PlayerMenuPage.SLEEP.title), sleep.words()) { onPage(PlayerMenuPage.SLEEP) }
-                    if (marks.isNotEmpty()) Item(Icons.AutoMirrored.Default.FormatListBulleted, stringResource(PlayerMenuPage.MARKS.title), "") { onPage(PlayerMenuPage.MARKS) }
+                    if (now.detail?.captions != null && !now.isLocal) Toggle(Icons.Default.ClosedCaption, stringResource(R.string.player_captions), null, captionsOn) { pb.setCaptions(it) }
+                    if (!now.detail?.marks.isNullOrEmpty()) Item(Icons.AutoMirrored.Default.FormatListBulleted, stringResource(R.string.player_chapters), "") { onClose(); onChapters() }
                     now.viewKey?.takeIf { !now.isLocal }?.let { key ->
                         val at = remember(key) { pb.player.currentPosition / 1000 }
                         if (at > 0) Item(Icons.Default.Share, stringResource(R.string.player_share_at, formatDuration(at))) { onClose(); shareVideo(context, key, now.title, at) }

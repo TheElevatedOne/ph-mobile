@@ -317,6 +317,7 @@
     <string name="list_clips_about">メンバーが動画から切り出した短いシーン</string>
     <string name="list_random">ランダムな動画</string>
     <string name="list_random_about">サイトの動画をランダムに 1 本開きます</string>
+    <string name="list_random_hidden">見つかった動画はすべて非表示にしている種類でした。もう一度お試しください。</string>
     <string name="list_random_looking">探しています…</string>
     <string name="list_women">女性に人気</string>
     <string name="list_hd">HD</string>
@@ -459,6 +460,7 @@
     <string name="video_likes">高評価</string>
     <string name="video_views">視聴回数</string>
     <string name="video_rating">評価の %1$d%% が高評価</string>
+    <string name="video_with">出演</string>
     <string name="video_tags">タグ</string>
     <string name="video_collapse">折りたたむ</string>
     <string name="video_expand">展開</string>
@@ -790,6 +792,8 @@
     <string name="settings_background_about">画面がオフのときや、アプリがバックグラウンドにあるときも再生を続けます（通知から操作できます）。</string>
     <string name="settings_pip">アプリを離れるときにピクチャー イン ピクチャー</string>
     <string name="settings_pip_about">アプリを離れると、再生中の動画が小さなフローティング ウィンドウになります。</string>
+    <string name="settings_play_on_open">動画を開いたら再生</string>
+    <string name="settings_play_on_open_about">オフ：開いた動画は再生ボタンを押すまで待機します。</string>
     <string name="settings_autoplay">次の動画を自動再生</string>
     <string name="settings_autoplay_about">動画が終わると、最初の関連動画を再生します。</string>
     <string name="settings_mute">最初からミュートで再生</string>
@@ -801,8 +805,6 @@
     <string name="settings_rotate_about">スマートフォンを横向きにすると、横長の動画が全画面で開きます。</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">シークバーをジェスチャー領域の上に表示</string>
-    <string name="settings_raise_seek_about">Shorts と全画面の動画が対象です。画面の端でタップが反応しない場合に、シークバーを「ホーム」や「戻る」のスワイプ領域より上にずらします。</string>
     <string name="settings_double_tap">ダブルタップでシーク</string>
     <string name="settings_seconds">%1$d 秒</string>
     <string name="settings_swipe_brightness">スワイプで明るさを調整</string>

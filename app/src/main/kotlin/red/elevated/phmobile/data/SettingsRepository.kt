@@ -58,6 +58,10 @@ data class Settings(
     val rememberSpeed: Boolean = true,
     val speed: Float = 1f,
     val autoplayNext: Boolean = false,
+    /** A video you open starts by itself; off = it waits for the play button. */
+    val playOnOpen: Boolean = true,
+    /** Closed captions on videos that have some. */
+    val captions: Boolean = false,
     /** Start every video muted (unmute from the player's speaker button). */
     val muteByDefault: Boolean = false,
     /** Accent colour (ARGB); the site's orange by default. */
@@ -69,8 +73,6 @@ data class Settings(
     val accentOutline: Boolean = false,
     /** FLAG_SECURE: no screenshots / screen recording, blank recent-apps card. */
     val blockScreenshots: Boolean = false,
-    /** Lift the Shorts / fullscreen seek bar above the system's gesture strip (phones whose home swipe eats taps there). */
-    val raiseSeekBar: Boolean = false,
     /** Straight / Gay / Sapphic / Trans: which part of the site lists come from (`Segment` name). */
     val segment: String = "STRAIGHT",
     /** Download folder chosen with the system picker (SAF tree URI); null = the app's own storage. */
@@ -127,6 +129,8 @@ class SettingsRepository(private val context: Context) {
         val REMEMBER_SPEED = booleanPreferencesKey("remember_speed")
         val SPEED = floatPreferencesKey("speed")
         val AUTOPLAY = booleanPreferencesKey("autoplay_next")
+        val PLAY_ON_OPEN = booleanPreferencesKey("play_on_open")
+        val CAPTIONS = booleanPreferencesKey("captions")
         val MUTE = booleanPreferencesKey("mute_by_default")
         val DL_DIR = androidx.datastore.preferences.core.stringPreferencesKey("download_dir")
         val DL_NAME = androidx.datastore.preferences.core.stringPreferencesKey("download_name_style")
@@ -158,7 +162,6 @@ class SettingsRepository(private val context: Context) {
         val UI_STYLE = stringPreferencesKey("ui_style")
         val WALLPAPER_COLORS = booleanPreferencesKey("wallpaper_colors")
         val BLOCK_SCREENSHOTS = booleanPreferencesKey("block_screenshots")
-        val RAISE_SEEK = booleanPreferencesKey("raise_seek_bar")
         val SEGMENT = stringPreferencesKey("segment")
         val SITE_LANGUAGE = stringPreferencesKey("site_language")
         val HOMEMADE = stringPreferencesKey("homemade")
@@ -180,6 +183,8 @@ class SettingsRepository(private val context: Context) {
             rememberSpeed = p[K.REMEMBER_SPEED] ?: d.rememberSpeed,
             speed = p[K.SPEED] ?: d.speed,
             autoplayNext = p[K.AUTOPLAY] ?: d.autoplayNext,
+            playOnOpen = p[K.PLAY_ON_OPEN] ?: d.playOnOpen,
+            captions = p[K.CAPTIONS] ?: d.captions,
             muteByDefault = p[K.MUTE] ?: d.muteByDefault,
             downloadDir = p[K.DL_DIR],
             downloadNameStyle = p[K.DL_NAME]?.let { runCatching { NameStyle.valueOf(it) }.getOrNull() } ?: d.downloadNameStyle,
@@ -191,7 +196,6 @@ class SettingsRepository(private val context: Context) {
             uiStyle = p[K.UI_STYLE]?.let { runCatching { UiStyle.valueOf(it) }.getOrNull() } ?: d.uiStyle,
             wallpaperColors = p[K.WALLPAPER_COLORS] ?: d.wallpaperColors,
             blockScreenshots = p[K.BLOCK_SCREENSHOTS] ?: d.blockScreenshots,
-            raiseSeekBar = p[K.RAISE_SEEK] ?: d.raiseSeekBar,
             segment = p[K.SEGMENT] ?: d.segment,
             loop = p[K.LOOP] ?: d.loop,
             resumePlayback = p[K.RESUME] ?: d.resumePlayback,
@@ -243,6 +247,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setRememberSpeed(v: Boolean) = edit { it[K.REMEMBER_SPEED] = v }
     suspend fun setSpeed(v: Float) = edit { it[K.SPEED] = v }
     suspend fun setAutoplayNext(v: Boolean) = edit { it[K.AUTOPLAY] = v }
+    suspend fun setPlayOnOpen(v: Boolean) = edit { it[K.PLAY_ON_OPEN] = v }
+    suspend fun setCaptions(v: Boolean) = edit { it[K.CAPTIONS] = v }
     suspend fun setMuteByDefault(v: Boolean) = edit { it[K.MUTE] = v }
 
     /** Backup: every stored preference as typed JSON values (except the 18+ confirmation, which stays per device). */
@@ -308,7 +314,6 @@ class SettingsRepository(private val context: Context) {
     suspend fun setUiStyle(v: UiStyle) = edit { it[K.UI_STYLE] = v.name }
     suspend fun setWallpaperColors(v: Boolean) = edit { it[K.WALLPAPER_COLORS] = v }
     suspend fun setBlockScreenshots(v: Boolean) = edit { it[K.BLOCK_SCREENSHOTS] = v }
-    suspend fun setRaiseSeekBar(v: Boolean) = edit { it[K.RAISE_SEEK] = v }
     suspend fun setSegment(v: String) = edit { it[K.SEGMENT] = v }
     suspend fun setSiteLanguage(v: String) = edit { it[K.SITE_LANGUAGE] = v }
     suspend fun setHomemade(v: HomemadeRule) = edit { it[K.HOMEMADE] = v.name }

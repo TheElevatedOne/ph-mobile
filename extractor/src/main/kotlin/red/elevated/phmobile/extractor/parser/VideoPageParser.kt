@@ -3,6 +3,7 @@ package red.elevated.phmobile.extractor.parser
 import red.elevated.phmobile.extractor.ExtractorException
 import red.elevated.phmobile.extractor.filter.ContentFilter
 import red.elevated.phmobile.extractor.model.ActionMark
+import red.elevated.phmobile.extractor.model.CaptionTrack
 import red.elevated.phmobile.extractor.model.ClipSource
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.LinkRef
@@ -108,6 +109,8 @@ object VideoPageParser {
             clipSource = if (clipKey == null) clipSource(html) else null,
             marks = marks(flash["actionTags"].str(), flash["video_duration"].int()),
             vr = InlineJson.extract(html, VR_PROPS).obj()?.let(::vrFormat),
+            // `closedCaptionsFile` is only there where the video has captions; the site's player reads `captionType` 1 as "auto-generated".
+            captions = flash["closedCaptionsFile"].str()?.takeIf { it.startsWith("/") }?.let { CaptionTrack(it, flash["captionType"].int() == 1) },
         )
     }
 

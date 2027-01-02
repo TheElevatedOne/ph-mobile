@@ -251,6 +251,7 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
         if (page == SettingsPage.PLAYBACK) {
             Toggle(stringResource(R.string.settings_background), stringResource(R.string.settings_background_about), settings.backgroundPlayback) { set { s.setBackgroundPlayback(it) } }
             Toggle(stringResource(R.string.settings_pip), stringResource(R.string.settings_pip_about), settings.autoPip) { set { s.setAutoPip(it) } }
+            Toggle(stringResource(R.string.settings_play_on_open), stringResource(R.string.settings_play_on_open_about), settings.playOnOpen) { set { s.setPlayOnOpen(it) } }
             Toggle(stringResource(R.string.settings_autoplay), stringResource(R.string.settings_autoplay_about), settings.autoplayNext) { set { s.setAutoplayNext(it) } }
             Toggle(stringResource(R.string.settings_mute), stringResource(R.string.settings_mute_about), settings.muteByDefault) { set { s.setMuteByDefault(it) } }
             Toggle(stringResource(R.string.settings_resume), null, settings.resumePlayback) { set { s.setResumePlayback(it) } }
@@ -258,8 +259,6 @@ fun SettingsScreen(settings: Settings, page: SettingsPage? = null, onPage: (Sett
             Toggle(stringResource(R.string.settings_rotate), stringResource(R.string.settings_rotate_about), settings.autoFullscreenOnRotate) { set { s.setAutoFullscreenOnRotate(it) } }
         }
         if (page == SettingsPage.GESTURES) {
-            Toggle(stringResource(R.string.settings_raise_seek), stringResource(R.string.settings_raise_seek_about),
-                settings.raiseSeekBar) { set { s.setRaiseSeekBar(it) } }
             Label(stringResource(R.string.settings_double_tap))
             Chips(listOf(5, 10, 15, 30).map { it to stringResource(R.string.settings_seconds, it) }, settings.doubleTapSeconds) { set { s.setDoubleTapSeconds(it) } }
             Toggle(stringResource(R.string.settings_swipe_brightness), stringResource(R.string.settings_swipe_brightness_about), settings.swipeBrightness) { set { s.setSwipeBrightness(it) } }

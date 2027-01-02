@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Ayon sa uri ng uploader</string>
+    <string name="sources_about">Hindi na lalabas sa mga feed, paghahanap, kaugnay na video at Shorts ang ina-upload nila. Mananatiling kumpleto ang sarili nilang mga page at ang sarili mong mga listahan.</string>
+    <string name="sources_verified">Itago ang mga verified na amateur</string>
+    <string name="sources_unverified">Itago ang mga hindi verified na amateur</string>
+    <string name="sources_pornstars">Itago ang mga pornstar</string>
+    <string name="sources_channels">Itago ang mga channel</string>
+    <string name="sources_limit">Hanggang tatlo lang nang sabay: kung apat lahat, walang matitira.</string>
+    <string name="sources_unverified_left">Mga hindi verified na amateur na lang ang natitira. Kakaunti ang video nila sa mga listahan ng site, kaya maraming listahan ang mananatiling walang laman.</string>
+</resources>

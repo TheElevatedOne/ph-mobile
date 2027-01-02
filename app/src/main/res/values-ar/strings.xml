@@ -337,6 +337,7 @@
     <string name="list_clips_about">لقطات قصيرة اقتطعها الأعضاء من الفيديوهات</string>
     <string name="list_random">فيديو عشوائي</string>
     <string name="list_random_about">يفتح أي فيديو من الموقع</string>
+    <string name="list_random_hidden">كل فيديو عُثر عليه كان من نوع تخفيه. حاول مرة أخرى.</string>
     <string name="list_random_looking">جارٍ البحث…</string>
     <string name="list_women">الشائعة لدى النساء</string>
     <string name="list_hd">HD</string>
@@ -514,6 +515,7 @@
     <string name="video_likes">الإعجابات</string>
     <string name="video_views">المشاهدات</string>
     <string name="video_rating">%1$d%% من التقييمات إعجابات</string>
+    <string name="video_with">بمشاركة</string>
     <string name="video_tags">الوسوم</string>
     <string name="video_collapse">طيّ</string>
     <string name="video_expand">توسيع</string>
@@ -915,6 +917,8 @@
     <string name="settings_background_about">يستمر التشغيل عند إطفاء الشاشة أو عندما يكون التطبيق في الخلفية (مع إشعار للتحكّم).</string>
     <string name="settings_pip">نافذة ضمن النافذة عند المغادرة</string>
     <string name="settings_pip_about">عند مغادرة التطبيق، يتقلّص الفيديو قيد التشغيل إلى نافذة عائمة.</string>
+    <string name="settings_play_on_open">تشغيل الفيديو عند فتحه</string>
+    <string name="settings_play_on_open_about">إيقاف: الفيديو الذي تفتحه ينتظر حتى تضغط على تشغيل.</string>
     <string name="settings_autoplay">تشغيل الفيديو التالي تلقائيًا</string>
     <string name="settings_autoplay_about">عند انتهاء فيديو، يُشغَّل أول فيديو ذي صلة.</string>
     <string name="settings_mute">كتم صوت الفيديوهات تلقائيًا</string>
@@ -926,8 +930,6 @@
     <string name="settings_rotate_about">عند تدوير الهاتف أفقيًا، تُفتح الفيديوهات الأفقية بملء الشاشة.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">رفع شريط التقدّم فوق منطقة الإيماءات</string>
-    <string name="settings_raise_seek_about">لمقاطع Shorts والفيديوهات بملء الشاشة: يرفع شريط التقدّم من المنطقة التي يلتقط فيها الهاتف إيماءات «الشاشة الرئيسية» و«الرجوع»، إذا لم يستجب للنقر هناك.</string>
     <string name="settings_double_tap">النقر مرتين للتقديم والترجيع</string>
     <string name="settings_seconds">%1$d ث</string>
     <string name="settings_swipe_brightness">التمرير لضبط السطوع</string>

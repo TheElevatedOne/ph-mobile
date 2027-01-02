@@ -288,6 +288,7 @@
     <string name="list_clips_about">Fragmente scurte făcute de membri din videoclipuri</string>
     <string name="list_random">Videoclip aleatoriu</string>
     <string name="list_random_about">Deschide un videoclip oarecare de pe site</string>
+    <string name="list_random_hidden">Fiecare video găsit era de un tip pe care îl ascunzi. Încearcă din nou.</string>
     <string name="list_random_looking">Se caută unul…</string>
     <string name="list_women">Populare printre femei</string>
     <string name="list_hd">HD</string>
@@ -428,6 +429,7 @@
     <string name="video_likes">Aprecieri</string>
     <string name="video_views">Vizionări</string>
     <string name="video_rating">%1$d%% dintre evaluări sunt aprecieri</string>
+    <string name="video_with">Cu</string>
     <string name="video_tags">Etichete</string>
     <string name="video_collapse">Restrânge</string>
     <string name="video_expand">Extinde</string>
@@ -751,6 +753,8 @@
     <string name="settings_background_about">Continuă redarea cu ecranul stins sau cu aplicația în fundal (notificare media).</string>
     <string name="settings_pip">Picture-in-picture la ieșire</string>
     <string name="settings_pip_about">Micșorează videoclipul într-o fereastră flotantă când ieși din aplicație.</string>
+    <string name="settings_play_on_open">Redă un videoclip la deschidere</string>
+    <string name="settings_play_on_open_about">Dezactivat: videoclipul deschis așteaptă până apeși pe redare.</string>
     <string name="settings_autoplay">Redă automat următorul videoclip</string>
     <string name="settings_autoplay_about">Redă primul videoclip similar când se termină unul.</string>
     <string name="settings_mute">Videoclipuri fără sunet la pornire</string>
@@ -760,8 +764,6 @@
     <string name="settings_speed_about">Folosește pentru toate videoclipurile ultima viteză aleasă.</string>
     <string name="settings_rotate">Ecran complet la rotire</string>
     <string name="settings_rotate_about">Când întorci telefonul pe lateral, videoclipurile orizontale se deschid pe tot ecranul.</string>
-    <string name="settings_raise_seek">Ridică bara de progres deasupra zonei de gesturi</string>
-    <string name="settings_raise_seek_about">Pentru Shorts și videoclipuri pe ecran complet: scoate bara din zona gesturilor Acasă și Înapoi ale telefonului, dacă atingerile nu ajung la ea.</string>
     <string name="settings_double_tap">Atingere dublă pentru derulare</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Glisează pentru luminozitate</string>

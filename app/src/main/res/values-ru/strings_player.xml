@@ -6,9 +6,12 @@
     <string name="player_related">Похожие</string>
 
     <!-- The site's marks in a video: what happens from which second on -->
-    <string name="player_marks">Перейти к</string>
 
     <!-- In the player's menu: shares a link that starts the video at the present place, "Share from 2:10" -->
+    <string name="player_recommended">Рекомендуемые</string>
+    <string name="player_chapters">Главы</string>
+    <string name="player_captions">Субтитры</string>
+    <string name="player_captions_failed">Не удалось загрузить субтитры</string>
     <string name="player_share_at">Поделиться с момента %1$s</string>
 
     <!-- VR videos -->

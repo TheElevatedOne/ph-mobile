@@ -95,7 +95,7 @@ import red.elevated.phmobile.ui.labelRes
 private const val CONTINUE_WATCHING_MS = 24 * 60 * 60 * 1000L
 
 /** null = recommendations. */
-private val HOME_TABS = listOf<Pair<BrowseSort?, Int>>(
+internal val HOME_TABS = listOf<Pair<BrowseSort?, Int>>(
     null to R.string.sort_all,
     BrowseSort.FEATURED to R.string.nav_home,
     BrowseSort.HOTTEST to R.string.sort_hottest,
@@ -121,6 +121,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                 label = { Icon(androidx.compose.material.icons.Icons.Outlined.Explore, stringResource(R.string.nav_explore)) },
                 colors = FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
             )
+            RandomVideoChip()
             HOME_TABS.forEachIndexed { i, (_, label) ->
                 FilterChip(
                     selected = tab == i,
@@ -144,6 +145,11 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
             BrowseSort.HOTTEST -> vm.hottest(settings.hottestCountry)
             else -> vm.feed(sort, period)
         }.collectAsLazyPagingItems()
+        // The tags above the videos of the site's front page. The videos come first; each new try of theirs is one for the tags.
+        val tagsVm: HomeTagsViewModel = viewModel()
+        val tags by tagsVm.tags.collectAsState()
+        val wanted = (sort == null || sort == BrowseSort.FEATURED) && items.loadState.refresh is PagingLoadState.NotLoading
+        LaunchedEffect(wanted) { if (wanted) tagsVm.load() }
         // "Continue watching": partly watched videos from local history, only on the default tab.
         val history by c.library.history.collectAsState()
         // A video leaves the row 24 hours after it was last opened; it stays in the watch history.
@@ -169,6 +175,7 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
             null -> ({
                 Column(Modifier.padding(bottom = if (unfinished.isEmpty()) 0.dp else 8.dp)) {
                     RecommendationChips(personal, newest, onPersonal = { on -> vm.setPersonal(on) { items.refresh() } }, onNewest = { newest = it })
+                    HomeTags(tags)
                     if (unfinished.isNotEmpty()) {
                     Text(stringResource(R.string.home_continue), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -191,6 +198,8 @@ fun HomeScreen(settings: Settings, onOpen: (VideoSummary) -> Unit, onExplore: ()
                     }
                 }
             })
+            // A place for the tags until it is known that there are none: a header that comes later would be above what is seen.
+            BrowseSort.FEATURED -> if (tags?.isEmpty() == true) null else ({ Column { HomeTags(tags) } })
             else -> if (sort.supportsPeriod) ({
                 Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 4.dp)) {
                     ChoiceChip(Period.entries, period, sort.usualPeriod, { stringResource(it.labelRes) }) { chosenPeriod = it }
@@ -256,7 +265,7 @@ fun ExplorePane(
         ExploreSection.CHANNELS -> red.elevated.phmobile.extractor.model.SiteSection.CHANNELS
         ExploreSection.GIFS -> red.elevated.phmobile.extractor.model.SiteSection.GIFS
         ExploreSection.PHOTOS -> red.elevated.phmobile.extractor.model.SiteSection.PHOTOS
-        // These lists are the same in every part of the site.
+        // These lists are the same in every part of the site, or know the part themselves.
         ExploreSection.MORE -> null
     }
     Column(Modifier.fillMaxSize()) {

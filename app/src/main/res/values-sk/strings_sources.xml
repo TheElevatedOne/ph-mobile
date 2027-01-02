@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Podľa druhu autora</string>
+    <string name="sources_about">Čo nahrajú, sa už nezobrazí v ponuke videí, vo vyhľadávaní, v súvisiacich videách ani v Shorts. Ich vlastné stránky a tvoje zoznamy ostanú úplné.</string>
+    <string name="sources_verified">Skrývať overených amatérov</string>
+    <string name="sources_unverified">Skrývať neoverených amatérov</string>
+    <string name="sources_pornstars">Skrývať pornohviezdy</string>
+    <string name="sources_channels">Skrývať kanály</string>
+    <string name="sources_limit">Najviac tri naraz: so všetkými štyrmi by nič neostalo.</string>
+    <string name="sources_unverified_left">Ostávajú len neoverení amatéri. Web má v zoznamoch veľmi málo ich videí, takže veľa zoznamov ostane prázdnych.</string>
+</resources>

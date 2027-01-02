@@ -32,11 +32,12 @@ The site has no public API, so the app reads the website itself, with its own Ko
 - **Home** has chips for the site's lists: All, Home, Hottest (in your country, in another one or worldwide), Most viewed and
   Top rated (of today, this week, this month, this year or all time), Newest and Longest. **All** is picked **For you**
   from what your account watched, or the same **For everyone**. **Continue watching** lists partly watched videos and drops
-  each one 24 hours after you last opened it.
+  each one 24 hours after you last opened it. A **Random video** chip opens any video, and the tags that are trending on
+  the site's front page stand above the videos.
 - **Explore**: categories; pornstars and models by popularity, ethnicity, hair, body, tattoos and more; channels;
   playlists; GIFs, also the most viewed and top rated of a period; photos by 8 kinds that can be combined, by tag, and by
-  verified members only; a random video; lists for women, HD, VR, interactive, audio description, no nudity, and by spoken
-  language. Pornstars and channels can be looked up by name.
+  verified members only; a random video; lists for women, HD, VR, interactive, audio description, no nudity, homemade,
+  professional, being watched now, and by spoken language. Pornstars and channels can be looked up by name.
 - **Search** with sort, date, length, production and HD filters, autocomplete, history, what is trending before you type,
   and related searches above the results. **Category filters** include up to 6 categories and exclude up to 10, with the
   same date, length and production filters.
@@ -45,7 +46,8 @@ The site has no public API, so the app reads the website itself, with its own Ko
   pornstars, shows only verified amateurs, or shows everything the site lists there.
 - **Not interested** in a video's ⋮ menu takes it out of all lists and tells the site; **You → Not interested** takes it
   back. **Hidden videos** (Settings) leaves words, tags, uploaders and, if you want, everything you have watched out of
-  feeds and search. The site is not told, and your own lists stay complete.
+  feeds and search. It also hides everything from verified amateurs, unverified amateurs, pornstars or channels, at most
+  three of the four. The site is not told, and your own lists stay complete.
 - **Profiles**: pornstar, model, channel and user pages with Videos, Uploads, Shorts, Clips, GIFs, Photos, Playlists,
   Watched, Subscriptions, Co-stars, Activity, Achievements and About, depending on what the site has for that profile. The ⋮
   menu leaves out their videos or blocks the member.
@@ -59,19 +61,22 @@ The site has no public API, so the app reads the website itself, with its own Ko
 - **Gestures**: hold to play faster (2× by default), double-tap to seek 5/10/15/30 s, swipe for brightness and volume,
   swipe up for fullscreen.
 - **Seek bar** with storyboard pictures, a line that shows which parts are watched most, and gaps where the site has marked
-  what happens. **Jump to** in the ⚙ menu lists those marks. A link with a start time begins there.
+  what happens. Those marks are the video's **chapters**: the chip above the seek bar names the one that plays, and a tap
+  on it opens the list with a still, the name and the time of each. A link with a start time begins there.
+- **Closed captions** on the videos that have them: the CC button over the picture, or **Captions** in the ⚙ menu.
 - **VR videos** (180° and 360°): drag the picture or turn the phone to look around, or switch to two pictures side by side
   for a VR headset.
 - **Options**: quality per network (Wi-Fi or mobile data), speed that is remembered, loop, autoplay with an "Up next"
-  countdown, a sleep timer, resume where you left off, fullscreen when rotated.
+  countdown, a sleep timer, resume where you left off, fullscreen when rotated. With **Settings → Playback → Play a video
+  when you open it** switched off, a video waits until you press play.
 - **Stream to a device**: plays on a Chromecast or a DLNA TV in your Wi-Fi, and the normal controls steer the TV. Off by
   default: **Settings → Stream to a device**.
 - **Shorts** start at the action, as on the site, skip the site's intro when they loop, and have a seek bar and comments.
 - **Clips**: watch, sort and filter them, and cut your own out of a video (up to 3 minutes): section, shape, cover and
   title. Or make a **GIF** of 1 to 10 seconds. Both only where the uploader allows it; both are public on the site, and
   you can delete them again.
-- **Below a video**: related videos, the playlists that contain it, the languages spoken in it, reporting it, and hiding
-  its uploader.
+- **Below a video**: the other pornstars and models in it, related videos and, signed in, the ones recommended to you,
+  the playlists that contain it, the languages spoken in it, reporting it, and hiding its uploader.
 - **Hold-to-preview**: long-press a thumbnail to play its muted clip. It can also play by itself while you scroll, or be
   off, and be limited to Wi-Fi.
 - **Photos and GIFs** like in a gallery: swipe to the next one of the list or album, pinch or double-tap to zoom, tap for

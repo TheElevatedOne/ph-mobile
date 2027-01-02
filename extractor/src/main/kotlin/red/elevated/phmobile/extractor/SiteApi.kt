@@ -36,6 +36,7 @@ import red.elevated.phmobile.extractor.model.CommentOn
 import red.elevated.phmobile.extractor.model.RateResult
 import red.elevated.phmobile.extractor.model.StreamVariant
 import red.elevated.phmobile.extractor.parser.ChannelsDirectoryParser
+import red.elevated.phmobile.extractor.parser.CaptionParser
 import red.elevated.phmobile.extractor.parser.GetMediaParser
 import red.elevated.phmobile.extractor.parser.LogoutLinkParser
 import red.elevated.phmobile.extractor.parser.PlaylistActionParser
@@ -61,6 +62,7 @@ import red.elevated.phmobile.extractor.model.SiteLanguage
 import red.elevated.phmobile.extractor.model.SiteSection
 import red.elevated.phmobile.extractor.model.Suggestions
 import red.elevated.phmobile.extractor.model.UploaderType
+import red.elevated.phmobile.extractor.model.CaptionCue
 import red.elevated.phmobile.extractor.model.VideoDetail
 import red.elevated.phmobile.extractor.model.VideoSummary
 import red.elevated.phmobile.extractor.model.pagePath
@@ -154,6 +156,8 @@ interface SiteApi : ClipsApi, CommunityApi, AccountSettingsApi, DiscoverApi, Dir
     suspend fun video(viewKey: String): VideoDetail
     /** Progressive MP4 variants via `get_media` (fallback when HLS fails, or for downloads). */
     suspend fun progressiveStreams(video: VideoDetail): List<StreamVariant>
+    /** The closed captions of a video that has some ([VideoDetail.captions]), in the order of the video. */
+    suspend fun captions(video: VideoDetail): List<CaptionCue> = emptyList()
     /** Re-fetches the comment block, sorted by popularity or newest first. */
     suspend fun comments(video: VideoDetail, popular: Boolean): List<Comment>
     /** A Short is a video like any other, so its comments are the video's. */
@@ -556,6 +560,13 @@ class PornhubApi private constructor(
         val r = http.get(absolute(src), referer = videoUrl(video.viewKey), xhr = true)
         PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
         return GetMediaParser.parse(r.body)
+    }
+
+    override suspend fun captions(video: VideoDetail): List<CaptionCue> {
+        val path = video.captions?.path ?: return emptyList()
+        val r = http.get(absolute(path), referer = videoUrl(video.viewKey))
+        PageGuard.checkStatus(r.code, r.body, r.url, r.retryAfter)
+        return CaptionParser.parse(r.body)
     }
 
     override suspend fun comments(video: VideoDetail, popular: Boolean) = comments(video.id, "video", videoUrl(video.viewKey), popular)

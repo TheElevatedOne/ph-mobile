@@ -33,19 +33,21 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import red.elevated.phmobile.R
 import red.elevated.phmobile.extractor.model.PlaylistCard
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import red.elevated.phmobile.ui.LocalAppNav
 import red.elevated.phmobile.ui.components.viewsText
 import red.elevated.phmobile.ui.theme.ThumbShape
 import red.elevated.phmobile.ui.theme.tabChipColors
 
 /** What the list below a video shows. */
-internal enum class MoreTab(@StringRes val label: Int) { RELATED(R.string.player_related), PLAYLISTS(R.string.nav_playlists) }
+internal enum class MoreTab(@StringRes val label: Int) { RELATED(R.string.player_related), RECOMMENDED(R.string.player_recommended), PLAYLISTS(R.string.nav_playlists) }
 
-/** The choice between the two, for videos that are in somebody's playlist. */
+/** The choice between them, where the video's page has more than one: [tabs] are the ones it has. */
 @Composable
-internal fun MoreTabs(tab: MoreTab, onTab: (MoreTab) -> Unit) {
-    Row(Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        MoreTab.entries.forEach { t ->
+internal fun MoreTabs(tabs: List<MoreTab>, tab: MoreTab, onTab: (MoreTab) -> Unit) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tabs.forEach { t ->
             FilterChip(selected = tab == t, onClick = { onTab(t) }, label = { Text(stringResource(t.label)) }, border = null, shape = CircleShape, colors = tabChipColors())
         }
     }

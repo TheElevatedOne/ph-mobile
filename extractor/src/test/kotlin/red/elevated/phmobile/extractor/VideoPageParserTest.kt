@@ -3,6 +3,7 @@ package red.elevated.phmobile.extractor
 import org.junit.Assert.assertNull
 import red.elevated.phmobile.extractor.model.VrFormat
 import red.elevated.phmobile.extractor.model.ActionMark
+import red.elevated.phmobile.extractor.model.CaptionTrack
 import red.elevated.phmobile.extractor.model.StreamFormat
 import red.elevated.phmobile.extractor.model.UploaderType
 import red.elevated.phmobile.extractor.parser.PageGuard
@@ -23,6 +24,14 @@ class VideoPageParserTest {
         assertTrue(parse("video_channel.html").languages.isEmpty())
         val with = html.replaceFirst("""<div class="tagsWrapper">""", """<div class="langSpokenWrapper"><p>Language Spoken</p><a class="item" href="https://www.pornhub.com/language/spanish">spanish</a></div><div class="tagsWrapper">""")
         assertEquals(listOf("spanish"), VideoPageParser.parse(Jsoup.parse(with, "https://www.pornhub.com/"), with).languages.map { it.slug })
+    }
+
+    @Test
+    fun closedCaptions() {
+        val html = Fixtures.text("video_channel.html")
+        assertNull(parse("video_channel.html").captions)
+        val with = html.replace(""""video_duration":1903,""", """"video_duration":1903,"closedCaptionsFile":"\/video\/caption\/123?language_id=1&caption_type=0","captionType":0,""")
+        assertEquals(CaptionTrack("/video/caption/123?language_id=1&caption_type=0", auto = false), VideoPageParser.parse(Jsoup.parse(with, "https://www.pornhub.com/"), with).captions)
     }
 
     @Test

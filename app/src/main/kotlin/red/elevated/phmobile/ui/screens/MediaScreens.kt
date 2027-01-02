@@ -747,7 +747,6 @@ fun ShortsScreen(
     // Follows Settings → "Mute videos by default" when the feed opens; the speaker button then holds across swipes.
     var muted by rememberSaveable { mutableStateOf<Boolean?>(null) }
     val prefs = c.settings.settings.collectAsState(initial = red.elevated.phmobile.data.Settings()).value
-    val raiseSeek = prefs.raiseSeekBar
     val hideComments = prefs.hideComments
     LaunchedEffect(Unit) { if (muted == null) muted = c.settings.settings.first().muteByDefault }
     LaunchedEffect(muted) { player.volume = if (muted == true) 0f else 1f }
@@ -821,7 +820,7 @@ fun ShortsScreen(
                             }
                         }
                         Box(Modifier.fillMaxWidth().background(Color.Black)) {
-                            if (pager.settledPage == page) ShortsSeekBar(player, raiseSeek) { scrubLabel = it }
+                            if (pager.settledPage == page) ShortsSeekBar(player) { scrubLabel = it }
                             else Box(Modifier.fillMaxWidth().height(32.dp))
                         }
                     }
@@ -876,10 +875,9 @@ fun ShortsScreen(
 
 /**
  * The Short's progress along the bottom (like the site): tap or drag to jump; the time shows while dragging.
- * [raise]: Settings → Gestures → lift it above the system's gesture strip.
  */
 @Composable
-private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (String?) -> Unit) {
+private fun ShortsSeekBar(player: ExoPlayer, onScrubLabel: (String?) -> Unit) {
     var pos by remember { mutableLongStateOf(0L) }
     var dur by remember { mutableLongStateOf(0L) }
     var scrub by remember { mutableStateOf<Float?>(null) }
@@ -890,9 +888,7 @@ private fun ShortsSeekBar(player: ExoPlayer, raise: Boolean, onScrubLabel: (Stri
             kotlinx.coroutines.delay(200)
         }
     }
-    Box(Modifier.fillMaxWidth().then(
-        if (raise) Modifier.windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.systemGestures.only(androidx.compose.foundation.layout.WindowInsetsSides.Bottom)) else Modifier,
-    ).padding(horizontal = 8.dp)) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         LeftToRight { red.elevated.phmobile.video.ThinSeekBar(
             progress = scrub ?: if (dur > 0) pos.toFloat() / dur else 0f,
             // A small dot always marks the position, like YouTube Shorts.

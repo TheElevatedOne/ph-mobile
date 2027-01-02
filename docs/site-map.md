@@ -178,7 +178,9 @@ count `.videoCount var`. Separate segment pages exist: `/gayporn`, `/lesbian`, `
 | playlists with the video | `#under-player-playlists li#playlist_<id>` (up to four) |
 | spoken languages | `.langSpokenWrapper a[href*=/language/]`; the site mostly doesn't know |
 | heat line | `flashvars.hotspots`: how often each five seconds were watched, empty where the site shows none |
-| "Jump to" marks | `flashvars.actionTags` = `"Name:second,Name:second"`, empty for most amateur videos |
+| chapters | `flashvars.actionTags` = `"Name:second,Name:second"`, empty for most amateur videos |
+| closed captions | `flashvars.closedCaptionsFile` = `/video/caption/<id>?language_id=1&caption_type=0` (absent on most videos), `flashvars.captionType` (0 seen; what 1 means is not known). The file is served as `text/vtt` but is written as SRT |
+| other people in it | `.pornstarsWrapper a.pstar-list-btn` (pornstars and models besides the uploader) |
 | VR | `vrProps = {"enabled":true,"projection":3,"stereoSrc":true,"stereoType":1}`: projection 2 = 360°, otherwise 180°; without `stereoSrc` one picture for both eyes, else stereoType 1 and 3 = left/right, 2 and 4 = top/bottom |
 | clip editor | `CLIPS_DATA = {videoId, videoTitle, videoDuration, isVertical, phIntroLength, bypassPhIntro, showClipEditor, token}`, only where the uploader allows clips (§15) |
 | premium/locked | `VIDEO_SHOW.isPremium`, `VIDEO_SHOW.locked`, `flashvars.video_unavailable`, `video_unavailable_country` |
@@ -560,7 +562,9 @@ again, – only against captured answers, or never sent.
 |---|---|---|---|
 | `/`, `/gayporn`, `/lesbian`, `/transgender`, `/recommended`, `/subscriptions` | `home`, `recommended`, `subscriptionFeed` | Home, Subscriptions | R |
 | `/video`, `/video?c=`, `/video/incategories/…`, `/categories` | `browse`, `categoryVideos`, `categories`, `filterCategories` | Home chips, Explore, category filter | R |
-| `/video?o=ht&cc=`, `/video/random` | `hottest`, `randomVideo` | Home → Hottest, Explore → More | R |
+| `/video?o=ht&cc=`, `/video/random` | `hottest`, `randomVideo` | Home → Hottest, Random video on Home and in Explore → More | R |
+| The tags above the videos of `/`, `/gayporn`, `/lesbian` | `homeTags` | Home → All, Home | R |
+| `/video?o=bw`, `/video?p=homemade\|professional` | `categoryVideos` | Explore → More | – |
 | `/popularwithwomen`, `/hd`, `/vr`, `/interactive`, `/described-video`, `/sfw`, `/language/<slug>` | `categoryVideos` | Explore → More, languages of a video | R |
 | `toggle_recommendations`, `ajax_video_not_interested`, `ajax_video_interest`, `/notInterested/manage` | `personalizedRecommendations`, `setPersonalizedRecommendations`, `setNotInterested`, `notInterestedVideos` | Home, ⋮ of a video, You → Not interested | W |
 | `/video/search`, `/api/v1/video/search_autocomplete`, the search box of `/categories` | `search`, `suggestions`, `trending` | Search | R |
@@ -631,6 +635,9 @@ Pages of the site shown as they are (§7), without a parser. Live checks went as
 | Personal on/off | `GET /recommended/toggle_recommendations?hide_recommendations=0\|1` (XHR) ✔ |
 | Not interested | `POST /api/v1/recommended/ajax_video_not_interested` (back: `ajax_video_interest`) with `actionType=2`, `entityType=video`, `entityId`, `token`; the list is `GET /notInterested/manage` (XHR, header `X-Token`) ✔ |
 | Random video | `GET /video/random` redirects to a video ✔ |
+| Tags above the front page | `ul.trendingNowWrapper li.trendingNow > a` in both layouts of `/`, `/gayporn` and `/lesbian`; `/transgender` and `/recommended` have none. Most are searches, some a pornstar or a channel; the phone layout begins with a button for Shorts. Signed out they are those of the visitor's country ✔ (2027-01-02) |
+| Being watched now | `/video?o=bw`, linked only for the straight part ◐ |
+| Homemade, professional | `/video?p=homemade`, `/video?p=professional`, also below `/gay` ◐ |
 | Lists of their own | `/popularwithwomen`, `/hd`, `/vr`, `/interactive`, `/described-video`, `/language/<slug>` ✔ |
 | HD only | `hd=1` on `/video/search` ✔ |
 | Pornstars | `/pornstars?performerType=&gender=&ethnicity=&hair=&breasttype=&cup=&tattoos=yes\|no&piercings=yes\|no&o=&t=` (periods: §5); `age=` is offered and changes nothing ✔ |
@@ -644,6 +651,21 @@ Pages of the site shown as they are (§7), without a parser. Live checks went as
 | Without nudity | `/sfw` ✔ |
 | Photos | `/albums/<segments>`: `female gay lesbian male misc straight transgender uncategorized`, joined with `-` in any combination ✔ |
 | GIF file | `data-gif` on the GIF's page, beside the MP4 and WebM ✔ |
+
+### The site's own list of its pages (`/sitemap`, signed out, 2027-01-02)
+
+`div.sitemap` with lists in lists, about 3000 links. `SiteLinks` opens in the app what has a screen there:
+
+| Destination | In the app |
+|---|---|
+| `/`, `/gayporn`, `/lesbian`, `/transgender`, `/recommended` | Home, in that part of the site |
+| `/video`, `/gay/video`, `/lesbian/video`, `/transgender` with `c o t cc p hd min_duration max_duration` | the list |
+| `/categories/<slug>`, `/language/<slug>`, `/hd`, `/vr`, `/interactive`, `/described-video`, `/popularwithwomen`, `/sfw` with `o t` | the list |
+| `/video/search`, `/gifs/search`, `/albums?search=` | the search |
+| `/categories`, `/pornstars`, `/channels`, `/playlists`, `/gifs`, `/albums`, `/shorties`, also below a part | the directory, without the order, period and letter of the address |
+| `/clips`, `/community`, `/contest_hub`, `/contest_hub/hall-of-fame`, `/video/random` | their screens |
+| `/user/discover…`, `/user/search` | the site's page; the members are under Community |
+| `/pornstars?l=<letter>`, `/gifgenerator`, `/contest_hub/viewers_choice`, `/upload/…`, `/blog`, `/insights`, `/sex`, help | no screen, the site's page |
 
 ### Clips
 

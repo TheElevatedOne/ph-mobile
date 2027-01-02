@@ -321,6 +321,7 @@
     <string name="list_clips_about">Kurze Ausschnitte, die Mitglieder aus Videos gemacht haben</string>
     <string name="list_random">Zufälliges Video</string>
     <string name="list_random_about">Öffnet irgendein Video der Website</string>
+    <string name="list_random_hidden">Jedes gefundene Video war von einer Art, die du ausblendest. Versuch es noch einmal.</string>
     <string name="list_random_looking">Wird gesucht…</string>
     <string name="list_women">Beliebt bei Frauen</string>
     <string name="list_hd">HD</string>
@@ -470,6 +471,7 @@
     <string name="video_likes">Mag ich</string>
     <string name="video_views">Aufrufe</string>
     <string name="video_rating">%1$d\u00A0%% der Bewertungen sind „Mag ich“</string>
+    <string name="video_with">Mit</string>
     <string name="video_tags">Tags</string>
     <string name="video_collapse">Einklappen</string>
     <string name="video_expand">Ausklappen</string>
@@ -815,6 +817,8 @@
     <string name="settings_background_about">Das Video läuft weiter, wenn der Bildschirm aus oder die App im Hintergrund ist (Steuerung in der Benachrichtigung).</string>
     <string name="settings_pip">Bild im Bild beim Verlassen</string>
     <string name="settings_pip_about">Ein laufendes Video wird zu einem schwebenden Fenster, wenn du die App verlässt.</string>
+    <string name="settings_play_on_open">Video beim Öffnen abspielen</string>
+    <string name="settings_play_on_open_about">Aus: Ein geöffnetes Video wartet, bis du auf Abspielen tippst.</string>
     <string name="settings_autoplay">Nächstes Video automatisch abspielen</string>
     <string name="settings_autoplay_about">Nach dem Ende eines Videos startet das erste ähnliche.</string>
     <string name="settings_mute">Videos standardmäßig stumm</string>
@@ -826,8 +830,6 @@
     <string name="settings_rotate_about">Drehst du das Handy quer, öffnen sich Videos im Querformat im Vollbild.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Zeitleiste über dem Gestenbereich</string>
-    <string name="settings_raise_seek_about">Für Shorts und Videos im Vollbild: hebt die Zeitleiste aus dem Streifen, in dem das Handy die Wischgesten für Startbildschirm und Zurück erkennt, falls Tippen dort nicht ankommt.</string>
     <string name="settings_double_tap">Spulen durch Doppeltippen</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Helligkeit durch Wischen</string>

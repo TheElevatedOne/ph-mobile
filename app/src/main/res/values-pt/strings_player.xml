@@ -3,7 +3,10 @@
     <string name="player_report">Denunciar</string>
     <string name="player_report_copied">O endereço do vídeo foi copiado. Cole-o no formulário.</string>
     <string name="player_related">Relacionados</string>
-    <string name="player_marks">Ir para</string>
+    <string name="player_recommended">Recomendados</string>
+    <string name="player_chapters">Capítulos</string>
+    <string name="player_captions">Legendas</string>
+    <string name="player_captions_failed">Não foi possível carregar as legendas</string>
     <string name="player_share_at">Compartilhar a partir de %1$s</string>
     <string name="player_vr">Modo VR</string>
     <string name="player_vr_about">Arraste a imagem ou gire o celular para olhar ao redor.</string>

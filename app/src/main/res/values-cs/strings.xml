@@ -329,6 +329,7 @@
     <string name="list_clips_about">Krátké ukázky, které členové vystřihli z videí</string>
     <string name="list_random">Náhodné video</string>
     <string name="list_random_about">Otevře libovolné video z webu</string>
+    <string name="list_random_hidden">Každé nalezené video bylo druhu, který skrýváš. Zkus to znovu.</string>
     <string name="list_random_looking">Hledá se…</string>
     <string name="list_women">Populární mezi ženami</string>
     <string name="list_hd">HD</string>
@@ -492,6 +493,7 @@
     <string name="video_likes">Líbí se mi</string>
     <string name="video_views">Zhlédnutí</string>
     <string name="video_rating">%1$d\u00A0%% hodnocení je Líbí se mi</string>
+    <string name="video_with">Účinkují</string>
     <string name="video_tags">Tagy</string>
     <string name="video_collapse">Sbalit</string>
     <string name="video_expand">Rozbalit</string>
@@ -865,6 +867,8 @@
     <string name="settings_background_about">Video hraje dál i při vypnuté obrazovce nebo s aplikací na pozadí (ovládá se z oznámení).</string>
     <string name="settings_pip">Obraz v obraze při odchodu</string>
     <string name="settings_pip_about">Když z aplikace odejdeš, přehrávané video se zmenší do plovoucího okna.</string>
+    <string name="settings_play_on_open">Přehrát video po otevření</string>
+    <string name="settings_play_on_open_about">Vypnuto: otevřené video čeká, dokud nestisknete přehrát.</string>
     <string name="settings_autoplay">Automaticky přehrát další video</string>
     <string name="settings_autoplay_about">Když video skončí, přehraje se první související.</string>
     <string name="settings_mute">Přehrávat videa bez zvuku</string>
@@ -876,8 +880,6 @@
     <string name="settings_rotate_about">Otočením telefonu na šířku se videa na šířku otevřou na celou obrazovku.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Lišta přehrávání nad oblastí gest</string>
-    <string name="settings_raise_seek_about">Pro Shorts a videa na celé obrazovce: posune lištu přehrávání nad pruh, ve kterém telefon snímá gesta Domů a Zpět, pokud tam na klepnutí nereaguje.</string>
     <string name="settings_double_tap">Posun dvojitým klepnutím</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Jas přejetím</string>

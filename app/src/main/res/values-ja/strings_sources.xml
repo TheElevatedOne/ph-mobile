@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">投稿者の種類で非表示</string>
+    <string name="sources_about">投稿した動画は、フィード、検索、関連動画、Shortsに表示されなくなります。投稿者自身のページと自分のリストはそのまま残ります。</string>
+    <string name="sources_verified">認証済みアマチュアを非表示</string>
+    <string name="sources_unverified">未認証のアマチュアを非表示</string>
+    <string name="sources_pornstars">ポルノスターを非表示</string>
+    <string name="sources_channels">チャンネルを非表示</string>
+    <string name="sources_limit">同時に選べるのは3つまでです。4つすべてを非表示にすると何も残りません。</string>
+    <string name="sources_unverified_left">残るのは未認証のアマチュアだけです。サイトのリストにはその動画がほとんどないため、多くのリストが空になります。</string>
+</resources>

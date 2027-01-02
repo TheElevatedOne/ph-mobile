@@ -32,7 +32,9 @@ object VideoItemParser {
             previewUrl = img?.attr("data-mediabook")?.takeIf { it.startsWith("http") },
             durationSeconds = Text.parseDuration(li.selectFirst("var.duration")?.text()),
             views = Text.parseCount(li.selectFirst("span.views var, .views var")?.text()),
-            uploader = parseUploader(li.selectFirst(".videoUploaderBlock .usernameWrap a, .usernameWrap a")),
+            // The tick is beside the link on some pages, further out in the card on others.
+            uploader = parseUploader(li.selectFirst(".videoUploaderBlock .usernameWrap a, .usernameWrap a"))
+                ?.let { if (it.verified) it else it.copy(verified = li.selectFirst(VERIFIED) != null) },
             // On the desktop pages the mark is always there, hidden until the video was opened.
             watched = li.selectFirst(".watchedVideoText:not(.hidden), .watchedVideo") != null,
         )

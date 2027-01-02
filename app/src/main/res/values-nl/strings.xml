@@ -321,6 +321,7 @@
     <string name="list_clips_about">Korte fragmenten die leden uit video\'s hebben geknipt</string>
     <string name="list_random">Willekeurige video</string>
     <string name="list_random_about">Opent een willekeurige video van de site</string>
+    <string name="list_random_hidden">Elke gevonden video was van een soort die je verbergt. Probeer het opnieuw.</string>
     <string name="list_random_looking">Zoeken…</string>
     <string name="list_women">Populair bij vrouwen</string>
     <string name="list_hd">HD</string>
@@ -470,6 +471,7 @@
     <string name="video_likes">Likes</string>
     <string name="video_views">Weergaven</string>
     <string name="video_rating">%1$d%% van de beoordelingen is “Leuk”</string>
+    <string name="video_with">Met</string>
     <string name="video_tags">Tags</string>
     <string name="video_collapse">Inklappen</string>
     <string name="video_expand">Uitklappen</string>
@@ -815,6 +817,8 @@
     <string name="settings_background_about">Speelt door met het scherm uit of de app op de achtergrond (bediening in een melding).</string>
     <string name="settings_pip">Scherm-in-scherm bij verlaten</string>
     <string name="settings_pip_about">Als je de app verlaat, wordt een spelende video een zwevend venster.</string>
+    <string name="settings_play_on_open">Video afspelen bij openen</string>
+    <string name="settings_play_on_open_about">Uit: een geopende video wacht tot je op afspelen tikt.</string>
     <string name="settings_autoplay">Volgende video automatisch afspelen</string>
     <string name="settings_autoplay_about">Speelt de eerste gerelateerde video als er een is afgelopen.</string>
     <string name="settings_mute">Video\'s standaard zonder geluid</string>
@@ -826,8 +830,6 @@
     <string name="settings_rotate_about">Als je de telefoon op zijn kant houdt, openen liggende video\'s op volledig scherm.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Voortgangsbalk boven het gebarengebied</string>
-    <string name="settings_raise_seek_about">Voor Shorts en video\'s op volledig scherm: tilt de voortgangsbalk uit de strook waar de telefoon de veegbewegingen voor Home en Terug opvangt, als tikken daar niet werkt.</string>
     <string name="settings_double_tap">Dubbeltikken om te spoelen</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Vegen voor helderheid</string>

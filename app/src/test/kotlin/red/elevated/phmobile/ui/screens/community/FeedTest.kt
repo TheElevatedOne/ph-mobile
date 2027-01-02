@@ -10,6 +10,7 @@ import org.junit.Test
 import red.elevated.phmobile.data.HideMatcher
 import red.elevated.phmobile.data.HideRule
 import red.elevated.phmobile.data.HideState
+import red.elevated.phmobile.data.UploaderKind
 import red.elevated.phmobile.extractor.model.FeedItem
 import red.elevated.phmobile.extractor.model.FeedItemKind
 import red.elevated.phmobile.extractor.model.Page
@@ -69,6 +70,15 @@ class FeedTest {
         val r = rows(post("2", "bob", "x"), post("4", "bob", "x"), post("3", "cid", "Snow"), post("5", "cid", "Snow"))
         assertEquals(listOf("3" to 1), r.without(hidden).map { it.first.item.id to it.same.size })
         assertTrue(r.without(Hidden(HideMatcher(HideState()), emptySet())) === r)
+    }
+
+    @Test fun kindsOfUploadersHideNoMembers() {
+        val hidden = Hidden(HideMatcher(HideState(kinds = setOf(UploaderKind.AMATEUR, UploaderKind.VERIFIED_AMATEUR))), emptySet())
+        val ann = post("1", "ann", "Hello")
+        assertTrue(ann.without(hidden) === ann)
+        assertNull(ann.copy(author = ann.author.copy(path = "/model/ann", verified = true)).without(hidden))
+        val star = ann.copy(author = ann.author.copy(path = "/pornstar/ann", verified = true))
+        assertTrue(star.without(hidden) === star)
     }
 
     // ---- The list ----

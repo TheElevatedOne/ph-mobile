@@ -288,6 +288,7 @@
     <string name="list_clips_about">Brevi spezzoni che i membri ricavano dai video</string>
     <string name="list_random">Video a caso</string>
     <string name="list_random_about">Apre un video qualsiasi del sito</string>
+    <string name="list_random_hidden">Ogni video trovato era di un tipo che nascondi. Riprova.</string>
     <string name="list_random_looking">Ne cerco uno…</string>
     <string name="list_women">Popolari tra le donne</string>
     <string name="list_hd">HD</string>
@@ -428,6 +429,7 @@
     <string name="video_likes">Mi piace</string>
     <string name="video_views">Visualizzazioni</string>
     <string name="video_rating">Il %1$d%% dei voti è Mi piace</string>
+    <string name="video_with">Con</string>
     <string name="video_tags">Tag</string>
     <string name="video_collapse">Comprimi</string>
     <string name="video_expand">Espandi</string>
@@ -751,6 +753,8 @@
     <string name="settings_background_about">Continua a riprodurre con lo schermo spento o l\'app in background (notifica multimediale).</string>
     <string name="settings_pip">Picture-in-picture all\'uscita</string>
     <string name="settings_pip_about">Riduce il video in una finestra fluttuante quando esci dall\'app.</string>
+    <string name="settings_play_on_open">Riproduci un video quando lo apri</string>
+    <string name="settings_play_on_open_about">Disattivato: il video che apri aspetta finché non premi play.</string>
     <string name="settings_autoplay">Riproduzione automatica del prossimo video</string>
     <string name="settings_autoplay_about">Quando un video finisce, riproduce il primo video correlato.</string>
     <string name="settings_mute">Video senza audio all\'avvio</string>
@@ -760,8 +764,6 @@
     <string name="settings_speed_about">Usa per tutti i video l\'ultima velocità che hai scelto.</string>
     <string name="settings_rotate">Schermo intero quando giri il telefono</string>
     <string name="settings_rotate_about">Se metti il telefono di lato, i video orizzontali si aprono a schermo intero.</string>
-    <string name="settings_raise_seek">Alza la barra di avanzamento sopra l\'area dei gesti</string>
-    <string name="settings_raise_seek_about">Per Shorts e video a schermo intero: sposta la barra fuori dalla fascia dei gesti Home e Indietro del telefono, se i tocchi non la raggiungono.</string>
     <string name="settings_double_tap">Doppio tocco per saltare</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Scorri per la luminosità</string>

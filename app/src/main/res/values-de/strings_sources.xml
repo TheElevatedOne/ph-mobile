@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Nach Art des Uploaders</string>
+    <string name="sources_about">Was sie hochladen, erscheint nicht mehr in Feeds, in der Suche, bei ähnlichen Videos und in Shorts. Ihre eigenen Seiten und deine eigenen Listen bleiben vollständig.</string>
+    <string name="sources_verified">Verifizierte Amateure ausblenden</string>
+    <string name="sources_unverified">Nicht verifizierte Amateure ausblenden</string>
+    <string name="sources_pornstars">Pornostars ausblenden</string>
+    <string name="sources_channels">Kanäle ausblenden</string>
+    <string name="sources_limit">Höchstens drei gleichzeitig: Mit allen vier bliebe nichts übrig.</string>
+    <string name="sources_unverified_left">Nur nicht verifizierte Amateure bleiben übrig. Die Website listet sehr wenige Videos von ihnen, viele Listen bleiben daher leer.</string>
+</resources>

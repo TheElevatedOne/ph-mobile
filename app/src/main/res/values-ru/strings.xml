@@ -329,6 +329,7 @@
     <string name="list_clips_about">Короткие отрывки, которые участники вырезали из видео</string>
     <string name="list_random">Случайное видео</string>
     <string name="list_random_about">Открывает любое видео с сайта</string>
+    <string name="list_random_hidden">Все найденные видео были того типа, который вы скрываете. Попробуйте ещё раз.</string>
     <string name="list_random_looking">Идёт поиск…</string>
     <string name="list_women">Популярно у женщин</string>
     <string name="list_hd">HD</string>
@@ -492,6 +493,7 @@
     <string name="video_likes">Нравится</string>
     <string name="video_views">Просмотры</string>
     <string name="video_rating">%1$d%% оценок — «Нравится»</string>
+    <string name="video_with">В ролях</string>
     <string name="video_tags">Теги</string>
     <string name="video_collapse">Свернуть</string>
     <string name="video_expand">Развернуть</string>
@@ -865,6 +867,8 @@
     <string name="settings_background_about">Видео играет и с выключенным экраном, и когда приложение в фоне (управление в уведомлении).</string>
     <string name="settings_pip">Картинка в картинке при выходе</string>
     <string name="settings_pip_about">Когда вы выходите из приложения, видео уменьшается до плавающего окна.</string>
+    <string name="settings_play_on_open">Включать видео при открытии</string>
+    <string name="settings_play_on_open_about">Выключено: открытое видео ждёт, пока вы не нажмёте «воспроизвести».</string>
     <string name="settings_autoplay">Автоматически включать следующее видео</string>
     <string name="settings_autoplay_about">Когда видео заканчивается, включается первое из похожих.</string>
     <string name="settings_mute">Видео по умолчанию без звука</string>
@@ -876,8 +880,6 @@
     <string name="settings_rotate_about">Если повернуть телефон набок, горизонтальные видео откроются на весь экран.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Полоса перемотки над зоной жестов</string>
-    <string name="settings_raise_seek_about">Для Shorts и видео на полном экране: поднимает полосу перемотки над краем, где телефон ловит жесты «Домой» и «Назад», если касания там не срабатывают.</string>
     <string name="settings_double_tap">Перемотка двойным касанием</string>
     <string name="settings_seconds">%1$d с</string>
     <string name="settings_swipe_brightness">Яркость свайпом</string>

@@ -6,8 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import red.elevated.phmobile.R
+import red.elevated.phmobile.data.HideRules
 import red.elevated.phmobile.data.errorText
+import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.data.sitePager
+import red.elevated.phmobile.data.uploader
 import red.elevated.phmobile.extractor.model.Album
 import red.elevated.phmobile.extractor.model.AlbumSort
 import red.elevated.phmobile.extractor.model.AlbumSummary
@@ -27,6 +30,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -163,6 +169,9 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
     private var started = false
     /** Batches in a row that brought nothing new. */
     private var emptyBatches = 0
+    /** Shorts of the feed from a kind of uploader the user hides, by key, and the batches in a row with nothing else. */
+    private val hidden = HashSet<String>()
+    private var hiddenBatches = 0
 
     fun start(keys: List<String> = emptyList(), feed: Boolean = true) {
         if (started) return
@@ -170,6 +179,10 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         queue.addAll(keys)
         thenFeed = feed
         loadMore()
+        // Shorts that were opened by a link, or on the page of their uploader, stay.
+        if (keys.isEmpty() && feed) viewModelScope.launch {
+            context.hideRules.state.map { it.kinds }.distinctUntilChanged().drop(1).collect { showTag(_state.value.tag) }
+        }
     }
 
     /**
@@ -189,6 +202,8 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
         queue.clear()
         thenFeed = true
         emptyBatches = 0
+        hidden.clear()
+        hiddenBatches = 0
         others = otherwise
         // Every feed has a seed of its own.
         seed = null
@@ -209,24 +224,28 @@ class ShortsViewModel(app: Application) : SiteViewModel(app) {
                 }
             }.onSuccess { p ->
                 // A tag the site does not know answers 404, or "totalCount": 0 with a batch of unrelated Shorts.
-                if (s.tag != null && _state.value.items.isEmpty() && (p.items.isEmpty() || p.total == 0)) {
+                if (s.tag != null && _state.value.items.isEmpty() && hidden.isEmpty() && (p.items.isEmpty() || p.total == 0)) {
                     val next = others.firstOrNull()
                     _state.value = _state.value.copy(loading = false, end = next == null)
                     if (next != null) showTag(next, others.drop(1))
                     return@onSuccess
                 }
-                val known = _state.value.items.map { it.viewKey }.toHashSet()
+                val known = _state.value.items.mapTo(HashSet(hidden)) { it.viewKey }
                 // A small feed is padded with other Shorts as well: never more than the site counts for it.
                 val room = p.total?.let { (it - known.size).coerceAtLeast(0) }
                 val fresh = p.items.filter { it.viewKey !in known && it.streams.isNotEmpty() }.let { if (room != null) it.take(room) else it }
                 // The site moves the offset on only with every second batch, so a repeated offset is normal; the feed
                 // ends when batches stop bringing anything new.
                 emptyBatches = if (fresh.isEmpty()) emptyBatches + 1 else 0
-                val end = p.items.isEmpty() || p.offset == null || emptyBatches >= 3 || (room != null && fresh.size >= room)
+                val rules = context.hideRules.matcher.value
+                val shown = fresh.filterNot { rules.hidesKind(it.uploader()) }
+                if (shown.size < fresh.size) fresh.mapTo(hidden) { it.viewKey }
+                hiddenBatches = if (shown.isNotEmpty()) 0 else if (fresh.isEmpty()) hiddenBatches else hiddenBatches + 1
+                val end = p.items.isEmpty() || p.offset == null || emptyBatches >= 3 || hiddenBatches >= HideRules.MAX_HIDDEN_PAGES || (room != null && fresh.size >= room)
                 offset = p.offset
                 seed = p.seed ?: seed
-                _state.value = _state.value.copy(items = _state.value.items + fresh, loading = false, end = end, total = p.total)
-                if (fresh.isEmpty() && !end) loadMore()
+                _state.value = _state.value.copy(items = _state.value.items + shown, loading = false, end = end, total = p.total)
+                if (shown.isEmpty() && !end) loadMore()
             }.onFailure {
                 // Another tag was picked meanwhile: its own load is running already.
                 if (it is kotlinx.coroutines.CancellationException) throw it

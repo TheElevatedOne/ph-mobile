@@ -118,6 +118,14 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
         Channel("Demo Studio", channelPath, 1, false, page(sort.ordinal + 7, page), null, Subscription(1, false, "/x", "/y"),
             avatarUrl = thumb(3), coverUrl = thumb(8), subscriberCount = 426_470, videoViews = 602_206_754)
 
+    /** The sample video is 20 seconds long: a line every few seconds, one of them with two rows. */
+    override suspend fun captions(video: VideoDetail): List<red.elevated.phmobile.extractor.model.CaptionCue> {
+        delay(300)
+        if (video.captions == null) return emptyList()
+        return listOf("The sun comes up." to 0, "Clouds pass over the hills." to 4, "Boats leave the harbor,\nand the gulls follow them." to 9, "The city lights go on." to 14)
+            .map { (text, at) -> red.elevated.phmobile.extractor.model.CaptionCue(at * 1000L + 300, at * 1000L + 3_800, text) }
+    }
+
     override suspend fun video(viewKey: String): VideoDetail {
         delay(400)
         val clip = red.elevated.phmobile.extractor.model.isClipKey(viewKey)
@@ -130,7 +138,7 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
             thumbnailUrl = s.thumbnailUrl, uploader = s.uploader, commentAddUrl = "/demo/comment?token=t",
             categories = listOf(LinkRef("Category A", "/video?c=0"), LinkRef("Category C", "/video?c=2")),
             tags = listOf(LinkRef("timelapse", "/video/search?search=timelapse"), LinkRef("4k", "/video/search?search=4k"), LinkRef("nature", "/video/search?search=nature")),
-            pornstars = listOf(LinkRef("Model One", "/model/demo1")),
+            pornstars = listOf(LinkRef("Model One", "/model/demo1"), LinkRef("Model Two", "/model/demo2"), LinkRef("Star Three", "/pornstar/demo3")),
             streams = listOf(StreamVariant(StreamFormat.MP4, if (vertical) 720 else 720, if (vertical) 720 else 1280, if (vertical) "asset:///demo_vertical.mp4" else "asset:///demo.mp4", true)),
             streamsExpireAt = null, isVertical = vertical, width = if (vertical) 720 else 1280, height = if (vertical) 1280 else 720,
             seekThumbnails = null, isFavourite = n % 4 == 0, commentCount = 4,
@@ -140,7 +148,8 @@ class DemoSiteApi private constructor(private val data: DemoData) : SiteApi, Com
                 Comment("demo_user", null, "1 week ago", "Saved to my playlist.", 1, id = "c2", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
                 Comment("tester", null, "2 weeks ago", "Works fine in the mini player too.", 0, id = "c3", rateUrl = "/r?token=t", replyUrl = "/a?token=t"),
             ),
-            related = (1..10).map { video(n + it, 3) }, recommended = emptyList(),
+            related = (1..10).map { video(n + it, 3) }, recommended = if (n % 2 == 0) (11..20).map { video(n + it, 5) } else emptyList(),
+            captions = if (clip || vertical || n % 2 != 0) null else red.elevated.phmobile.extractor.model.CaptionTrack("/demo/captions"),
             inPlaylists = (1L..4L).map { p -> red.elevated.phmobile.extractor.model.PlaylistCard(p, "Sample playlist #$p", thumb((n + p).toInt()), 10 + p.toInt(), 100_000 / p, 50 + p, owner = "Member $p") },
             actionToken = "demo", uploaderAvatar = thumb(n + 7), subscription = Subscription(1, n % 2 == 0, "/x", "/y"),
             fullVideo = if (clip) LinkRef(s.title, "/view_video.php?viewkey=demo$n") else null,

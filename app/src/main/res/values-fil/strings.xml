@@ -321,6 +321,7 @@
     <string name="list_clips_about">Maiikling bahagi na ginupit ng mga miyembro mula sa mga video</string>
     <string name="list_random">Random na video</string>
     <string name="list_random_about">Nagbubukas ng kahit anong video sa site</string>
+    <string name="list_random_hidden">Bawat video na nakita ay uri na itinatago mo. Subukan muli.</string>
     <string name="list_random_looking">Naghahanap…</string>
     <string name="list_women">Sikat sa mga babae</string>
     <string name="list_hd">HD</string>
@@ -470,6 +471,7 @@
     <string name="video_likes">Mga like</string>
     <string name="video_views">Mga view</string>
     <string name="video_rating">%1$d%% ng mga rating ay like</string>
+    <string name="video_with">Kasama</string>
     <string name="video_tags">Mga tag</string>
     <string name="video_collapse">I-collapse</string>
     <string name="video_expand">I-expand</string>
@@ -815,6 +817,8 @@
     <string name="settings_background_about">Tuloy ang pag-play kahit naka-off ang screen o nasa background ang app (may kontrol sa notification).</string>
     <string name="settings_pip">Picture-in-picture kapag umalis</string>
     <string name="settings_pip_about">Pinaliliit sa lumulutang na window ang nagpe-play na video kapag umalis ka sa app.</string>
+    <string name="settings_play_on_open">I-play ang video kapag binuksan</string>
+    <string name="settings_play_on_open_about">Naka-off: naghihintay ang binuksang video hanggang pindutin mo ang play.</string>
     <string name="settings_autoplay">Awtomatikong i-play ang susunod na video</string>
     <string name="settings_autoplay_about">I-play ang unang kaugnay na video kapag natapos ang isa.</string>
     <string name="settings_mute">I-mute ang mga video bilang default</string>
@@ -826,8 +830,6 @@
     <string name="settings_rotate_about">Kapag inihiga mo ang telepono, bubukas nang fullscreen ang mga pahalang na video.</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">Itaas ang seek bar sa bahaging para sa mga galaw</string>
-    <string name="settings_raise_seek_about">Para sa Shorts at mga fullscreen na video: inaangat ang seek bar mula sa bahagi kung saan gumagana ang mga swipe ng telepono para sa Home at Bumalik, kung hindi ito naaabot ng mga tap doon.</string>
     <string name="settings_double_tap">Mag-double tap para mag-seek</string>
     <string name="settings_seconds">%1$d s</string>
     <string name="settings_swipe_brightness">Mag-swipe para sa liwanag</string>

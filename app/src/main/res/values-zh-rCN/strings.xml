@@ -317,6 +317,7 @@
     <string name="list_clips_about">成员从视频中剪出的短片段</string>
     <string name="list_random">随机视频</string>
     <string name="list_random_about">随机打开网站上的一个视频</string>
+    <string name="list_random_hidden">找到的视频都属于你隐藏的类型。请再试一次。</string>
     <string name="list_random_looking">正在寻找…</string>
     <string name="list_women">受女性欢迎</string>
     <string name="list_hd">HD</string>
@@ -459,6 +460,7 @@
     <string name="video_likes">喜欢</string>
     <string name="video_views">观看次数</string>
     <string name="video_rating">%1$d%% 的评价是喜欢</string>
+    <string name="video_with">出演</string>
     <string name="video_tags">标签</string>
     <string name="video_collapse">收起</string>
     <string name="video_expand">展开</string>
@@ -790,6 +792,8 @@
     <string name="settings_background_about">屏幕关闭或应用在后台时继续播放（可在通知中控制）。</string>
     <string name="settings_pip">离开时进入画中画</string>
     <string name="settings_pip_about">离开应用时，将正在播放的视频缩小为悬浮窗口。</string>
+    <string name="settings_play_on_open">打开视频时播放</string>
+    <string name="settings_play_on_open_about">关闭：打开的视频会等到你按下播放。</string>
     <string name="settings_autoplay">自动播放下一个视频</string>
     <string name="settings_autoplay_about">一个视频结束后，播放第一个相关视频。</string>
     <string name="settings_mute">默认静音播放视频</string>
@@ -801,8 +805,6 @@
     <string name="settings_rotate_about">将手机横过来时，横向视频会全屏打开。</string>
 
     <!-- Settings: Gestures -->
-    <string name="settings_raise_seek">将进度条移到手势区域上方</string>
-    <string name="settings_raise_seek_about">适用于 Shorts 和全屏视频：如果在屏幕边缘点按没有反应，可将进度条移出手机“主屏幕”和“返回”滑动手势所在的区域。</string>
     <string name="settings_double_tap">双击快进快退</string>
     <string name="settings_seconds">%1$d 秒</string>
     <string name="settings_swipe_brightness">滑动调节亮度</string>

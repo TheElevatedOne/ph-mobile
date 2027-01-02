@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,7 @@ import red.elevated.phmobile.R
 import red.elevated.phmobile.container
 import red.elevated.phmobile.data.HideMatcher
 import red.elevated.phmobile.data.HideRule
+import red.elevated.phmobile.data.UploaderKind
 import red.elevated.phmobile.data.hideRules
 import red.elevated.phmobile.ui.theme.accentBorder
 import red.elevated.phmobile.ui.theme.accentButtonColors
@@ -55,7 +57,15 @@ private enum class KindTexts(val kind: HideRule.Kind, @param:StringRes val label
     UPLOADER(HideRule.Kind.UPLOADER, R.string.hide_kind_uploader, R.string.hide_uploaders, R.string.hide_field_uploader, R.string.hide_hint_uploader),
 }
 
-/** Settings → Hidden videos: words, tags and uploaders whose videos the lists leave out ([red.elevated.phmobile.data.HideRules]). */
+/** The switch of one kind of uploader. */
+private enum class SourceTexts(val kind: UploaderKind, @param:StringRes val label: Int) {
+    VERIFIED(UploaderKind.VERIFIED_AMATEUR, R.string.sources_verified),
+    UNVERIFIED(UploaderKind.AMATEUR, R.string.sources_unverified),
+    PORNSTARS(UploaderKind.PORNSTAR, R.string.sources_pornstars),
+    CHANNELS(UploaderKind.CHANNEL, R.string.sources_channels),
+}
+
+/** Settings → Hidden videos: kinds of uploaders, words, tags and uploaders whose videos the lists leave out ([red.elevated.phmobile.data.HideRules]). */
 @Composable
 internal fun HideRulesPage() {
     val context = LocalContext.current
@@ -67,6 +77,20 @@ internal fun HideRulesPage() {
     var text by rememberSaveable { mutableStateOf("") }
 
     Text(stringResource(R.string.hide_intro), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+    Label(stringResource(R.string.sources_title))
+    Text(stringResource(R.string.sources_about), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    SourceTexts.entries.forEach { s ->
+        val on = s.kind in state.kinds
+        val usable = on || state.mayHideMoreKinds
+        // The one switch that is left says why it can't be used.
+        SwitchRow(stringResource(s.label), if (usable) null else stringResource(R.string.sources_limit), on, usable) { rules.setKind(s.kind, it) }
+    }
+    if (!state.mayHideMoreKinds && UploaderKind.AMATEUR !in state.kinds) {
+        Text(stringResource(R.string.sources_unverified_left), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
     SwitchRow(stringResource(R.string.hide_watched), stringResource(R.string.hide_watched_about), state.watched) { rules.setWatched(it) }
     SwitchRow(stringResource(R.string.hide_switch), null, state.on) { rules.setOn(it) }
 

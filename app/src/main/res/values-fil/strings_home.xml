@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tags">Mga tag sa unang pahina</string>
+    <string name="list_being_watched">Pinapanood ngayon</string>
+</resources>

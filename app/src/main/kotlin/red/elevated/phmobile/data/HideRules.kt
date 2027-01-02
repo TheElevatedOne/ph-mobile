@@ -11,11 +11,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import red.elevated.phmobile.extractor.model.Page
+import red.elevated.phmobile.extractor.model.Short
 import red.elevated.phmobile.extractor.model.UploaderRef
+import red.elevated.phmobile.extractor.model.UploaderType
 import red.elevated.phmobile.extractor.model.VideoSummary
+import red.elevated.phmobile.extractor.parser.VideoItemParser
 import java.io.File
 import java.text.Normalizer
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 /** Something whose videos the user does not want to see. */
@@ -31,6 +35,28 @@ data class HideRule(
     enum class Kind { WORD, TAG, UPLOADER }
 }
 
+/** The kinds of uploaders whose videos can be left out as a whole. */
+@Serializable
+enum class UploaderKind {
+    /** Models and members with the site's tick. */
+    VERIFIED_AMATEUR,
+    /** Models and members without it. */
+    AMATEUR, PORNSTAR, CHANNEL;
+
+    companion object {
+        /** All four would leave nothing. */
+        const val MAX_HIDDEN = 3
+
+        /** What a list says about the uploader: the address of the page, and the tick. Null when it says nothing. */
+        fun of(uploader: UploaderRef?): UploaderKind? = when (uploader?.type) {
+            UploaderType.CHANNEL -> CHANNEL
+            UploaderType.PORNSTAR -> PORNSTAR
+            UploaderType.MODEL, UploaderType.USER -> if (uploader.verified) VERIFIED_AMATEUR else AMATEUR
+            UploaderType.UNKNOWN, null -> null
+        }
+    }
+}
+
 @Serializable
 data class HideState(
     /** Whether [rules] count. */
@@ -38,7 +64,14 @@ data class HideState(
     val rules: List<HideRule> = emptyList(),
     /** Leaves out videos that were watched already, whatever [on] says. */
     val watched: Boolean = false,
-)
+    /** Leaves out everything from these kinds of uploaders, whatever [on] says. At most [UploaderKind.MAX_HIDDEN]. */
+    val kinds: Set<UploaderKind> = emptySet(),
+) {
+    val mayHideMoreKinds: Boolean get() = kinds.size < UploaderKind.MAX_HIDDEN
+
+    /** A file can name more [kinds] than the app allows: the ones over the limit don't count. */
+    internal fun limited(): HideState = if (kinds.size <= UploaderKind.MAX_HIDDEN) this else copy(kinds = kinds.take(UploaderKind.MAX_HIDDEN).toSet())
+}
 
 /**
  * [HideRule]s made ready for lists: every page of every list goes through [hides], so the rules are prepared once and a
@@ -50,6 +83,7 @@ class HideMatcher(
     private val tagsOf: (viewKey: String) -> Collection<String>? = { null },
 ) {
     private val watched = state.watched
+    private val kinds = state.limited().kinds
     private val words = needles(state, HideRule.Kind.WORD)
     private val tags = needles(state, HideRule.Kind.TAG)
     private val paths: Set<String>
@@ -61,12 +95,12 @@ class HideMatcher(
         names = uploaders.filter { it.path == null }.mapNotNullTo(HashSet()) { plain(it.text).trim().ifEmpty { null } }
     }
 
-    val isEmpty: Boolean = !watched && words.isEmpty() && tags.isEmpty() && paths.isEmpty() && names.isEmpty()
+    val isEmpty: Boolean = !watched && kinds.isEmpty() && words.isEmpty() && tags.isEmpty() && paths.isEmpty() && names.isEmpty()
 
     fun hides(video: VideoSummary): Boolean {
         if (isEmpty) return false
         if (watched && (video.watched || seen(video.viewKey))) return true
-        if (video.uploader?.let(::hides) == true) return true
+        if (hidesKind(video.uploader) || video.uploader?.let(::named) == true) return true
         if (words.isEmpty() && tags.isEmpty()) return false
         val title = plain(video.title)
         if (words.any { it in title }) return true
@@ -75,7 +109,17 @@ class HideMatcher(
         return known.any { tag -> plain(tag).let { t -> tags.any { it in t } } }
     }
 
-    private fun hides(uploader: UploaderRef): Boolean {
+    /** Whether some kind of uploader is hidden at all. */
+    val hidesAnyKind: Boolean get() = kinds.isNotEmpty()
+
+    /** Whether everything from this kind of uploader is hidden. Never when the kind is not known. */
+    fun hidesKind(uploader: UploaderRef?): Boolean = kinds.isNotEmpty() && UploaderKind.of(uploader) in kinds
+
+    /** Somebody in the community. Members who only write there are no amateurs because of it: for them just their own rule counts. */
+    fun hidesPerson(who: UploaderRef): Boolean = named(who) || who.type != UploaderType.USER && hidesKind(who)
+
+    /** Whether there is a rule for exactly this uploader. */
+    private fun named(uploader: UploaderRef): Boolean {
         val path = uploader.path
         if (path != null && path in paths) return true
         if (names.isEmpty()) return false
@@ -112,7 +156,7 @@ class HideMatcher(
 }
 
 /**
- * Videos the user does not want to see, by a word in the title, a tag or the uploader. Lists leave them out on the phone;
+ * Videos the user does not want to see, by a word in the title, a tag, the uploader or the kind of uploader. Lists leave them out on the phone;
  * the site is not told. One set of rules for the whole app, in `hide-rules/` of its private storage.
  *
  * The site's lists don't carry tags. As long as there is a rule for a tag, the app remembers the tags of the videos that
@@ -126,7 +170,7 @@ class HideRules(filesDir: File) {
     /** Files are written one after another, off the main thread. */
     private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "hide-rules").apply { isDaemon = true } }
 
-    private val _state = MutableStateFlow(read(rulesFile, HideState.serializer()) ?: HideState())
+    private val _state = MutableStateFlow(read(rulesFile, HideState.serializer())?.limited() ?: HideState())
     val state: StateFlow<HideState> = _state.asStateFlow()
 
     /** Tags of opened videos, the oldest first. Only filled while there is a rule for a tag. */
@@ -136,6 +180,20 @@ class HideRules(filesDir: File) {
     val matcher: StateFlow<HideMatcher> = _matcher.asStateFlow()
 
     fun hides(video: VideoSummary): Boolean = matcher.value.hides(video)
+
+    /**
+     * Ends a list after [MAX_HIDDEN_PAGES] pages in a row of which nothing is left. Such a page fills no screen, so the
+     * list would else ask the site for one page after another, without end.
+     */
+    fun patient(fetch: suspend (page: Int) -> Page<VideoSummary>): suspend (page: Int) -> Page<VideoSummary> {
+        val hidden = ConcurrentHashMap.newKeySet<Int>()
+        return { page ->
+            val p = fetch(page)
+            val m = matcher.value
+            if (p.items.isNotEmpty() && p.items.all(m::hides)) hidden.add(page) else hidden.remove(page)
+            if ((page downTo 1).takeWhile { it in hidden }.size >= MAX_HIDDEN_PAGES) p.copy(nextPage = null) else p
+        }
+    }
 
     fun filter(videos: List<VideoSummary>): List<VideoSummary> = matcher.value.let { m -> if (m.isEmpty) videos else videos.filterNot(m::hides) }
 
@@ -167,6 +225,13 @@ class HideRules(filesDir: File) {
 
     fun setWatched(hide: Boolean) = change(state.value.copy(watched = hide))
 
+    /** Hides or shows everything from a [kind] of uploader. One more than [UploaderKind.MAX_HIDDEN] changes nothing. */
+    fun setKind(kind: UploaderKind, hide: Boolean) {
+        val now = state.value
+        if (hide == (kind in now.kinds) || hide && !now.mayHideMoreKinds) return
+        change(now.copy(kinds = if (hide) now.kinds + kind else now.kinds - kind))
+    }
+
     /** Whether the phone's own history says a video was watched to its end. Set once at the start. */
     @Volatile var seen: (viewKey: String) -> Boolean = { false }
 
@@ -186,11 +251,11 @@ class HideRules(filesDir: File) {
 
     fun exportJson(): String = json.encodeToString(HideState.serializer(), state.value)
 
-    /** Adds the rules of a backup to the ones there are. */
+    /** Adds the rules of a backup to the ones there are. Its kinds of uploaders replace the ones there are, if it has any. */
     fun importJson(text: String) {
-        val saved = json.decodeFromString(HideState.serializer(), text)
+        val saved = json.decodeFromString(HideState.serializer(), text).limited()
         val rules = state.value.rules
-        change(HideState(saved.on, rules + saved.rules.filter { new -> rules.none { same(it, new) } }, saved.watched))
+        change(HideState(saved.on, rules + saved.rules.filter { new -> rules.none { same(it, new) } }, saved.watched, saved.kinds.ifEmpty { state.value.kinds }))
     }
 
     fun wipe() = change(HideState())
@@ -233,12 +298,17 @@ class HideRules(filesDir: File) {
     companion object {
         private const val MAX_LENGTH = 60
         private const val MAX_VIDEOS = 1000
+        /** Pages (and batches of Shorts) in a row that may be hidden as a whole before a list ends. */
+        const val MAX_HIDDEN_PAGES = 10
 
         @Volatile private var shared: HideRules? = null
         internal fun shared(context: Context): HideRules =
             shared ?: synchronized(this) { shared ?: HideRules(context.applicationContext.filesDir).also { shared = it } }
     }
 }
+
+/** Who made a Short, as the lists of videos say it. */
+fun Short.uploader(): UploaderRef? = uploaderName?.let { UploaderRef(it, uploaderPath, VideoItemParser.uploaderType(uploaderPath), uploaderVerified) }
 
 /** The one instance of the app. */
 val Context.hideRules: HideRules get() = HideRules.shared(this)

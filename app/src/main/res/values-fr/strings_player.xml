@@ -3,7 +3,10 @@
     <string name="player_report">Signaler</string>
     <string name="player_report_copied">L\'adresse de la vidéo est copiée. Collez-la dans le formulaire.</string>
     <string name="player_related">Similaires</string>
-    <string name="player_marks">Aller à</string>
+    <string name="player_recommended">Recommandées</string>
+    <string name="player_chapters">Chapitres</string>
+    <string name="player_captions">Sous-titres</string>
+    <string name="player_captions_failed">Impossible de charger les sous-titres</string>
     <string name="player_share_at">Partager à partir de %1$s</string>
     <string name="player_vr">Vue VR</string>
     <string name="player_vr_about">Faites glisser l\'image ou tournez le téléphone pour regarder autour de vous.</string>

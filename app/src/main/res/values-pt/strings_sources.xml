@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sources_title">Por tipo de autor</string>
+    <string name="sources_about">O que eles enviam não aparece mais nos feeds, na pesquisa, nos vídeos relacionados nem nos Shorts. As páginas deles e as suas próprias listas continuam completas.</string>
+    <string name="sources_verified">Ocultar amadores verificados</string>
+    <string name="sources_unverified">Ocultar amadores não verificados</string>
+    <string name="sources_pornstars">Ocultar pornstars</string>
+    <string name="sources_channels">Ocultar canais</string>
+    <string name="sources_limit">No máximo três ao mesmo tempo: com os quatro, não sobraria nada.</string>
+    <string name="sources_unverified_left">Só restam os amadores não verificados. O site lista pouquíssimos vídeos deles, por isso muitas listas ficam vazias.</string>
+</resources>

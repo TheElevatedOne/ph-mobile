@@ -55,12 +55,12 @@ abstract class SiteViewModel(app: Application) : AndroidViewModel(app) {
     protected val context: Context get() = getApplication<Application>()
     /** [own]: a list the user made (favourites, a playlist, …). It is shown whole; others leave out what the user hides. */
     protected fun videos(own: Boolean = false, fetch: suspend (Int) -> red.elevated.phmobile.extractor.model.Page<VideoSummary>): Flow<PagingData<VideoSummary>> {
-        val all = videoPager(c.previewAddresses, c::report, fetch).cachedIn(viewModelScope)
+        val all = videoPager(c.previewAddresses, c::report, if (own) fetch else context.hideRules.patient(fetch)).cachedIn(viewModelScope)
         return if (own) all else all.withoutHidden()
     }
 
     /**
-     * Without the videos the user hides by word, tag or uploader, and those just marked "Not interested". Behind `cachedIn`,
+     * Without the videos the user hides by word, tag, uploader or kind of uploader, and those just marked "Not interested". Behind `cachedIn`,
      * and cached once more: a page that is shown again (Back) gets its list at once and keeps its place only then.
      */
     protected fun Flow<PagingData<VideoSummary>>.withoutHidden() = hiding(context.hideRules)
@@ -326,9 +326,9 @@ class SearchViewModel(app: Application) : SiteViewModel(app) {
     val results: Flow<PagingData<VideoSummary>> = _submitted.flatMapLatest { s ->
         _related.value = emptyList()
         if (s == null) flowOf(PagingData.empty())
-        else videoPager(c.previewAddresses, c::report) { page ->
+        else videoPager(c.previewAddresses, c::report, context.hideRules.patient { page ->
             c.api.search(s.first, s.second, page).also { r -> if (page == 1) _related.value = r.related.filterNot { it.equals(s.first, ignoreCase = true) } }
-        }
+        })
     }.cachedIn(viewModelScope).withoutHidden()
 
     fun submit(q: String = query.value) {

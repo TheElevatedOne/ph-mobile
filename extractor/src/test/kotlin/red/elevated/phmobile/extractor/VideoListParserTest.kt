@@ -1,6 +1,7 @@
 package red.elevated.phmobile.extractor
 
 import red.elevated.phmobile.extractor.model.UploaderType
+import red.elevated.phmobile.extractor.parser.VideoItemParser
 import red.elevated.phmobile.extractor.parser.VideoListParser
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -27,6 +28,17 @@ class VideoListParserTest {
         assertTrue(known.views!! > 0)
         assertTrue(known.previewUrl!!.contains("180P_225K_") && known.previewUrl!!.contains(".webm"))
         assertTrue(p.items.mapNotNull { it.uploader }.any { it.type == UploaderType.MODEL && it.verified })
+    }
+
+    @Test
+    fun theTickIsFoundWhereverTheCardHasIt() {
+        for (name in listOf("home.html", "search.html", "recommended.html", "video_with_pornstars.html")) {
+            val cards = Fixtures.doc(name).select(VideoItemParser.ITEM_SELECTOR)
+            val ticked = cards.filter { it.selectFirst(VideoItemParser.VERIFIED) != null }.mapTo(HashSet()) { it.attr("data-video-vkey") }
+            assertTrue(name, ticked.isNotEmpty())
+            val verified = cards.mapNotNull(VideoItemParser::parse).filter { it.uploader?.verified == true }.mapTo(HashSet()) { it.viewKey }
+            assertTrue("$name: ${ticked.size} with a tick, found ${verified.size}", ticked == verified)
+        }
     }
 
     @Test

@@ -8,10 +8,14 @@
     <!-- Chip above the list below a video: other videos like it. The chip beside it says "Playlists" (nav_playlists). -->
     <string name="player_related">Related</string>
 
-    <!-- The site's marks in a video: what happens from which second on -->
-    <!-- Heading of the list of marks; also the TalkBack name of the button with the present one -->
-    <string name="player_marks">Jump to</string>
-
+    <!-- Chip beside "Related": the videos the site recommends to this account -->
+    <string name="player_recommended">Recommended</string>
+    <!-- Heading of the list of the parts of a video that the site marks; also the button in the player that opens it -->
+    <string name="player_chapters">Chapters</string>
+    <!-- Switch and button in the player: shows the spoken words as text over the picture -->
+    <string name="player_captions">Captions</string>
+    <!-- Short message when the text of the captions did not arrive -->
+    <string name="player_captions_failed">The captions could not be loaded</string>
     <!-- In the player's menu: shares a link that starts the video at the present place, "Share from 2:10" -->
     <string name="player_share_at">Share from %1$s</string>
 

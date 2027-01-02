@@ -32,6 +32,7 @@ import red.elevated.phmobile.data.HideMatcher
 import red.elevated.phmobile.data.Settings
 import red.elevated.phmobile.data.errorText
 import red.elevated.phmobile.data.hideRules
+import red.elevated.phmobile.extractor.model.CaptionCue
 import red.elevated.phmobile.extractor.model.Comment
 import red.elevated.phmobile.extractor.model.Playlist
 import red.elevated.phmobile.extractor.model.StreamFormat
@@ -81,6 +82,9 @@ data class NowPlaying(
     /** Saved to Watch later from this page (drives the pill's "Saved" state). */
     val inWatchLater: Boolean = false,
     val playlists: List<Playlist>? = null,
+    /** The closed captions of the video, once they are loaded; few videos have some ([VideoDetail.captions]). */
+    val captions: List<CaptionCue>? = null,
+    val captionsLoading: Boolean = false,
     /** Playing a downloaded file (app storage) … */
     val localFile: File? = null,
     /** … or any downloaded item, including ones in a user-picked folder (content:// URI). */
@@ -291,8 +295,11 @@ class PlaybackController(private val context: Context, private val c: AppContain
 
     fun open(video: VideoSummary) = open(video.viewKey, video)
 
-    /** [startSeconds]: begin there instead of where it was left, as a link can ask for it. */
-    fun open(viewKey: String, summary: VideoSummary? = null, startSeconds: Int? = null) {
+    /**
+     * [startSeconds]: begin there instead of where it was left, as a link can ask for it. [play]: start by itself; a video the
+     * user opens follows the setting, the next one of a playlist or of autoplay always plays.
+     */
+    fun open(viewKey: String, summary: VideoSummary? = null, startSeconds: Int? = null, play: Boolean = settings.playOnOpen) {
         cancelUpNext()
         // Opening a video that is not part of the playlist queue leaves the playlist.
         if (_queue.value?.videos?.none { it.viewKey == viewKey } == true) clearQueue()
@@ -308,7 +315,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         // "Mute videos by default": every newly opened video starts muted.
         player.volume = if (settings.muteByDefault) 0f else 1f
         _now.value = NowPlaying(summary = summary, loading = true, popularComments = true)
-        player.play() // as soon as there is something to play, unless it is paused until then
+        if (play) player.play() else player.pause() // as soon as there is something to play, unless it is paused until then
         fetch(viewKey, startSeconds?.let { it * 1000L } ?: resumePosition(viewKey))
     }
 
@@ -338,7 +345,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         player.setMediaItem(MediaItem.Builder().setUri(uri).setMediaId(d.meta.viewKey)
             .setMediaMetadata(MediaMetadata.Builder().setTitle(d.meta.title).setArtist(detail?.uploader?.name).build()).build())
         player.prepare()
-        player.play()
+        if (settings.playOnOpen) player.play() else player.pause()
     }
 
     fun openLocal(file: File, title: String?) {
@@ -351,7 +358,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
         _now.value = NowPlaying(localFile = file, summary = title?.let { VideoSummary(null, file.nameWithoutExtension, it, null, null, null, null, null) })
         player.setMediaItem(MediaItem.Builder().setUri(Uri.fromFile(file)).setMediaId(_now.value.viewKey ?: file.name).setMediaMetadata(MediaMetadata.Builder().setTitle(title).build()).build())
         player.prepare()
-        player.play()
+        if (settings.playOnOpen) player.play() else player.pause()
     }
 
     /** Watched video → a frame from its middle becomes its thumbnail (one small MP4, read only in part). */
@@ -396,6 +403,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                             voted = c.sync.vote(d.viewKey), inWatchLater = c.sync.inWatchLater(d.viewKey),
                         )
                         if (q != null) prepare(q, startPosition ?: player.currentPosition) else _messages.tryEmit(context.getString(R.string.player_no_stream))
+                        if (settings.captions) loadCaptions()
                     }
                     if (settings.saveHistory && !private) {
                         c.library.recordWatch(d.toSummary())
@@ -423,6 +431,27 @@ class PlaybackController(private val context: Context, private val c: AppContain
                         _now.value = _now.value.copy(loading = false, error = e)
                     }
                 }
+        }
+    }
+
+    /** Captions on or off, for this video and the ones after it. */
+    fun setCaptions(on: Boolean) {
+        scope.launch { c.settings.setCaptions(on) }
+        if (on) loadCaptions()
+    }
+
+    /** Fetches the captions of the open video once; a video without some needs nothing. */
+    private fun loadCaptions() {
+        val n = _now.value
+        val d = n.detail ?: return
+        if (d.captions == null || n.captions != null || n.captionsLoading || n.isLocal) return
+        _now.value = n.copy(captionsLoading = true)
+        scope.launch {
+            val cues = runCatching { c.api.captions(d) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; c.report(it) }.getOrNull()
+            // Another video may have been opened meanwhile.
+            val cur = _now.value.takeIf { it.viewKey == d.viewKey } ?: return@launch
+            _now.value = cur.copy(captionsLoading = false, captions = cues?.takeIf { it.isNotEmpty() })
+            if (cues.isNullOrEmpty()) _messages.tryEmit(context.getString(R.string.player_captions_failed))
         }
     }
 
@@ -529,7 +558,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
     fun playNext() {
         cancelUpNext()
         val next = nextCandidate() ?: return
-        open(next)
+        open(next.viewKey, next, play = true)
     }
 
     /** Playlist queue ("Play all"): while the current video is in it, "next" follows the queue. */
@@ -578,11 +607,16 @@ class PlaybackController(private val context: Context, private val c: AppContain
     fun playPrevious() {
         val q = _queue.value?.videos.orEmpty()
         val i = q.indexOfFirst { it.viewKey == _now.value.viewKey }
-        if (i > 0 && player.currentPosition < 3000) open(q[i - 1]) else player.seekTo(0)
+        if (i > 0 && player.currentPosition < 3000) open(q[i - 1].viewKey, q[i - 1], play = true) else player.seekTo(0)
     }
 
     /** The videos under the open one, without those the user doesn't want to see. */
     val suggestions: StateFlow<List<VideoSummary>> = combine(_now, context.hideRules.matcher, c.notInterested) { n, rules, not -> suggestions(n.detail, rules, not) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+    /** The two lists of the site under a video on their own: videos like this one, and videos picked for the account. */
+    val related: StateFlow<List<VideoSummary>> = combine(_now, context.hideRules.matcher, c.notInterested) { n, rules, not -> suggestions(n.detail, rules, not) { it.related } }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+    val recommended: StateFlow<List<VideoSummary>> = combine(_now, context.hideRules.matcher, c.notInterested) { n, rules, not -> suggestions(n.detail, rules, not) { it.recommended } }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /** What plays after the open video; null when there is nothing. */
@@ -612,7 +646,7 @@ class PlaybackController(private val context: Context, private val c: AppContain
                 kotlinx.coroutines.delay(1000)
             }
             _upNext.value = null
-            open(next)
+            open(next.viewKey, next, play = true)
         }
     }
 
@@ -845,8 +879,10 @@ internal fun VideoDetail.withoutSecrets() = copy(
 enum class LoopMode { OFF, PLAYLIST, VIDEO }
 
 /** The site's related and recommended videos of a page, each once, without hidden ones. */
-internal fun suggestions(d: VideoDetail?, rules: HideMatcher, notInterested: Set<String>): List<VideoSummary> =
-    if (d == null) emptyList() else (d.related + d.recommended).distinctBy { it.viewKey }.filter { it.viewKey != d.viewKey && it.viewKey !in notInterested && !rules.hides(it) }
+internal fun suggestions(
+    d: VideoDetail?, rules: HideMatcher, notInterested: Set<String>, of: (VideoDetail) -> List<VideoSummary> = { it.related + it.recommended },
+): List<VideoSummary> =
+    if (d == null) emptyList() else of(d).distinctBy { it.viewKey }.filter { it.viewKey != d.viewKey && it.viewKey !in notInterested && !rules.hides(it) }
 
 /** In a playlist the next one there, or with [loop] the first one after the last; otherwise the first suggestion. */
 internal fun nextVideo(viewKey: String?, queue: List<VideoSummary>, loop: Boolean, suggestions: List<VideoSummary>): VideoSummary? {
